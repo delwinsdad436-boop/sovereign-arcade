@@ -1519,7 +1519,7 @@ if (ev.data?.type === 'GAMEPAD_STATE') handlePad(ev.data.payload);
     { entry: `#0002`, player: `Player A`, game: `Slots`, what: `Spin — three themed characters, line win`, chips: 240, balanceAfter: 1240 },
     { entry: `#0003`, player: `Player A`, game: `Slots`, what: `Major jackpot meter dropped`, chips: 25000, balanceAfter: 26240 },
     { entry: `#0004`, player: `Player B`, game: `Blackjack`, what: `Blackjack at seat 3 — pays 3:2`, chips: 150, balanceAfter: 890 },
-    { entry: `#0005`, player: `Player C`, game: `Slots`, what: `Progressive pool seed`, chips: -500, balanceAfter: 2300 },
+    { entry: `#0005`, player: `Player C`, game: `Slots`, what: `Seeded match stake — 10-spin friend match`, chips: -500, balanceAfter: 2300 },
     { entry: `#0006`, player: `Player D`, game: `D&D`, what: `Quest prize — dragon's hoard share`, chips: 750, balanceAfter: 1750 },
     { entry: `#0007`, player: `Player B`, game: `—`, what: `Referral reward — brought Player E`, chips: 250, balanceAfter: 1140 }
   ];
@@ -1553,7 +1553,7 @@ if (ev.data?.type === 'GAMEPAD_STATE') handlePad(ev.data.payload);
    ];
 
    const ARCADE_LINEUP = [
-     { id: `sovereign-slots`, title: `Sovereign Slots`, cat: `CASINO_DND`, genre: `Video Slots`, brain: `slots-brain`, status: `LIVE`, stage: `slots`, desc: `The floor's video-slots cabinet — paylines and progressive jackpot meters. This button opens the Manager's built-in test stage; the real machine is on the games floor.` },
+     { id: `sovereign-slots`, title: `Sovereign Slots`, cat: `CASINO_DND`, genre: `Video Slots`, brain: `slots-brain`, status: `LIVE`, stage: `slots`, desc: `The floor's video-slots cabinet — selectable paylines, a full paytable, and seeded 10-spin friend matches. This button opens the Manager's built-in test stage; the real machine is on the games floor.` },
      { id: `royal-777`, title: `Royal 777`, cat: `CASINO_DND`, genre: `Classic Slots`, brain: `slots-brain`, status: `LIVE`, stage: null, desc: `The classic-style slots cabinet on the games floor.` },
      { id: `house-blackjack`, title: `House Blackjack`, cat: `CASINO_DND`, genre: `Card Table (3:2)`, brain: `blackjack-brain`, status: `LIVE`, stage: `blackjack`, desc: `The floor's blackjack table — 6-deck shoe, dealer stands on 17, pays 3:2. This button opens the Manager's test felt; the real table is on the games floor.` },
      { id: `dnd-wing`, title: `D&D Wing — Hearth & Bot Tables`, cat: `CASINO_DND`, genre: `TTRPG (SRD CC-BY-4.0)`, brain: `dnd-brain`, status: `LIVE`, stage: `dnd`, desc: `Tables play live through @ThefiltylumexBot in Telegram group threads; the Sovereign Hearth is the wing's hangout page. This button opens the Manager's quest-check test stage.` },

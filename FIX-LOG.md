@@ -216,3 +216,19 @@ for copying a link, and the Creator Library's unlabeled sample shelf.
 Everything mirrored into the source tree `~/workspace/sovereign-arcade/`
 (apps/ and houses/ folders created there; source script-path style
 preserved).
+
+## Audit addendum (same cycle)
+
+The live read of the rebuilt floor caught one more false claim the
+first sweep's word-list missed: the lobbies' Sovereign Slots tile
+("five reels, four jackpot tiers, free spins and a full paytable"),
+the Directory's Slots Brain profile (progressive tiers, Free Spins,
+Stick & Win, Bonus Wheel), and the Manager Hub's lineup description
+all credited Sovereign Slots with features the real cabinet does not
+have. The machine's own page is exact: 3×3 verified reels, 32-stop
+reel strips, selectable paylines, a full paytable, SHA-256
+deterministic RNG, seeded 10-spin friend matches, and a jackpot that
+is a line win at 60×+. Every claim now matches the machine, including
+both sample spin receipts. Verified true on the same pass: House
+Blackjack really does split and double (its lobby tile stands), and
+the Weapon Duel cabinet really does have ring-outs.
