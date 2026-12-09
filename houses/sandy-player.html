@@ -84,9 +84,16 @@
   channel still plays in the Android app. Nothing is hidden and nothing is faked:
   if it plays, it plays; if it can't, the page tells you why.</p>
 
-  <a class="getapp" href="https://t.me/TheSovereignSandyBot">Get the Sandy App</a>
-  <p class="getapp-note">That opens the Sandy bot — ask there and James hands you the app himself.
-  There's no public download link; this button is the front door.</p>
+  <a class="getapp" id="getapp" href="https://github.com/delwinsdad436-boop/sovereign-arcade/releases/download/sandy-v0.24.4/Sandy-0.24.4-INSTALL.apk" target="_blank" rel="noopener">Get the Sandy App</a>
+  <p class="getapp-note">Downloads the Sandy Android app — the full catalog, no browser limits.</p>
+  <script>
+  document.getElementById('getapp').addEventListener('click', function (e) {
+    if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openLink) {
+      e.preventDefault();
+      Telegram.WebApp.openLink('https://github.com/delwinsdad436-boop/sovereign-arcade/releases/download/sandy-v0.24.4/Sandy-0.24.4-INSTALL.apk');
+    }
+  });
+  </script>
 
   <div class="playerbox">
     <video id="tv" controls playsinline></video>

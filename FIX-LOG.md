@@ -358,3 +358,34 @@ is rebuilt as a cascade that never fails silently:
   route.
 
 Playback code is untouched — the defect was only ever the button.
+
+## Sandy player — the download button now downloads (2026-12-09)
+
+The last Sandy defect from James's retest: "you cannot get to the
+download." The app itself is now on the shelf — the GitHub release
+"Sandy 0.24.4" carries Sandy-0.24.4-INSTALL.apk (19,425,502 bytes,
+verified as the real current build: package com.talacore.talatv,
+versionName 0.24.4, versionCode 42) — and this push points the player
+at it:
+
+- **Get the Sandy App → the download itself.** The big button on
+  `houses/sandy-player.html` no longer links to the Sandy bot. It
+  links straight at the release asset
+  (releases/download/sandy-v0.24.4/Sandy-0.24.4-INSTALL.apk, verified
+  answering at exactly 19,425,502 bytes before the repoint), opened
+  via `Telegram.WebApp.openLink` when Telegram is present so the tap
+  leaves the webview and the download actually starts, with the plain
+  href (target _blank) as fallback. Its note now reads: "Downloads
+  the Sandy Android app — the full catalog, no browser limits." The
+  old "no public download link" wording is gone from the player.
+- **The house page agrees.** `houses/sandy.html`'s way-in no longer
+  says there is no download: the real app is on the player's button,
+  any other download offered elsewhere isn't us, and the bot's
+  ask-door stays for reaching James — now beside a plain door to the
+  player.
+- **The Sandy bot's brain agrees.** BRAIN.md's door rule now states
+  the two ways in (download from the player, or ask James through the
+  bot); /get still records and flags every ask exactly as before.
+
+Fullscreen and playback code are untouched — they were never the
+defect.
