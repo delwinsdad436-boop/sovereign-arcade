@@ -2699,8 +2699,7 @@ if (ev.data?.type === 'GAMEPAD_STATE') handlePad(ev.data.payload);
       Array.from(row.querySelectorAll('button')).forEach(b => {
         const match = (cat === `ALL` && b.textContent.includes(`All`)) ||
                    (cat === `CASINO_DND` && b.textContent.includes(`Casino`)) ||
-                   (cat === `CABINET` && b.textContent.includes(`Freedoom`)) ||
-                   (cat === `NES_DUPE` && b.textContent.includes(`NES`));
+                   (cat === `CABINET` && b.textContent.includes(`Cabinets`));
         b.className = match ? `btn-cyan is-active` : `btn-ghost`;
       });
     }

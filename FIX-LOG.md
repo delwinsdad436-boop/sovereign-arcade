@@ -232,3 +232,22 @@ is a line win at 60×+. Every claim now matches the machine, including
 both sample spin receipts. Verified true on the same pass: House
 Blackjack really does split and double (its lobby tile stands), and
 the Weapon Duel cabinet really does have ring-outs.
+
+## Live verification (2026-12-09, after republishing)
+
+- All 43 pages fetched live: HTTP 200, titles matching; the ⌂ Lobby
+  home door is present in the served HTML of all 42 non-root pages;
+  the root index loads with its chooser working.
+- Live Directory HTML: zero `startapp`, zero `COPYLINK`, zero
+  `HOP INTO ROOM`, zero poker/Hold'em, zero Synth Cabinet, zero
+  AdsGram; its doors are the four real pages (Sovereign Slots, Royal
+  777, House Blackjack, Sovereign Hearth) plus the plain bot anchor.
+- Changed pages spot-checked live: Star Dive's repaired Clear Ledger
+  handler, Multiplayer Golf's `../backend/` script paths, the co-op
+  games' Room Code invites, the Manager Hub's real lineup, the Mini
+  App Lobby's Wider House tiles, and the Focus Protocol page serving
+  the full app. Full table in `AUDIT-2026-12-09.md`.
+- One last residue found by the live grep and fixed in the same
+  cycle: the Manager Hub's lineup-filter highlight still matched the
+  removed "Freedoom"/"NES" labels (the Cabinets filter never lit);
+  the match text and the dead NES_DUPE branch are corrected.
