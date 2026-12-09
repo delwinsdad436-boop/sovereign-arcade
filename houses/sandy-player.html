@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <title>Sandy — Watch in Your Browser · The Sovereign Arcade</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,7 +34,7 @@
     background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius);
     padding: 14px; margin: 0 0 18px; position: sticky; top: 8px; z-index: 50;
   }
-  video { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 10px; display: block; }
+  video { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 10px; display: block; object-fit: contain; }
   #nowplaying { margin: 10px 2px 0; font-size: 14px; color: var(--muted); min-height: 20px; }
   #nowplaying b { color: var(--text); }
   #nowplaying .warn { color: var(--brass); }
@@ -69,6 +70,28 @@
   .playerbox:fullscreen video { height: calc(100% - 116px); aspect-ratio: auto; }
   .playerbox:-webkit-full-screen { background: #000; border: none; border-radius: 0; padding: 10px; }
   .playerbox:-webkit-full-screen video { height: calc(100% - 116px); aspect-ratio: auto; }
+  .playerbox:fullscreen video, .playerbox:-webkit-full-screen video { object-fit: contain; }
+  /* Theater mode: the guaranteed fallback when the webview grants no true
+     fullscreen — the player fills the whole visible window, the picture
+     letterboxed (object-fit: contain), never zoomed or cropped. */
+  body.theater-lock { overflow: hidden; }
+  .playerbox.theater {
+    position: fixed; inset: 0; z-index: 99990; margin: 0;
+    background: #000; border: none; border-radius: 0; padding: 10px;
+    display: flex; flex-direction: column;
+  }
+  .playerbox.theater video {
+    flex: 1 1 auto; width: 100%; height: auto; min-height: 0;
+    aspect-ratio: auto; object-fit: contain; border-radius: 0; background: #000;
+  }
+  .playerbox.theater #nowplaying, .playerbox.theater .fsrow { flex: 0 0 auto; }
+  .fsx {
+    display: none; position: absolute; top: 10px; right: 10px; z-index: 6;
+    width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--brass);
+    background: rgba(8,12,22,.82); color: var(--brass); font-size: 18px; font-weight: 700;
+    font-family: inherit; cursor: pointer; line-height: 1;
+  }
+  .playerbox.theater .fsx { display: block; }
   footer { color: var(--muted); font-size: 13px; margin-top: 26px; }
   a { color: var(--sky); }
 </style>
@@ -94,8 +117,19 @@
     }
   });
   </script>
+  <script>
+  // Telegram bridge init. The bridge script is loaded in <head>; if it
+  // failed to load, window.Telegram is simply absent and nothing here runs.
+  try {
+    if (window.Telegram && Telegram.WebApp) {
+      Telegram.WebApp.ready();
+      Telegram.WebApp.expand();
+    }
+  } catch (e) {}
+  </script>
 
   <div class="playerbox">
+    <button class="fsx" id="fsx" type="button" aria-label="Exit fullscreen">✕</button>
     <video id="tv" controls playsinline></video>
     <p id="nowplaying">Pick a channel below and it plays here.</p>
     <p class="fsrow"><button class="fsbtn" id="fsbtn" type="button">Fullscreen</button></p>
@@ -215,17 +249,65 @@ qEl.addEventListener('input', render);
 gEl.addEventListener('change', render);
 
 var fsBtn = document.getElementById('fsbtn');
+var fsxBtn = document.getElementById('fsx');
+var fsBox = document.querySelector('.playerbox');
+var inTheater = false;
+var inNativeVideoFs = false;
+
+function fsTg() {
+  return (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+}
+function inTrueFs() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
 function fsFail() {
-  say('This view can\'t go fullscreen itself — tap the ⛶ icon on the video\'s own controls.', '');
+  say('Fullscreen isn\'t available in this view at all — the player stays as it is.', '');
+}
+function lockLandscape() {
+  // Opportunistic only: needs true fullscreen in most browsers, and any
+  // rejection is swallowed — it must never break the flow.
+  try {
+    if (screen.orientation && screen.orientation.lock) {
+      var p = screen.orientation.lock('landscape');
+      if (p && p.catch) p.catch(function() {});
+    }
+  } catch (e) {}
+}
+function enterTheater() {
+  // Guaranteed fallback: fill the whole visible window with the player,
+  // letterboxed. Pure CSS, so it works in any webview — the Fullscreen
+  // button is never dead again.
+  if (inTheater) return;
+  if (!fsBox) { fsFail(); return; }
+  inTheater = true;
+  try { var tg = fsTg(); if (tg && tg.expand) tg.expand(); } catch (e) {}
+  fsBox.classList.add('theater');
+  document.body.classList.add('theater-lock');
+  if (fsBtn) fsBtn.textContent = 'Exit fullscreen';
+}
+function exitTheater() {
+  if (!inTheater) return;
+  inTheater = false;
+  fsBox.classList.remove('theater');
+  document.body.classList.remove('theater-lock');
+  if (fsBtn) fsBtn.textContent = 'Fullscreen';
+}
+// If a true-fullscreen request was made but nothing has engaged shortly
+// after, fall back to theater mode so the tap always visibly works.
+function armTheaterFallback() {
+  setTimeout(function() {
+    var tg = fsTg();
+    if (!inTheater && !inTrueFs() && !inNativeVideoFs && !(tg && tg.isFullscreen)) enterTheater();
+  }, 500);
 }
 function goFullscreen() {
-  var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-  var box = document.querySelector('.playerbox');
-  // Toggle off first: if anything is already fullscreen, exit instead.
+  var tg = fsTg();
+  // Toggle off first: any active fullscreen/theater state exits instead.
+  if (inTheater) { exitTheater(); return; }
   try {
     if (tg && tg.isFullscreen && tg.exitFullscreen) { tg.exitFullscreen(); return; }
   } catch (e) {}
-  if (document.fullscreenElement || document.webkitFullscreenElement) {
+  if (inTrueFs()) {
     if (document.exitFullscreen) {
       var xp = document.exitFullscreen();
       if (xp && xp.catch) xp.catch(function() {});
@@ -233,26 +315,60 @@ function goFullscreen() {
     else if (tg && tg.exitFullscreen) tg.exitFullscreen();
     return;
   }
-  // Route 1: Telegram's own mini-app fullscreen (Bot API 8.0).
+  // Route 1: Telegram's own mini-app fullscreen (Bot API 8.0). This route
+  // only exists when the bridge script (telegram-web-app.js, loaded in
+  // <head>) has run — without it window.Telegram is undefined.
   if (tg && tg.requestFullscreen) {
-    try { tg.requestFullscreen(); return; } catch (e) {}
+    try {
+      tg.requestFullscreen();
+      armTheaterFallback();
+      return;
+    } catch (e) {}
   }
   // Routes 2-4, tried in order; a rejection or throw falls to the next.
   // Route 2: the video element itself. Route 3: the player container.
-  // Route 4: the video's iOS fullscreen.
+  // Route 4: the video's iOS fullscreen. If every route fails, theater
+  // mode (below) still fills the window — never a dead button.
   var attempts = [];
   if (video.requestFullscreen) attempts.push(function() { return video.requestFullscreen(); });
-  if (box && box.requestFullscreen) attempts.push(function() { return box.requestFullscreen(); });
-  if (box && box.webkitRequestFullscreen) attempts.push(function() { return box.webkitRequestFullscreen(); });
+  if (fsBox && fsBox.requestFullscreen) attempts.push(function() { return fsBox.requestFullscreen(); });
+  if (fsBox && fsBox.webkitRequestFullscreen) attempts.push(function() { return fsBox.webkitRequestFullscreen(); });
   if (video.webkitEnterFullscreen) attempts.push(function() { return video.webkitEnterFullscreen(); });
+  if (!attempts.length) { enterTheater(); return; }
   (function tryNext(i) {
-    if (i >= attempts.length) { fsFail(); return; }
+    if (i >= attempts.length) { enterTheater(); return; }
     var r;
     try { r = attempts[i](); } catch (e) { tryNext(i + 1); return; }
     if (r && r.catch) r.catch(function() { tryNext(i + 1); });
+    else { lockLandscape(); armTheaterFallback(); }
   })(0);
 }
 if (fsBtn) fsBtn.addEventListener('click', goFullscreen);
+if (fsxBtn) fsxBtn.addEventListener('click', function() {
+  if (inTheater) { exitTheater(); return; }
+  if (inTrueFs() && document.exitFullscreen) {
+    var xp = document.exitFullscreen();
+    if (xp && xp.catch) xp.catch(function() {});
+  }
+});
+// iOS native video fullscreen doesn't set document.fullscreenElement;
+// track it so the theater fallback never stacks underneath it.
+video.addEventListener('webkitbeginfullscreen', function() { inNativeVideoFs = true; });
+video.addEventListener('webkitendfullscreen', function() { inNativeVideoFs = false; });
+// Telegram reports a failed fullscreen request asynchronously — if that
+// arrives, go straight to theater mode.
+try {
+  var tg0 = fsTg();
+  if (tg0 && tg0.onEvent) tg0.onEvent('fullscreenFailed', function() {
+    if (!inTheater && !inTrueFs() && !inNativeVideoFs) enterTheater();
+  });
+} catch (e) {}
+// Keep the button label honest when true fullscreen changes on its own
+// (e.g. the viewer exits with a system gesture).
+document.addEventListener('fullscreenchange', function() {
+  if (fsBtn && !inTheater) fsBtn.textContent = inTrueFs() ? 'Exit fullscreen' : 'Fullscreen';
+  if (inTrueFs()) lockLandscape();
+});
 
 render();
 </script>

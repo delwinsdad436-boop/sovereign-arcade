@@ -389,3 +389,49 @@ at it:
 
 Fullscreen and playback code are untouched — they were never the
 defect.
+
+## Sandy player — fullscreen, final fix: the bridge script and a fallback that cannot be dead (2026-12-09)
+
+James's hands-on retest after the cascade build: the download button
+works; the Fullscreen button still did nothing at all in Telegram's
+Android webview — and neither did the video's own ⛶ control. Rotating
+the phone also showed the picture zoomed and cropped instead of
+letterboxed.
+
+- **Root cause, found by reading the page:** the Telegram bridge
+  script (`telegram.org/js/telegram-web-app.js`) was never loaded.
+  The page contained no external script at all, so `window.Telegram`
+  was undefined, the cascade's `tg` was always null, and its Route 1
+  (Telegram's own `requestFullscreen`, Bot API 8.0) never existed.
+  The remaining routes lean on the standard Fullscreen API, which
+  Telegram's Android webview does not grant to pages — requests
+  reject or the methods are absent, `webkitEnterFullscreen` is an
+  iOS-only API, and the native ⛶ drives the same blocked API. Every
+  route failed; the button was dead by construction.
+- **The bridge is in.** The page now loads the official Telegram
+  bridge script in `<head>` and calls `Telegram.WebApp.ready()` and
+  `Telegram.WebApp.expand()` on load, both guarded — if the script
+  fails to load, `window.Telegram` is simply absent and nothing else
+  on the page changes. Route 1 of the cascade now actually exists.
+- **A fallback that cannot be dead.** The cascade still tries, in
+  order: Telegram `requestFullscreen()` → the video element → the
+  player container → iOS `webkitEnterFullscreen`, every rejection
+  caught. But now, if no true-fullscreen state has engaged half a
+  second after a tap (or Telegram reports `fullscreenFailed`, or no
+  route exists at all), the same tap lands in **theater mode**: the
+  player becomes `position: fixed; inset: 0` over a black background,
+  the video letterboxed with `object-fit: contain`, an ✕ button in
+  the corner and the Fullscreen button itself (now reading "Exit
+  fullscreen") both exit. Pure CSS — it works in any webview, so the
+  button always visibly does something. Entering true fullscreen also
+  tries `screen.orientation.lock('landscape')`, guarded and
+  rejection-proof. Toggle behavior is coherent from every state.
+- **Rotation cropping fixed.** The viewport meta gains
+  `viewport-fit=cover`, and the video carries `object-fit: contain`
+  in its base rule, in true-fullscreen rules, and in theater mode —
+  the frame letterboxes, never zooms or crops.
+
+The download button, playback, the catalog, and search are untouched
+(diff-verified against the previously published build: changed lines
+are confined to the head, the player CSS, the Telegram init, and the
+fullscreen handler).
