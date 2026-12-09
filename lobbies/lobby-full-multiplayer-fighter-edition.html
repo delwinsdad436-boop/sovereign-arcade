@@ -622,176 +622,321 @@
     </button>
    </nav>
 
+
+   <!-- CHOOSE YOUR LOBBY -->
+   <div class="neon-panel" style="margin-bottom: var(--space-md);">
+     <p class="kicker">Choose Your Lobby</p>
+     <p class="muted" style="margin: var(--space-xs) 0 var(--space-md) 0;">Three front doors, one floor — every lobby is live at the same time. Pick the room you want to walk into.</p>
+     <div class="btn-row">
+       <a class="btn-neon is-cyan" href="../index.html" style="text-decoration:none;">The Directory</a>
+       <a class="btn-neon is-active" href="lobby-full-multiplayer-fighter-edition.html" style="text-decoration:none;" aria-current="page">Full Multiplayer &amp; Fighter Edition — You Are Here</a>
+       <a class="btn-neon is-cyan" href="multi-room-directory-campaign-configurator.html" style="text-decoration:none;">Multi-Room Directory &amp; D&amp;D</a>
+     </div>
+   </div>
+
    <!-- =================================================================== -->
    <!-- WING 1: SOLO ARCADE FLOOR                                  -->
    <!-- =================================================================== -->
    <section id="wing-solo" class="wing-panel active">
     <div class="neon-panel">
+     <p class="kicker">Solo Arcade Floor · Every Cabinet Real</p>
+     <h2 style="margin-bottom: var(--space-sm);">The Solo Directory</h2>
+     <p class="muted" style="margin-bottom: var(--space-md);">
+      No demo stages, no toy cabinets — every tile on this floor opens the real game. The casino floor, the D&amp;D rooms and all eighteen solo cabinets, each wired to the shared ledger.
+     </p>
      <div class="form-row" style="margin-bottom: var(--space-md);">
        <div class="field-group">
         <label for="solo-search" class="field-label">Search Solo Cabinets</label>
-        <input type="text" id="solo-search" class="input-neon" placeholder="Slots, D&amp;D, Shooter, NES..." oninput="renderSoloCatalog()">
+        <input type="text" id="solo-search" class="input-neon" placeholder="Slots, D&amp;D, BlockCraft, Shooter..." oninput="filterSoloDirectory()">
        </div>
        <div class="field-group">
         <label for="solo-genre-filter" class="field-label">Wing / Genre</label>
-        <select id="solo-genre-filter" class="input-neon" onchange="renderSoloCatalog()">
-         <option value="all">All Solo Cabinets (14)</option>
-         <option value="casino">Social Casino (Slots, Blackjack, Poker)</option>
-         <option value="rpg">D&amp;D 5e SRD Tavern &amp; RPGs</option>
-         <option value="shooter">Retro Shooters (Galaxian, Defender)</option>
-         <option value="platformer">NES-Style Platformers</option>
-         <option value="classic">Classic Cabinet Loops</option>
+        <select id="solo-genre-filter" class="input-neon" onchange="filterSoloDirectory()">
+         <option value="all">All Solo-Side Cabinets (21)</option>
+         <option value="casino">Casino Floor (3)</option>
+         <option value="dnd">D&amp;D Rooms (2)</option>
+         <option value="solo">Solo Cabinets (18)</option>
         </select>
        </div>
      </div>
-     <div id="solo-catalog-grid" class="card-grid"></div>
-    </div>
 
-    <!-- LIVE SOLO STAGE -->
-    <div class="neon-panel is-cyan" id="solo-stage-panel">
-     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md);">
-       <div>
-        <p class="kicker" id="solo-stage-kicker">Active Cabinet · Wired to SovereignBus</p>
-        <h2 id="solo-stage-title">Sovereign Fortune 5-Reel Video Slot</h2>
-       </div>
-       <div class="btn-row">
-        <span class="badge cyan" id="solo-stage-controls">Controls: Spin / Bet / Space</span>
-        <button type="button" class="btn-neon is-cyan" onclick="postQuickScore()">Report Test Score</button>
-       </div>
-     </div>
-
-     <!-- 5-REEL SOCIAL CASINO SLOT MODULE -->
-     <div id="stage-slots" class="solo-stage-view">
-       <div class="slot-jackpots">
-        <div class="slot-tier"><span class="metric-label">Mini</span><strong class="mono neon-cyan" id="jp-mini">250</strong></div>
-        <div class="slot-tier"><span class="metric-label">Minor</span><strong class="mono neon-cyan" id="jp-minor">750</strong></div>
-        <div class="slot-tier"><span class="metric-label">Major</span><strong class="mono neon-yellow" id="jp-major">2,500</strong></div>
-        <div class="slot-tier"><span class="metric-label">Grand</span><strong class="mono neon-pink" id="jp-grand">10,000</strong></div>
-       </div>
-       <div class="slot-reels" id="slot-reels-grid"></div>
-       <div class="status-banner" id="slot-outcome-banner">
-        <span>5×3 Video Slot · Wilds substitute, 3+ ★ Scatters trigger 5 Free Spins &amp; Bonus Wheel.</span>
-        <span class="badge yellow" id="slot-freespins-badge">Free Spins: 0</span>
-      </div>
-      <div class="btn-row" style="margin-top: var(--space-md);">
-        <label for="slot-bet-select" class="field-label">Bet</label>
-        <select id="slot-bet-select" class="input-neon" style="width: auto; min-width: 110px;">
-         <option value="20">20 Chips</option>
-         <option value="50" selected>50 Chips</option>
-         <option value="100">100 Chips</option>
-         <option value="250">250 Max Bet</option>
-        </select>
-        <button type="button" class="btn-neon" onclick="spinFiveReelSlot()"><i data-lucide="play" aria-hidden="true"></i> Spin Reels</button>
-        <button type="button" class="btn-neon is-yellow" onclick="spinBonusWheel()"><idata-lucide="disc" aria-hidden="true"></i> Bonus Wheel</button>
-        <button type="button" class="btn-neon is-cyan" onclick="togglePaytable()"><idata-lucide="list" aria-hidden="true"></i> Paytable</button>
-      </div>
-      <div id="slot-paytable" class="inset-panel" style="display: none; margin-top: var(--space-md);">
-        <p class="mono" style="margin: 0;"><strong>5×3 Paytable:</strong> 777 (Wild) = 8× · Crown = 5× · Neon Dragon = 4× · Cyan Gem = 3× · A/K/Q/J = 1.5× · 3+ Scatter (★) = 5 Free Spins + Bonus Wheel Multiplier.</p>
-      </div>
-     </div>
-
-     <!-- BLACKJACK 21 MODULE -->
-     <div id="stage-blackjack" class="solo-stage-view" style="display: none;">
-      <div class="split-layout">
-        <div class="inset-panel">
-         <p class="field-label">Dealer Hand (<span id="bj-dealer-score">0</span>)</p>
-         <div id="bj-dealer-cards" class="btn-row" style="min-height: 52px; margin-bottom: var(--space-md);"></div>
-         <p class="field-label">Your Seat (<span id="bj-player-score">0</span>)</p>
-         <div id="bj-player-cards" class="btn-row" style="min-height: 52px;"></div>
-        </div>
-        <div class="inset-panel">
-         <p class="field-label">Table Controls &amp; Hi-Lo Side Bet</p>
-         <p class="muted" id="bj-status-text">Place a wager and deal a hand against the Sovereign House.</p>
-         <div class="btn-row" style="margin-top: var(--space-md);">
-          <button type="button" class="btn-neon" onclick="bjDeal()">Deal (50 Chips)</button>
-          <button type="button" class="btn-neon is-cyan" onclick="bjHit()" id="btn-bj-hit" disabled>Hit</button>
-          <button type="button" class="btn-neon is-yellow" onclick="bjStand()" id="btn-bj-stand" disabled>Stand</button>
-          <button type="button" class="btn-neon" onclick="bjDouble()" id="btn-bj-double" disabled>Double</button>
-         </div>
-        </div>
-      </div>
-     </div>
-
-     <!-- POKER MODULE -->
-     <div id="stage-poker" class="solo-stage-view" style="display: none;">
-      <div class="inset-panel">
-        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md);">
-         <span class="badge cyan">Texas Hold’em Table · Pot: <strong id="pk-pot">0</strong></span>
-         <span class="badge pink" id="pk-phase">Ready to Deal</span>
-        </div>
-        <p class="field-label">Community Board</p>
-        <div id="pk-board" class="btn-row" style="min-height: 48px; margin-bottom: var(--space-md);"></div>
-        <p class="field-label">Your Hole Cards vs. Bot Opponent</p>
-        <div id="pk-hands" class="btn-row" style="margin-bottom: var(--space-md);"></div>
-        <p class="muted" id="pk-status">Clean felt layout: oversized Fold / Call / Raise controls wired to SovereignBus.</p>
-        <div class="btn-row">
-         <button type="button" class="btn-neon" onclick="pkDeal()">Deal Hand (40 Ante)</button>
-         <button type="button" class="btn-neon is-cyan" onclick="pkAction('call')" id="btn-pk-call" disabled>Call / Check</button>
-         <button type="button" class="btn-neon is-yellow" onclick="pkAction('raise')" id="btn-pk-raise" disabled>Raise +60</button>
-         <button type="button" class="btn-neon" onclick="pkAction('fold')" id="btn-pk-fold" disabled>Fold</button>
-        </div>
-       </div>
-     </div>
-
-     <!-- D&D 5e SRD TAVERN MODULE -->
-     <div id="stage-dnd" class="solo-stage-view" style="display: none;">
-       <div class="split-layout">
-        <div class="inset-panel">
-          <p class="field-label">SRD 5.1 / 5.2.1 Character Sheet (CC-BY-4.0)</p>
-          <div class="form-row" style="margin-bottom: var(--space-sm);">
-           <div class="field-group">
-            <label for="dnd-class" class="field-label">Hero Class</label>
-            <select id="dnd-class" class="input-neon" onchange="updateDndSheet()">
-             <option value="Half-Elf Bard">Half-Elf Bard (Cha +2, Spellcasting)</option>
-             <option value="Cleric of Light">Cleric (Destroy Undead, Channel Divinity)</option>
-             <option value="Shadow Monk">Monk (Flurry of Blows, Ki Save DC)</option>
-             <option value="Oath Paladin">Paladin (Sacred Oath, Divine Health)</option>
-             <option value="Arcane Rogue">Rogue (Expertise, Sneak Attack 1d6)</option>
-            </select>
-           </div>
-           <div class="field-group">
-            <label for="dnd-enemy" class="field-label">SRD Monster Encounter</label>
-            <select id="dnd-enemy" class="input-neon">
-             <option value="Young Green Dragon|18|136">Young Green Dragon (AC 18 · HP 136)</option>
-             <option value="Mummy Lord|17|97">Mummy Lord (Blinding Dust · HP 97)</option>
-             <option value="Flesh Golem|9|93">Flesh Golem (AC 9 · HP 93)</option>
-             <option value="Giant Frog|11|18">Giant Frog (Standing Leap · HP 18)</option>
-            </select>
-           </div>
+     <div class="dir-group">
+      <h3 style="margin: var(--space-md) 0 var(--space-sm) 0;">The Casino Floor</h3>
+      <div class="card-grid">
+<article class="cabinet-card" data-group="casino" data-search="Sovereign Slots The house slot machine — five reels, four jackpot tiers, free spins and a full paytable. Free house chips only. Casino · Slots">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Casino · Slots</span>
+            <span class="mono muted" style="font-size:0.7rem;">CASINO</span>
           </div>
-          <p class="mono" id="dnd-sheet-summary" style="font-size: 0.85rem;"></p>
-          <div class="btn-row" style="margin-top: var(--space-sm);">
-           <button type="button" class="btn-neon" onclick="rollDndDice(20)">Roll d20 Attack</button>
-           <button type="button" class="btn-neon is-cyan" onclick="rollDndDice(8)">Roll 1d8 Damage</button>
-           <button type="button" class="btn-neon is-yellow" onclick="castDndSpell()">CastLightning Bolt (8d6)</button>
+          <h3>Sovereign Slots</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">The house slot machine — five reels, four jackpot tiers, free spins and a full paytable. Free house chips only.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/sovereign-slots.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="casino" data-search="Royal 777 The classic 777 cabinet — simple reels, honest odds. Casino · Classic Slots">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Casino · Classic Slots</span>
+            <span class="mono muted" style="font-size:0.7rem;">CASINO</span>
           </div>
+          <h3>Royal 777</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">The classic 777 cabinet — simple reels, honest odds.</p>
         </div>
-        <div class="inset-panel">
-          <p class="field-label">AI Dungeon Master Log (@ThefiltylumexBot · Groq)</p>
-          <div id="dnd-log" class="log-stream"></div>
+        <a class="btn-neon is-cyan" href="../games/royal-777-slot-machine.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="casino" data-search="House Blackjack Dealer stands on 17, blackjack pays 3:2, splits and doubles by the book. Casino · Cards">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Casino · Cards</span>
+            <span class="mono muted" style="font-size:0.7rem;">CASINO</span>
+          </div>
+          <h3>House Blackjack</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Dealer stands on 17, blackjack pays 3:2, splits and doubles by the book.</p>
         </div>
-       </div>
+        <a class="btn-neon is-cyan" href="../games/house-blackjack.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+     </div>
      </div>
 
-     <!-- PLAYABLE HTML5 CANVAS CABINET (SHOOTER / PLATFORMER / CLASSIC) -->
-     <div id="stage-canvas" class="solo-stage-view" style="display: none;">
-       <div class="stage-canvas-wrap">
-        <canvas id="solo-canvas" class="arcade-screen" width="640" height="320"></canvas>
-       </div>
-       <div class="status-banner" style="margin-top: var(--space-sm);">
-        <span id="canvas-hud-readout">Score: 0 · Wave: 1 · Lives: 3 (Arrow Keys / A-D + Space or Gamepad)</span>
-        <div class="btn-row">
-          <button type="button" class="btn-neon is-cyan" onclick="soloCanvasAction('left')">◀ Left</button>
-          <button type="button" class="btn-neon is-cyan" onclick="soloCanvasAction('action')">★ Action / Fire</button>
-          <button type="button" class="btn-neon is-cyan" onclick="soloCanvasAction('right')">Right ▶</button>
-          <button type="button" class="btn-neon" onclick="restartSoloCanvas()">RestartCabinet</button>
+     <div class="dir-group">
+      <h3 style="margin: var(--space-lg) 0 var(--space-sm) 0;">D&amp;D Rooms</h3>
+      <p class="muted" style="margin-bottom: var(--space-md);">
+       The table lives in two rooms of the house: the Sovereign Hearth, the hangout and homestead, and the Multi-Room Directory, where new campaigns are configured at Session Zero. Table play itself runs through @ThefiltylumexBot in your group threads — the D&amp;D Brain keeps the world, the sheets and the dice record.
+      </p>
+      <div class="card-grid">
+<article class="cabinet-card" data-group="dnd" data-search="The Sovereign Hearth The D D hangout   homestead — avatars, pets, and the table's home between sessions. D D Wing · Hangout">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">D&amp;D Wing · Hangout</span>
+            <span class="mono muted" style="font-size:0.7rem;">D&amp;D</span>
+          </div>
+          <h3>The Sovereign Hearth</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">The D&amp;D hangout &amp; homestead — avatars, pets, and the table's home between sessions.</p>
         </div>
-       </div>
+        <a class="btn-neon is-cyan" href="../hubs/sovereign-hearth.html" style="text-decoration:none;text-align:center;">Enter the Hearth</a>
+      </article>
+<article class="cabinet-card" data-group="dnd" data-search="Multi-Room Directory   Campaign Configurator Every room in the house on one directory — and Session Zero for new campaigns. Skyshard Salvagers is ready to sail. D D Wing · Session Zero">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">D&amp;D Wing · Session Zero</span>
+            <span class="mono muted" style="font-size:0.7rem;">D&amp;D</span>
+          </div>
+          <h3>Multi-Room Directory &amp; Campaign Configurator</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Every room in the house on one directory — and Session Zero for new campaigns. Skyshard Salvagers is ready to sail.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="multi-room-directory-campaign-configurator.html" style="text-decoration:none;text-align:center;">Open the Directory</a>
+      </article>
+     </div>
+     </div>
+
+     <div class="dir-group">
+      <h3 style="margin: var(--space-lg) 0 var(--space-sm) 0;">Solo Cabinets</h3>
+      <div class="card-grid">
+<article class="cabinet-card" data-group="solo" data-search="Paper BlockCraft The paper Minecraft: a 2D vanilla cut-paper block sandbox. Dig, craft and build anything. Solo · Sandbox">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Solo · Sandbox</span>
+            <span class="mono muted" style="font-size:0.7rem;">SOLO</span>
+          </div>
+          <h3>Paper BlockCraft</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">The paper Minecraft: a 2D vanilla cut-paper block sandbox. Dig, craft and build anything.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/paper-blockcraft.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="solo" data-search="Freedoom — Retro Shooter AGM Sector: Breach — old-school corridor shooting, browser-fast. Solo · FPS">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Solo · FPS</span>
+            <span class="mono muted" style="font-size:0.7rem;">SOLO</span>
+          </div>
+          <h3>Freedoom — Retro Shooter</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">AGM Sector: Breach — old-school corridor shooting, browser-fast.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/freedoom-retro-shooter.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="solo" data-search="Red Viper Strike Iron Vanguard: Sector Zero — strike fast, strike clean. Solo · Action">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Solo · Action</span>
+            <span class="mono muted" style="font-size:0.7rem;">SOLO</span>
+          </div>
+          <h3>Red Viper Strike</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Iron Vanguard: Sector Zero — strike fast, strike clean.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/red-viper-strike.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="solo" data-search="Iron Rubble ASHLINE: Out of the Rubble — fight your way out of the ruins. Solo · Action">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Solo · Action</span>
+            <span class="mono muted" style="font-size:0.7rem;">SOLO</span>
+          </div>
+          <h3>Iron Rubble</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">ASHLINE: Out of the Rubble — fight your way out of the ruins.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/iron-rubble.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="solo" data-search="Cyber Buster 2 Neon streets and heavy firepower in the sequel cabinet. Solo · Action">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Solo · Action</span>
+            <span class="mono muted" style="font-size:0.7rem;">SOLO</span>
+          </div>
+          <h3>Cyber Buster 2</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Neon streets and heavy firepower in the sequel cabinet.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/cyber-buster-2.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="solo" data-search="Pixel Kingdom 1 Bolt Runner: Citadel Quest — the kingdom's first great run. Solo · Platformer">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Solo · Platformer</span>
+            <span class="mono muted" style="font-size:0.7rem;">SOLO</span>
+          </div>
+          <h3>Pixel Kingdom 1</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Bolt Runner: Citadel Quest — the kingdom's first great run.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/pixel-kingdom-1.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="solo" data-search="Pixel Kingdom 3 The kingdom returns — a bigger quest in the classic style. Solo · Platformer">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Solo · Platformer</span>
+            <span class="mono muted" style="font-size:0.7rem;">SOLO</span>
+          </div>
+          <h3>Pixel Kingdom 3</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">The kingdom returns — a bigger quest in the classic style.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/pixel-kingdom-3.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="solo" data-search="Shadow Keep III Vespera: Bastion of the Eclipse — hold the keep against the dark. Solo · Adventure">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Solo · Adventure</span>
+            <span class="mono muted" style="font-size:0.7rem;">SOLO</span>
+          </div>
+          <h3>Shadow Keep III</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Vespera: Bastion of the Eclipse — hold the keep against the dark.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/shadow-keep-3.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="solo" data-search="Golden Relic Quest Hunt the golden relic through trap, tomb and guardian. Solo · Adventure">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Solo · Adventure</span>
+            <span class="mono muted" style="font-size:0.7rem;">SOLO</span>
+          </div>
+          <h3>Golden Relic Quest</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Hunt the golden relic through trap, tomb and guardian.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/golden-relic-quest.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="solo" data-search="Star Sector Zero XENOLITH: Sector Zero — 8-bit sci-fi action platforming. Solo · Platformer">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Solo · Platformer</span>
+            <span class="mono muted" style="font-size:0.7rem;">SOLO</span>
+          </div>
+          <h3>Star Sector Zero</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">XENOLITH: Sector Zero — 8-bit sci-fi action platforming.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/star-sector-zero.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="solo" data-search="Dragon Crest Raise your banner under the dragon's crest. Solo · Adventure">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Solo · Adventure</span>
+            <span class="mono muted" style="font-size:0.7rem;">SOLO</span>
+          </div>
+          <h3>Dragon Crest</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Raise your banner under the dragon's crest.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/dragon-crest.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="solo" data-search="Crystal Saga Aethelward: The Four Sigils — an 8-bit RPG saga of four crystals. Solo · RPG">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Solo · RPG</span>
+            <span class="mono muted" style="font-size:0.7rem;">SOLO</span>
+          </div>
+          <h3>Crystal Saga</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Aethelward: The Four Sigils — an 8-bit RPG saga of four crystals.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/crystal-saga.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="solo" data-search="Metro Brawl Rooftops and rail yards — brawl your way across the metro. Solo · Brawler">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Solo · Brawler</span>
+            <span class="mono muted" style="font-size:0.7rem;">SOLO</span>
+          </div>
+          <h3>Metro Brawl</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Rooftops and rail yards — brawl your way across the metro.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/metro-brawl.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="solo" data-search="Ring Out!! Step into the ring. Last one standing takes it. Solo · Boxing">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Solo · Boxing</span>
+            <span class="mono muted" style="font-size:0.7rem;">SOLO</span>
+          </div>
+          <h3>Ring Out!!</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Step into the ring. Last one standing takes it.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/ring-out-boxing.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="solo" data-search="Galactic Swarm Hold the line against the swarm, wave after wave. Solo · Shooter">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Solo · Shooter</span>
+            <span class="mono muted" style="font-size:0.7rem;">SOLO</span>
+          </div>
+          <h3>Galactic Swarm</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Hold the line against the swarm, wave after wave.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/galactic-swarm.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="solo" data-search="Star Dive Void Vanguard — dive the void and come back rich, or don't come back. Solo · Action">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Solo · Action</span>
+            <span class="mono muted" style="font-size:0.7rem;">SOLO</span>
+          </div>
+          <h3>Star Dive</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Void Vanguard — dive the void and come back rich, or don't come back.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/star-dive.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="solo" data-search="Neon Crawler The centipede cabinet in neon — blast the crawl before it reaches you. Solo · Classic Arcade">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Solo · Classic Arcade</span>
+            <span class="mono muted" style="font-size:0.7rem;">SOLO</span>
+          </div>
+          <h3>Neon Crawler</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">The centipede cabinet in neon — blast the crawl before it reaches you.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/neon-crawler.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card" data-group="solo" data-search="Neon Chomper   Lady Chomper Two chompers, one maze — eat, dodge, survive. Solo · Maze">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Solo · Maze</span>
+            <span class="mono muted" style="font-size:0.7rem;">SOLO</span>
+          </div>
+          <h3>Neon Chomper &amp; Lady Chomper</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Two chompers, one maze — eat, dodge, survive.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/neon-chomper.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+     </div>
      </div>
     </div>
    </section>
 
-   <!-- =================================================================== -->
+      <!-- =================================================================== -->
    <!-- WING 2: MULTIPLAYER & FIGHTING ARENA (/arcade/ws)                 -->
    <!-- =================================================================== -->
    <section id="wing-multiplayer" class="wing-panel">
@@ -800,70 +945,200 @@
        <p class="kicker">11 Wired Multiplayer &amp; Fighting Cabinets</p>
        <h2>Multiplayer Lobby &amp; Fighting Arena</h2>
        <p class="muted" style="margin-bottom: var(--space-md);">
-        Powered by the 4-player <code>/arcade/ws</code> room relay and NetplayJS rollback/lockstep netcode. Includes all 7 core multiplayer cabinets plus the 4 new study-grade fighting games.
+        Eleven real cabinets — five fighters, four 4-player co-op and party games, and two world &amp; sport rooms. Every tile opens the actual cabinet; its own room relay takes over from there, up to 4 players per room over <code>/arcade/ws</code>.
        </p>
        <div class="form-row" style="margin-bottom: var(--space-md);">
         <div class="field-group">
           <label for="mp-filter" class="field-label">Category Filter</label>
-          <select id="mp-filter" class="input-neon" onchange="renderMultiplayerCatalog()">
+          <select id="mp-filter" class="input-neon" onchange="filterMpDirectory()">
            <option value="all">All 11 Multiplayer Cabinets</option>
-           <option value="fighter">Fighting Games (5 — incl. 4 New)</option>
+           <option value="fighter">Fighting Games (5)</option>
            <option value="coop">4-Player Co-Op &amp; Party (4)</option>
            <option value="sandbox">World &amp; Sport (2)</option>
           </select>
         </div>
-        <div class="field-group">
-          <label for="mp-netcode" class="field-label">Netcode Mode</label>
-          <select id="mp-netcode" class="input-neon" onchange="updateWsRoomReadout()">
-           <option value="rollback">Rollback Netcode (WebRTC / NetplayJS)</option>
-           <option value="ws-relay">/arcade/ws Room Relay (WebSocket)</option>
-           <option value="lockstep">Lockstep Sync (Co-Op State Hash)</option>
-          </select>
-        </div>
        </div>
-       <div id="mp-catalog-grid" class="card-grid"></div>
+       <div id="mp-catalog-grid" class="card-grid">
+<article class="cabinet-card is-multiplayer" data-cat="fighter" data-search="1v1 Arcade Fighter The pure duel cabinet — beat the AI, a friend on the same keys, or a rival in an online room. Versus · Solo / 2P / Online">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Versus · Solo / 2P / Online</span>
+            <span class="mono muted" style="font-size:0.7rem;">MULTIPLAYER</span>
+          </div>
+          <h3>1v1 Arcade Fighter</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">The pure duel cabinet — beat the AI, a friend on the same keys, or a rival in an online room.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/fighter-1v1.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card is-multiplayer" data-cat="fighter" data-search="Combo-Breaker Fighter Opener, Auto-Double, Linker, Ender — build the combo, watch the white life, break it if you can. Versus · Combo System">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Versus · Combo System</span>
+            <span class="mono muted" style="font-size:0.7rem;">MULTIPLAYER</span>
+          </div>
+          <h3>Combo-Breaker Fighter</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Opener, Auto-Double, Linker, Ender — build the combo, watch the white life, break it if you can.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/combo-breaker-fighter.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card is-multiplayer" data-cat="fighter" data-search="Weapon Duel   Ring-Out Fighter Weapon spacing, 8-Way Run and Guard Impact parries. Win by damage — or knock them out of the ring. Versus · Blades">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Versus · Blades</span>
+            <span class="mono muted" style="font-size:0.7rem;">MULTIPLAYER</span>
+          </div>
+          <h3>Weapon Duel &amp; Ring-Out Fighter</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Weapon spacing, 8-Way Run and Guard Impact parries. Win by damage — or knock them out of the ring.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/weapon-duel-fighter.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card is-multiplayer" data-cat="fighter" data-search="2v2 / 3v3 Tag-Team Fighter Tag-ins, assists and snapbacks. Build a team of two or three and swap mid-fight. Team Versus">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Team Versus</span>
+            <span class="mono muted" style="font-size:0.7rem;">MULTIPLAYER</span>
+          </div>
+          <h3>2v2 / 3v3 Tag-Team Fighter</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Tag-ins, assists and snapbacks. Build a team of two or three and swap mid-fight.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/tag-team-fighter.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card is-multiplayer" data-cat="fighter" data-search="4-Player Platform   Arena Party Fighter Percent knockback, ledges, ring-outs and items — four fighters, one arena, up to four in a room. 4 Players · Party">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">4 Players · Party</span>
+            <span class="mono muted" style="font-size:0.7rem;">MULTIPLAYER</span>
+          </div>
+          <h3>4-Player Platform &amp; Arena Party Fighter</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Percent knockback, ledges, ring-outs and items — four fighters, one arena, up to four in a room.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/platform-party-fighter.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card is-multiplayer" data-cat="coop" data-search="4-Player Co-Op Beat 'Em Up Four heroes clear the streets together, one brawl at a time. 4P Co-Op">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">4P Co-Op</span>
+            <span class="mono muted" style="font-size:0.7rem;">MULTIPLAYER</span>
+          </div>
+          <h3>4-Player Co-Op Beat 'Em Up</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Four heroes clear the streets together, one brawl at a time.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/coop-beat-em-up.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card is-multiplayer" data-cat="coop" data-search="4-Player Co-Op Run   Gun Shoulder-to-shoulder run-and-gun action for four players. 4P Co-Op">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">4P Co-Op</span>
+            <span class="mono muted" style="font-size:0.7rem;">MULTIPLAYER</span>
+          </div>
+          <h3>4-Player Co-Op Run &amp; Gun</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Shoulder-to-shoulder run-and-gun action for four players.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/coop-run-and-gun.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card is-multiplayer" data-cat="coop" data-search="4-Player Kart Racer Four karts, one track, no mercy on the last lap. 4 Players · Racing">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">4 Players · Racing</span>
+            <span class="mono muted" style="font-size:0.7rem;">MULTIPLAYER</span>
+          </div>
+          <h3>4-Player Kart Racer</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Four karts, one track, no mercy on the last lap.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/kart-racer-4p.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card is-multiplayer" data-cat="coop" data-search="4-Player Arena Party Shooter Four-player arena shooting in shared rooms. 4 Players · Arena">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">4 Players · Arena</span>
+            <span class="mono muted" style="font-size:0.7rem;">MULTIPLAYER</span>
+          </div>
+          <h3>4-Player Arena Party Shooter</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Four-player arena shooting in shared rooms.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/arena-party-shooter-4p.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card is-multiplayer" data-cat="sandbox" data-search="Paper BlockCraft — Multiplayer The cut-paper block sandbox, shared: dig, build and explore one world together. Sandbox · Shared World">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Sandbox · Shared World</span>
+            <span class="mono muted" style="font-size:0.7rem;">MULTIPLAYER</span>
+          </div>
+          <h3>Paper BlockCraft — Multiplayer</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">The cut-paper block sandbox, shared: dig, build and explore one world together.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/paper-blockcraft-multiplayer.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+<article class="cabinet-card is-multiplayer" data-cat="sandbox" data-search="Multiplayer Golf Sovereign Links — free-play golf with the whole room on the card. Multiplayer · Sport">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">Multiplayer · Sport</span>
+            <span class="mono muted" style="font-size:0.7rem;">MULTIPLAYER</span>
+          </div>
+          <h3>Multiplayer Golf</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Sovereign Links — free-play golf with the whole room on the card.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../games/multiplayer-golf.html" style="text-decoration:none;text-align:center;">Play</a>
+      </article>
+       </div>
      </div>
 
-     <!-- LIVE /arcade/ws ROOM & FIGHTER ARENA SIMULATOR -->
      <div class="neon-panel">
-       <p class="kicker">/arcade/ws Room Relay · Live Arena</p>
-       <h2 id="mp-active-title">Combo-Breaker Fighter</h2>
-       <p class="muted" id="mp-active-desc" style="font-size: 0.875rem;">
-        Opener → Auto-Double → Linker → Ender combo loop with real-time Light/Medium/Heavy Combo Breakers recovering 50% white life.
+       <p class="kicker">Rooms Live Inside the Cabinets</p>
+       <h2>How Multiplayer Works Here</h2>
+       <p class="muted" style="margin-bottom: var(--space-md);">
+        There is no toy arena on this page. Pick a cabinet and its own <code>/arcade/ws</code> room relay takes over: create or join a room inside the game, up to 4 players per room, and every score and result is written to the shared ledger by the Manager Brain.
        </p>
-
-       <div class="form-row" style="margin: var(--space-sm) 0;">
-        <div class="field-group">
-          <label for="ws-room-code" class="field-label">Room Code</label>
-          <input type="text" id="ws-room-code" class="input-neon" value="SOV-404">
+       <h3 style="margin-top: var(--space-lg);">More Doors in the House</h3>
+       <div class="card-grid" style="margin-top: var(--space-md);">
+<article class="cabinet-card" data-search="Creator Library The Creator Library — the house's own library room. House Door">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">House Door</span>
+            <span class="mono muted" style="font-size:0.7rem;">MULTIPLAYER</span>
+          </div>
+          <h3>Creator Library</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">The Creator Library — the house's own library room.</p>
         </div>
-        <button type="button" class="btn-neon is-cyan" onclick="connectWsRoom()">Connect /arcade/ws</button>
-        <button type="button" class="btn-neon" onclick="addRemoteBotSeat()">Add Peer Seat</button>
-       </div>
-
-       <div class="seat-grid" id="ws-seats-grid" style="margin-bottom: var(--space-md);"></div>
-
-       <div class="stage-canvas-wrap" style="min-height: 220px;">
-        <canvas id="mp-arena-canvas" class="arcade-screen" width="540" height="220" style="height: 220px;"></canvas>
-       </div>
-
-       <div class="btn-row" style="margin-top: var(--space-md);">
-        <button type="button" class="btn-neon" onclick="triggerArenaMove('opener')">LightOpener</button>
-        <button type="button" class="btn-neon is-cyan" onclick="triggerArenaMove('heavy')">HeavyLinker / Ring-Out</button>
-        <button type="button" class="btn-neon is-yellow" onclick="triggerArenaMove('breaker')">Combo Breaker / Tag Assist</button>
-        <button type="button" class="btn-neon" onclick="finishMultiplayerMatch()">Resolve Match → Ledger</button>
-       </div>
-       <div id="mp-combat-log" class="status-banner" style="margin-top: var(--space-sm);">
-        <span>Room SOV-404 ready. Pick any cabinet and test live combat or co-op inputs.</span>
+        <a class="btn-neon is-cyan" href="../hubs/creator-library.html" style="text-decoration:none;text-align:center;">Enter</a>
+      </article>
+<article class="cabinet-card" data-search="Controller Hub   Remapper Set up and remap gamepads for the cabinets that take them. House Door">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">House Door</span>
+            <span class="mono muted" style="font-size:0.7rem;">MULTIPLAYER</span>
+          </div>
+          <h3>Controller Hub &amp; Remapper</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">Set up and remap gamepads for the cabinets that take them.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../hubs/controller-hub.html" style="text-decoration:none;text-align:center;">Enter</a>
+      </article>
+<article class="cabinet-card" data-search="Live Manager Brain Hub The Manager Brain's console — the universal wiring hub of the arcade. House Door">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-xs);">
+            <span class="badge cyan">House Door</span>
+            <span class="mono muted" style="font-size:0.7rem;">MULTIPLAYER</span>
+          </div>
+          <h3>Live Manager Brain Hub</h3>
+          <p class="muted" style="font-size:0.85rem;margin:0;">The Manager Brain's console — the universal wiring hub of the arcade.</p>
+        </div>
+        <a class="btn-neon is-cyan" href="../hubs/manager-brain-hub.html" style="text-decoration:none;text-align:center;">Enter</a>
+      </article>
        </div>
      </div>
     </div>
    </section>
 
-   <!-- =================================================================== -->
+      <!-- =================================================================== -->
    <!-- WING 3: CREATOR LIBRARY MINI APP                            -->
    <!-- =================================================================== -->
    <section id="wing-creator" class="wing-panel">
+    <div class="neon-panel" style="margin-bottom: var(--space-md);">
+     <div class="btn-row" style="justify-content: space-between; align-items: center;">
+      <span class="muted">This wing is the in-lobby workbench. The standalone room lives on its own page:</span>
+      <a class="btn-neon is-cyan" href="../hubs/creator-library.html" style="text-decoration:none;">Open the Standalone Creator Library</a>
+     </div>
+    </div>
     <div class="split-layout">
      <div class="neon-panel">
        <p class="kicker">Algorithm-Free Showcase · Original &amp; Self-Made AI Only</p>
@@ -913,6 +1188,12 @@
    <!-- WING 4: CONTROLLER HUB & REMAPPER (sovereign-gamepad.js)                 -->
    <!-- =================================================================== -->
    <section id="wing-gamepad" class="wing-panel">
+    <div class="neon-panel" style="margin-bottom: var(--space-md);">
+     <div class="btn-row" style="justify-content: space-between; align-items: center;">
+      <span class="muted">This wing is the in-lobby workbench. The standalone room lives on its own page:</span>
+      <a class="btn-neon is-cyan" href="../hubs/controller-hub.html" style="text-decoration:none;">Open the Standalone Controller Hub</a>
+     </div>
+    </div>
      <div class="split-layout">
       <div class="neon-panel is-cyan">
        <p class="kicker">sovereign-gamepad.js · HTML5 Gamepad API</p>
@@ -959,6 +1240,12 @@
    <!-- WING 5: LIVE MANAGER BRAIN & UNIVERSAL WIRING HUB                    -->
    <!-- =================================================================== -->
    <section id="wing-brain" class="wing-panel">
+    <div class="neon-panel" style="margin-bottom: var(--space-md);">
+     <div class="btn-row" style="justify-content: space-between; align-items: center;">
+      <span class="muted">This wing is the in-lobby workbench. The standalone room lives on its own page:</span>
+      <a class="btn-neon is-cyan" href="../hubs/manager-brain-hub.html" style="text-decoration:none;">Open the Standalone Manager Brain Hub</a>
+     </div>
+    </div>
     <div class="split-layout">
      <div class="neon-panel">
        <p class="kicker">SovereignBus · BroadcastChannel + postMessage</p>
@@ -1038,36 +1325,7 @@
    // =========================================================================
    // 1. CATALOG DATA (BACKTICK STRINGS FOR DEFENSIVE JS)
    // =========================================================================
-   const SOLO_CABINETS = [
-     { id: `slots`, title: `Sovereign Fortune 5-Reel`, genre: `casino`, stage: `slots`, badge: `5×3 Video Slot`, desc: `4-tier Mini/Minor/Major/Grand jackpots, Wilds, Scatters, Free Spins & Bonus Wheel.` },
-     { id: `blackjack`, title: `Sovereign Blackjack 21`, genre: `casino`, stage: `blackjack`, badge: `Card Table`, desc: `Clean felt layout, Hit/Stand/Double controls & tamper-proof house ledger.` },
-     { id: `poker`, title: `Neon Hold’em Poker`, genre: `casino`, stage: `poker`, badge: `Texas Hold’em`, desc: `Oval felt table, community board, pot tracking & oversized Fold/Call/Raise.` },
-     { id: `dnd`, title: `D&D 5e SRD Tavern`, genre: `rpg`, stage: `dnd`, badge: `CC-BY-4.0`, desc: `Legal SRD 5.1/5.2.1 character sheets, dice roller & @ThefiltylumexBot AI DM.` },
-     { id: `galaxian`, title: `Cyber Galaxian Wave`, genre: `shooter`, stage: `canvas`, badge: `HTML5 Canvas`, desc: `Zero-dependency wave shooter with Web Audio synth & mobile touch/gamepad zones.` },
-     { id: `defender`, title: `Horizon Defender 2088`, genre: `shooter`, stage: `canvas`, badge: `Retro Shooter`, desc: `High-speed side-scrolling scanner defense inspired by classic cabinet loops.` },
-     { id: `platformer`, title: `Grotto & Cliffs NES`, genre: `platformer`, stage: `canvas`, badge: `8-Bit Platformer`, desc: `Crisp pixel-style jump & dash platformer built on HTML5 Canvas boilerplate.` },
-     { id: `run_solo`, title: `Warped Caves Run-n-Gun`, genre: `platformer`, stage: `canvas`, badge: `LittleJS Loop`, desc: `MIT-style run-and-gun action inspired by Warped Caves & Space Huggers.` },
-     { id: `centipede`, title: `Neon Centipede Split`, genre: `classic`, stage: `canvas`, badge: `Classic Loop`, desc: `Segmented target splitting & rapid-fire cabinet loop with original sprites.` },
-     { id: `breakout`, title: `Laser Breakout 1976`, genre: `classic`, stage: `canvas`, badge: `Classic Loop`, desc: `Paddle deflection & synth chimes synced straight to the shared leaderboard.` },
-     { id: `asteroids`, title: `Vector Asteroids`, genre: `classic`, stage: `canvas`, badge: `Classic Loop`, desc: `Thrust, rotate, and shatter vector rocks at 60 FPS.` },
-     { id: `missile`, title: `Starlight Missile Guard`, genre: `shooter`, stage: `canvas`, badge: `Cabinet Loop`, desc: `Intercept incoming arcs to defend your neon skyline.` },
-     { id: `dungeon_rpg`, title: `Tiny Forest Quest`, genre: `rpg`, stage: `canvas`, badge: `Top-Down RPG`, desc: `Explore the neon forest and collect crystal shards.` },
-     { id: `punch`, title: `Pattern Boxing Ring`, genre: `classic`, stage: `canvas`, badge: `NES Tribute`, desc: `Read tells, dodge left/right, and land counter-punches.` }
-   ];
 
-   const MULTIPLAYER_CABINETS = [
-     { id: `combo_breaker`, title: `Combo-Breaker Fighter`, cat: `fighter`, seats: `2P · Rollback`, desc: `Opener/Auto-Double/Linker/Ender loop with L/M/H Combo Breakers recovering 50% white life.`, isNew: true },
-     { id: `weapon_duel`, title: `Weapon Duel & Ring-Out Fighter`, cat: `fighter`, seats: `2P · Spacing`, desc: `8-way sidestep, Guard Impact parry, weapon clashes & lethal arena ring-outs.`, isNew: true },
-     { id: `tag_team`, title: `2v2 / 3v3 Tag-Team Fighter`, cat: `fighter`, seats: `4P /arcade/ws`, desc: `Active tag assists, hyper team combos & KOF-style drive cancels.`, isNew: true },
-     { id: `party_fighter`, title: `4-Player Platform & Arena Party Fighter`, cat: `fighter`, seats: `4P Rollback`, desc: `Ledges, shields, % knockback & elemental powers across 4-player /arcade/ws rooms.`, isNew: true },
-     { id: `arcade_1v1`, title: `1v1 Arcade Fighter`, cat: `fighter`, seats: `2P Classic`, desc: `Traditional 2D HTML5 Canvas footsies, special cancels & super meter.`, isNew: false },
-     { id: `paper_blockcraft`, title: `Paper BlockCraft Multiplayer`, cat: `sandbox`, seats: `4P World`, desc: `Collaborative voxel-paper crafting and mini-arena building over /arcade/ws.`, isNew: false },
-     { id: `coop_beatemup`, title: `4-Player Co-Op Beat ’Em Up`, cat: `coop`, seats: `4P YokosukaJS`, desc: `Classic 4-player upright brawler blueprint with original IP characters & throws.`, isNew: false },
-     { id: `mp_golf`, title: `Multiplayer Golf`, cat: `sandbox`, seats: `4P Turn/Live`, desc: `Physics-driven neon courses with wind vectors and shared stroke ledger.`, isNew: false },
-     { id: `coop_rungun`, title: `4-Player Co-Op Run & Gun`, cat: `coop`, seats: `4P Lockstep`, desc: `Side-scrolling squad firepower with power-ups and shared boss waves.`, isNew: false },
-     { id: `kart_racer`, title: `4-Player Kart Racer`, cat: `coop`, seats: `4P LAN Spirit`, desc: `Double-Dash & N64 4-port splitscreen energy brought to browser rooms.`, isNew: false },
-     { id: `arena_shooter`, title: `4-Player Arena Party Shooter`, cat: `coop`, seats: `4P GoldenEye`, desc: `License-to-Kill & You Only Live Twice arena deathmatches over /arcade/ws.`, isNew: false }
-   ];
 
    const DEFAULT_CREATOR_DROPS = [
      { id: `drop_1`, title: `Midnight Neon Signal (Synthwave)`, type: `Original Music`, creator: `@LumexSynth`, badge: `Web Audio / 2 GB Ready`, desc: `Original 118 BPM cyber-synth track with live waveform playback.` },
@@ -1090,9 +1348,9 @@
      freeSpins: 0,
      ledger: [],
      leaderboard: [
-       { player: `@JamesOwner`, game: `Sovereign Fortune 5-Reel`, score: 12400, status: `Verified` },
+       { player: `@JamesOwner`, game: `Sovereign Slots`, score: 12400, status: `Verified` },
        { player: `@LumexTester`, game: `Combo-Breaker Fighter`, score: 8950, status: `Verified` },
-       { player: `@ArcadePlayer`, game: `Cyber Galaxian Wave`, score: 3200, status: `Verified` }
+       { player: `@ArcadePlayer`, game: `Galactic Swarm`, score: 3200, status: `Verified` }
      ],
      creatorDrops: DEFAULT_CREATOR_DROPS.slice(),
      wsRoom: `SOV-404`,
@@ -1305,618 +1563,38 @@
    }
 
    // =========================================================================
-   // 4. WING 1: SOLO ARCADE FLOOR & PLAYABLE CABINETS
+   // 4. WING 1: SOLO DIRECTORY FILTER (static link directory — the demo stage
+   //    modules that used to live here were removed in the 2026-12-09 build-up;
+   //    every tile opens the real cabinet)
    // =========================================================================
-   let activeSoloId = `slots`;
-
-   function renderSoloCatalog() {
-     const grid = document.getElementById(`solo-catalog-grid`);
-     if (!grid) return;
+   function filterSoloDirectory() {
      const q = (document.getElementById(`solo-search`) ? document.getElementById(`solo-search`).value : ``).toLowerCase();
      const genre = document.getElementById(`solo-genre-filter`) ? document.getElementById(`solo-genre-filter`).value : `all`;
-
-     const filtered = SOLO_CABINETS.filter(function(c) {
-       const matchGenre = genre === `all` || c.genre === genre;
-       const matchQ = !q || c.title.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q) || c.badge.toLowerCase().includes(q);
-       return matchGenre && matchQ;
+     document.querySelectorAll(`#wing-solo .cabinet-card`).forEach(function(card) {
+       const g = card.getAttribute(`data-group`) || `solo`;
+       const text = (card.getAttribute(`data-search`) || ``).toLowerCase();
+       const show = (genre === `all` || g === genre) && (!q || text.includes(q));
+       card.style.display = show ? `` : `none`;
      });
-
-     grid.innerHTML = filtered.map(function(c) {
-       const sel = c.id === activeSoloId ? ` selected` : ``;
-       return `<article class="cabinet-card` + sel + `">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space- xs);margin-bottom:var(--space-xs);">
-            <span class="badge pink">` + escapeHtml(c.badge) + `</span>
-            <span class="mono muted" style="font-size:0.7rem;">` + escapeHtml(c.genre.toUpperCase()) + `</span>
-          </div>
-          <h3>` + escapeHtml(c.title) + `</h3>
-          <p class="muted" style="font-size:0.85rem;margin:0;">` + escapeHtml(c.desc) + `</p>
-        </div>
-        <button type="button" class="btn-neon` + (c.id === activeSoloId ? ` is-active` : ``) + `" onclick="launchSoloCabinet('` + c.id + `')">
-          ` + (c.id === activeSoloId ? `Active on Stage` : `Launch Cabinet`) + `
-        </button>
-      </article>`;
-    }).join(``);
-  }
-
-  function launchSoloCabinet(id) {
-    const cab = SOLO_CABINETS.find(function(c) { return c.id === id; });
-    if (!cab) return;
-    activeSoloId = id;
-    renderSoloCatalog();
-
-    const titleEl = document.getElementById(`solo-stage-title`);
-    const kickerEl = document.getElementById(`solo-stage-kicker`);
-    if (titleEl) titleEl.textContent = cab.title;
-    if (kickerEl) kickerEl.textContent = `Active Cabinet · ` + cab.badge + ` · Wired to SovereignBus`;
-
-    const views = document.querySelectorAll(`.solo-stage-view`);
-    views.forEach(function(v) { v.style.display = `none`; });
-
-    const targetView = document.getElementById(`stage-` + cab.stage);
-    if (targetView) targetView.style.display = `block`;
-
-    if (cab.stage === `canvas`) {
-      initSoloCanvasGame(cab.id);
-    } else {
-      stopSoloCanvasLoop();
-    }
-    if (cab.stage === `dnd`) {
-      updateDndSheet();
-    }
-  }
-
-  function postQuickScore() {
-    const cab = SOLO_CABINETS.find(function(c) { return c.id === activeSoloId; });
-    const pts = 500 + Math.floor(Math.random() * 2500);
-    handleBusEnvelope({ type: `SCORE`, game: cab ? cab.title : `Solo Cabinet`, player: appState.player, score: pts }, `LocalGame`);
-    setBanner(`Reported ` + pts + ` pts from ` + (cab ? cab.title : `Cabinet`) + ` to SovereignBus.`, `is-success`);
-  }
-
-  // --- 4A. 5-REEL SOCIAL CASINO SLOT ---
-  const SLOT_SYMBOLS = [
-    { code: `777`, cls: `is-wild`, mult: 8 },
-    { code: `CRN`, cls: `is-high`, mult: 5 },
-    { code: `DRG`, cls: `is-high`, mult: 4 },
-    { code: `GEM`, cls: `is-high`, mult: 3 },
-    { code: `★`, cls: `is-scatter`, mult: 2 },
-    { code: `A`, cls: ``, mult: 1.5 },
-    { code: `K`, cls: ``, mult: 1.5 },
-    { code: `Q`, cls: ``, mult: 1.2 }
-  ];
-
-  function renderSlotGrid(grid) {
-    const container = document.getElementById(`slot-reels-grid`);
-    if (!container) return;
-    let html = ``;
-    for (let col = 0; col < 5; col++) {
-      html += `<div class="reel-col">`;
-      for (let row = 0; row < 3; row++) {
-        const sym = grid[col][row];
-        html += `<div class="reel-cell ` + sym.cls + `">` + sym.code + `</div>`;
-      }
-      html += `</div>`;
-   }
-   container.innerHTML = html;
-   const fsBadge = document.getElementById(`slot-freespins-badge`);
-   if (fsBadge) fsBadge.textContent = `Free Spins: ` + appState.freeSpins;
-   document.getElementById(`jp-mini`).textContent = appState.jackpots.mini.toLocaleString();
-   document.getElementById(`jp-minor`).textContent = appState.jackpots.minor.toLocaleString();
-   document.getElementById(`jp-major`).textContent = appState.jackpots.major.toLocaleString();
-   document.getElementById(`jp-grand`).textContent = appState.jackpots.grand.toLocaleString();
-  }
-
-  function generateRandomReelGrid() {
-   const g = [];
-   for (let c = 0; c < 5; c++) {
-     const col = [];
-     for (let r = 0; r < 3; r++) {
-       col.push(SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]);
-     }
-     g.push(col);
-   }
-   return g;
-  }
-
-  function spinFiveReelSlot() {
-   const betSel = document.getElementById(`slot-bet-select`);
-   const bet = betSel ? Number(betSel.value) : 50;
-   const isFree = appState.freeSpins > 0;
-   if (!isFree && appState.chips < bet) {
-     setBanner(`Not enough chips — claim your +250 Daily Bonus or spin Free Spins!`, `is-warn`);
-     return;
-   }
-   if (isFree) appState.freeSpins--;
-
-   appState.jackpots.mini += Math.round(bet * 0.05);
-   appState.jackpots.minor += Math.round(bet * 0.08);
-   appState.jackpots.major += Math.round(bet * 0.12);
-   appState.jackpots.grand += Math.round(bet * 0.2);
-
-   const grid = generateRandomReelGrid();
-   renderSlotGrid(grid);
-
-   let scatters = 0;
-   for (let c = 0; c < 5; c++) {
-     for (let r = 0; r < 3; r++) {
-       if (grid[c][r].code === `★`) scatters++;
-     }
-   }
-   const mid = [grid[0][1], grid[1][1], grid[2][1], grid[3][1], grid[4][1]];
-   const target = mid.find(function(s) { return s.code !== `777`; }) || mid[0];
-   let streak = 0;
-   for (let i = 0; i < 5; i++) {
-     if (mid[i].code === target.code || mid[i].code === `777`) streak++;
-     else break;
+     document.querySelectorAll(`#wing-solo .dir-group`).forEach(function(group) {
+       let any = false;
+       group.querySelectorAll(`.cabinet-card`).forEach(function(c) { if (c.style.display !== `none`) any = true; });
+       group.style.display = any ? `` : `none`;
+     });
    }
 
-   let payout = 0;
-   if (streak >= 3) {
-     payout = Math.round(bet * target.mult * (streak - 1));
-   }
-   if (scatters >= 3) {
-     appState.freeSpins += 5;
-     payout += bet * 2;
-   }
-   if (streak === 5 && target.code === `777`) {
-     const jp = appState.jackpots.major;
-     appState.jackpots.major = 2500;
-     handleBusEnvelope({ type: `JACKPOT`, game: `Sovereign Fortune 5-Reel`, tier: `Major`, player: appState.player, amount: jp }, `LocalGame`);
-   }
-
-   const wager = isFree ? 0 : bet;
-   handleBusEnvelope({ type: `RESULT`, game: `Sovereign Fortune 5-Reel`, player: appState.player, wager, payout, detail: streak + `-of-a-kind ` + target.code + (scatters >= 3 ? ` + 5 Free Spins` : ``) }, `LocalGame`);
-
-   const out = document.getElementById(`slot-outcome-banner`);
-   if (out) {
-     const span = out.querySelector(`span`);
-     if (span) {
-        span.textContent = payout > 0
-          ? `BIG WIN! Paid +` + payout + ` chips (` + streak + `× ` + target.code + `)` + (scatters >= 3 ? ` · +5 Free Spins!` : ``)
-          : `No payline hit (` + streak + ` match). Scatters: ` + scatters + `/3.`;
-      }
-      out.className = `status-banner ` + (payout > 0 ? `is-success` : ``);
-    }
-    renderSlotGrid(grid);
-  }
-
-  function spinBonusWheel() {
-    const prizes = [100, 200, 350, 500, 750];
-    const win = prizes[Math.floor(Math.random() * prizes.length)];
-    handleBusEnvelope({ type: `JACKPOT`, game: `Sovereign Bonus Wheel`, tier: `Mini`, player: appState.player, amount: win }, `LocalGame`);
-    setBanner(`Bonus Wheel landed on +` + win + ` chips!`, `is-success`);
-  }
-
-  function togglePaytable() {
-    const el = document.getElementById(`slot-paytable`);
-    if (el) el.style.display = el.style.display === `none` ? `block` : `none`;
-  }
-
-  // --- 4B. BLACKJACK 21 ---
-  let bjState = { active: false, bet: 50, player: [], dealer: [] };
-  function drawCard() {
-    const ranks = [`2`,`3`,`4`,`5`,`6`,`7`,`8`,`9`,`10`,`J`,`Q`,`K`,`A`];
-    const suits = [`♠`,`♥`,`♦`,`♣`];
-    const r = ranks[Math.floor(Math.random() * ranks.length)];
-    const s = suits[Math.floor(Math.random() * suits.length)];
-    return { label: r + s, val: r === `A` ? 11 : ([`J`,`Q`,`K`].includes(r) ? 10 : Number(r)) };
-  }
-  function handScore(cards) {
-    let sum = cards.reduce(function(a, c) { return a + c.val; }, 0);
-    let aces = cards.filter(function(c) { return c.val === 11; }).length;
-    while (sum > 21 && aces > 0) { sum -= 10; aces--; }
-    return sum;
-  }
-  function renderBj() {
-    const dc = document.getElementById(`bj-dealer-cards`);
-    const pc = document.getElementById(`bj-player-cards`);
-    if (dc) dc.innerHTML = bjState.dealer.map(function(c) { return `<span class="badge pink">` + c.label + `</span>`; }).join(``);
-    if (pc) pc.innerHTML = bjState.player.map(function(c) { return `<span class="badge cyan">` + c.label + `</span>`; }).join(``);
-    const ds = document.getElementById(`bj-dealer-score`);
-    const ps = document.getElementById(`bj-player-score`);
-    if (ds) ds.textContent = handScore(bjState.dealer);
-    if (ps) ps.textContent = handScore(bjState.player);
-    const dis = !bjState.active;
-    [`btn-bj-hit`,`btn-bj-stand`,`btn-bj-double`].forEach(function(id) {
-      const b = document.getElementById(id);
-      if (b) b.disabled = dis;
-    });
-  }
-  function bjDeal() {
-    if (appState.chips < 50) { setBanner(`Need 50 chips to deal Blackjack.`, `is-warn`); return; }
-    bjState = { active: true, bet: 50, player: [drawCard(), drawCard()], dealer: [drawCard()] };
-    const st = document.getElementById(`bj-status-text`);
-    if (st) st.textContent = `Hand live — Hit, Stand, or Double Down.`;
-    renderBj();
-    if (handScore(bjState.player) === 21) bjStand();
-  }
-  function bjHit() {
-    if (!bjState.active) return;
-    bjState.player.push(drawCard());
-    renderBj();
-    if (handScore(bjState.player) > 21) {
-      bjState.active = false;
-      const st = document.getElementById(`bj-status-text`);
-      if (st) st.textContent = `Bust! House wins ` + bjState.bet + ` chips.`;
-      handleBusEnvelope({ type: `RESULT`, game: `Sovereign Blackjack 21`, player: appState.player, wager: bjState.bet, payout: 0, detail: `Player bust` }, `LocalGame`);
-      renderBj();
-    }
-  }
-  function bjDouble() {
-    if (!bjState.active || appState.chips < bjState.bet * 2) return;
-    bjState.bet *= 2;
-    bjState.player.push(drawCard());
-    renderBj();
-    if (handScore(bjState.player) <= 21) bjStand();
-    else bjHit();
-  }
-  function bjStand() {
-    if (!bjState.active) return;
-    while (handScore(bjState.dealer) < 17) bjState.dealer.push(drawCard());
-    bjState.active = false;
-    const p = handScore(bjState.player);
-    const d = handScore(bjState.dealer);
-    let payout = 0;
-    let msg = ``;
-    if (p > 21) { msg = `Bust!`; }
-    else if (d > 21 || p > d) { payout = bjState.bet * 2; msg = `You win +` + payout + ` chips!`; }
-    else if (p === d) { payout = bjState.bet; msg = `Push — ` + bjState.bet + ` returned.`; }
-    else { msg = `Dealer ` + d + ` beats ` + p + `.`; }
-    const st = document.getElementById(`bj-status-text`);
-    if (st) st.textContent = msg;
-    handleBusEnvelope({ type: `RESULT`, game: `Sovereign Blackjack 21`, player: appState.player, wager: bjState.bet, payout, detail: msg }, `LocalGame`);
-    renderBj();
-  }
-
-  // --- 4C. POKER HOLD'EM ---
-  let pkState = { active: false, pot: 0, wager: 40, board: [], hero: [], villain: [] };
-  function pkDeal() {
-    if (appState.chips < 40) { setBanner(`Need 40 chips for Poker ante.`, `is-warn`); return; }
-    pkState = { active: true, pot: 80, wager: 40, board: [drawCard(), drawCard(), drawCard()], hero: [drawCard(), drawCard()], villain: [drawCard(), drawCard()] };
-    renderPk(false);
-  }
-  function renderPk(reveal) {
-    const b = document.getElementById(`pk-board`);
-    const h = document.getElementById(`pk-hands`);
-    const p = document.getElementById(`pk-pot`);
-    const ph = document.getElementById(`pk-phase`);
-    if (p) p.textContent = pkState.pot;
-    if (ph) ph.textContent = pkState.active ? `Flop Active` : `Showdown`;
-    if (b) b.innerHTML = pkState.board.map(function(c) { return `<span class="badge yellow">` + c.label + `</span>`; }).join(``);
-    if (h) {
-      const hCards = pkState.hero.map(function(c) { return `<span class="badge cyan">` + c.label + `</span>`; }).join(``);
-      const vCards = reveal ? pkState.villain.map(function(c) { return `<span class="badge pink">` + c.label + `</span>`; }).join(``) : `<span class="badge">??</span><span class="badge">??</span>`;
-      h.innerHTML = `<span>You: ` + hCards + `</span> <span style="margin-left:var(--space-md);">Bot: ` + vCards + `</span>`;
-    }
-    [`btn-pk-call`,`btn-pk-raise`,`btn-pk-fold`].forEach(function(id) {
-      const el = document.getElementById(id);
-      if (el) el.disabled = !pkState.active;
-    });
-  }
-  function pkAction(act) {
-    if (!pkState.active) return;
-    pkState.active = false;
-    const st = document.getElementById(`pk-status`);
-    if (act === `fold`) {
-      if (st) st.textContent = `Folded hand.`;
-      handleBusEnvelope({ type: `RESULT`, game: `Neon Hold’em Poker`, player: appState.player, wager: pkState.wager, payout: 0, detail: `Fold` }, `LocalGame`);
-      renderPk(true);
-      return;
-    }
-    if (act === `raise`) { pkState.wager += 60; pkState.pot += 120; }
-    pkState.board.push(drawCard(), drawCard());
-    const hPow = pkState.hero[0].val + pkState.hero[1].val + Math.random() * 10;
-    const vPow = pkState.villain[0].val + pkState.villain[1].val + Math.random() * 10;
-    const win = hPow >= vPow;
-    const payout = win ? pkState.pot : 0;
-    if (st) st.textContent = win ? `Showdown Victory! Won pot of ` + pkState.pot + ` chips.` : `Bot scooped the ` + pkState.pot + ` chip pot.`;
-    handleBusEnvelope({ type: `RESULT`, game: `Neon Hold’em Poker`, player: appState.player, wager: pkState.wager, payout, detail: win ? `Showdown Win` : `Showdown Loss` }, `LocalGame`);
-    renderPk(true);
-  }
-
-   // --- 4D. D&D 5e SRD TAVERN ---
-   function updateDndSheet() {
-     const sel = document.getElementById(`dnd-class`);
-     const out = document.getElementById(`dnd-sheet-summary`);
-     if (!sel || !out) return;
-     const map = {
-       'Half-Elf Bard': `Level 5 · HP 38 · AC 15 · Cha +4 · Proficiency +3 · Cantrips + 3rd-level slots`,
-       'Cleric of Light': `Level 5 · HP 42 · AC 18 (Shield) · Wis +4 · Destroy Undead (CR 1/2)`,
-       'Shadow Monk': `Level 5 · HP 39 · AC 17 · Ki 5 (Flurry of Blows / Patient Defense)`,
-       'Oath Paladin': `Level 5 · HP 47 · AC 18 · Sacred Oath · Divine Health · Smite +2d8`,
-       'Arcane Rogue': `Level 5 · HP 36 · AC 16 · Expertise (2× Prof) · Sneak Attack +3d6`
-     };
-     out.textContent = map[sel.value] || `SRD 5.1 Hero Ready`;
-   }
-   function appendDndLog(text, tone) {
-     const log = document.getElementById(`dnd-log`);
-     if (!log) return;
-     const div = document.createElement(`div`);
-     div.className = `log-entry ` + (tone || ``);
-     div.textContent = text;
-     log.prepend(div);
-   }
-   function rollDndDice(sides) {
-     const r = 1 + Math.floor(Math.random() * sides);
-     const enemyParts = (document.getElementById(`dnd-enemy`) ? document.getElementById(`dnd-enemy`).value : `Dragon|18|136`).split(`|`);
-     const ac = Number(enemyParts[1]);
-     if (sides === 20) {
-       const total = r + 7;
-       const hit = r === 20 || total >= ac;
-       appendDndLog(`d20 Attack vs ` + enemyParts[0] + ` (AC ` + ac + `): rolled ` + r + ` + 7 = ` + total + (hit ? ` — HIT!` : ` — Miss.`), hit ? `is-cyan` : `is-pink`);
-       if (r === 20) handleBusEnvelope({ type: `SCORE`, game: `D&D 5e SRD Tavern`, player: appState.player, score: 2000 }, `LocalGame`);
-     } else {
-       appendDndLog(`Weapon Damage (1d` + sides + ` + 4): ` + (r + 4) + ` slashing damage dealt to ` + enemyParts[0] + `.`, `is-yellow`);
-     }
-   }
-   function castDndSpell() {
-     let dmg = 0;
-     for (let i = 0; i < 8; i++) dmg += 1 + Math.floor(Math.random() * 6);
-     const enemyParts = (document.getElementById(`dnd-enemy`) ? document.getElementById(`dnd-enemy`).value : `Dragon|18|136`).split(`|`);
-     appendDndLog(`Lightning Bolt (3rd-lvl, 100-ft line): ` + enemyParts[0] + ` takes ` + dmg + ` lightning damage (Dex save half)!`, `is-cyan`);
-     handleBusEnvelope({ type: `SCORE`, game: `D&D 5e SRD Tavern`, player: appState.player, score: dmg * 50 }, `LocalGame`);
-   }
-
-   // --- 4E. PLAYABLE HTML5 CANVAS CABINET LOOP ---
-   let soloAnimId = null;
-   let soloCanvasState = { x: 320, y: 270, vx: 0, score: 0, wave: 1, bullets: [], targets: [], mode: `galaxian`, keys: {} };
-
-   function stopSoloCanvasLoop() {
-     if (soloAnimId) { cancelAnimationFrame(soloAnimId); soloAnimId = null; }
-   }
-
-   function initSoloCanvasGame(mode) {
-     stopSoloCanvasLoop();
-     soloCanvasState = { x: 320, y: 270, vx: 0, score: 0, wave: 1, bullets: [], targets: [], mode: mode, keys: {} };
-     spawnCanvasTargets();
-     soloCanvasLoop();
-   }
-
-   function spawnCanvasTargets() {
-     soloCanvasState.targets = [];
-     for (let i = 0; i < 8; i++) {
-       soloCanvasState.targets.push({ x: 60 + i * 70, y: 45 + (i % 2) * 36, dx: 1.4 + soloCanvasState.wave * 0.25, alive: true });
-     }
-   }
-
-   function soloCanvasAction(act) {
-    if (act === `left`) soloCanvasState.x = Math.max(24, soloCanvasState.x - 28);
-    else if (act === `right`) soloCanvasState.x = Math.min(616, soloCanvasState.x + 28);
-    else if (act === `action`) {
-      soloCanvasState.bullets.push({ x: soloCanvasState.x, y: soloCanvasState.y - 16 });
-    }
-  }
-
-  function restartSoloCanvas() {
-    initSoloCanvasGame(soloCanvasState.mode);
-  }
-
-  function soloCanvasLoop() {
-    const canvas = document.getElementById(`solo-canvas`);
-    if (!canvas) return;
-    const ctx = canvas.getContext(`2d`);
-    const styles = getComputedStyle(document.documentElement);
-    const bg = styles.getPropertyValue(`--background`).trim();
-    const pink = styles.getPropertyValue(`--primary`).trim();
-    const cyan = styles.getPropertyValue(`--secondary`).trim();
-    const yellow = styles.getPropertyValue(`--tertiary`).trim();
-
-    if (soloCanvasState.keys[`ArrowLeft`] || soloCanvasState.keys[`KeyA`]) soloCanvasState.x = Math.max(24, soloCanvasState.x - 5);
-    if (soloCanvasState.keys[`ArrowRight`] || soloCanvasState.keys[`KeyD`]) soloCanvasState.x = Math.min(616, soloCanvasState.x + 5);
-
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Draw Player Ship / Runner
-    ctx.fillStyle = cyan;
-    ctx.fillRect(soloCanvasState.x - 16, soloCanvasState.y, 32, 14);
-    ctx.fillStyle = pink;
-    ctx.fillRect(soloCanvasState.x - 4, soloCanvasState.y - 8, 8, 8);
-
-    // Update Bullets
-    ctx.fillStyle = yellow;
-    soloCanvasState.bullets = soloCanvasState.bullets.filter(function(b) {
-      b.y -= 7;
-      ctx.fillRect(b.x - 2, b.y, 4, 10);
-      return b.y > 0;
-    });
-
-    // Update Targets
-    let aliveCount = 0;
-    soloCanvasState.targets.forEach(function(t) {
-      if (!t.alive) return;
-      aliveCount++;
-      t.x += t.dx;
-      if (t.x > 610 || t.x < 30) { t.dx *= -1; t.y += 14; }
-      ctx.fillStyle = pink;
-      ctx.fillRect(t.x - 14, t.y - 10, 28, 18);
-
-      soloCanvasState.bullets.forEach(function(b) {
-        if (Math.abs(b.x - t.x) < 18 && Math.abs(b.y - t.y) < 14) {
-          t.alive = false;
-          b.y = -50;
-          soloCanvasState.score += 150;
-        }
-      });
-    });
-
-    if (aliveCount === 0) {
-      soloCanvasState.wave++;
-      handleBusEnvelope({ type: `SCORE`, game: soloCanvasState.mode, player: appState.player, score: soloCanvasState.score }, `LocalGame`);
-      spawnCanvasTargets();
-    }
-
-    const hud = document.getElementById(`canvas-hud-readout`);
-    if (hud) hud.textContent = `Cabinet: ` + soloCanvasState.mode + ` · Score: ` + soloCanvasState.score + ` · Wave: ` + soloCanvasState.wave + ` (Arrow Keys + Space)`;
-
-    soloAnimId = requestAnimationFrame(soloCanvasLoop);
-  }
-
-  // =========================================================================
-  // 5. WING 2: MULTIPLAYER & 4 NEW FIGHTERS (/arcade/ws)
    // =========================================================================
-   let activeMpId = `combo_breaker`;
-   let arenaState = { p1Hp: 100, p1White: 20, p2Hp: 100, p2White: 18, combo: 0, msg: `Ready` };
-   let wsSeats = [
-     { seat: `P1`, name: `@ArcadePlayer`, status: `Host · Ready` },
-     { seat: `P2`, name: `ArenaBot_KI`, status: `AI Sparring` },
-     { seat: `P3`, name: `Open Seat`, status: `Waiting /arcade/ws` },
-     { seat: `P4`, name: `Open Seat`, status: `Waiting /arcade/ws` }
-   ];
-
-   function renderMultiplayerCatalog() {
-     const grid = document.getElementById(`mp-catalog-grid`);
-     if (!grid) return;
+   // 5. WING 2: MULTIPLAYER DIRECTORY FILTER (static link directory — the
+   //    arena simulator that used to live here was removed in the 2026-12-09
+   //    build-up; rooms run inside the real cabinets)
+   // =========================================================================
+   function filterMpDirectory() {
      const filter = document.getElementById(`mp-filter`) ? document.getElementById(`mp-filter`).value : `all`;
-     const list = MULTIPLAYER_CABINETS.filter(function(m) {
-       return filter === `all` || m.cat === filter;
+     document.querySelectorAll(`#mp-catalog-grid .cabinet-card`).forEach(function(card) {
+       const cat = card.getAttribute(`data-cat`) || ``;
+       card.style.display = (filter === `all` || cat === filter) ? `` : `none`;
      });
-     grid.innerHTML = list.map(function(m) {
-       const sel = m.id === activeMpId ? ` selected` : ``;
-       return `<article class="cabinet-card is-multiplayer` + sel + `">
-         <div>
-          <div style="display:flex;justify-content:space-between;gap:var(--space-xs);margin-bottom:var(--space-xs);">
-            <span class="badge cyan">` + escapeHtml(m.seats) + `</span>
-            ` + (m.isNew ? `<span class="badge yellow">New Fighter</span>` : ``) + `
-          </div>
-          <h3>` + escapeHtml(m.title) + `</h3>
-          <p class="muted" style="font-size:0.84rem;margin:0;">` + escapeHtml(m.desc) + `</p>
-         </div>
-         <button type="button" class="btn-neon is-cyan` + (m.id === activeMpId ? ` is-active` : ``) + `" onclick="selectMultiplayerCabinet('` + m.id + `')">
-          ` + (m.id === activeMpId ? `In Active Room` : `Load in /arcade/ws`) + `
-         </button>
-       </article>`;
-     }).join(``);
    }
-
-   function selectMultiplayerCabinet(id) {
-     const m = MULTIPLAYER_CABINETS.find(function(x) { return x.id === id; });
-     if (!m) return;
-     activeMpId = id;
-     arenaState = { p1Hp: 100, p1White: 20, p2Hp: 100, p2White: 18, combo: 0, msg: m.title + ` loaded in ` + appState.wsRoom };
-     const t = document.getElementById(`mp-active-title`);
-     const d = document.getElementById(`mp-active-desc`);
-     if (t) t.textContent = m.title;
-     if (d) d.textContent = m.desc;
-     renderMultiplayerCatalog();
-     drawArenaCanvas();
-   }
-
-   function connectWsRoom() {
-     const codeInput = document.getElementById(`ws-room-code`);
-     appState.wsRoom = codeInput && codeInput.value.trim() ? codeInput.value.trim() : `SOV-404`;
-     appState.wsConnected = true;
-     const wsBadge = document.getElementById(`hud-ws-state`);
-     if (wsBadge) wsBadge.textContent = appState.wsRoom + ` Live`;
-     updateWsRoomReadout();
-     renderWsSeats();
-   }
-
-   function updateWsRoomReadout() {
-     const net = document.getElementById(`mp-netcode`) ? document.getElementById(`mp-netcode`).value : `rollback`;
-     const log = document.getElementById(`mp-combat-log`);
-     if (log) log.innerHTML = `<span>Room ` + escapeHtml(appState.wsRoom) + ` · Mode: ` + escapeHtml(net.toUpperCase()) + ` · 18ms Ping</span>`;
-   }
-
-   function addRemoteBotSeat() {
-     const open = wsSeats.find(function(s) { return s.name === `Open Seat`; });
-     if (open) {
-       open.name = `RemotePeer_` + open.seat;
-       open.status = `Connected (/arcade/ws)`;
-     } else {
-       wsSeats[2].name = `Open Seat`;
-       wsSeats[2].status = `Waiting /arcade/ws`;
-   }
-   renderWsSeats();
-  }
-
-  function renderWsSeats() {
-   const grid = document.getElementById(`ws-seats-grid`);
-   if (!grid) return;
-   grid.innerHTML = wsSeats.map(function(s) {
-     const occ = s.name !== `Open Seat`;
-     return `<div class="seat-box ` + (occ ? `is-occupied` : ``) + `">
-       <span class="metric-label">` + s.seat + `</span>
-       <strong class="mono" style="font-size:0.82rem;display:block;">` + escapeHtml(s.name) + `</strong>
-       <span class="muted" style="font-size:0.72rem;">` + escapeHtml(s.status) + `</span>
-     </div>`;
-   }).join(``);
-  }
-
-  function triggerArenaMove(move) {
-   if (move === `opener`) {
-     arenaState.combo++;
-     arenaState.p2Hp = Math.max(0, arenaState.p2Hp - 12);
-     arenaState.p2White = Math.min(30, arenaState.p2White + 6);
-     arenaState.msg = `P1 Opener → Auto-Double! (` + arenaState.combo + `-hit combo)`;
-   } else if (move === `heavy`) {
-     arenaState.combo += 2;
-     arenaState.p2Hp = Math.max(0, arenaState.p2Hp - 22);
-     arenaState.msg = `Heavy Linker / Ring-Out Strike! P2 HP: ` + arenaState.p2Hp + `%`;
-   } else if (move === `breaker`) {
-     const regen = Math.round(arenaState.p1White * 0.5);
-     arenaState.p1Hp = Math.min(100, arenaState.p1Hp + regen);
-     arenaState.p1White = 0;
-     arenaState.combo = 0;
-     arenaState.msg = `COMBO BREAKER! Recovered 50% white life (+` + regen + ` HP) / Tag Assist!`;
-   }
-   const log = document.getElementById(`mp-combat-log`);
-   if (log) log.innerHTML = `<span>` + escapeHtml(arenaState.msg) + `</span>`;
-   drawArenaCanvas();
-  }
-
-  function finishMultiplayerMatch() {
-   const m = MULTIPLAYER_CABINETS.find(function(x) { return x.id === activeMpId; });
-   const winScore = 1500 + arenaState.combo * 200;
-   handleBusEnvelope({ type: `RESULT`, game: m ? m.title : `Multiplayer Arena`, player: appState.player, wager: 0, payout: 150, detail: `Room ` + appState.wsRoom + ` win` }, `LocalGame`);
-   handleBusEnvelope({ type: `SCORE`, game: m ? m.title : `Multiplayer Arena`, player: appState.player, score: winScore }, `LocalGame`);
-   arenaState = { p1Hp: 100, p1White: 20, p2Hp: 100, p2White: 18, combo: 0, msg: `Match resolved!+150 chips & ` + winScore + ` pts written to ledger.` };
-   drawArenaCanvas();
-   setBanner(`Multiplayer match recorded in SovereignBus ledger!`, `is-success`);
-  }
-
-  function drawArenaCanvas() {
-   const canvas = document.getElementById(`mp-arena-canvas`);
-   if (!canvas) return;
-   const ctx = canvas.getContext(`2d`);
-   const styles = getComputedStyle(document.documentElement);
-   const bg = styles.getPropertyValue(`--background`).trim();
-   const pink = styles.getPropertyValue(`--primary`).trim();
-   const cyan = styles.getPropertyValue(`--secondary`).trim();
-   const yellow = styles.getPropertyValue(`--tertiary`).trim();
-   const text = styles.getPropertyValue(`--on-surface`).trim();
-
-   ctx.fillStyle = bg;
-   ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-   // Health Bars
-   ctx.fillStyle = cyan;
-   ctx.fillRect(20, 18, (arenaState.p1Hp / 100) * 200, 14);
-   ctx.fillStyle = pink;
-   ctx.fillRect(320, 18, (arenaState.p2Hp / 100) * 200, 14);
-
-   // Stage Floor
-   ctx.strokeStyle = cyan;
-   ctx.lineWidth = 2;
-   ctx.beginPath();
-   ctx.moveTo(20, 180);
-    ctx.lineTo(520, 180);
-    ctx.stroke();
-
-    // Fighters
-    ctx.fillStyle = cyan;
-    ctx.fillRect(140, 110, 36, 70);
-    ctx.fillStyle = pink;
-    ctx.fillRect(360 - arenaState.combo * 6, 110, 36, 70);
-
-    // Combo HUD
-    ctx.fillStyle = yellow;
-    ctx.font = `bold 16px monospace`;
-    ctx.fillText(`COMBO: ` + arenaState.combo, 225, 65);
-    ctx.fillStyle = text;
-    ctx.font = `12px monospace`;
-    ctx.fillText(arenaState.msg.slice(0, 56), 20, 205);
-  }
 
   // =========================================================================
   // 6. WING 3: CREATOR LIBRARY MINI APP
@@ -2044,9 +1722,7 @@
     const mapped = appState.keymap[padBtn] || `Space`;
     const el = document.getElementById(`diag-last-key`);
     if (el) el.textContent = padBtn + ` → ` + mapped;
-    if (mapped === `ArrowLeft`) soloCanvasAction(`left`);
-    else if (mapped === `ArrowRight`) soloCanvasAction(`right`);
-    else if (mapped === `Space`) soloCanvasAction(`action`);
+    setBanner(padBtn + ` pressed → ` + mapped + ` (diagnostics only — the cabinets bind their own keys).`, `is-success`);
   }
 
   function pollGamepads() {
@@ -2113,18 +1789,8 @@
    }
 
    // =========================================================================
-   // 9. KEYBOARD BINDINGS & BOOTSTRAP
+   // 9. BOOTSTRAP
    // =========================================================================
-   window.addEventListener(`keydown`, function(e) {
-     soloCanvasState.keys[e.code] = true;
-     if (e.code === `Space` && activeSoloId !== `slots` && document.activeElement.tagName !== `INPUT`) {
-       soloCanvasAction(`action`);
-     }
-   });
-   window.addEventListener(`keyup`, function(e) {
-     soloCanvasState.keys[e.code] = false;
-   });
-
    async function bootstrapArcade() {
      try {
        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
@@ -2135,15 +1801,9 @@
        }
      } catch (e) {}
 
-     renderSlotGrid(generateRandomReelGrid());
-     renderSoloCatalog();
-     renderMultiplayerCatalog();
-     renderWsSeats();
-     drawArenaCanvas();
      renderCreatorLibrary();
      renderGamepadHub();
      refreshHudAndBrain();
-     updateDndSheet();
 
      try {
        if (window.lucide && typeof window.lucide.createIcons === `function`) {
