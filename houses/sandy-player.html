@@ -208,26 +208,42 @@ qEl.addEventListener('input', render);
 gEl.addEventListener('change', render);
 
 var fsBtn = document.getElementById('fsbtn');
+function fsFail() {
+  say('This view can\'t go fullscreen itself — tap the ⛶ icon on the video\'s own controls.', '');
+}
 function goFullscreen() {
-  try {
-    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.expand) {
-      window.Telegram.WebApp.expand();
-    }
-  } catch (e) {}
+  var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
   var box = document.querySelector('.playerbox');
+  // Toggle off first: if anything is already fullscreen, exit instead.
+  try {
+    if (tg && tg.isFullscreen && tg.exitFullscreen) { tg.exitFullscreen(); return; }
+  } catch (e) {}
   if (document.fullscreenElement || document.webkitFullscreenElement) {
-    if (document.exitFullscreen) document.exitFullscreen();
-    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    if (document.exitFullscreen) {
+      var xp = document.exitFullscreen();
+      if (xp && xp.catch) xp.catch(function() {});
+    } else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    else if (tg && tg.exitFullscreen) tg.exitFullscreen();
     return;
   }
-  if (box && box.requestFullscreen) {
-    var p = box.requestFullscreen();
-    if (p && p.catch) p.catch(function() {});
-  } else if (box && box.webkitRequestFullscreen) {
-    box.webkitRequestFullscreen();
-  } else if (video.webkitEnterFullscreen) {
-    video.webkitEnterFullscreen();
+  // Route 1: Telegram's own mini-app fullscreen (Bot API 8.0).
+  if (tg && tg.requestFullscreen) {
+    try { tg.requestFullscreen(); return; } catch (e) {}
   }
+  // Routes 2-4, tried in order; a rejection or throw falls to the next.
+  // Route 2: the video element itself. Route 3: the player container.
+  // Route 4: the video's iOS fullscreen.
+  var attempts = [];
+  if (video.requestFullscreen) attempts.push(function() { return video.requestFullscreen(); });
+  if (box && box.requestFullscreen) attempts.push(function() { return box.requestFullscreen(); });
+  if (box && box.webkitRequestFullscreen) attempts.push(function() { return box.webkitRequestFullscreen(); });
+  if (video.webkitEnterFullscreen) attempts.push(function() { return video.webkitEnterFullscreen(); });
+  (function tryNext(i) {
+    if (i >= attempts.length) { fsFail(); return; }
+    var r;
+    try { r = attempts[i](); } catch (e) { tryNext(i + 1); return; }
+    if (r && r.catch) r.catch(function() { tryNext(i + 1); });
+  })(0);
 }
 if (fsBtn) fsBtn.addEventListener('click', goFullscreen);
 

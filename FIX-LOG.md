@@ -332,3 +332,29 @@ bitty hyperlink" at the bottom of the page. Both fixed in
 
 The Sandy bot's menu button does not change — it already opens this
 page.
+
+## Sandy player — fullscreen rebuilt as an honest cascade (2026-12-09)
+
+James re-tested the player in Telegram on Android: playback works
+great, but the Fullscreen button from the previous fix did nothing
+when tapped — its routes (WebApp `expand()`, then fullscreen on the
+player container) fail silently in Telegram's Android webview. The
+handler in `houses/sandy-player.html` (both trees, byte-identical)
+is rebuilt as a cascade that never fails silently:
+
+- **Toggle first.** If anything is already fullscreen — Telegram's
+  own fullscreen state, or the document's — the same tap exits
+  instead of re-entering.
+- **Route 1: Telegram's own mini-app fullscreen** —
+  `Telegram.WebApp.requestFullscreen()` (Bot API 8.0), when present.
+- **Route 2: the video element itself** — `video.requestFullscreen()`.
+- **Route 3: the player container** — `requestFullscreen()`, with
+  the webkit-prefixed variant.
+- **Route 4: the video's iOS fullscreen** — `webkitEnterFullscreen()`.
+- **If every route is unavailable or errors**, the player says so on
+  its face instead of sitting dead: "This view can't go fullscreen
+  itself — tap the ⛶ icon on the video's own controls." Promise
+  rejections are caught at every step and fall through to the next
+  route.
+
+Playback code is untouched — the defect was only ever the button.
