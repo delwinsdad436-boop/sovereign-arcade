@@ -66,25 +66,33 @@
     font-family: inherit; cursor: pointer;
   }
   .fsbtn:hover { background: #16203a; }
-  .playerbox:fullscreen { background: #000; border: none; border-radius: 0; padding: 10px; }
-  .playerbox:fullscreen video { height: calc(100% - 116px); aspect-ratio: auto; }
-  .playerbox:-webkit-full-screen { background: #000; border: none; border-radius: 0; padding: 10px; }
-  .playerbox:-webkit-full-screen video { height: calc(100% - 116px); aspect-ratio: auto; }
-  .playerbox:fullscreen video, .playerbox:-webkit-full-screen video { object-fit: contain; }
+  .playerbox:fullscreen, .playerbox:-webkit-full-screen {
+    background: #000; border: none; border-radius: 0; padding: 0;
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .playerbox:fullscreen video, .playerbox:-webkit-full-screen video {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    aspect-ratio: auto; object-fit: cover; border-radius: 0; background: #000;
+  }
+  .playerbox:fullscreen #nowplaying, .playerbox:-webkit-full-screen #nowplaying,
+  .playerbox:fullscreen .fsrow, .playerbox:-webkit-full-screen .fsrow {
+    position: relative; z-index: 5;
+  }
   /* Theater mode: the guaranteed fallback when the webview grants no true
-     fullscreen — the player fills the whole visible window, the picture
-     letterboxed (object-fit: contain), never zoomed or cropped. */
+     fullscreen — the player fills the whole visible window and the picture
+     fills it edge-to-edge (object-fit: cover — Netflix-style: tapered
+     across the whole screen, edges cropped, no black bars). */
   body.theater-lock { overflow: hidden; }
   .playerbox.theater {
     position: fixed; inset: 0; z-index: 99990; margin: 0;
     background: #000; border: none; border-radius: 0; padding: 10px;
-    display: flex; flex-direction: column;
+    display: flex; flex-direction: column; justify-content: flex-end;
   }
   .playerbox.theater video {
-    flex: 1 1 auto; width: 100%; height: auto; min-height: 0;
-    aspect-ratio: auto; object-fit: contain; border-radius: 0; background: #000;
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    aspect-ratio: auto; object-fit: cover; border-radius: 0; background: #000;
   }
-  .playerbox.theater #nowplaying, .playerbox.theater .fsrow { flex: 0 0 auto; }
+  .playerbox.theater #nowplaying, .playerbox.theater .fsrow { position: relative; z-index: 5; }
   .fsx {
     display: none; position: absolute; top: 10px; right: 10px; z-index: 6;
     width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--brass);
@@ -94,18 +102,19 @@
   .playerbox.theater .fsx { display: block; }
   /* Telegram's own fullscreen (Bot API 8.0): the mini app draws over
      Telegram's header and chrome — everything else gone. The player
-     fills that whole area, the picture letterboxed. */
+     fills that whole area, the picture filling it edge-to-edge
+     (object-fit: cover). */
   body.tg-fs { overflow: hidden; }
   body.tg-fs .playerbox {
     position: fixed; inset: 0; z-index: 99980; margin: 0;
     background: #000; border: none; border-radius: 0; padding: 10px;
-    display: flex; flex-direction: column;
+    display: flex; flex-direction: column; justify-content: flex-end;
   }
   body.tg-fs .playerbox video {
-    flex: 1 1 auto; width: 100%; height: auto; min-height: 0;
-    aspect-ratio: auto; object-fit: contain; border-radius: 0; background: #000;
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    aspect-ratio: auto; object-fit: cover; border-radius: 0; background: #000;
   }
-  body.tg-fs .playerbox #nowplaying, body.tg-fs .playerbox .fsrow { flex: 0 0 auto; }
+  body.tg-fs .playerbox #nowplaying, body.tg-fs .playerbox .fsrow { position: relative; z-index: 5; }
   /* Landscape, still in the page (before auto-fullscreen engages): size
      the picture by the viewport height instead of letting it shrink to
      a sliver under the page furniture. True-fullscreen and theater

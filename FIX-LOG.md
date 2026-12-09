@@ -474,3 +474,32 @@ guaranteed floor. The download button, playback, the catalog, and
 search are untouched (diff-verified against the previously published
 build: changed lines are confined to the player CSS and the
 fullscreen handler).
+
+## Sandy player — fullscreen round 4: Netflix fill, not the shoebox (2026-12-09)
+
+James's definition, stated plainly and governing from here on: when he
+says full screen he means **like Netflix or Amazon — the picture tapered
+across the whole screen**, not "full screen where you can see the full
+shoebox." His round-3 screenshot showed the theater fallback working
+(fills the window, Exit fullscreen present) but the picture sat
+letterboxed in the middle of it — black bars on every side, the whole
+frame visible like a shoebox. That letterbox is now gone in every
+fullscreen state.
+
+- **Fullscreen states fill, edge to edge.** In theater mode, Telegram
+  `tg-fs`, and the `:fullscreen` / `:-webkit-full-screen` rules, the
+  video now runs `object-fit: cover` (was `contain`) and is sized to
+  the full viewport — `position: absolute; inset: 0; width: 100%;
+  height: 100%` inside the fullscreen player box — so no black bars
+  remain on any side. The picture's edges crop slightly to do it; that
+  cropping is the Netflix behavior James named, and it is wanted.
+- **The furniture overlays the picture.** The "Now playing" line and
+  the Fullscreen/Exit row stay on screen above the filled picture
+  (positioned, z-index above the video; the containers bottom-anchor
+  them with flex), and the theater ✕ keeps its corner. Exit, toggle,
+  and rotation behavior are exactly as round 3 left them.
+- **In the page, nothing changed.** The in-page player keeps
+  `object-fit: contain`, exactly as before. The download button,
+  playback, the catalog, and search are untouched (diff-verified
+  against the round-3 build: changed lines are confined to the
+  fullscreen-state CSS and its comments).
