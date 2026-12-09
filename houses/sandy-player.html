@@ -124,7 +124,11 @@
      it back for ~3 seconds (body.fs-reveal); pausing brings it back
      until play resumes. body.fs-playing is only ever set while a
      fullscreen state is active AND the video is playing, so these
-     rules can never fire in the page state. */
+     rules can never fire in the page state. Round 6: all four elements
+     share this ONE rule and ONE reveal clock, so top and bottom hide
+     together by construction — and the clock is only ever started by
+     entering fullscreen or by a deliberate tap, never by playback
+     events, so once faded the furniture stays faded. */
   .sa-home-door, #nowplaying, .fsrow, .fsx {
     transition: opacity .3s ease, visibility .3s ease;
   }
@@ -404,17 +408,32 @@ function goFullscreen() {
   fsAutoEngaged = false;
   requestFs();
 }
-function requestFs() {
+function tgFsCapable() {
+  // Telegram mini-app fullscreen is a Bot API 8.0 feature. On an older
+  // client the route cannot work even if a method object is present;
+  // isVersionAtLeast is the documented gate. If the bridge predates
+  // even that check, treat the route as absent rather than guessing.
   var tg = fsTg();
+  if (!tg || !tg.requestFullscreen) return false;
+  try {
+    if (tg.isVersionAtLeast && !tg.isVersionAtLeast('8.0')) return false;
+  } catch (e) { return false; }
+  return true;
+}
+function requestTgFs() {
+  if (!tgFsCapable()) return false;
+  try {
+    fsTg().requestFullscreen();
+    return true;
+  } catch (e) { return false; }
+}
+function requestFs() {
   // Route 1: Telegram's own mini-app fullscreen (Bot API 8.0). This route
   // only exists when the bridge script (telegram-web-app.js, loaded in
   // <head>) has run — without it window.Telegram is undefined.
-  if (tg && tg.requestFullscreen) {
-    try {
-      tg.requestFullscreen();
-      armTheaterFallback();
-      return;
-    } catch (e) {}
+  if (requestTgFs()) {
+    armTheaterFallback();
+    return;
   }
   // Routes 2-4, tried in order; a rejection or throw falls to the next.
   // Route 2: the video element itself. Route 3: the player container.
@@ -449,6 +468,9 @@ try {
   var tg0 = fsTg();
   if (tg0 && tg0.onEvent) {
     tg0.onEvent('fullscreenFailed', function() {
+      // A refusal must not corrupt state: clear any tg-fs styling and
+      // drop straight to theater, the guaranteed floor.
+      document.body.classList.remove('tg-fs');
       if (!inTheater && !inTrueFs() && !inNativeVideoFs) enterTheater();
     });
     // Telegram fullscreen draws the mini app over Telegram's own header
@@ -507,7 +529,14 @@ function refreshFsUi() {
     var was = document.body.classList.contains('fs-playing');
     document.body.classList.add('fs-playing');
     if (!was) revealFsUi();
-    else if (document.body.classList.contains('fs-reveal')) pokeFsUi();
+    // Round 6: deliberately NO pokeFsUi() here. refreshFsUi is called
+    // by playback events — 'playing' fires after every HLS stall
+    // recovery, and fullscreen/Telegram events arrive on their own
+    // schedule too. Restarting the reveal clock on event noise could
+    // keep the furniture (top ✕ included) alive indefinitely without
+    // a single tap. Only entering fs-playing and deliberate taps run
+    // the clock now: the furniture fades ~3s after the last tap and
+    // STAYS faded, top and bottom alike, by construction.
   } else {
     clearFsUi();
   }
@@ -527,6 +556,15 @@ if (fsBox) fsBox.addEventListener('click', function(e) {
   if (!document.body.classList.contains('fs-reveal')) {
     e.preventDefault();
     e.stopPropagation();
+    // Round 6: this tap is a genuine user gesture. If a fullscreen
+    // state is up but Telegram's own fullscreen — the only route that
+    // draws the picture over the client's own top strip — is not,
+    // spend the gesture asking for it. (The rotation watcher asks too,
+    // but a rotation is not a gesture and the client may refuse it
+    // there; a refusal fires fullscreenFailed and theater stays the
+    // floor.) The reveal below happens either way.
+    var tgNow = fsTg();
+    if (!(tgNow && tgNow.isFullscreen)) requestTgFs();
     revealFsUi();
   } else {
     pokeFsUi();

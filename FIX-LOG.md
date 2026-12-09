@@ -536,3 +536,60 @@ playback, nothing of the app's sits on the picture.
   untouched (diff-verified against the round-4 build: changed lines
   are confined to the round-5 CSS block, the fullscreen handler hooks,
   and the auto-hide block; all inline scripts pass `node --check`).
+
+## Sandy player — fullscreen round 6: the top strip, diagnosed (2026-12-09)
+
+James's verdict on round 5, governing: "you got the bottom side, but
+the top side is still showing everything, all the Android shit, the
+Close button's still there." And the refinement: the tap-to-reveal
+itself works and he praised it — "when I hit the button, the pause
+button stuff came up, great job on all that." The ask: the top must
+behave identically to the bottom — faded while playing, back on tap.
+
+**Diagnosis, from his own screenshot.** In the 16:57 screenshot every
+element of OURS is already hidden — including our theater ✕ (a 40 px
+brass-ringed circle, glyph only, at the picture's top-RIGHT) and our
+⌂ Lobby door (top-left). What survives in that shot is a text
+"✕ Close" at top-left plus ⌄ / ⋮ at top-right, all sitting in the
+strip the client reserves above the page: the Android status bar and
+Telegram's own WebApp header controls. Those pixels are the client's
+frame, not the page's — no web page can paint over them, and no CSS
+in this file can hide them. Theater mode (`position: fixed; inset: 0`)
+fills the page's viewport, and the viewport starts below that strip;
+only Telegram's own fullscreen draws the WebApp over it.
+
+**A real defect in our hide logic, found and fixed anyway.** Round
+5's `refreshFsUi()` restarted the ~3 s reveal clock on EVERY call
+while the furniture was revealed — and `refreshFsUi()` is called by
+playback events ('playing' fires after every HLS stall recovery) and
+by fullscreen/Telegram events. On a stalling live stream, event noise
+alone could keep the furniture alive indefinitely, no tap involved.
+Now only entering fullscreen and deliberate taps run the clock, so
+once faded the furniture — top ✕ included — STAYS faded, top and
+bottom alike, by construction (all four elements already share one
+CSS rule and now one honest clock).
+
+**The Telegram route, audited and repaired.** (a) The route is now
+gated on `Telegram.WebApp.isVersionAtLeast('8.0')` — mini-app
+fullscreen is a Bot API 8.0 feature, and asking an older client
+anyway only invites a refusal. (b) A rotation is not a user gesture:
+the rotation watcher's request can be refused, so the first tap on
+the picture — a genuine gesture — now also asks for Telegram
+fullscreen whenever a fullscreen state is up but Telegram's is not.
+The Fullscreen button already asked from its tap. (c) A
+`fullscreenFailed` refusal now also clears any `tg-fs` styling
+before dropping to theater, so a refusal cannot corrupt state;
+theater remains the guaranteed floor.
+
+**The honest ceiling.** Whether Telegram grants fullscreen is the
+client's decision (Bot API 8.0 support in James's Telegram build).
+If it refuses, everything of ours still fades and stays faded — but
+the Android status bar and Telegram's header controls (its ✕ Close,
+⌄, ⋮) remain visible in the client's own strip, because they are
+not the page's to hide. That is the ceiling of any web page inside
+Telegram, stated plainly, not dressed up.
+
+- **Untouched:** the download button, the catalog, search, playback,
+  the bottom-side hide behavior, and the in-page state (verified:
+  reverting this round's five edited blocks reproduces the round-5
+  published blob exactly; all inline scripts pass `node --check`).
