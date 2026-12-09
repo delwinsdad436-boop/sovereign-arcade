@@ -435,3 +435,42 @@ The download button, playback, the catalog, and search are untouched
 (diff-verified against the previously published build: changed lines
 are confined to the head, the player CSS, the Telegram init, and the
 fullscreen handler).
+
+## Sandy player — fullscreen round 3: rotation is the ask, Telegram draws over everything (2026-12-09)
+
+James's verdict on round 2, in his hands: the theater fallback works —
+Fullscreen fills the screen and the ✕ exits it, exactly as designed.
+Two gaps remained, in his words: rotating the phone *without* pressing
+Fullscreen gave him "even less screen," and his definition of full
+screen, now stated plainly, is that the picture must **draw over the
+whole screen — everything else gone**.
+
+- **Rotation engages fullscreen.** Turning the phone to landscape
+  while a channel is playing now runs the same fullscreen cascade
+  (Telegram route first, theater as the floor); turning back to
+  portrait exits what rotation engaged. Guards: nothing engages when
+  nothing is playing, and a manual exit while sideways is respected —
+  rotation will not re-engage until the orientation changes again.
+  Driven by `matchMedia('(orientation: landscape)')` with resize and
+  `orientationchange` backups, all funneled through one
+  orientation-change handler.
+- **The Telegram route now fills its area.** The bridge's
+  `fullscreenChanged` event is handled: while Telegram fullscreen is
+  on (the mini app drawn over Telegram's own header — the last chrome
+  theater mode cannot remove), a `tg-fs` class makes the player fill
+  the whole area, the picture letterboxed with `object-fit: contain`,
+  and the button label follows the state. `fullscreenFailed` still
+  drops straight to theater mode.
+- **Landscape in the page no longer shrinks.** A landscape media
+  query (phone-height viewports) sizes the in-page picture by the
+  viewport height instead of leaving it a sliver under the page
+  furniture. The true-fullscreen and theater rules are more specific
+  and still win in those states.
+
+The engage/exit logic was restructured into shared `requestFs()` /
+`exitFs()` functions used by the button, the ✕, and the rotation
+watcher; theater-mode mechanics are unchanged and remain the
+guaranteed floor. The download button, playback, the catalog, and
+search are untouched (diff-verified against the previously published
+build: changed lines are confined to the player CSS and the
+fullscreen handler).

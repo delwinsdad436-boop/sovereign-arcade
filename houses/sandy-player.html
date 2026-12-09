@@ -92,6 +92,28 @@
     font-family: inherit; cursor: pointer; line-height: 1;
   }
   .playerbox.theater .fsx { display: block; }
+  /* Telegram's own fullscreen (Bot API 8.0): the mini app draws over
+     Telegram's header and chrome — everything else gone. The player
+     fills that whole area, the picture letterboxed. */
+  body.tg-fs { overflow: hidden; }
+  body.tg-fs .playerbox {
+    position: fixed; inset: 0; z-index: 99980; margin: 0;
+    background: #000; border: none; border-radius: 0; padding: 10px;
+    display: flex; flex-direction: column;
+  }
+  body.tg-fs .playerbox video {
+    flex: 1 1 auto; width: 100%; height: auto; min-height: 0;
+    aspect-ratio: auto; object-fit: contain; border-radius: 0; background: #000;
+  }
+  body.tg-fs .playerbox #nowplaying, body.tg-fs .playerbox .fsrow { flex: 0 0 auto; }
+  /* Landscape, still in the page (before auto-fullscreen engages): size
+     the picture by the viewport height instead of letting it shrink to
+     a sliver under the page furniture. True-fullscreen and theater
+     rules above are more specific and still win in those states. */
+  @media (orientation: landscape) and (max-height: 540px) {
+    .playerbox { padding: 8px; }
+    .playerbox video { height: calc(100vh - 128px); height: calc(100dvh - 128px); aspect-ratio: auto; }
+  }
   footer { color: var(--muted); font-size: 13px; margin-top: 26px; }
   a { color: var(--sky); }
 </style>
@@ -253,6 +275,27 @@ var fsxBtn = document.getElementById('fsx');
 var fsBox = document.querySelector('.playerbox');
 var inTheater = false;
 var inNativeVideoFs = false;
+// Rotation auto-fullscreen state: fsAutoEngaged marks a fullscreen that
+// rotation itself turned on (so rotating back may turn it off);
+// manualHoldLandscape remembers a manual exit in landscape so rotation
+// is not fought until the orientation changes again.
+var fsAutoEngaged = false;
+var manualHoldLandscape = false;
+var lastOrientation = null;
+
+function anyFsActive() {
+  var tg = fsTg();
+  return inTheater || inTrueFs() || inNativeVideoFs || !!(tg && tg.isFullscreen);
+}
+function channelPlaying() {
+  return !!video && !video.paused && !video.ended && !!(video.currentSrc || video.src);
+}
+function isLandscape() {
+  try {
+    if (window.matchMedia) return window.matchMedia('(orientation: landscape)').matches;
+  } catch (e) {}
+  return window.innerWidth > window.innerHeight;
+}
 
 function fsTg() {
   return (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
@@ -288,6 +331,7 @@ function enterTheater() {
 function exitTheater() {
   if (!inTheater) return;
   inTheater = false;
+  fsAutoEngaged = false;
   fsBox.classList.remove('theater');
   document.body.classList.remove('theater-lock');
   if (fsBtn) fsBtn.textContent = 'Fullscreen';
@@ -300,10 +344,9 @@ function armTheaterFallback() {
     if (!inTheater && !inTrueFs() && !inNativeVideoFs && !(tg && tg.isFullscreen)) enterTheater();
   }, 500);
 }
-function goFullscreen() {
-  var tg = fsTg();
-  // Toggle off first: any active fullscreen/theater state exits instead.
+function exitFs() {
   if (inTheater) { exitTheater(); return; }
+  var tg = fsTg();
   try {
     if (tg && tg.isFullscreen && tg.exitFullscreen) { tg.exitFullscreen(); return; }
   } catch (e) {}
@@ -313,8 +356,24 @@ function goFullscreen() {
       if (xp && xp.catch) xp.catch(function() {});
     } else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
     else if (tg && tg.exitFullscreen) tg.exitFullscreen();
-    return;
   }
+}
+// A manual exit while the phone is sideways is remembered: rotation
+// auto-fullscreen stays out of the viewer's way until the orientation
+// changes again.
+function noteManualExit() {
+  fsAutoEngaged = false;
+  if (isLandscape()) manualHoldLandscape = true;
+}
+function goFullscreen() {
+  // Toggle: any active fullscreen/theater state exits instead — and a
+  // manual exit is never fought by the rotation watcher.
+  if (anyFsActive()) { noteManualExit(); exitFs(); return; }
+  fsAutoEngaged = false;
+  requestFs();
+}
+function requestFs() {
+  var tg = fsTg();
   // Route 1: Telegram's own mini-app fullscreen (Bot API 8.0). This route
   // only exists when the bridge script (telegram-web-app.js, loaded in
   // <head>) has run — without it window.Telegram is undefined.
@@ -345,11 +404,8 @@ function goFullscreen() {
 }
 if (fsBtn) fsBtn.addEventListener('click', goFullscreen);
 if (fsxBtn) fsxBtn.addEventListener('click', function() {
-  if (inTheater) { exitTheater(); return; }
-  if (inTrueFs() && document.exitFullscreen) {
-    var xp = document.exitFullscreen();
-    if (xp && xp.catch) xp.catch(function() {});
-  }
+  noteManualExit();
+  exitFs();
 });
 // iOS native video fullscreen doesn't set document.fullscreenElement;
 // track it so the theater fallback never stacks underneath it.
@@ -359,16 +415,64 @@ video.addEventListener('webkitendfullscreen', function() { inNativeVideoFs = fal
 // arrives, go straight to theater mode.
 try {
   var tg0 = fsTg();
-  if (tg0 && tg0.onEvent) tg0.onEvent('fullscreenFailed', function() {
-    if (!inTheater && !inTrueFs() && !inNativeVideoFs) enterTheater();
-  });
+  if (tg0 && tg0.onEvent) {
+    tg0.onEvent('fullscreenFailed', function() {
+      if (!inTheater && !inTrueFs() && !inNativeVideoFs) enterTheater();
+    });
+    // Telegram fullscreen draws the mini app over Telegram's own header
+    // — the last chrome theater mode cannot remove. While it is on, the
+    // tg-fs class makes the player fill that whole area, letterboxed.
+    tg0.onEvent('fullscreenChanged', function() {
+      var tgc = fsTg();
+      var on = !!(tgc && tgc.isFullscreen);
+      document.body.classList.toggle('tg-fs', on);
+      if (fsBtn && !inTheater) fsBtn.textContent = on ? 'Exit fullscreen' : 'Fullscreen';
+      if (on) lockLandscape();
+      else fsAutoEngaged = false;
+    });
+  }
 } catch (e) {}
 // Keep the button label honest when true fullscreen changes on its own
 // (e.g. the viewer exits with a system gesture).
 document.addEventListener('fullscreenchange', function() {
   if (fsBtn && !inTheater) fsBtn.textContent = inTrueFs() ? 'Exit fullscreen' : 'Fullscreen';
   if (inTrueFs()) lockLandscape();
+  else if (!anyFsActive()) fsAutoEngaged = false;
 });
+
+// Rotation: turning the phone sideways while a channel plays IS the
+// fullscreen ask — engage the same cascade (Telegram route first,
+// theater as the floor). Turning back exits what rotation engaged. A
+// manual exit in landscape is respected until the orientation changes
+// again; nothing engages when nothing is playing.
+function onOrientation() {
+  var land = isLandscape();
+  var o = land ? 'landscape' : 'portrait';
+  if (o === lastOrientation) return;
+  lastOrientation = o;
+  manualHoldLandscape = false;
+  if (land) {
+    if (!manualHoldLandscape && channelPlaying() && !anyFsActive()) {
+      fsAutoEngaged = true;
+      requestFs();
+    }
+  } else if (fsAutoEngaged && anyFsActive()) {
+    fsAutoEngaged = false;
+    exitFs();
+  }
+}
+lastOrientation = isLandscape() ? 'landscape' : 'portrait';
+try {
+  var orientMq = window.matchMedia('(orientation: landscape)');
+  if (orientMq.addEventListener) orientMq.addEventListener('change', onOrientation);
+  else if (orientMq.addListener) orientMq.addListener(onOrientation);
+} catch (e) {}
+var resizeTimer = null;
+window.addEventListener('resize', function() {
+  if (resizeTimer) clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(onOrientation, 150);
+});
+window.addEventListener('orientationchange', function() { setTimeout(onOrientation, 150); });
 
 render();
 </script>
