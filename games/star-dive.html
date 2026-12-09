@@ -1,0 +1,2624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user- scalable=no">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="neon_noir">
+<title>Void Vanguard — The Sovereign Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@100;200;300;400;500;600;700;800 &family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+
+    /* Page and surfaces */
+    --background: #0a0a12;
+    --surface-container-low: #111118;
+    --surface-container: #141422;
+    --surface-container-high: #1e1e30;
+
+    /* Text */
+    --on-surface: #e8e0f0;
+    --on-surface-variant: #a098b0;
+
+    /* Lines */
+    --outline: #5a5068;
+    --outline-variant: #302840;
+
+    /* Neon accents */
+    --primary: #ff2d78;
+    --on-primary: #1a0010;
+    --primary-container: #b3004e;
+    --on-primary-container: #ffe0ec;
+    --secondary: #00ffcc;
+    --tertiary: #ffe04a;
+    --error: #ff4444;
+    --on-error: #1a0000;
+
+    /* Data series */
+    --data-1: #ff2d78;
+    --data-2: #00ffcc;
+    --data-3: #ffe04a;
+    --data-4: #b388ff;
+    --data-context: #6e6680;
+
+    /* Semantic & Focus */
+    --positive: #00ffcc;
+    --warning: #ffe04a;
+    --focus: var(--primary);
+
+    /* Fonts */
+    --font-headline: 'Sora', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-label: 'Space Mono', monospace;
+
+    /* Type scale (Focused Tool) */
+    --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+    --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+    --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+    --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+    --label-size: 0.75rem;
+
+    /* Spacing scale (4pt base) */
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+   --space-md: 1rem;
+   --space-lg: 1.5rem;
+   --space-xl: 2.5rem;
+   --space-2xl: 4rem;
+   --space-3xl: 6rem;
+
+   /* Shape */
+   --rounded: 0.125rem;
+   --rounded-lg: 0.25rem;
+   --rounded-full: 0.75rem;
+
+   /* Motion */
+   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+   --dur-micro: 120ms;
+   --dur-short: 220ms;
+   --dur-long: 420ms;
+
+   /* Style effects */
+   --glow-text: 0 0 8px currentColor;
+   --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+   --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+   --glow-tertiary: 0 0 14px color-mix(in srgb, var(--tertiary) 35%, transparent);
+   --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+   --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 50%, transparent);
+   --cyan-border: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent);
+   --cyan-border-lit: 1px solid color-mix(in srgb, var(--secondary) 55%, transparent);
+   --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+   --cyan-inset: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+   --scanlines: repeating-linear-gradient(
+     to bottom,
+     transparent 0 3px,
+     color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px
+   );
+   --backdrop-scrim: color-mix(in srgb, var(--background) 84%, transparent);
+   --focus-ring: 0 0 0 2px var(--background), 0 0 0 4px var(--focus);
+  }
+
+  /* Base reset */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    overflow-x: clip;
+    margin: 0;
+    padding: 0;
+    background-color: var(--background);
+    color: var(--on-surface);
+    font-family: var(--font-body);
+    font-size: var(--body-size);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  header { position: static !important; }
+
+  body {
+   background-image: var(--scanlines);
+   min-height: 100vh;
+  }
+
+  /* Focus accessibility */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    box-shadow: var(--focus-ring);
+  }
+
+  .page-grid {
+    display: grid;
+    gap: var(--space-lg);
+    padding: var(--space-lg);
+    max-width: 1240px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+  .page-grid * { min-width: 0; }
+
+  /* Header block */
+  .arcade-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding-bottom: var(--space-md);
+    border-bottom: 1px solid var(--outline-variant);
+  }
+  .header-identity {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .kicker {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--secondary);
+    text-shadow: var(--glow-text);
+    margin: 0;
+  }
+  .title-main {
+    font-family: var(--font-headline);
+    font-size: var(--display-size);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    margin: 0;
+    color: var(--on-surface);
+  }
+  .title-sub {
+    font-size: var(--body-size);
+    color: var(--on-surface-variant);
+    margin: 0;
+    max-width: 60ch;
+  }
+  .header-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: center;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--rounded);
+    border: 1px solid var(--outline);
+    color: var(--on-surface-variant);
+    background: var(--surface-container-low);
+  }
+  .badge.is-cyan {
+    border: var(--cyan-border-lit);
+    color: var(--secondary);
+  }
+  .badge.is-yellow {
+    border-color: color-mix(in srgb, var(--tertiary) 55%, transparent);
+    color: var(--tertiary);
+  }
+  .badge.is-pink {
+    border: var(--neon-border-lit);
+    color: var(--primary);
+  }
+
+  /* Main Asymmetric Workspace */
+  .arcade-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  /* Panels */
+  .neon-panel {
+    background: var(--surface-container);
+    border: var(--neon-border);
+    box-shadow: var(--neon-inset);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-lg);
+  }
+  .neon-panel.is-cyan {
+    border: var(--cyan-border);
+    box-shadow: var(--cyan-inset);
+  }
+
+  /* Cabinet Column */
+  .cabinet-shell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    container-type: inline-size;
+  }
+
+  /* Live Telemetry Strip above canvas */
+  .hud-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+  .hud-cell {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-sm) var(--space-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .hud-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+  }
+  .hud-val {
+    font-family: var(--font-label);
+    font-size: var(--headline-size);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--on-surface);
+    font-variant-numeric: tabular-nums;
+  }
+  .hud-val.is-pink { color: var(--primary); text-shadow: var(--glow-text); }
+  .hud-val.is-cyan { color: var(--secondary); text-shadow: var(--glow-text); }
+  .hud-val.is-yellow { color: var(--tertiary); text-shadow: var(--glow-text); }
+
+  /* Cabinet Viewport */
+  .viewport-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    background: var(--background);
+    border: var(--cyan-border-lit);
+    border-radius: var(--rounded-lg);
+    box-shadow: var(--cyan-inset);
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
+    min-height: 400px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #game-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    touch-action: none;
+  }
+
+  /* In-Canvas Overlay Screens (Attract, Pause, Game Over) */
+  .cabinet-overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--backdrop-scrim);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-lg);
+    text-align: center;
+    gap: var(--space-md);
+    z-index: 5;
+    transition: opacity var(--dur-short) var(--ease-out);
+  }
+  .cabinet-overlay.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .overlay-kicker {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--secondary);
+    text-shadow: var(--glow-text);
+    margin: 0;
+  }
+  .overlay-title {
+    font-family: var(--font-headline);
+    font-size: var(--display-size);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--on-surface);
+    margin: 0;
+  }
+  .overlay-copy {
+    font-size: var(--body-size);
+    color: var(--on-surface-variant);
+    max-width: 36ch;
+    margin: 0;
+  }
+  .overlay-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+    width: 100%;
+    max-width: 320px;
+  }
+  .overlay-stat {
+    background: var(--surface-container);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-sm);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  /* Active Buffs Bar */
+  .buff-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    min-height: 44px;
+  }
+  .buff-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: center;
+  }
+  .buff-chip {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--rounded);
+    border: 1px solid var(--outline-variant);
+    color: var(--on-surface-variant);
+    background: var(--surface-container);
+  }
+  .buff-chip.active-cyan {
+    border-color: var(--secondary);
+    color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+  .buff-chip.active-pink {
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: var(--glow-primary);
+  }
+  .buff-chip.active-yellow {
+    border-color: var(--tertiary);
+    color: var(--tertiary);
+    box-shadow: var(--glow-tertiary);
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: center;
+  }
+  .btn-neon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    min-height: 44px;
+    padding: var(--space-sm) var(--space-lg);
+    background: var(--surface-container);
+    color: var(--primary);
+    border: var(--neon-border-lit);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: box-shadow var(--dur-short) var(--ease-out),
+             border-color var(--dur-short) var(--ease-out),
+             background-color var(--dur-micro) var(--ease-out),
+             transform var(--dur-micro) var(--ease-out);
+  }
+  .btn-neon:hover:not(:disabled) {
+    border-color: var(--primary);
+    box-shadow: var(--glow-primary);
+    text-shadow: var(--glow-text);
+    background: var(--surface-container-high);
+  }
+  .btn-neon:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn-neon:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-neon.is-cyan {
+    color: var(--secondary);
+    border: var(--cyan-border-lit);
+  }
+  .btn-neon.is-cyan:hover:not(:disabled) {
+    border-color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+    text-shadow: var(--glow-text);
+  }
+  .btn-neon.is-yellow {
+    color: var(--tertiary);
+    border-color: color-mix(in srgb, var(--tertiary) 55%, transparent);
+  }
+  .btn-neon.is-yellow:hover:not(:disabled) {
+    border-color: var(--tertiary);
+    box-shadow: var(--glow-tertiary);
+    text-shadow: var(--glow-text);
+  }
+  .btn-neon.is-sm {
+    min-height: 44px;
+    padding: var(--space-xs) var(--space-md);
+  }
+
+  /* Telegram Mobile Touch Controls Deck */
+  .touch-deck {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: var(--space-sm);
+    align-items: center;
+    padding-top: var(--space-xs);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .touch-pad {
+    min-width: 64px;
+    min-height: 54px;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container-low);
+    border: var(--cyan-border-lit);
+    border-radius: var(--rounded);
+    color: var(--secondary);
+    font-family: var(--font-label);
+    font-size: var(--subhead-size);
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: none;
+    transition: background-color var(--dur-micro) var(--ease-out),
+             box-shadow var(--dur-micro) var(--ease-out),
+             border-color var(--dur-micro) var(--ease-out);
+  }
+  .touch-pad.is-pressed,
+  .touch-pad:active {
+    background: var(--surface-container-high);
+    border-color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+  .touch-fire {
+    min-height: 54px;
+    width: 100%;
+    background: var(--surface-container-low);
+    border: var(--neon-border-lit);
+    border-radius: var(--rounded);
+    color: var(--primary);
+    font-family: var(--font-label);
+    font-size: var(--body-size);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    cursor: pointer;
+    touch-action: none;
+    transition: background-color var(--dur-micro) var(--ease-out),
+             box-shadow var(--dur-micro) var(--ease-out),
+             border-color var(--dur-micro) var(--ease-out);
+  }
+  .touch-fire.is-pressed,
+  .touch-fire:active {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    border-color: var(--primary);
+    box-shadow: var(--glow-primary);
+  }
+
+  /* Right HUD Column: Sovereign Arcade Manager & Field Guide */
+  .manager-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    container-type: inline-size;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--outline-variant);
+  }
+  .section-title {
+    font-family: var(--font-headline);
+    font-size: var(--headline-size);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--on-surface);
+  }
+
+  /* Form Controls with visible labels */
+  .control-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+    align-items: end;
+  }
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .field-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+  }
+  .field-input,
+  .field-select {
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container-low);
+    color: var(--on-surface);
+    border: 1px solid var(--outline-variant);
+    border-bottom: 2px solid var(--secondary);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: var(--body-size);
+    transition: border-color var(--dur-micro) var(--ease-out),
+             box-shadow var(--dur-micro) var(--ease-out);
+  }
+  .field-select {
+    padding-right: var(--space-xl);
+  }
+  .field-input:focus,
+  .field-select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: var(--glow-primary);
+  }
+
+  /* Status notice */
+  .status-note {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--on-surface-variant);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container-low);
+    border-left: 2px solid var(--secondary);
+    border-radius: var(--rounded);
+    margin-top: var(--space-md);
+  }
+  .status-note.is-success {
+    border-left-color: var(--positive);
+    color: var(--positive);
+  }
+  .status-note.is-warn {
+    border-left-color: var(--warning);
+    color: var(--warning);
+  }
+
+  /* Sovereign Arcade Manager Payload Preview */
+  .payload-box {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-md);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    line-height: 1.5;
+    color: var(--secondary);
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 0;
+    max-height: 210px;
+    overflow-y: auto;
+  }
+
+  /* Ledger Table */
+  .ledger-wrap {
+    overflow-x: auto;
+  }
+  .ledger-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--body-size);
+  }
+  .ledger-table th {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+    text-align: left;
+    padding: var(--space-sm);
+    border-bottom: 1px solid var(--outline);
+  }
+  .ledger-table td {
+    padding: var(--space-sm);
+    border-bottom: 1px solid var(--outline-variant);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-variant-numeric: tabular-nums;
+    color: var(--on-surface);
+  }
+  .ledger-table tr:nth-child(even) td {
+    background: var(--surface-container-low);
+  }
+  .ledger-table tr.is-top td {
+    background: var(--surface-container-high);
+    border-left: 2px solid var(--primary);
+  }
+
+  .empty-state {
+    padding: var(--space-lg);
+    background: var(--surface-container-low);
+    border: 1px dashed var(--outline);
+    border-radius: var(--rounded);
+    text-align: left;
+    color: var(--on-surface-variant);
+    font-size: var(--body-size);
+  }
+
+  /* Enemy & Power-Up Field Guide */
+  .codex-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+  .codex-item {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-sm) var(--space-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .codex-name {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--on-surface);
+  }
+  .codex-name.is-pink { color: var(--primary); }
+  .codex-name.is-cyan { color: var(--secondary); }
+  .codex-name.is-yellow { color: var(--tertiary); }
+  .codex-name.is-violet { color: var(--data-4); }
+  .codex-desc {
+    font-size: var(--label-size);
+    color: var(--on-surface-variant);
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  /* Footer / Legal & Provenance */
+  .arcade-footer {
+    border-top: 1px solid var(--outline-variant);
+    padding-top: var(--space-md);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-md);
+    color: var(--on-surface-variant);
+    font-size: var(--label-size);
+    font-family: var(--font-label);
+  }
+
+  /* Container queries */
+  @container (max-width: 440px) {
+    .hud-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .control-grid,
+    .codex-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Responsive breakpoints */
+  @media (max-width: 960px) {
+    .arcade-workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .page-grid {
+      padding: var(--space-sm);
+      gap: var(--space-md);
+    }
+    .neon-panel {
+      padding: var(--space-md);
+    }
+    .viewport-wrap {
+      min-height: 360px;
+    }
+    .hud-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .control-grid,
+    .codex-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+   @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+     animation-duration: 0.01ms !important;
+     transition-duration: 0.01ms !important;
+     scroll-behavior: auto !important;
+    }
+   }
+</style>
+</head>
+<body>
+<div class="page-grid">
+   <header class="arcade-header">
+    <div class="header-identity">
+     <p class="kicker">The Sovereign Arcade · Telegram Mini App Cabinet</p>
+     <h1 class="title-main">Void Vanguard: Sovereign Sector</h1>
+     <p class="title-sub">Original-IP diving formation space shooter with procedural 8-bit We b Audio, boss squadrons, power-up drops, and open-ledger score reporting.</p>
+    </div>
+    <div class="header-badges">
+     <span class="badge is-cyan">Free-to-Play · Zero Paywalls</span>
+     <span class="badge is-yellow">Original IP · Legal CC0/Procedural</span>
+     <span class="badge is-pink" id="tg-env-badge">Web Cabinet Ready</span>
+    </div>
+   </header>
+
+   <main class="arcade-workspace">
+    <!-- Left: Playable Cabinet + Touch Controls -->
+    <section class="neon-panel is-cyan cabinet-shell" aria-label="Arcade Cabinet">
+     <div class="hud-strip">
+       <div class="hud-cell">
+         <span class="hud-label">Score</span>
+         <span class="hud-val is-pink" id="hud-score">0</span>
+       </div>
+       <div class="hud-cell">
+         <span class="hud-label">High Score</span>
+         <span class="hud-val is-cyan" id="hud-highscore">0</span>
+       </div>
+       <div class="hud-cell">
+         <span class="hud-label">Wave</span>
+         <span class="hud-val is-yellow" id="hud-wave">1</span>
+       </div>
+       <div class="hud-cell">
+         <span class="hud-label">Hull Lives</span>
+         <span class="hud-val" id="hud-lives">3</span>
+       </div>
+     </div>
+
+     <div class="viewport-wrap" id="viewport-wrap">
+       <canvas id="game-canvas" width="480" height="640" aria-label="Void Vanguard game playfield"></canvas>
+
+       <!-- Start / Attract Overlay -->
+       <div class="cabinet-overlay" id="overlay-start">
+         <p class="overlay-kicker">Sector Defense Protocol</p>
+         <h2 class="overlay-title">Ready for Launch</h2>
+         <p class="overlay-copy">Intercept diving Bio-Corsairs, shatter Archon Commanders, an d stack Dual-Fire, Aegis Shield, and Overdrive capsules across endless waves.</p>
+         <div class="btn-row">
+          <button type="button" class="btn-neon is-cyan" onclick="startGame()">Launch Sortie </button>
+         </div>
+         <p class="overlay-copy">Move: Arrow Keys / A-D / Drag Canvas / Touch Pads · Fire: Space / Z / Fire Button</p>
+       </div>
+
+       <!-- Pause Overlay -->
+       <div class="cabinet-overlay is-hidden" id="overlay-pause">
+         <p class="overlay-kicker">Stasis Lock</p>
+         <h2 class="overlay-title">Sortie Paused</h2>
+         <p class="overlay-copy">Your formation state and active power-ups are preserved.</p>
+         <div class="btn-row">
+          <button type="button" class="btn-neon is-cyan" onclick="togglePause()">Resume Sortie</button>
+          <button type="button" class="btn-neon" onclick="restartFromPause()">Abort &amp; Restart</button>
+         </div>
+       </div>
+
+       <!-- Game Over Overlay -->
+      <div class="cabinet-overlay is-hidden" id="overlay-gameover">
+        <p class="overlay-kicker" id="gameover-kicker">Hull Breached</p>
+        <h2 class="overlay-title">Sortie Complete</h2>
+        <div class="overlay-stats">
+         <div class="overlay-stat">
+           <span class="hud-label">Final Score</span>
+           <span class="hud-val is-pink" id="final-score">0</span>
+         </div>
+         <div class="overlay-stat">
+           <span class="hud-label">Wave Reached</span>
+           <span class="hud-val is-yellow" id="final-wave">1</span>
+         </div>
+         <div class="overlay-stat">
+           <span class="hud-label">Hostiles Cleared</span>
+           <span class="hud-val is-cyan" id="final-kills">0</span>
+         </div>
+         <div class="overlay-stat">
+           <span class="hud-label">Accuracy</span>
+           <span class="hud-val" id="final-accuracy">0%</span>
+         </div>
+        </div>
+        <div class="btn-row">
+         <button type="button" class="btn-neon is-cyan" onclick="startGame()">Fly Again</button>
+         <button type="button" class="btn-neon is-yellow" onclick="transmitScoreToManager() ">Report to Manager</button>
+        </div>
+      </div>
+     </div>
+
+     <!-- Active Power-Up & Utility Bar -->
+     <div class="buff-bar">
+      <div class="buff-list" id="buff-list">
+        <span class="buff-chip" id="chip-dual">Dual-Fire: Off</span>
+        <span class="buff-chip" id="chip-shield">Aegis Shield: Off</span>
+        <span class="buff-chip" id="chip-overdrive">Overdrive: Off</span>
+        <span class="buff-chip" id="chip-combo">Chain: 1x</span>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-neon is-sm is-cyan" id="btn-mute" onclick="toggleMute()">Sound: On</button>
+        <button type="button" class="btn-neon is-sm" id="btn-pause" onclick="togglePause()"> Pause</button>
+      </div>
+     </div>
+
+     <!-- Mobile Telegram Touch Controls -->
+     <div class="touch-deck" aria-label="Touch arcade controls">
+      <button type="button" class="touch-pad" id="touch-left" aria-label="Steer Left">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button type="button" class="touch-pad" id="touch-right" aria-label="Steer Right">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+      <button type="button" class="touch-fire" id="touch-fire" aria-label="Fire Plasma Cannon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+        <span>Fire Plasma</span>
+      </button>
+     </div>
+    </section>
+
+    <!-- Right: Sovereign Arcade Manager & Tactical Guide -->
+    <aside class="manager-stack" aria-label="Sovereign Arcade Manager and Tactical Codex">
+     <!-- Pilot & Telegram Control Settings -->
+     <section class="neon-panel">
+      <div class="section-head">
+        <h2 class="section-title">Pilot &amp; Mini App Controls</h2>
+        <span class="badge is-cyan">No Paywalls</span>
+      </div>
+      <div class="control-grid">
+        <div class="field-group">
+         <label class="field-label" for="pilot-callsign">Pilot Callsign</label>
+          <input type="text" id="pilot-callsign" class="field-input" maxlength="20" value="Pilot-01" oninput="updatePilotCallsign(this.value)">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="autofire-mode">Fire Mode</label>
+          <select id="autofire-mode" class="field-select" onchange="updateFireMode(this.value)">
+            <option value="hold">Hold Fire / Auto-Cadence</option>
+            <option value="auto">Always Auto-Fire in Sortie</option>
+          </select>
+        </div>
+       </div>
+       <p class="status-note" id="manager-status">Sovereign Arcade Manager ready. Every verified sortie is written directly to your persistent ledger.</p>
+      </section>
+
+      <!-- Sovereign Arcade Manager Format Reporter -->
+      <section class="neon-panel is-cyan">
+       <div class="section-head">
+        <h2 class="section-title">Sovereign Arcade Manager Report</h2>
+        <span class="badge is-yellow" id="report-state-badge">Live Telemetry</span>
+       </div>
+       <pre class="payload-box" id="manager-payload">{}</pre>
+       <div class="btn-row" style="margin-top: var(--space-md);">
+        <button type="button" class="btn-neon is-cyan is-sm" onclick="transmitScoreToManager ()">Submit to Bot Ledger</button>
+        <button type="button" class="btn-neon is-yellow is-sm" onclick="exportLedgerJson()"> Export Ledger JSON</button>
+       </div>
+      </section>
+
+      <!-- Persistent Sortie Ledger -->
+      <section class="neon-panel">
+       <div class="section-head">
+        <h2 class="section-title">Verified Sortie Ledger</h2>
+        <button type="button" class="btn-neon is-sm" id="btn-clear-ledger" onclick="clearLed gerConfirm(this)">Clear Ledger</button>
+       </div>
+       <div id="ledger-container"></div>
+      </section>
+
+      <!-- Original-IP Hostiles & Power-Ups Codex -->
+      <section class="neon-panel">
+       <div class="section-head">
+        <h2 class="section-title">Hostiles &amp; Power-Ups Codex</h2>
+        <span class="badge">Original Fleet</span>
+       </div>
+       <div class="codex-grid">
+        <div class="codex-item">
+          <span class="codex-name is-pink">Bio-Mite Drone · 100 pts</span>
+          <p class="codex-desc">Swarm scout in lower ranks. Doubles points when intercepted mid-dive.</p>
+        </div>
+        <div class="codex-item">
+          <span class="codex-name is-violet">Prism Wasp Lancer · 150 pts</span>
+          <p class="codex-desc">Swoops on curved Bezier attack arcs and escorts Archon Commanders.</p>
+        </div>
+        <div class="codex-item">
+          <span class="codex-name is-cyan">Archon Commander · 400+ pts</span>
+          <p class="codex-desc">Armored boss cruiser (2–4 HP). Drops power-up capsules; +500 sweep bonus with escorts.</p>
+        </div>
+        <div class="codex-item">
+          <span class="codex-name is-yellow">Power-Up Capsules</span>
+          <p class="codex-desc"><strong>[D]</strong> Dual-Fire twin cannons · <strong>[S]</strong> Aegis Shield · <strong>[R]</strong> Overdrive 2× Score · <strong>[+]</strong> +1 Hull.</p >
+        </div>
+       </div>
+      </section>
+    </aside>
+   </main>
+
+   <footer class="arcade-footer">
+    <span>Void Vanguard · 100% Original-IP HTML5 Canvas &amp; Web Audio API Engine · Zero External Assets</span>
+    <span>Built for The Sovereign Arcade Telegram Mini App · Free-to-Play, Open Ledger</span>
+   </footer>
+</div>
+
+<api-shim></api-shim>
+<script>
+ 'use strict';
+
+ // =========================================================================
+ // 1. THEME PALETTE & SOVEREIGN ARCADE STATE
+ // =========================================================================
+ var PALETTE = {
+   bg: '#0a0a12',
+   surface: '#141422',
+   onSurface: '#e8e0f0',
+   muted: '#a098b0',
+   pink: '#ff2d78',
+   cyan: '#00ffcc',
+   yellow: '#ffe04a',
+   violet: '#b388ff',
+   danger: '#ff4444',
+   outline: '#5a5068'
+ };
+
+ function syncPaletteFromCss() {
+   var styles = getComputedStyle(document.documentElement);
+   var read = function (name, fallback) {
+     var val = styles.getPropertyValue(name).trim();
+     return val || fallback;
+   };
+   PALETTE.bg = read('--background', PALETTE.bg);
+   PALETTE.surface = read('--surface-container', PALETTE.surface);
+   PALETTE.onSurface = read('--on-surface', PALETTE.onSurface);
+   PALETTE.muted = read('--on-surface-variant', PALETTE.muted);
+   PALETTE.pink = read('--primary', PALETTE.pink);
+   PALETTE.cyan = read('--secondary', PALETTE.cyan);
+   PALETTE.yellow = read('--tertiary', PALETTE.yellow);
+   PALETTE.violet = read('--data-4', PALETTE.violet);
+   PALETTE.danger = read('--error', PALETTE.danger);
+   PALETTE.outline = read('--outline', PALETTE.outline);
+ }
+
+ var appState = {
+   callsign: 'Pilot-01',
+   fireMode: 'hold',
+   muted: false,
+   highScore: 0,
+   ledger: []
+ };
+
+ var lastReport = null;
+
+ // =========================================================================
+ // 2. PROCEDURAL 8-BIT WEB AUDIO ENGINE (Zero external audio files)
+ // =========================================================================
+ var AudioEngine = (function () {
+   var ctx = null;
+
+   function ensureCtx() {
+     if (appState.muted) return null;
+     if (!ctx) {
+       var AudioCtx = window.AudioContext || window.webkitAudioContext;
+       if (!AudioCtx) return null;
+       ctx = new AudioCtx();
+     }
+     if (ctx.state === 'suspended') {
+       ctx.resume().catch(function () {});
+     }
+     return ctx;
+   }
+
+   function playTone(freqStart, freqEnd, duration, type, volume) {
+     var ac = ensureCtx();
+     if (!ac) return;
+     var now = ac.currentTime;
+     var osc = ac.createOscillator();
+     var gain = ac.createGain();
+     osc.type = type || 'square';
+     osc.frequency.setValueAtTime(freqStart, now);
+     osc.frequency.exponentialRampToValueAtTime(Math.max(24, freqEnd), now + duration);
+
+   gain.gain.setValueAtTime(volume || 0.08, now);
+   gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+   osc.connect(gain);
+   gain.connect(ac.destination);
+   osc.start(now);
+   osc.stop(now + duration);
+  }
+
+  function playNoise(duration, filterFreq, volume) {
+   var ac = ensureCtx();
+   if (!ac) return;
+   var sampleRate = ac.sampleRate;
+   var frameCount = Math.floor(sampleRate * duration);
+   var buffer = ac.createBuffer(1, frameCount, sampleRate);
+   var data = buffer.getChannelData(0);
+   for (var i = 0; i < frameCount; i++) {
+     data[i] = (Math.random() * 2 - 1) * (1 - i / frameCount);
+   }
+   var src = ac.createBufferSource();
+   src.buffer = buffer;
+
+   var filter = ac.createBiquadFilter();
+   filter.type = 'lowpass';
+   filter.frequency.setValueAtTime(filterFreq || 900, ac.currentTime);
+
+   var gain = ac.createGain();
+   gain.gain.setValueAtTime(volume || 0.14, ac.currentTime);
+   gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + duration);
+
+   src.connect(filter);
+   filter.connect(gain);
+   gain.connect(ac.destination);
+   src.start();
+  }
+
+  return {
+   unlock: function () { ensureCtx(); },
+   shoot: function (isDual) {
+     playTone(isDual ? 980 : 820, 220, 0.09, 'square', 0.06);
+     if (isDual) {
+       playTone(1240, 310, 0.09, 'triangle', 0.04);
+     }
+   },
+   hitArmor: function () {
+     playTone(320, 140, 0.07, 'sawtooth', 0.07);
+   },
+   enemyPop: function (isBoss) {
+     playNoise(isBoss ? 0.42 : 0.16, isBoss ? 650 : 1200, isBoss ? 0.2 : 0.11);
+     playTone(isBoss ? 240 : 420, 55, isBoss ? 0.38 : 0.14, 'sawtooth', 0.08);
+   },
+   diveAlert: function () {
+     playTone(480, 760, 0.11, 'sine', 0.04);
+   },
+   powerUp: function () {
+     var ac = ensureCtx();
+     if (!ac) return;
+     var notes = [ 523, 659, 784, 1046 ];
+     notes.forEach(function (n, idx) {
+       setTimeout(function () {
+         playTone(n, n * 1.05, 0.08, 'square', 0.06);
+       }, idx * 45);
+     });
+   },
+   shieldBreak: function () {
+     playTone(900, 180, 0.22, 'triangle', 0.1);
+     playNoise(0.18, 1800, 0.09);
+   },
+   playerExplosion: function () {
+     playNoise(0.55, 480, 0.22);
+     playTone(180, 32, 0.5, 'sawtooth', 0.12);
+   },
+   waveClear: function () {
+     var notes = [ 440, 554, 659, 880 ];
+     notes.forEach(function (n, idx) {
+       setTimeout(function () {
+         playTone(n, n, 0.11, 'triangle', 0.07);
+       }, idx * 75);
+     });
+     }
+   };
+  })();
+
+  // =========================================================================
+  // 3. ORIGINAL PIXEL-ART SPRITE MATRICES (Pre-rendered to offscreen canvases)
+  // =========================================================================
+  var SPRITE_MAPS = {
+    player: [
+      '......C......',
+      '.....CCC.....',
+      '.....CSC.....',
+      '....CSSSC....',
+      '..C.SSYSS.C..',
+      '..C.SSSSS.C..',
+      '.CCSSSSSSSCC.',
+      '.SSSSSSSSSSS.',
+      'SS.SS.P.SS.SS',
+      'S..S..P..S..S',
+      '.....P.P.....',
+      '.....Y.Y.....'
+    ],
+    droneA: [
+      '..P.....P..',
+      '...P...P...',
+      '..PPPPPPP..',
+      '.PPWPPPWPP.',
+      'PPPPPPPPPPP',
+      'P.PPPPPPP.P',
+      'P.P.....P.P',
+      '...PP.PP...'
+    ],
+    droneB: [
+      '...P...P...',
+      '.P..P.P..P.',
+      '.PPPPPPPPP.',
+      'PPPWPPPWPPP',
+      'PPPPPPPPPPP',
+      '.PPPPPPPPP.',
+      '..P.....P..',
+      '.P.......P.'
+    ],
+    lancerA: [
+      '.....Y.....',
+      '....VVV....',
+      '..VVVVVVV..',
+      '.VVWVVVWVV.',
+      'VVVVVVVVVVV',
+      'V.VVVVVVV.V',
+      'V..VV.VV..V',
+      '....V.V....'
+    ],
+    lancerB: [
+      '.....Y.....',
+      '..V.VVV.V..',
+      '.VVVVVVVVV.',
+      'VVVWVVVWVVV',
+      '.VVVVVVVVV.',
+      '..VVVVVVV..',
+      '.V..V.V..V.',
+      'V.........V'
+    ],
+    commanderA: [
+      '....CCCCCCC....',
+      '..CCYYYYYYYCC..',
+      '.CCYCCCCCCYCCC.',
+      'CCCYCRCCCRCYCCC',
+      'CCCCCCCCCCCCCCC',
+      'CC.CCCCCCCCC.CC',
+      'C..CC.CCC.CC..C',
+      '...C...C...C...'
+    ],
+    commanderB: [
+      '...CCCCCCCCCC..',
+      '.CCYYYYYYYYYYC.',
+      'CCYCCCCCCCCCCYC',
+      'CCYCRCCCCCRCYCC',
+      'CCCCCCCCCCCCCCC',
+      '.CC.CCCCCCC.CC.',
+     '.C...CC.CC...C.',
+     '......C.C......'
+   ],
+   commanderDamaged: [
+     '....PPPPPPP....',
+     '..PPYYYYYYYPP..',
+     '.PPYPPPPPPYPPP.',
+     'PPPYPRPPPRPYPPP',
+     'PPPPPPPPPPPPPPP',
+     'PP.PPPPPPPPP.PP',
+     'P..PP.PPP.PP..P',
+     '...P...P...P...'
+   ],
+   dreadnought: [
+     '.......CCCCCCCCCC.......',
+     '.....CCYYYYYYYYYYCC.....',
+     '...CCYYCCCCCCCCCCYYCC...',
+     '..CCYCCPPCCCCCCPPCCYCC..',
+     '.CCCCCPPPPPPPPPPPPCCCCC.',
+     'CCCCCCYPPCRCCRCYPPCCCCCC',
+     'CCCCCCCCCCCCCCCCCCCCCCCC',
+     'CCC.CCCCCCCCCCCCCCCC.CCC',
+     'CC..CCC..CCCCCC..CCC..CC',
+     'C....C....CCCC....C....C'
+   ]
+  };
+
+  var spriteCache = {};
+
+  function buildSpriteCache() {
+   spriteCache = {};
+   var colorMap = {
+    'C': PALETTE.cyan,
+    'P': PALETTE.pink,
+    'Y': PALETTE.yellow,
+    'V': PALETTE.violet,
+    'S': PALETTE.onSurface,
+    'W': PALETTE.onSurface,
+    'R': PALETTE.danger
+   };
+
+   Object.keys(SPRITE_MAPS).forEach(function (key) {
+    var rows = SPRITE_MAPS[key];
+    var h = rows.length;
+    var w = rows[ 0 ].length;
+    var scale = 3;
+    var off = document.createElement('canvas');
+    off.width = w * scale;
+    off.height = h * scale;
+    var octx = off.getContext('2d');
+    octx.imageSmoothingEnabled = false;
+    for (var y = 0; y < h; y++) {
+      var row = rows[y];
+      for (var x = 0; x < w; x++) {
+       var ch = row[x];
+       if (ch === '.') continue;
+       octx.fillStyle = colorMap[ch] || PALETTE.onSurface;
+       octx.fillRect(x * scale, y * scale, scale, scale);
+      }
+    }
+    spriteCache[key] = off;
+   });
+  }
+
+  // =========================================================================
+  // 4. CORE GAME ENGINE (60Hz Fixed Timestep, Bezier Divers, Power-Ups)
+  // =========================================================================
+  var GAME_W = 480;
+  var GAME_H = 640;
+  var FIXED_DT = 1 / 60;
+
+  var game = {
+   mode: 'attract', // 'attract' | 'playing' | 'paused' | 'gameover'
+   score: 0,
+   wave: 1,
+   lives: 3,
+   kills: 0,
+   bossesDestroyed: 0,
+   shotsFired: 0,
+   shotsHit: 0,
+   combo: 1,
+   comboTimer: 0,
+   maxCombo: 1,
+   powerupsCollected: 0,
+
+   // Player state
+   player: {
+     x: GAME_W / 2,
+     y: GAME_H - 54,
+     w: 36,
+     h: 34,
+     speed: 310,
+     fireCooldown: 0,
+     invulnTimer: 0,
+     dualTimer: 0,
+     overdriveTimer: 0,
+     hasShield: false
+   },
+
+   // Entities
+   playerBullets: [],
+   enemyBullets: [],
+   enemies: [],
+   powerups: [],
+   particles: [],
+   popups: [],
+   stars: [],
+
+   // Formation & Wave orchestration
+   formTime: 0,
+   formOffsetX: 0,
+   formDir: 1,
+   diveTimer: 2.2,
+   waveBannerTimer: 0,
+   waveBannerText: '',
+   shakeTimer: 0,
+   animBeat: 0,
+   dreadnoughtActive: false
+ };
+
+ var inputState = {
+   left: false,
+   right: false,
+   fire: false,
+   dragActive: false,
+   dragTargetX: GAME_W / 2
+ };
+
+ var reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+ function initStars() {
+   game.stars = [];
+   for (var i = 0; i < 68; i++) {
+     game.stars.push({
+       x: Math.random() * GAME_W,
+       y: Math.random() * GAME_H,
+       speed: 18 + Math.random() * 72,
+       size: Math.random() > 0.8 ? 2 : 1.5,
+       alpha: 0.25 + Math.random() * 0.65,
+       tint: Math.random() > 0.85 ? PALETTE.cyan : (Math.random() > 0.88 ? PALETTE.pink : PALETTE.onSurface)
+     });
+   }
+ }
+
+ function cubicBezier(p0, p1, p2, p3, t) {
+   var u = 1 - t;
+   var tt = t * t;
+   var uu = u * u;
+   var uuu = uu * u;
+   var ttt = tt * t;
+   return {
+     x: uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
+     y: uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y
+   };
+ }
+
+ function spawnWave(waveNum) {
+    game.enemies = [];
+    game.enemyBullets = [];
+    game.dreadnoughtActive = (waveNum % 4 === 0);
+    game.waveBannerText = game.dreadnoughtActive
+      ? ('WAVE ' + waveNum + ' · DREADNOUGHT FLAGSHIP')
+      : ('WAVE ' + waveNum + ' · SECTOR SWARM');
+    game.waveBannerTimer = 2.1;
+
+    var hpScale = 1 + Math.floor((waveNum - 1) / 6);
+
+    if (game.dreadnoughtActive) {
+      // Boss Dreadnought + Escort Squadron
+      var bossHp = 14 + waveNum * 3;
+      game.enemies.push({
+        id: 'boss-' + waveNum,
+        kind: 'dreadnought',
+        w: 72,
+        h: 34,
+        hp: bossHp,
+        maxHp: bossHp,
+        points: 1200 + waveNum * 150,
+        slotX: GAME_W / 2,
+        slotY: 112,
+        x: GAME_W / 2,
+        y: -60,
+        state: 'entering', // 'entering' | 'formation' | 'diving' | 'returning'
+        entryDelay: 0.1,
+        entryT: 0,
+        entryP0: { x: GAME_W / 2, y: -60 },
+        entryP1: { x: GAME_W / 2, y: 20 },
+        entryP2: { x: GAME_W / 2, y: 80 },
+        fireTimer: 1.2
+      });
+
+      // 2 rows of escort Lancers & Drones
+      for (var c = 0; c < 6; c++) {
+        var ex = 88 + c * 60;
+        game.enemies.push(createFormationEnemy('lancer', ex, 174, 0.25 + c * 0.08, hpScale, c % 2 === 0 ? -1 : 1));
+        game.enemies.push(createFormationEnemy('drone', ex, 218, 0.55 + c * 0.08, 1, c % 2 === 0 ? 1 : -1));
+      }
+    } else {
+      // Classic Galaga-style 5-row formation:
+      // Row 0: 4 Archon Commanders
+      var cmdCols = 4;
+      for (var i = 0; i < cmdCols; i++) {
+        var cx = 135 + i * 70;
+        var cmdHp = 2 + Math.floor((waveNum - 1) / 4);
+        game.enemies.push(createFormationEnemy('commander', cx, 84, 0.15 + i * 0.12, cmdHp, i < 2 ? -1 : 1));
+      }
+      // Row 1-2: 8 Prism Wasp Lancers per row
+      var lancerCols = 7;
+      for (var r = 0; r < 2; r++) {
+        for (var j = 0; j < lancerCols; j++) {
+          var lx = 78 + j * 54;
+          var ly = 128 + r * 40;
+          game.enemies.push(createFormationEnemy('lancer', lx, ly, 0.35 + (r * 7 + j) * 0.045, hpScale, j < 3 ? -1 : 1));
+        }
+      }
+      // Row 3-4: 8 Bio-Mite Drones per row
+      var droneCols = 8;
+      for (var dr = 0; dr < 2; dr++) {
+        for (var k = 0; k < droneCols; k++) {
+          var dx = 65 + k * 50;
+          var dy = 210 + dr * 38;
+          game.enemies.push(createFormationEnemy('drone', dx, dy, 0.75 + (dr * 8 + k) * 0.04, 1, k < 4 ? -1 : 1));
+        }
+      }
+    }
+
+    game.diveTimer = Math.max(0.85, 2.3 - waveNum * 0.1);
+  }
+
+  function createFormationEnemy(kind, slotX, slotY, delay, hp, side) {
+    var w = kind === 'commander' ? 44 : 33;
+   var h = kind === 'commander' ? 24 : 24;
+   var pts = kind === 'commander' ? 400 : (kind === 'lancer' ? 150 : 100);
+   var startX = side < 0 ? -30 : GAME_W + 30;
+   var startY = 80 + (slotY % 120);
+   return {
+    id: kind + '-' + Math.random().toString(36).slice(2, 7),
+    kind: kind,
+    w: w,
+    h: h,
+    hp: hp,
+    maxHp: hp,
+    points: pts,
+    slotX: slotX,
+    slotY: slotY,
+    x: startX,
+    y: startY,
+    state: 'entering',
+    entryDelay: delay,
+    entryT: 0,
+    entryP0: { x: startX, y: startY },
+    entryP1: { x: GAME_W * 0.5 + side * 140, y: 310 },
+    entryP2: { x: slotX - side * 50, y: 120 },
+    diveT: 0,
+    diveDuration: 2.2,
+    divePath: null,
+    diveShotsLeft: 0,
+    diveShotTimer: 0,
+    fireTimer: 1.5 + Math.random() * 2
+   };
+  }
+
+  function launchDiveSquad() {
+   var docked = game.enemies.filter(function (e) {
+     return e.state === 'formation' && e.kind !== 'dreadnought';
+   });
+   if (docked.length === 0) return;
+
+   // Prefer launching a Commander + 2 escort Lancers if available
+   var commanders = docked.filter(function (e) { return e.kind === 'commander'; });
+   var chosen = [];
+   if (commanders.length > 0 && Math.random() < 0.42) {
+     var leader = commanders[Math.floor(Math.random() * commanders.length)];
+     chosen.push(leader);
+     var escorts = docked.filter(function (e) {
+       return e.kind === 'lancer' && Math.abs(e.slotX - leader.slotX) < 110;
+     });
+     for (var i = 0; i < Math.min(2, escorts.length); i++) {
+       chosen.push(escorts[i]);
+     }
+   } else {
+     var count = Math.min(docked.length, 1 + (game.wave >= 3 && Math.random() < 0.5 ? 1 : 0)) ;
+    for (var j = 0; j < count; j++) {
+     var idx = Math.floor(Math.random() * docked.length);
+     var pick = docked.splice(idx, 1)[ 0 ];
+     if (pick) chosen.push(pick);
+    }
+   }
+
+   if (chosen.length > 0) AudioEngine.diveAlert();
+
+   chosen.forEach(function (enemy, idx) {
+    enemy.state = 'diving';
+    enemy.diveT = 0;
+    var speedBoost = Math.min(0.65, game.wave * 0.035);
+    enemy.diveDuration = Math.max(1.45, 2.35 - speedBoost) + idx * 0.12;
+    var targetX = Math.max(40, Math.min(GAME_W - 40, game.player.x + (idx - 0.5) * 45));
+    var swing = enemy.x < GAME_W / 2 ? 120 : -120;
+    enemy.divePath = {
+      p0: { x: enemy.x, y: enemy.y },
+      p1: { x: Math.max(30, Math.min(GAME_W - 30, enemy.x + swing)), y: enemy.y + 120 },
+      p2: { x: targetX, y: GAME_H - 190 },
+      p3: { x: Math.max(30, Math.min(GAME_W - 30, targetX - swing * 0.5)), y: GAME_H + 55 }
+    };
+    enemy.diveShotsLeft = enemy.kind === 'commander' ? 2 : 1;
+    enemy.diveShotTimer = 0.45 + idx * 0.15;
+   });
+  }
+
+  function spawnEnemyBullet(x, y, vx, vy) {
+   // Clamp downward cone & prevent unfair point-blank shots near bottom
+   if (y > GAME_H - 135) return;
+   game.enemyBullets.push({
+     x: x,
+     y: y,
+     vx: vx,
+     vy: vy,
+     r: 4
+   });
+  }
+
+  function spawnParticles(x, y, color, count) {
+   var n = reducedMotionQuery.matches ? Math.min(4, count) : count;
+   for (var i = 0; i < n; i++) {
+     var angle = Math.random() * Math.PI * 2;
+     var spd = 45 + Math.random() * 190;
+     game.particles.push({
+       x: x,
+       y: y,
+       vx: Math.cos(angle) * spd,
+       vy: Math.sin(angle) * spd,
+       life: 0.28 + Math.random() * 0.35,
+       maxLife: 0.63,
+       size: 2 + Math.random() * 3,
+       color: color
+     });
+   }
+  }
+
+  function addPopup(x, y, text, color) {
+   game.popups.push({
+     x: x,
+     y: y,
+     text: text,
+     color: color || PALETTE.yellow,
+     life: 0.9
+   });
+  }
+
+  function maybeDropPowerup(enemy) {
+   var chance = enemy.kind === 'dreadnought' ? 1.0 : (enemy.kind === 'commander' ? 0.36 : 0.045);
+   if (Math.random() > chance) return;
+
+   var roll = Math.random();
+   var type = 'dual';
+   if (roll < 0.36) type = 'dual';
+   else if (roll < 0.68) type = 'shield';
+   else if (roll < 0.90) type = 'overdrive';
+   else type = 'life';
+
+   game.powerups.push({
+     x: enemy.x,
+     y: enemy.y,
+     vy: 105,
+     type: type,
+     w: 24,
+     h: 24
+   });
+  }
+
+  function applyPowerup(type) {
+   game.powerupsCollected += 1;
+   AudioEngine.powerUp();
+   if (type === 'dual') {
+     game.player.dualTimer = Math.min(25, game.player.dualTimer + 14);
+     addPopup(game.player.x, game.player.y - 24, 'DUAL-FIRE ONLINE', PALETTE.cyan);
+   } else if (type === 'shield') {
+     game.player.hasShield = true;
+     addPopup(game.player.x, game.player.y - 24, 'AEGIS SHIELD UP', PALETTE.cyan);
+   } else if (type === 'overdrive') {
+     game.player.overdriveTimer = Math.min(20, game.player.overdriveTimer + 12);
+     addPopup(game.player.x, game.player.y - 24, 'OVERDRIVE 2X', PALETTE.yellow);
+   } else if (type === 'life') {
+     if (game.lives < 5) {
+       game.lives += 1;
+       addPopup(game.player.x, game.player.y - 24, '+1 HULL LIFE', PALETTE.pink);
+     } else {
+       game.score += 500;
+       addPopup(game.player.x, game.player.y - 24, '+500 MAX HULL BONUS', PALETTE.yellow);
+     }
+   }
+   updateHudDom();
+  }
+
+  function hitPlayer() {
+   if (game.player.invulnTimer > 0) return;
+
+   if (game.player.hasShield) {
+     game.player.hasShield = false;
+     game.player.invulnTimer = 1.4;
+     game.enemyBullets = [];
+     AudioEngine.shieldBreak();
+     spawnParticles(game.player.x, game.player.y, PALETTE.cyan, 22);
+     addPopup(game.player.x, game.player.y - 28, 'SHIELD DEFLECT!', PALETTE.cyan);
+     if (!reducedMotionQuery.matches) game.shakeTimer = 0.18;
+     updateHudDom();
+     return;
+   }
+
+   game.lives -= 1;
+   game.player.dualTimer = 0;
+   game.player.overdriveTimer = 0;
+   game.combo = 1;
+   game.comboTimer = 0;
+   game.player.invulnTimer = 2.4;
+   AudioEngine.playerExplosion();
+   spawnParticles(game.player.x, game.player.y, PALETTE.pink, 30);
+   spawnParticles(game.player.x, game.player.y, PALETTE.yellow, 14);
+   if (!reducedMotionQuery.matches) game.shakeTimer = 0.35;
+
+   if (game.lives <= 0) {
+     triggerGameOver();
+   } else {
+     addPopup(game.player.x, game.player.y - 28, 'HULL DAMAGED', PALETTE.danger);
+   }
+   updateHudDom();
+  }
+
+  function stepSimulation(dt) {
+   // Stars always drift gently
+   for (var s = 0; s < game.stars.length; s++) {
+     var st = game.stars[s];
+     st.y += st.speed * dt * (game.mode === 'playing' ? 1 : 0.35);
+     if (st.y > GAME_H) {
+       st.y = -4;
+       st.x = Math.random() * GAME_W;
+     }
+   }
+
+   if (game.mode !== 'playing') return;
+
+   game.formTime += dt;
+   game.animBeat = Math.floor(game.formTime * 3.2) % 2;
+   if (game.waveBannerTimer > 0) game.waveBannerTimer -= dt;
+   if (game.shakeTimer > 0) game.shakeTimer -= dt;
+   if (game.player.invulnTimer > 0) game.player.invulnTimer -= dt;
+   if (game.player.dualTimer > 0) game.player.dualTimer = Math.max(0, game.player.dualTimer - dt);
+   if (game.player.overdriveTimer > 0) game.player.overdriveTimer = Math.max(0, game.player.overdriveTimer - dt);
+
+   if (game.comboTimer > 0) {
+     game.comboTimer -= dt;
+     if (game.comboTimer <= 0) game.combo = 1;
+   }
+
+   // Player movement
+   var p = game.player;
+   if (inputState.dragActive) {
+     var diff = inputState.dragTargetX - p.x;
+     var maxStep = p.speed * 1.45 * dt;
+     if (Math.abs(diff) <= maxStep) p.x = inputState.dragTargetX;
+     else p.x += Math.sign(diff) * maxStep;
+   } else {
+     var moveDir = (inputState.right ? 1 : 0) - (inputState.left ? 1 : 0);
+     p.x += moveDir * p.speed * dt;
+  }
+  p.x = Math.max(24, Math.min(GAME_W - 24, p.x));
+
+  // Player firing
+  if (p.fireCooldown > 0) p.fireCooldown -= dt;
+  var wantsFire = inputState.fire || appState.fireMode === 'auto';
+  var isDual = p.dualTimer > 0;
+  var maxBullets = isDual ? 6 : 3;
+  var cadence = p.overdriveTimer > 0 ? 0.11 : 0.19;
+
+  if (wantsFire && p.fireCooldown <= 0 && game.playerBullets.length < maxBullets) {
+    p.fireCooldown = cadence;
+    if (isDual) {
+      game.playerBullets.push({ x: p.x - 11, y: p.y - 16, vy: -560 });
+      game.playerBullets.push({ x: p.x + 11, y: p.y - 16, vy: -560 });
+      game.shotsFired += 2;
+    } else {
+      game.playerBullets.push({ x: p.x, y: p.y - 18, vy: -560 });
+      game.shotsFired += 1;
+    }
+    AudioEngine.shoot(isDual);
+  }
+
+  // Update player bullets
+  for (var b = game.playerBullets.length - 1; b >= 0; b--) {
+    var pb = game.playerBullets[b];
+    pb.y += pb.vy * dt;
+    if (pb.y < -20) game.playerBullets.splice(b, 1);
+  }
+
+  // Formation horizontal sway
+  var swaySpeed = 28 + Math.min(34, game.wave * 2.5);
+  game.formOffsetX += game.formDir * swaySpeed * dt;
+  if (game.formOffsetX > 36) { game.formOffsetX = 36; game.formDir = -1; }
+  if (game.formOffsetX < -36) { game.formOffsetX = -36; game.formDir = 1; }
+
+  // Launch diving squads
+  game.diveTimer -= dt;
+  if (game.diveTimer <= 0) {
+    launchDiveSquad();
+    game.diveTimer = Math.max(0.75, 2.4 - game.wave * 0.11);
+  }
+
+  // Update enemies
+  for (var ei = game.enemies.length - 1; ei >= 0; ei--) {
+    var e = game.enemies[ei];
+
+   if (e.state === 'entering') {
+     if (e.entryDelay > 0) {
+       e.entryDelay -= dt;
+       continue;
+     }
+     e.entryT += dt * 1.15;
+     if (e.entryT >= 1) {
+       e.state = 'formation';
+       e.x = e.slotX + game.formOffsetX;
+       e.y = e.slotY;
+     } else {
+       var pos = cubicBezier(
+         e.entryP0,
+         e.entryP1,
+         e.entryP2,
+         { x: e.slotX + game.formOffsetX, y: e.slotY },
+         e.entryT
+       );
+       e.x = pos.x;
+       e.y = pos.y;
+     }
+   } else if (e.state === 'formation') {
+     e.x = e.slotX + game.formOffsetX;
+     e.y = e.slotY + Math.sin(game.formTime * 2.5 + e.slotX * 0.03) * 3;
+
+    if (e.kind === 'dreadnought') {
+      e.x = GAME_W / 2 + Math.sin(game.formTime * 1.3) * 145;
+      e.fireTimer -= dt;
+      if (e.fireTimer <= 0) {
+        e.fireTimer = Math.max(0.65, 1.35 - game.wave * 0.04);
+        // 3-way boss spread
+        spawnEnemyBullet(e.x, e.y + 18, -75, 210 + game.wave * 6);
+            spawnEnemyBullet(e.x, e.y + 18, 0, 235 + game.wave * 6);
+            spawnEnemyBullet(e.x, e.y + 18, 75, 210 + game.wave * 6);
+          }
+        }
+      } else if (e.state === 'diving') {
+        e.diveT += dt / e.diveDuration;
+        if (e.diveT >= 1) {
+          e.state = 'returning';
+          e.x = e.slotX + game.formOffsetX;
+          e.y = -32;
+        } else {
+          var dp = cubicBezier(e.divePath.p0, e.divePath.p1, e.divePath.p2, e.divePath.p3, e.diveT);
+          e.x = dp.x;
+          e.y = dp.y;
+
+          e.diveShotTimer -= dt;
+          if (e.diveShotsLeft > 0 && e.diveShotTimer <= 0) {
+            e.diveShotsLeft -= 1;
+            e.diveShotTimer = 0.36;
+            var dx = game.player.x - e.x;
+            var dy = Math.max(120, game.player.y - e.y);
+            var len = Math.hypot(dx, dy) || 1;
+            var bSpd = 215 + Math.min(130, game.wave * 10);
+            spawnEnemyBullet(e.x, e.y + 12, (dx / len) * bSpd * 0.65, (dy / len) * bSpd);
+          }
+        }
+      } else if (e.state === 'returning') {
+        var targetY = e.slotY;
+        e.x = e.slotX + game.formOffsetX;
+        e.y += 140 * dt;
+        if (e.y >= targetY) {
+          e.y = targetY;
+          e.state = 'formation';
+        }
+      }
+
+      // Player-enemy collision
+      if (Math.abs(e.x - p.x) < (e.w + p.w) * 0.38 && Math.abs(e.y - p.y) < (e.h + p.h) * 0.38 ){
+        hitPlayer();
+        if (e.kind !== 'dreadnought') {
+          spawnParticles(e.x, e.y, PALETTE.pink, 14);
+          game.enemies.splice(ei, 1);
+        }
+      }
+    }
+
+    // Bullet vs Enemy collisions
+    for (var bi = game.playerBullets.length - 1; bi >= 0; bi--) {
+      var bullet = game.playerBullets[bi];
+      var hit = false;
+      for (var ej = game.enemies.length - 1; ej >= 0; ej--) {
+        var target = game.enemies[ej];
+        if (Math.abs(bullet.x - target.x) < target.w * 0.52 && Math.abs(bullet.y - target.y) < target.h * 0.55) {
+          hit = true;
+          game.shotsHit += 1;
+          target.hp -= 1;
+          game.playerBullets.splice(bi, 1);
+
+          if (target.hp <= 0) {
+            game.kills += 1;
+            if (target.kind === 'commander' || target.kind === 'dreadnought') {
+              game.bossesDestroyed += 1;
+            }
+            game.combo = Math.min(4, game.combo + 0.25);
+            game.comboTimer = 2.6;
+            if (game.combo > game.maxCombo) game.maxCombo = Number(game.combo.toFixed(2));
+
+            var diveBonus = target.state === 'diving' ? 2 : 1;
+            var overdriveMult = p.overdriveTimer > 0 ? 2 : 1;
+            var earned = Math.round(target.points * diveBonus * overdriveMult * Math.floor(game.combo));
+            game.score += earned;
+            if (game.score > appState.highScore) appState.highScore = game.score;
+
+            var popColor = target.kind === 'commander' ? PALETTE.cyan : (target.kind === 'lancer' ? PALETTE.violet : PALETTE.pink);
+            spawnParticles(target.x, target.y, popColor, target.kind === 'dreadnought' ? 36 : 16);
+            AudioEngine.enemyPop(target.kind === 'dreadnought' || target.kind === 'commander') ;
+            addPopup(target.x, target.y, '+' + earned + (diveBonus > 1 ? ' DIVE!' : ''), target.kind === 'dreadnought' ? PALETTE.yellow : popColor);
+            maybeDropPowerup(target);
+            game.enemies.splice(ej, 1);
+           } else {
+            AudioEngine.hitArmor();
+            spawnParticles(bullet.x, bullet.y, PALETTE.yellow, 5);
+           }
+           break;
+         }
+       }
+       if (hit) updateHudDom();
+     }
+
+     // Enemy bullets update & collision
+     for (var ebi = game.enemyBullets.length - 1; ebi >= 0; ebi--) {
+       var eb = game.enemyBullets[ebi];
+       eb.x += eb.vx * dt;
+       eb.y += eb.vy * dt;
+       if (eb.y > GAME_H + 20 || eb.x < -20 || eb.x > GAME_W + 20) {
+         game.enemyBullets.splice(ebi, 1);
+         continue;
+       }
+       if (Math.abs(eb.x - p.x) < 15 && Math.abs(eb.y - p.y) < 15) {
+         game.enemyBullets.splice(ebi, 1);
+         hitPlayer();
+       }
+     }
+
+     // Power-ups fall & pickup
+     for (var pi = game.powerups.length - 1; pi >= 0; pi--) {
+       var pu = game.powerups[pi];
+       pu.y += pu.vy * dt;
+       if (pu.y > GAME_H + 24) {
+         game.powerups.splice(pi, 1);
+         continue;
+       }
+       if (Math.abs(pu.x - p.x) < 26 && Math.abs(pu.y - p.y) < 26) {
+         applyPowerup(pu.type);
+         game.powerups.splice(pi, 1);
+       }
+     }
+
+     // Particles & popups
+     for (var pti = game.particles.length - 1; pti >= 0; pti--) {
+       var pt = game.particles[pti];
+       pt.x += pt.vx * dt;
+       pt.y += pt.vy * dt;
+       pt.life -= dt;
+       if (pt.life <= 0) game.particles.splice(pti, 1);
+     }
+     for (var ppi = game.popups.length - 1; ppi >= 0; ppi--) {
+       var pp = game.popups[ppi];
+       pp.y -= 28 * dt;
+       pp.life -= dt;
+       if (pp.life <= 0) game.popups.splice(ppi, 1);
+     }
+
+     // Wave cleared?
+     if (game.enemies.length === 0) {
+       var waveBonus = game.wave * 250;
+       game.score += waveBonus;
+       if (game.score > appState.highScore) appState.highScore = game.score;
+       game.wave += 1;
+       AudioEngine.waveClear();
+       addPopup(GAME_W / 2, GAME_H / 2 - 20, 'SECTOR CLEAR +' + waveBonus, PALETTE.cyan);
+       spawnWave(game.wave);
+       updateHudDom();
+     }
+   }
+
+   // =========================================================================
+   // 5. CANVAS RENDERER
+   // =========================================================================
+   var canvas = null;
+  var ctx = null;
+
+  function renderFrame() {
+    if (!ctx) return;
+    ctx.save();
+    ctx.fillStyle = PALETTE.bg;
+    ctx.fillRect(0, 0, GAME_W, GAME_H);
+
+    if (game.shakeTimer > 0 && !reducedMotionQuery.matches) {
+      var mag = game.shakeTimer * 14;
+      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+
+    // Starfield
+    for (var s = 0; s < game.stars.length; s++) {
+      var st = game.stars[s];
+      ctx.globalAlpha = st.alpha;
+      ctx.fillStyle = st.tint;
+      ctx.fillRect(Math.round(st.x), Math.round(st.y), st.size, st.size);
+    }
+    ctx.globalAlpha = 1;
+
+    // Draw enemies
+    for (var i = 0; i < game.enemies.length; i++) {
+      var e = game.enemies[i];
+      var spriteKey = 'droneA';
+      if (e.kind === 'drone') spriteKey = game.animBeat === 0 ? 'droneA' : 'droneB';
+      else if (e.kind === 'lancer') spriteKey = game.animBeat === 0 ? 'lancerA' : 'lancerB';
+      else if (e.kind === 'commander') {
+        spriteKey = e.hp === 1 ? 'commanderDamaged' : (game.animBeat === 0 ? 'commanderA' : 'c ommanderB');
+      } else if (e.kind === 'dreadnought') {
+        spriteKey = 'dreadnought';
+      }
+
+      var sp = spriteCache[spriteKey];
+      if (sp) {
+        ctx.drawImage(sp, Math.round(e.x - sp.width / 2), Math.round(e.y - sp.height / 2));
+      }
+
+      // Boss health bar
+      if (e.kind === 'dreadnought') {
+        var barW = 72;
+        var ratio = Math.max(0, e.hp / e.maxHp);
+        ctx.fillStyle = PALETTE.surface;
+        ctx.fillRect(e.x - barW / 2, e.y - 26, barW, 5);
+        ctx.fillStyle = PALETTE.pink;
+        ctx.fillRect(e.x - barW / 2, e.y - 26, barW * ratio, 5);
+      }
+    }
+
+    // Draw Power-Up capsules
+    for (var pui = 0; pui < game.powerups.length; pui++) {
+      var pu = game.powerups[pui];
+      var puColor = pu.type === 'dual' ? PALETTE.cyan : (pu.type === 'shield' ? PALETTE.cyan : (pu.type === 'overdrive' ? PALETTE.yellow : PALETTE.pink));
+      var puChar = pu.type === 'dual' ? 'D' : (pu.type === 'shield' ? 'S' : (pu.type === 'over drive' ? 'R' : '+'));
+      ctx.strokeStyle = puColor;
+      ctx.lineWidth = 2;
+      ctx.fillStyle = PALETTE.surface;
+      ctx.fillRect(pu.x - 11, pu.y - 11, 22, 22);
+      ctx.strokeRect(pu.x - 11, pu.y - 11, 22, 22);
+      ctx.fillStyle = puColor;
+      ctx.font = 'bold 13px "Space Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(puChar, pu.x, pu.y + 1);
+    }
+
+    // Draw Player
+    if (game.mode !== 'gameover') {
+      var p = game.player;
+      var blinkSkip = p.invulnTimer > 0 && Math.floor(p.invulnTimer * 16) % 2 === 0;
+      if (!blinkSkip && spriteCache.player) {
+        ctx.drawImage(spriteCache.player, Math.round(p.x - spriteCache.player.width / 2), Math .round(p.y - spriteCache.player.height / 2));
+        // Dual-fire wingtip pods
+        if (p.dualTimer > 0) {
+        ctx.fillStyle = PALETTE.cyan;
+        ctx.fillRect(Math.round(p.x - 14), Math.round(p.y - 8), 4, 10);
+        ctx.fillRect(Math.round(p.x + 10), Math.round(p.y - 8), 4, 10);
+      }
+    }
+    if (p.hasShield) {
+      ctx.strokeStyle = PALETTE.cyan;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 24, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+   }
+
+   // Player Bullets
+   for (var b = 0; b < game.playerBullets.length; b++) {
+     var pb = game.playerBullets[b];
+     ctx.fillStyle = game.player.overdriveTimer > 0 ? PALETTE.yellow : PALETTE.cyan;
+     ctx.fillRect(Math.round(pb.x - 2), Math.round(pb.y - 8), 4, 14);
+   }
+
+   // Enemy Bullets
+   for (var eb = 0; eb < game.enemyBullets.length; eb++) {
+     var ebul = game.enemyBullets[eb];
+     ctx.fillStyle = PALETTE.pink;
+     ctx.beginPath();
+     ctx.arc(ebul.x, ebul.y, ebul.r, 0, Math.PI * 2);
+     ctx.fill();
+     ctx.fillStyle = PALETTE.yellow;
+     ctx.fillRect(Math.round(ebul.x - 1), Math.round(ebul.y - 1), 2, 2);
+   }
+
+   // Particles
+   for (var pt = 0; pt < game.particles.length; pt++) {
+     var part = game.particles[pt];
+     ctx.globalAlpha = Math.max(0, part.life / part.maxLife);
+     ctx.fillStyle = part.color;
+     ctx.fillRect(Math.round(part.x), Math.round(part.y), part.size, part.size);
+   }
+   ctx.globalAlpha = 1;
+
+   // Floating Score Popups
+   ctx.font = 'bold 12px "Space Mono", monospace';
+   ctx.textAlign = 'center';
+   for (var pp = 0; pp < game.popups.length; pp++) {
+     var pop = game.popups[pp];
+     ctx.globalAlpha = Math.min(1, pop.life * 1.4);
+     ctx.fillStyle = pop.color;
+     ctx.fillText(pop.text, Math.round(pop.x), Math.round(pop.y));
+   }
+   ctx.globalAlpha = 1;
+
+   // Wave Banner inside canvas
+   if (game.waveBannerTimer > 0 && game.mode === 'playing') {
+     ctx.fillStyle = PALETTE.surface;
+     ctx.strokeStyle = PALETTE.cyan;
+     ctx.lineWidth = 1;
+     ctx.fillRect(40, GAME_H * 0.44 - 22, GAME_W - 80, 44);
+     ctx.strokeRect(40, GAME_H * 0.44 - 22, GAME_W - 80, 44);
+     ctx.fillStyle = PALETTE.yellow;
+     ctx.font = 'bold 14px "Space Mono", monospace';
+     ctx.textAlign = 'center';
+     ctx.textBaseline = 'middle';
+     ctx.fillText(game.waveBannerText, GAME_W / 2, GAME_H * 0.44);
+   }
+
+   ctx.restore();
+  }
+
+  // =========================================================================
+  // 6. MAIN LOOP (Single owner, fixed 60Hz accumulator)
+  // =========================================================================
+  var rafId = null;
+  var lastTs = 0;
+  var accumulator = 0;
+
+  function gameLoop(ts) {
+   if (!lastTs) lastTs = ts;
+   var delta = Math.min(0.08, (ts - lastTs) / 1000);
+     lastTs = ts;
+     accumulator += delta;
+
+     while (accumulator >= FIXED_DT) {
+       stepSimulation(FIXED_DT);
+       accumulator -= FIXED_DT;
+     }
+
+     renderFrame();
+     rafId = requestAnimationFrame(gameLoop);
+   }
+
+   // =========================================================================
+   // 7. SOVEREIGN ARCADE MANAGER REPORTING & PERSISTENT LEDGER
+   // =========================================================================
+   function computeRecordHash(payload) {
+     var raw = payload.gameId + '|' + payload.player + '|' + payload.score + '|' + payload.wave + '|' + payload.timestamp;
+     var h = 2166136261;
+     for (var i = 0; i < raw.length; i++) {
+       h ^= raw.charCodeAt(i);
+       h = Math.imul(h, 16777619);
+     }
+     return 'SA-' + (h >>> 0).toString(16).toUpperCase().padStart(8, '0');
+   }
+
+   function buildManagerReport(statusFlag) {
+     var acc = game.shotsFired > 0 ? Math.round((game.shotsHit / game.shotsFired) * 100) : 0;
+     var payload = {
+       arcade: 'The Sovereign Arcade',
+       botHandle: '@ThefiltylumexBot',
+       gameId: 'void-vanguard-v1',
+       title: 'Void Vanguard: Sovereign Sector',
+       monetization: 'free-to-play-zero-paywalls',
+       player: appState.callsign || 'Pilot-01',
+       score: game.score,
+       highScore: Math.max(appState.highScore, game.score),
+       wave: game.wave,
+       kills: game.kills,
+       bossesDestroyed: game.bossesDestroyed,
+       accuracyPct: acc,
+       maxCombo: game.maxCombo,
+       powerupsCollected: game.powerupsCollected,
+       status: statusFlag || (game.mode === 'gameover' ? 'completed' : 'live-telemetry'),
+       verifiedFair: true,
+       timestamp: new Date().toISOString()
+     };
+     payload.recordHash = computeRecordHash(payload);
+     return payload;
+   }
+
+   function refreshManagerPreview(statusFlag) {
+     var preview = buildManagerReport(statusFlag);
+     lastReport = preview;
+     var box = document.getElementById('manager-payload');
+     if (box) box.textContent = JSON.stringify(preview, null, 2);
+   }
+
+   async function persistState() {
+     if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+       try {
+         await window.notebookAppApi.setAppState(appState);
+       } catch (err) {
+         // Graceful fallback if sandbox storage is temporarily busy
+       }
+     }
+   }
+
+   function renderLedgerTable() {
+     var container = document.getElementById('ledger-container');
+     if (!container) return;
+
+     if (!appState.ledger || appState.ledger.length === 0) {
+       container.innerHTML = `<div class="empty-state"><strong>No sorties recorded yet.</strong ><br>Launch a sortie and complete a run (or submit a live report) to write your first verified s core into the Sovereign Arcade Manager ledger.</div>`;
+       return;
+     }
+
+   var rowsHtml = appState.ledger.slice(0, 8).map(function (entry, idx) {
+    var rowCls = idx === 0 ? ' class="is-top"' : '';
+    return `<tr${rowCls}>
+      <td>#${idx + 1}</td>
+      <td>${escapeHtml(entry.player)}</td>
+      <td>${entry.score.toLocaleString()}</td>
+      <td>W${entry.wave}</td>
+      <td>${entry.accuracyPct}%</td>
+      <td>${escapeHtml(entry.recordHash)}</td>
+    </tr>`;
+   }).join('');
+
+   container.innerHTML = `<div class="ledger-wrap">
+    <table class="ledger-table">
+     <thead>
+      <tr>
+        <th>Rank</th>
+        <th>Pilot</th>
+        <th>Score</th>
+        <th>Wave</th>
+        <th>Acc</th>
+        <th>Hash</th>
+      </tr>
+     </thead>
+     <tbody>${rowsHtml}</tbody>
+    </table>
+   </div>`;
+  }
+
+  function escapeHtml(str) {
+   return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+  }
+
+  function recordRunToLedger(report) {
+   if (report.score <= 0 && report.kills <= 0) return;
+   // Avoid duplicate identical hash entries
+   var exists = appState.ledger.some(function (item) {
+     return item.recordHash === report.recordHash;
+   });
+   if (!exists) {
+     appState.ledger.push({
+       player: report.player,
+       score: report.score,
+       wave: report.wave,
+       kills: report.kills,
+       accuracyPct: report.accuracyPct,
+       recordHash: report.recordHash,
+       timestamp: report.timestamp
+     });
+     appState.ledger.sort(function (a, b) { return b.score - a.score; });
+     appState.ledger = appState.ledger.slice(0, 20);
+   }
+   if (report.score > appState.highScore) {
+     appState.highScore = report.score;
+   }
+   renderLedgerTable();
+   persistState();
+  }
+
+  // =========================================================================
+  // 8. UI ACTIONS & HOISTED HANDLERS
+  // =========================================================================
+  function updateHudDom() {
+    var sEl = document.getElementById('hud-score');
+    var hEl = document.getElementById('hud-highscore');
+    var wEl = document.getElementById('hud-wave');
+    var lEl = document.getElementById('hud-lives');
+    if (sEl) sEl.textContent = game.score.toLocaleString();
+    if (hEl) hEl.textContent = Math.max(appState.highScore, game.score).toLocaleString();
+    if (wEl) wEl.textContent = String(game.wave);
+    if (lEl) lEl.textContent = String(Math.max(0, game.lives));
+
+   var cDual = document.getElementById('chip-dual');
+   var cShield = document.getElementById('chip-shield');
+   var cOver = document.getElementById('chip-overdrive');
+   var cCombo = document.getElementById('chip-combo');
+
+   if (cDual) {
+     if (game.player.dualTimer > 0) {
+       cDual.textContent = 'Dual-Fire: ' + Math.ceil(game.player.dualTimer) + 's';
+       cDual.className = 'buff-chip active-cyan';
+     } else {
+       cDual.textContent = 'Dual-Fire: Off';
+       cDual.className = 'buff-chip';
+     }
+   }
+   if (cShield) {
+     if (game.player.hasShield) {
+       cShield.textContent = 'Aegis Shield: Armed';
+       cShield.className = 'buff-chip active-cyan';
+     } else {
+       cShield.textContent = 'Aegis Shield: Off';
+       cShield.className = 'buff-chip';
+     }
+   }
+   if (cOver) {
+     if (game.player.overdriveTimer > 0) {
+       cOver.textContent = 'Overdrive 2x: ' + Math.ceil(game.player.overdriveTimer) + 's';
+       cOver.className = 'buff-chip active-yellow';
+     } else {
+       cOver.textContent = 'Overdrive: Off';
+       cOver.className = 'buff-chip';
+     }
+   }
+   if (cCombo) {
+     var mult = Math.floor(game.combo);
+     cCombo.textContent = 'Chain: ' + mult + 'x';
+     cCombo.className = mult > 1 ? 'buff-chip active-pink' : 'buff-chip';
+   }
+  }
+
+  function setOverlay(name) {
+   var oStart = document.getElementById('overlay-start');
+   var oPause = document.getElementById('overlay-pause');
+   var oOver = document.getElementById('overlay-gameover');
+   if (oStart) oStart.classList.toggle('is-hidden', name !== 'start');
+   if (oPause) oPause.classList.toggle('is-hidden', name !== 'pause');
+   if (oOver) oOver.classList.toggle('is-hidden', name !== 'gameover');
+  }
+
+  function startGame() {
+   AudioEngine.unlock();
+   game.mode = 'playing';
+   game.score = 0;
+   game.wave = 1;
+   game.lives = 3;
+   game.kills = 0;
+   game.bossesDestroyed = 0;
+   game.shotsFired = 0;
+   game.shotsHit = 0;
+   game.combo = 1;
+   game.comboTimer = 0;
+   game.maxCombo = 1;
+   game.powerupsCollected = 0;
+
+   game.player.x = GAME_W / 2;
+   game.player.invulnTimer = 1.2;
+   game.player.dualTimer = 0;
+   game.player.overdriveTimer = 0;
+   game.player.hasShield = false;
+   game.playerBullets = [];
+   game.enemyBullets = [];
+   game.powerups = [];
+   game.particles = [];
+   game.popups = [];
+
+   spawnWave(1);
+   setOverlay('none');
+   updateHudDom();
+   refreshManagerPreview('sortie-active');
+
+   var statusEl = document.getElementById('manager-status');
+   if (statusEl) {
+     statusEl.textContent = 'Sortie in progress. Sovereign Arcade Manager is tracking your sc ore and accuracy live.';
+     statusEl.className = 'status-note';
+   }
+  }
+
+  function triggerGameOver() {
+   game.mode = 'gameover';
+   try { if (window.SovereignBus && SovereignBus.reportScore) SovereignBus.reportScore('Star Dive', Math.round(Number(game.score) || 0)); } catch (e) {}
+   var acc = game.shotsFired > 0 ? Math.round((game.shotsHit / game.shotsFired) * 100) : 0;
+   var fs = document.getElementById('final-score');
+   var fw = document.getElementById('final-wave');
+   var fk = document.getElementById('final-kills');
+   var fa = document.getElementById('final-accuracy');
+   var gk = document.getElementById('gameover-kicker');
+   if (fs) fs.textContent = game.score.toLocaleString();
+   if (fw) fw.textContent = String(game.wave);
+   if (fk) fk.textContent = String(game.kills);
+   if (fa) fa.textContent = acc + '%';
+   if (gk) gk.textContent = game.score >= appState.highScore && game.score > 0 ? 'New Sovereign Record!' : 'Hull Breached';
+
+   setOverlay('gameover');
+   var report = buildManagerReport('completed');
+   lastReport = report;
+   var box = document.getElementById('manager-payload');
+   if (box) box.textContent = JSON.stringify(report, null, 2);
+   recordRunToLedger(report);
+  }
+
+  function togglePause() {
+   if (game.mode === 'playing') {
+     game.mode = 'paused';
+     setOverlay('pause');
+     var bp = document.getElementById('btn-pause');
+     if (bp) bp.textContent = 'Resume';
+     refreshManagerPreview('paused');
+   } else if (game.mode === 'paused') {
+     game.mode = 'playing';
+     setOverlay('none');
+     var bp2 = document.getElementById('btn-pause');
+     if (bp2) bp2.textContent = 'Pause';
+   }
+  }
+
+  function restartFromPause() {
+   var bp = document.getElementById('btn-pause');
+   if (bp) bp.textContent = 'Pause';
+   startGame();
+  }
+
+  function toggleMute() {
+   appState.muted = !appState.muted;
+   var btn = document.getElementById('btn-mute');
+   if (btn) btn.textContent = appState.muted ? 'Sound: Muted' : 'Sound: On';
+   if (!appState.muted) AudioEngine.unlock();
+   persistState();
+  }
+
+  function updatePilotCallsign(val) {
+   var cleaned = val.trim().slice(0, 20) || 'Pilot-01';
+   appState.callsign = cleaned;
+   refreshManagerPreview();
+   persistState();
+  }
+
+  function updateFireMode(val) {
+   appState.fireMode = val === 'auto' ? 'auto' : 'hold';
+   persistState();
+  }
+
+  function transmitScoreToManager() {
+   var report = buildManagerReport(game.mode === 'gameover' ? 'completed' : 'manual-report');
+   lastReport = report;
+   var box = document.getElementById('manager-payload');
+   if (box) box.textContent = JSON.stringify(report, null, 2);
+
+   recordRunToLedger(report);
+
+   var tgSent = false;
+   if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.sendData === 'function') {
+       try {
+         window.Telegram.WebApp.sendData(JSON.stringify(report));
+         tgSent = true;
+       } catch (err) {
+         tgSent = false;
+       }
+     }
+
+     var statusEl = document.getElementById('manager-status');
+     var badgeEl = document.getElementById('report-state-badge');
+     if (statusEl) {
+       statusEl.textContent = tgSent
+         ? 'Transmitted ' + report.recordHash + ' to @ThefiltylumexBot via Telegram WebApp and logged locally.'
+         : 'Logged ' + report.recordHash + ' to Sovereign Arcade Manager ledger (ready for Telegram WebApp sync).';
+       statusEl.className = 'status-note is-success';
+     }
+     if (badgeEl) badgeEl.textContent = 'Recorded ' + report.recordHash;
+   }
+
+   function exportLedgerJson() {
+     var exportObj = {
+       arcade: 'The Sovereign Arcade',
+       gameId: 'void-vanguard-v1',
+       exportedAt: new Date().toISOString(),
+       callsign: appState.callsign,
+       highScore: appState.highScore,
+       latestReport: lastReport || buildManagerReport('snapshot'),
+       ledger: appState.ledger
+     };
+     var jsonStr = JSON.stringify(exportObj, null, 2);
+     if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+       window.notebookAppApi.triggerFileDownload({
+         content: jsonStr,
+         contentType: 'text/plain',
+         encoding: 'UTF-8',
+         filename: 'sovereign-arcade-ledger.json'
+       });
+     }
+     var statusEl = document.getElementById('manager-status');
+     if (statusEl) {
+       statusEl.textContent = 'Exported sovereign-arcade-ledger.json (' + appState.ledger.length + ' verified entries).';
+       statusEl.className = 'status-note is-success';
+     }
+   }
+
+   function clearLedgerConfirm(btn) {
+     if (!btn) return;
+     if (btn.dataset.armed !== 'true') {
+       btn.dataset.armed = 'true';
+       btn.textContent = 'Confirm Clear';
+       setTimeout(function () {
+         if (btn.dataset.armed === 'true') {
+           btn.dataset.armed = 'false';
+           btn.textContent = 'Clear Ledger';
+         }
+       }, 3500);
+       return;
+     }
+     btn.dataset.armed = 'false';
+     btn.textContent = 'Clear Ledger';
+     appState.ledger = [];
+     appState.highScore = 0;
+     renderLedgerTable();
+     updateHudDom();
+     persistState();
+     var statusEl = document.getElementById('manager-status');
+     if (statusEl) {
+       statusEl.textContent = 'Local sortie ledger cleared.';
+       statusEl.className = 'status-note is-warn';
+     }
+   }
+
+   // =========================================================================
+   // 9. KEYBOARD, CANVAS DRAG & TELEGRAM TOUCH INPUTS
+   // =========================================================================
+   function bindControls() {
+     window.addEventListener('keydown', function (ev) {
+       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+       if (ev.code === 'ArrowLeft' || ev.code === 'KeyA') {
+         inputState.left = true;
+         inputState.dragActive = false;
+       } else if (ev.code === 'ArrowRight' || ev.code === 'KeyD') {
+         inputState.right = true;
+         inputState.dragActive = false;
+       } else if (ev.code === 'Space' || ev.code === 'KeyZ' || ev.code === 'ArrowUp') {
+         ev.preventDefault();
+         inputState.fire = true;
+         AudioEngine.unlock();
+       } else if (ev.code === 'KeyP' || ev.code === 'Escape') {
+         togglePause();
+       } else if (ev.code === 'KeyM') {
+         toggleMute();
+       }
+     });
+
+     window.addEventListener('keyup', function (ev) {
+       if (ev.code === 'ArrowLeft' || ev.code === 'KeyA') inputState.left = false;
+       else if (ev.code === 'ArrowRight' || ev.code === 'KeyD') inputState.right = false;
+       else if (ev.code === 'Space' || ev.code === 'KeyZ' || ev.code === 'ArrowUp') inputState. fire = false;
+     });
+
+     function bindHoldButton(el, onDown, onUp) {
+       if (!el) return;
+       var startFn = function (ev) {
+         ev.preventDefault();
+         AudioEngine.unlock();
+         el.classList.add('is-pressed');
+         onDown();
+       };
+       var endFn = function (ev) {
+         if (ev) ev.preventDefault();
+         el.classList.remove('is-pressed');
+         onUp();
+       };
+       el.addEventListener('pointerdown', startFn);
+       el.addEventListener('pointerup', endFn);
+       el.addEventListener('pointercancel', endFn);
+       el.addEventListener('pointerleave', endFn);
+     }
+
+     bindHoldButton(document.getElementById('touch-left'),
+       function () { inputState.left = true; inputState.dragActive = false; },
+       function () { inputState.left = false; }
+     );
+     bindHoldButton(document.getElementById('touch-right'),
+       function () { inputState.right = true; inputState.dragActive = false; },
+       function () { inputState.right = false; }
+     );
+     bindHoldButton(document.getElementById('touch-fire'),
+       function () { inputState.fire = true; },
+       function () { inputState.fire = false; }
+     );
+
+     // Direct Canvas Touch-Drag Steering (for one-handed Telegram Mobile play)
+     var cEl = document.getElementById('game-canvas');
+     if (cEl) {
+       var updateDragPos = function (clientX) {
+         var rect = cEl.getBoundingClientRect();
+         if (rect.width <= 0) return;
+         var normX = (clientX - rect.left) / rect.width;
+         inputState.dragTargetX = Math.max(24, Math.min(GAME_W - 24, normX * GAME_W));
+       };
+       cEl.addEventListener('pointerdown', function (ev) {
+         if (game.mode !== 'playing') return;
+         AudioEngine.unlock();
+         inputState.dragActive = true;
+         inputState.fire = true;
+         updateDragPos(ev.clientX);
+       });
+       cEl.addEventListener('pointermove', function (ev) {
+         if (!inputState.dragActive || game.mode !== 'playing') return;
+         updateDragPos(ev.clientX);
+       });
+       var stopDrag = function () {
+         inputState.dragActive = false;
+         inputState.fire = false;
+       };
+       cEl.addEventListener('pointerup', stopDrag);
+       cEl.addEventListener('pointercancel', stopDrag);
+     }
+   }
+
+   // =========================================================================
+   // 10. INITIALIZATION & SHIM STATE HYDRATION
+   // =========================================================================
+   async function initApp() {
+     syncPaletteFromCss();
+     buildSpriteCache();
+     initStars();
+
+     canvas = document.getElementById('game-canvas');
+     if (canvas) {
+       ctx = canvas.getContext('2d');
+       ctx.imageSmoothingEnabled = false;
+     }
+
+     // Detect Telegram WebApp environment if running inside Telegram Mini App
+     var tgBadge = document.getElementById('tg-env-badge');
+     if (window.Telegram && window.Telegram.WebApp) {
+       try {
+         window.Telegram.WebApp.ready();
+         if (typeof window.Telegram.WebApp.expand === 'function') {
+           window.Telegram.WebApp.expand();
+         }
+         var tgUser = window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+         if (tgUser && (tgUser.username || tgUser.first_name)) {
+           appState.callsign = tgUser.username ? ('@' + tgUser.username) : tgUser.first_name;
+         }
+         if (tgBadge) tgBadge.textContent = 'Telegram Mini App Live';
+       } catch (err) {
+         if (tgBadge) tgBadge.textContent = 'Web Cabinet Ready';
+       }
+     }
+
+     // Restore persistent state from Gemini Notebook Shim
+     if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+       try {
+         var saved = await window.notebookAppApi.getAppState();
+         if (saved && typeof saved === 'object') {
+           if (typeof saved.callsign === 'string' && saved.callsign) appState.callsign = saved. callsign;
+           if (saved.fireMode === 'auto' || saved.fireMode === 'hold') appState.fireMode = saved.fireMode;
+           if (typeof saved.muted === 'boolean') appState.muted = saved.muted;
+           if (typeof saved.highScore === 'number') appState.highScore = saved.highScore;
+           if (Array.isArray(saved.ledger)) appState.ledger = saved.ledger;
+         }
+       } catch (err) {
+         // Proceed cleanly with default state
+       }
+     }
+
+     // Sync UI inputs
+     var csInput = document.getElementById('pilot-callsign');
+     if (csInput) csInput.value = appState.callsign;
+     var fmSelect = document.getElementById('autofire-mode');
+     if (fmSelect) fmSelect.value = appState.fireMode;
+     var muteBtn = document.getElementById('btn-mute');
+     if (muteBtn) muteBtn.textContent = appState.muted ? 'Sound: Muted' : 'Sound: On';
+
+     // Populate attract-mode preview formation behind overlay
+     spawnWave(1);
+     renderLedgerTable();
+     updateHudDom();
+     refreshManagerPreview('ready');
+     bindControls();
+
+     if (rafId) cancelAnimationFrame(rafId);
+     rafId = requestAnimationFrame(gameLoop);
+
+    if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+      window.notebookAppApi.notifyAppReady();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
+  } else {
+    initApp();
+  }
+</script>
+<script src="../backend/sovereign-arcade-bus.js"></script>
+<script src="../backend/sovereign-gamepad.js"></script>
+<script src="../backend/sovereign-wiring.js"></script>
+</body>
+</html>

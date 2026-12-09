@@ -1,0 +1,3430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="neon_noir">
+<title>Cyber Buster 2 — The Sovereign Arcade</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+color-scheme: dark;
+
+/* Neon Noir Surfaces */
+--background: #0a0a12;
+--surface-container-low: #111118;
+--surface-container: #141422;
+--surface-container-high: #1e1e30;
+
+/* Text */
+--on-surface: #e8e0f0;
+--on-surface-variant: #a098b0;
+
+/* Lines */
+--outline: #5a5068;
+--outline-variant: #302840;
+
+/* Neon Accents */
+--primary: #ff2d78;
+--on-primary: #1a0010;
+--primary-container: #b3004e;
+--on-primary-container: #ffe0ec;
+--secondary: #00ffcc;
+--tertiary: #ffe04a;
+--error: #ff4444;
+--on-error: #1a0000;
+
+/* Semantic & Data */
+--positive: #00ffcc;
+--warning: #ffe04a;
+--focus: #ff2d78;
+--data-1: #ff2d78;
+--data-2: #00ffcc;
+--data-3: #ffe04a;
+--data-4: #b388ff;
+--data-context: #6e6680;
+
+/* Additional Game Surface & Weapon Tokens */
+--cabinet-bezel: #07070d;
+--weapon-volt: #ffe04a;
+--weapon-frost: #48d8ff;
+--weapon-blaze: #ff6b35;
+--weapon-blade: #ff2d78;
+--weapon-pulse: #00ffcc;
+
+/* Fonts */
+--font-headline: 'Sora', sans-serif;
+--font-body: 'Inter', sans-serif;
+--font-label: 'Space Mono', monospace;
+
+/* Shape */
+--rounded: 0.125rem;
+--rounded-lg: 0.25rem;
+--rounded-full: 0.75rem;
+
+/* Effects */
+--glow-text: 0 0 8px currentColor;
+--glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+--glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+--glow-tertiary: 0 0 14px color-mix(in srgb, var(--tertiary) 35%, transparent);
+--neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+--neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+--cyan-border: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent);
+--neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+--cyan-inset: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+--scanlines: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px);
+
+/* Type Scale (Focused Tool) */
+--display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+--headline-size: clamp(1.15rem, 1rem + 0.5vw, 1.45rem);
+--subhead-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+--body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+--label-size: 0.75rem;
+
+/* Spacing Scale (4pt base) */
+--space-xs: 0.25rem;
+--space-sm: 0.5rem;
+--space-md: 1rem;
+--space-lg: 1.5rem;
+--space-xl: 2.5rem;
+--space-2xl: 4rem;
+
+/* Motion */
+--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+--dur-micro: 120ms;
+--dur-short: 220ms;
+}
+
+/* Base Reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+overflow-x: clip;
+margin: 0;
+padding: 0;
+background-color: var(--background);
+background-image: var(--scanlines);
+color: var(--on-surface);
+font-family: var(--font-body);
+font-size: var(--body-size);
+line-height: 1.6;
+-webkit-tap-highlight-color: transparent;
+}
+header { position: static !important; }
+
+.page-shell {
+max-width: 1220px;
+margin: 0 auto;
+padding: var(--space-md) var(--space-lg) var(--space-xl);
+display: grid;
+gap: var(--space-lg);
+}
+.page-shell * { min-width: 0; }
+
+/* Header */
+.arcade-header {
+display: flex;
+flex-wrap: wrap;
+justify-content: space-between;
+align-items: flex-end;
+gap: var(--space-md);
+padding-bottom: var(--space-md);
+border-bottom: 1px solid var(--outline-variant);
+}
+.title-block {
+display: grid;
+gap: var(--space-xs);
+}
+.kicker-row {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: var(--space-sm);
+}
+.kicker {
+font-family: var(--font-label);
+font-size: var(--label-size);
+text-transform: uppercase;
+letter-spacing: 0.1em;
+color: var(--secondary);
+text-shadow: var(--glow-text);
+margin: 0;
+}
+.badge-free {
+font-family: var(--font-label);
+font-size: var(--label-size);
+text-transform: uppercase;
+letter-spacing: 0.08em;
+color: var(--tertiary);
+border: 1px solid color-mix(in srgb, var(--tertiary) 55%, transparent);
+border-radius: var(--rounded);
+padding: 2px var(--space-sm);
+}
+h1 {
+font-family: var(--font-headline);
+font-size: var(--display-size);
+font-weight: 800;
+letter-spacing: -0.025em;
+line-height: 1.08;
+margin: 0;
+color: var(--on-surface);
+}
+.subtitle {
+margin: 0;
+color: var(--on-surface-variant);
+font-size: var(--body-size);
+max-width: 65ch;
+}
+
+.header-actions {
+display: flex;
+flex-wrap: wrap;
+gap: var(--space-sm);
+align-items: center;
+}
+
+/* Neon Noir Buttons */
+.btn-neon {
+font-family: var(--font-label);
+font-size: var(--label-size);
+font-weight: 700;
+text-transform: uppercase;
+letter-spacing: 0.08em;
+background: var(--surface-container);
+color: var(--secondary);
+border: 1px solid color-mix(in srgb, var(--secondary) 45%, transparent);
+border-radius: var(--rounded);
+padding: var(--space-sm) var(--space-md);
+min-height: 44px;
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: var(--space-xs);
+transition: box-shadow var(--dur-short) var(--ease-out),
+          border-color var(--dur-short) var(--ease-out),
+          background-color var(--dur-micro) var(--ease-out),
+          color var(--dur-micro) var(--ease-out);
+}
+.btn-neon:hover {
+border-color: var(--secondary);
+box-shadow: var(--glow-secondary);
+text-shadow: var(--glow-text);
+}
+.btn-neon:active {
+background: var(--surface-container-high);
+transform: translateY(1px);
+}
+.btn-neon:focus-visible {
+outline: 2px solid var(--focus);
+outline-offset: 2px;
+}
+.btn-neon.is-primary {
+color: var(--primary);
+border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+}
+.btn-neon.is-primary:hover {
+border-color: var(--primary);
+box-shadow: var(--glow-primary);
+}
+.btn-neon.is-active {
+background: var(--surface-container-high);
+border-color: var(--secondary);
+box-shadow: var(--glow-secondary);
+}
+.btn-neon.is-warn {
+color: var(--tertiary);
+border-color: color-mix(in srgb, var(--tertiary) 55%, transparent);
+}
+.btn-neon.is-warn:hover {
+border-color: var(--tertiary);
+box-shadow: var(--glow-tertiary);
+}
+
+/* Main Asymmetric HUD Grid */
+.arcade-grid {
+display: grid;
+grid-template-columns: minmax(0, 1.7fr) minmax(270px, 0.9fr);
+gap: var(--space-lg);
+align-items: start;
+}
+
+/* Cabinet Stage Panel */
+.neon-panel {
+background: var(--surface-container);
+border: var(--neon-border);
+box-shadow: var(--neon-inset);
+border-radius: var(--rounded-lg);
+padding: var(--space-md);
+}
+.neon-panel.is-cyan {
+border: var(--cyan-border);
+box-shadow: var(--cyan-inset);
+}
+
+.cabinet-panel {
+display: grid;
+gap: var(--space-md);
+}
+
+.cabinet-topbar {
+display: flex;
+flex-wrap: wrap;
+justify-content: space-between;
+align-items: center;
+gap: var(--space-sm);
+padding-bottom: var(--space-sm);
+border-bottom: 1px solid var(--outline-variant);
+}
+.status-readout {
+font-family: var(--font-label);
+font-size: var(--label-size);
+text-transform: uppercase;
+letter-spacing: 0.08em;
+color: var(--on-surface-variant);
+display: flex;
+flex-wrap: wrap;
+gap: var(--space-md);
+}
+.status-readout strong {
+color: var(--secondary);
+font-weight: 700;
+}
+.status-readout .accent-pink {
+color: var(--primary);
+}
+
+.screen-frame {
+position: relative;
+background: var(--cabinet-bezel);
+border: 2px solid var(--outline);
+border-radius: var(--rounded);
+overflow: hidden;
+width: 100%;
+aspect-ratio: 16 / 10;
+min-height: 220px;
+display: grid;
+place-items: center;
+}
+
+#game-canvas {
+width: 100%;
+height: 100%;
+display: block;
+image-rendering: pixelated;
+image-rendering: crisp-edges;
+touch-action: none;
+cursor: pointer;
+}
+
+/* Quick Weapon Strip under Screen */
+.weapon-strip {
+display: grid;
+grid-template-columns: repeat(5, minmax(0, 1fr));
+gap: var(--space-xs);
+}
+.weapon-btn {
+font-family: var(--font-label);
+font-size: var(--label-size);
+text-transform: uppercase;
+letter-spacing: 0.04em;
+background: var(--surface-container-low);
+color: var(--on-surface-variant);
+border: 1px solid var(--outline-variant);
+border-radius: var(--rounded);
+padding: var(--space-xs) var(--space-sm);
+min-height: 44px;
+cursor: pointer;
+display: grid;
+gap: 2px;
+align-content: center;
+text-align: left;
+transition: border-color var(--dur-micro) var(--ease-out),
+         box-shadow var(--dur-micro) var(--ease-out),
+         background-color var(--dur-micro) var(--ease-out);
+}
+.weapon-btn:hover:not(:disabled) {
+border-color: var(--secondary);
+color: var(--on-surface);
+}
+.weapon-btn:disabled {
+opacity: 0.38;
+cursor: not-allowed;
+}
+.weapon-btn.is-equipped {
+background: var(--surface-container-high);
+border-color: var(--secondary);
+color: var(--on-surface);
+box-shadow: var(--glow-secondary);
+}
+.weapon-btn:focus-visible {
+outline: 2px solid var(--focus);
+outline-offset: 2px;
+}
+.weapon-name-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: var(--space-xs);
+font-weight: 700;
+}
+.weapon-swatch {
+width: 8px;
+height: 8px;
+border-radius: var(--rounded);
+flex-shrink: 0;
+}
+.swatch-pulse { background: var(--weapon-pulse); }
+.swatch-volt { background: var(--weapon-volt); }
+.swatch-frost { background: var(--weapon-frost); }
+.swatch-blaze { background: var(--weapon-blaze); }
+.swatch-blade { background: var(--weapon-blade); }
+
+.weapon-meta {
+font-size: 0.6875rem;
+color: var(--on-surface-variant);
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+/* Mobile Touch Controls (Telegram Mini App Ready) */
+.touch-deck {
+display: none;
+justify-content: space-between;
+align-items: center;
+gap: var(--space-md);
+padding: var(--space-md);
+background: var(--surface-container-low);
+border: 1px solid var(--outline-variant);
+border-radius: var(--rounded-lg);
+user-select: none;
+-webkit-user-select: none;
+touch-action: none;
+}
+.touch-deck.is-visible {
+display: flex;
+}
+
+.dpad-grid {
+display: grid;
+grid-template-columns: repeat(3, 48px);
+grid-template-rows: repeat(3, 48px);
+gap: 6px;
+touch-action: none;
+}
+.t-btn {
+font-family: var(--font-label);
+font-size: var(--label-size);
+font-weight: 700;
+text-transform: uppercase;
+background: var(--surface-container);
+color: var(--on-surface);
+border: 1px solid var(--outline);
+border-radius: var(--rounded);
+min-width: 44px;
+min-height: 44px;
+display: grid;
+place-items: center;
+cursor: pointer;
+user-select: none;
+-webkit-user-select: none;
+touch-action: none;
+transition: background-color var(--dur-micro) var(--ease-out),
+          border-color var(--dur-micro) var(--ease-out),
+          box-shadow var(--dur-micro) var(--ease-out);
+}
+.t-btn.is-pressed {
+background: var(--surface-container-high);
+border-color: var(--secondary);
+color: var(--secondary);
+box-shadow: var(--glow-secondary);
+}
+.t-btn.dpad-up { grid-column: 2; grid-row: 1; }
+.t-btn.dpad-left { grid-column: 1; grid-row: 2; }
+.t-btn.dpad-center { grid-column: 2; grid-row: 2; border-color: var(--outline-variant); opacity: 0.5; pointer-events: none; }
+.t-btn.dpad-right { grid-column: 3; grid-row: 2; }
+.t-btn.dpad-down { grid-column: 2; grid-row: 3; }
+
+.touch-center-col {
+display: grid;
+gap: var(--space-sm);
+justify-items: center;
+}
+.touch-wpn-row {
+display: flex;
+gap: var(--space-sm);
+}
+.t-btn.is-compact {
+padding: 0 var(--space-sm);
+min-width: 54px;
+min-height: 44px;
+font-size: 0.6875rem;
+}
+
+.action-cluster {
+display: flex;
+gap: var(--space-md);
+align-items: center;
+touch-action: none;
+}
+.t-btn.is-action {
+width: 66px;
+height: 66px;
+border-radius: var(--rounded-full);
+border-width: 2px;
+font-size: 0.75rem;
+}
+.t-btn.is-shoot {
+border-color: var(--primary);
+color: var(--primary);
+}
+.t-btn.is-shoot.is-pressed {
+background: var(--primary-container);
+color: var(--on-primary-container);
+box-shadow: var(--glow-primary);
+}
+.t-btn.is-jump {
+border-color: var(--secondary);
+color: var(--secondary);
+transform: translateY(-10px);
+}
+.t-btn.is-jump.is-pressed {
+background: var(--surface-container-high);
+box-shadow: var(--glow-secondary);
+}
+
+/* Tactical Sidebar */
+.sidebar-stack {
+display: grid;
+gap: var(--space-md);
+container-type: inline-size;
+}
+.section-heading {
+font-family: var(--font-headline);
+font-size: var(--headline-size);
+font-weight: 700;
+letter-spacing: -0.01em;
+margin: 0 0 var(--space-sm);
+color: var(--on-surface);
+}
+.panel-label {
+font-family: var(--font-label);
+font-size: var(--label-size);
+text-transform: uppercase;
+letter-spacing: 0.1em;
+color: var(--secondary);
+margin: 0 0 var(--space-sm);
+}
+
+.kpi-pair {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: var(--space-sm);
+}
+.kpi-tile {
+background: var(--surface-container-low);
+border: 1px solid var(--outline-variant);
+border-radius: var(--rounded);
+padding: var(--space-sm) var(--space-md);
+}
+.kpi-label {
+font-family: var(--font-label);
+font-size: var(--label-size);
+text-transform: uppercase;
+letter-spacing: 0.08em;
+color: var(--on-surface-variant);
+}
+.kpi-value {
+font-family: var(--font-headline);
+font-size: 1.45rem;
+font-weight: 800;
+color: var(--primary);
+text-shadow: var(--glow-text);
+line-height: 1.2;
+}
+.kpi-value.is-cyan {
+color: var(--secondary);
+}
+
+/* Boss Roster / Weakness Matrix */
+.boss-list {
+display: grid;
+gap: var(--space-xs);
+}
+.boss-row {
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto;
+gap: var(--space-sm);
+align-items: center;
+padding: var(--space-sm);
+background: var(--surface-container-low);
+border: 1px solid var(--outline-variant);
+border-radius: var(--rounded);
+cursor: pointer;
+text-align: left;
+min-height: 44px;
+transition: border-color var(--dur-micro) var(--ease-out),
+          background-color var(--dur-micro) var(--ease-out);
+}
+.boss-row:hover:not(:disabled) {
+background: var(--surface-container-high);
+border-color: var(--primary);
+}
+.boss-row:disabled {
+opacity: 0.45;
+cursor: not-allowed;
+}
+.boss-row:focus-visible {
+outline: 2px solid var(--focus);
+outline-offset: 2px;
+}
+.boss-row.is-cleared {
+border-left: 3px solid var(--secondary);
+}
+.boss-title {
+font-family: var(--font-headline);
+font-weight: 700;
+font-size: 0.9375rem;
+color: var(--on-surface);
+}
+.boss-sub {
+font-family: var(--font-label);
+font-size: 0.6875rem;
+color: var(--on-surface-variant);
+}
+.boss-tag {
+font-family: var(--font-label);
+font-size: 0.6875rem;
+text-transform: uppercase;
+letter-spacing: 0.06em;
+padding: 2px 6px;
+border-radius: var(--rounded);
+border: 1px solid var(--outline);
+color: var(--on-surface-variant);
+}
+.boss-tag.is-cleared {
+color: var(--secondary);
+border-color: color-mix(in srgb, var(--secondary) 55%, transparent);
+}
+.boss-tag.is-locked {
+color: var(--tertiary);
+border-color: color-mix(in srgb, var(--tertiary) 45%, transparent);
+}
+
+/* Controls & Guide Strip */
+.guide-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+gap: var(--space-md);
+}
+.guide-list {
+margin: 0;
+padding-left: 1.1rem;
+color: var(--on-surface-variant);
+font-size: 0.9rem;
+display: grid;
+gap: var(--space-xs);
+}
+.guide-list strong {
+color: var(--on-surface);
+font-weight: 600;
+}
+.kbd {
+font-family: var(--font-label);
+font-size: 0.75rem;
+color: var(--secondary);
+background: var(--surface-container-low);
+border: 1px solid var(--outline-variant);
+border-radius: var(--rounded);
+padding: 1px 6px;
+}
+
+.inline-msg {
+font-family: var(--font-label);
+font-size: var(--label-size);
+color: var(--tertiary);
+min-height: 1.2em;
+}
+
+.credits-footer {
+border-top: 1px solid var(--outline-variant);
+padding-top: var(--space-md);
+font-family: var(--font-label);
+font-size: var(--label-size);
+color: var(--on-surface-variant);
+display: flex;
+flex-wrap: wrap;
+justify-content: space-between;
+gap: var(--space-sm);
+}
+
+@container (max-width: 320px) {
+.kpi-pair { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 960px) {
+.arcade-grid {
+   grid-template-columns: 1fr;
+}
+}
+
+@media (max-width: 640px) {
+.page-shell {
+   padding: var(--space-sm);
+   gap: var(--space-md);
+}
+.weapon-strip {
+   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dpad-grid {
+   grid-template-columns: repeat(3, 44px);
+   grid-template-rows: repeat(3, 44px);
+   gap: 4px;
+}
+.t-btn.is-action {
+   width: 58px;
+   height: 58px;
+}
+.touch-deck {
+   padding: var(--space-sm);
+   gap: var(--space-xs);
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+*, *::before, *::after {
+   animation-duration: 0.01ms !important;
+   transition-duration: 0.01ms !important;
+   scroll-behavior: auto !important;
+}
+}
+</style>
+</head>
+<body>
+<div class="page-shell">
+<header class="arcade-header">
+   <div class="title-block">
+     <div class="kicker-row">
+      <p class="kicker">The Sovereign Arcade · Cabinet 02</p>
+      <span class="badge-free">100% Free-to-Play</span>
+     </div>
+     <h1>Cyber Buster 2</h1>
+     <p class="subtitle">Original 8-bit run-jump-shoot action platformer. Infiltrate four rogue sector cores, defeat each Robot Master, and steal their elemental weapons to breach the Sovereign Citadel.</p>
+   </div>
+   <div class="header-actions">
+     <button type="button" class="btn-neon is-active" id="btn-sfx" onclick="toggleSfx()">SFX: On</button>
+    <button type="button" class="btn-neon is-active" id="btn-bgm" onclick="toggleBgm()">BGM: On</button>
+    <button type="button" class="btn-neon" id="btn-touch" onclick="cycleTouchMode()">Touch: Auto</button>
+    <button type="button" class="btn-neon is-primary" id="btn-stage-select" onclick="returnToStageSelect()">Stage Select</button>
+    <button type="button" class="btn-neon is-warn" id="btn-reset" onclick="resetProgress(this)">Reset Save</button>
+   </div>
+</header>
+
+<main class="arcade-grid">
+   <!-- Primary Game Cabinet -->
+   <section class="neon-panel cabinet-panel" aria-label="Arcade Cabinet">
+    <div class="cabinet-topbar">
+     <div class="status-readout">
+       <span>UNIT: <strong>AXEL-09</strong></span>
+       <span>STAGE: <strong id="hud-stage-name">STAGE SELECT</strong></span>
+       <span>WEAPON: <strong id="hud-weapon-name" class="accent-pink">PULSEBUSTER</strong></span>
+     </div>
+     <div class="inline-msg" id="save-status" aria-live="polite"></div>
+    </div>
+
+    <div class="screen-frame">
+     <canvas id="game-canvas" width="384" height="240" tabindex="0" aria-label="Cyber Buster 2 Game Canvas"></canvas>
+    </div>
+
+    <!-- Weapon Quick-Select Bar -->
+    <div class="weapon-strip" id="weapon-strip" role="group" aria-label="Equipped Weapon Selector">
+     <button type="button" class="weapon-btn is-equipped" id="wpn-btn-0" onclick="selectWeapon(0)">
+       <span class="weapon-name-row"><span>1. Pulse</span><span class="weapon-swatch swatch-pulse" aria-hidden="true"></span></span>
+       <span class="weapon-meta" id="wpn-meta-0">INF · Standard</span>
+     </button>
+     <button type="button" class="weapon-btn" id="wpn-btn-1" onclick="selectWeapon(1)" disabled>
+       <span class="weapon-name-row"><span>2. Volt Arc</span><span class="weapon-swatch swatch-volt" aria-hidden="true"></span></span>
+       <span class="weapon-meta" id="wpn-meta-1">Locked (Volt-7)</span>
+     </button>
+     <button type="button" class="weapon-btn" id="wpn-btn-2" onclick="selectWeapon(2)" disabled>
+       <span class="weapon-name-row"><span>3. Frost</span><span class="weapon-swatch swatch-frost" aria-hidden="true"></span></span>
+       <span class="weapon-meta" id="wpn-meta-2">Locked (Frost-4)</span>
+     </button>
+     <button type="button" class="weapon-btn" id="wpn-btn-3" onclick="selectWeapon(3)" disabled>
+       <span class="weapon-name-row"><span>4. Blaze</span><span class="weapon-swatch swatch-blaze" aria-hidden="true"></span></span>
+       <span class="weapon-meta" id="wpn-meta-3">Locked (Blaze-9)</span>
+     </button>
+     <button type="button" class="weapon-btn" id="wpn-btn-4" onclick="selectWeapon(4)" disabled>
+       <span class="weapon-name-row"><span>5. Blade</span><span class="weapon-swatch swatch-blade" aria-hidden="true"></span></span>
+       <span class="weapon-meta" id="wpn-meta-4">Locked (Blade-3)</span>
+     </button>
+    </div>
+
+    <!-- Responsive On-Screen Mobile Touch Controls (Telegram Mini App Ready) -->
+    <div class="touch-deck" id="touch-deck" aria-label="Mobile Touch Controls">
+     <div class="dpad-grid" role="group" aria-label="Directional Pad">
+       <button type="button" class="t-btn dpad-up" data-key="up" aria-label="Up / Climb">▲</button>
+       <button type="button" class="t-btn dpad-left" data-key="left" aria-label="Move Left">◀</button>
+       <div class="t-btn dpad-center" aria-hidden="true">┼</div>
+       <button type="button" class="t-btn dpad-right" data-key="right" aria-label="Move Right">▶</button>
+       <button type="button" class="t-btn dpad-down" data-key="down" aria-label="Down / Climb">▼</button>
+     </div>
+
+     <div class="touch-center-col">
+       <div class="touch-wpn-row">
+        <button type="button" class="t-btn is-compact" id="t-wpn-prev" onclick="cycleWeapon(-1)" aria-label="Previous Weapon">WPN ◀</button>
+        <button type="button" class="t-btn is-compact" id="t-wpn-next" onclick="cycleWeapon(1)" aria-label="Next Weapon">▶ WPN</button>
+       </div>
+       <button type="button" class="t-btn is-compact" id="t-pause" onclick="togglePauseOrConfirm()" aria-label="Start or Pause">START / PAUSE</button>
+      </div>
+
+      <div class="action-cluster" role="group" aria-label="Action Buttons">
+       <button type="button" class="t-btn is-action is-shoot" data-key="shoot" aria-label="Shoot">FIRE</button>
+       <button type="button" class="t-btn is-action is-jump" data-key="jump" aria-label="Jump">JUMP</button>
+      </div>
+     </div>
+   </section>
+
+   <!-- Tactical Sidebar -->
+   <aside class="sidebar-stack" aria-label="Campaign Telemetry">
+     <section class="neon-panel is-cyan">
+      <p class="panel-label">Mission Telemetry</p>
+      <div class="kpi-pair">
+       <div class="kpi-tile">
+        <div class="kpi-label">Cores Claimed</div>
+        <div class="kpi-value is-cyan" id="kpi-cores">0 / 4</div>
+       </div>
+       <div class="kpi-tile">
+        <div class="kpi-label">High Score</div>
+        <div class="kpi-value" id="kpi-score">00000</div>
+       </div>
+      </div>
+     </section>
+
+     <section class="neon-panel">
+      <p class="panel-label">Sector Targets &amp; Weaknesses</p>
+      <div class="boss-list" id="boss-roster">
+       <button type="button" class="boss-row" id="roster-0" onclick="launchStageFromSidebar(0)">
+        <div>
+          <div class="boss-title">VOLT-7 · Shock Spire</div>
+          <div class="boss-sub">Weak to: Blade Disc · Drops: Volt Arc</div>
+        </div>
+        <span class="boss-tag" id="roster-tag-0">Active</span>
+       </button>
+       <button type="button" class="boss-row" id="roster-1" onclick="launchStageFromSidebar(1)">
+        <div>
+          <div class="boss-title">FROST-4 · Cryo Vault</div>
+          <div class="boss-sub">Weak to: Blaze Burst · Drops: Frost Shard</div>
+        </div>
+        <span class="boss-tag" id="roster-tag-1">Active</span>
+       </button>
+       <button type="button" class="boss-row" id="roster-2" onclick="launchStageFromSidebar(2)">
+        <div>
+          <div class="boss-title">BLAZE-9 · Magma Foundry</div>
+          <div class="boss-sub">Weak to: Volt Arc · Drops: Blaze Burst</div>
+        </div>
+        <span class="boss-tag" id="roster-tag-2">Active</span>
+       </button>
+       <button type="button" class="boss-row" id="roster-3" onclick="launchStageFromSidebar(3)">
+        <div>
+          <div class="boss-title">BLADE-3 · Razor Mill</div>
+          <div class="boss-sub">Weak to: Frost Shard · Drops: Blade Disc</div>
+        </div>
+        <span class="boss-tag" id="roster-tag-3">Active</span>
+       </button>
+       <button type="button" class="boss-row" id="roster-4" onclick="launchStageFromSidebar(4)" disabled>
+        <div>
+          <div class="boss-title">OMEGA-X · Sovereign Citadel</div>
+          <div class="boss-sub">Final Fortress · All Cores Effective · Unlocks at 4 / 4</div>
+        </div>
+        <span class="boss-tag is-locked" id="roster-tag-4">Locked</span>
+       </button>
+      </div>
+     </section>
+
+    <section class="neon-panel is-cyan">
+      <p class="panel-label">Controls &amp; Stolen Arsenal</p>
+      <ul class="guide-list">
+       <li><strong>Move / Climb:</strong> <span class="kbd">← → ↑ ↓</span> or <span class="kbd">WASD</span></li>
+       <li><strong>Jump / Confirm:</strong> <span class="kbd">Z</span> or <span class="kbd">Space</span> (hold for higher arc)</li>
+       <li><strong>Fire Weapon:</strong> <span class="kbd">X</span> or <span class="kbd">J</span> or <span class="kbd">Enter</span></li>
+       <li><strong>Switch Core:</strong> <span class="kbd">Q</span> / <span class="kbd">E</span> or <span class="kbd">1</span>–<span class="kbd">5</span></li>
+       <li><strong>Pause / Menu:</strong> <span class="kbd">P</span> or <span class="kbd">Esc</span></li>
+      </ul>
+    </section>
+   </aside>
+</main>
+
+<section class="guide-grid" aria-label="Weapon Tactical Notes">
+   <div class="neon-panel is-cyan">
+    <h2 class="section-heading">Elemental Weakness Ring</h2>
+    <p class="subtitle">Blaze melts <strong>Frost-4</strong> → Frost chills brittle <strong>Blade-3</strong> → Blade severs <strong>Volt-7</strong> → Volt overloads <strong>Blaze-9</strong>. Hitting a boss with its weakness deals triple damage and staggers its pattern.</p>
+   </div>
+   <div class="neon-panel">
+    <h2 class="section-heading">Telegram Mini App Touch Deck</h2>
+    <p class="subtitle">Built for single-tap WebView play with zero external audio files: multi-touch D-pad, angled thumb-reach Jump &amp; Fire buttons, and instant weapon cycling. Use <strong>Touch: On</strong> above to preview mobile controls on desktop.</p>
+   </div>
+</section>
+
+<footer class="credits-footer">
+   <span>CYBER BUSTER 2 · 100% Original IP for The Sovereign Arcade</span>
+   <span>Procedural Web Audio 2A03-style Synth · HTML5 Canvas 60Hz Fixed Step</span>
+</footer>
+</div>
+
+<api-shim></api-shim>
+<script>
+(function() {
+'use strict';
+
+// =========================================================================
+// 1. CONSTANTS & ORIGINAL IP DATA
+// =========================================================================
+const W = 384;
+const H = 240;
+const TILE = 16;
+const GRAV = 0.27;
+const MAX_FALL = 5.4;
+const JUMP_VY = -5.35;
+const RUN_SPD = 2.05;
+const CLIMB_SPD = 1.4;
+
+const WEAPONS = [
+   {
+    id: 0, key: `pulse`, name: `PULSE BUSTER`, short: `PULSE`,
+    heroMain: `#2aa4ff`, heroLight: `#9cf6ff`, heroDark: `#10489e`,
+    color: `#00ffcc`, glow: `#ffffff`, cost: 0,
+    desc: `Infinite rapid-fire plasma bolts.`
+   },
+   {
+    id: 1, key: `volt`, name: `VOLT ARC`, short: `VOLT`,
+    heroMain: `#ffe04a`, heroLight: `#fff8b0`, heroDark: `#9c6d00`,
+    color: `#ffe04a`, glow: `#ffffff`, cost: 2,
+    desc: `Floor & wall-crawling twin shock waves.`
+   },
+   {
+    id: 2, key: `frost`, name: `FROST SHARD`, short: `FROST`,
+    heroMain: `#48d8ff`, heroLight: `#e0fbff`, heroDark: `#16689e`,
+    color: `#48d8ff`, glow: `#e0fbff`, cost: 2,
+    desc: `Cryo lance that freezes foes & splits.`
+   },
+   {
+    id: 3, key: `blaze`, name: `BLAZE BURST`, short: `BLAZE`,
+    heroMain: `#ff6b35`, heroLight: `#ffd369`, heroDark: `#9e2210`,
+    color: `#ff6b35`, glow: `#ffe04a`, cost: 2,
+    desc: `Spinning fireball that erupts in flame.`
+     },
+     {
+       id: 4, key: `blade`, name: `BLADE DISC`, short: `BLADE`,
+       heroMain: `#ff2d78`, heroLight: `#ffb3d1`, heroDark: `#8a0038`,
+       color: `#ff2d78`, glow: `#ffffff`, cost: 1,
+       desc: `8-way aimed tungsten sawblade.`
+     }
+];
+
+const STAGES = [
+     {
+       id: 0, bossName: `VOLT-7`, stageName: `SHOCK SPIRE`, weaponId: 1, weaknessId: 4,
+       skyTop: `#070a1c`, skyBot: `#161c3d`, blockMain: `#263566`, blockHi: `#4a6ad4`, blockDark: `#121833`,
+       accent: `#ffe04a`, hazardType: `volt`, friction: 1.0, conveyor: 0,
+       tagline: `High-Voltage Skyway`
+     },
+     {
+       id: 1, bossName: `FROST-4`, stageName: `CRYO VAULT`, weaponId: 2, weaknessId: 3,
+       skyTop: `#051324`, skyBot: `#0d2f4d`, blockMain: `#255d80`, blockHi: `#8ce6ff`, blockDark: `#102a40`,
+       accent: `#48d8ff`, hazardType: `frost`, friction: 0.25, conveyor: 0,
+       tagline: `Sub-Zero Ice Cavern`
+     },
+     {
+       id: 2, bossName: `BLAZE-9`, stageName: `MAGMA FOUNDRY`, weaponId: 3, weaknessId: 1,
+       skyTop: `#1b070a`, skyBot: `#421111`, blockMain: `#66271f`, blockHi: `#cf5b38`, blockDark: `#2e0d0a`,
+       accent: `#ff6b35`, hazardType: `lava`, friction: 1.0, conveyor: 0,
+       tagline: `Thermal Reactor Core`
+     },
+     {
+       id: 3, bossName: `BLADE-3`, stageName: `RAZOR MILL`, weaponId: 4, weaknessId: 2,
+       skyTop: `#14091a`, skyBot: `#2c1236`, blockMain: `#4a2d5e`, blockHi: `#9d6bc4`, blockDark: `#21102b`,
+       accent: `#ff2d78`, hazardType: `saw`, friction: 1.0, conveyor: 1,
+       tagline: `Automated Alloy Factory`
+     },
+     {
+       id: 4, bossName: `OMEGA-X`, stageName: `SOVEREIGN CITADEL`, weaponId: -1, weaknessId: -1,
+       skyTop: `#05050d`, skyBot: `#1c0b24`, blockMain: `#35284d`, blockHi: `#00ffcc`, blockDark: `#140e24`,
+       accent: `#00ffcc`, hazardType: `void`, friction: 1.0, conveyor: 0,
+       tagline: `Final Command Spire`
+     }
+];
+
+// Handcrafted 15-row x 96-col ASCII Stage Layouts
+// Legend: .=air, #=solid, ==platform-block, -=one-way, H=ladder, ^=spike, ~=hazard pit,
+// I=ice solid, >=conveyor right, <=conveyor left, M=moving platform, S=spawn,
+// C=checkpoint, h=small hp, E=big hp, w=wpn energy, 1=sentry, 2=shield, 3=hopper, 4=turret, G=gate, B=boss
+const STAGE_MAPS = [
+     // 0: VOLT-7 (Shock Spire) — 15 rows x 96 cols
+     [
+       `........................................................................#............... .......#`,
+       `........................................................................#............... .......#`,
+       `........................................................................#............... .......#`,
+       `........................................4...............................#............... .......#`,
+       `..............................---......====.......h...w.......4.........#............... .......#`,
+       `........................--..1.H..................====........====.......#............... .......#`,
+       `...............h....--..##====H==......2................................#............... .......#`,
+       `.........--...====..##........H......====...1...........---.............#............... .......#`,
+       `....1...====........##........H........#..====...M.....====...2...E..w..#............... .......#`,
+       `..====..............##..C.....H..1..h..#.........H...........====.......G............... .......#`,
+       `S............1......##====....H.====...#.........H...3..................G............... ..B....#`,
+       `######..######..######........#........#...######....#####..######..#################### ########`,
+       `######^^######~~######^^^^^^^^#~~~~~~~~#~~~######^^^^#####~~######^^#################### ########`,
+        `######################################################################################## ########`,
+        `######################################################################################## ########`
+      ],
+      // 1: FROST-4 (Cryo Vault) — 15 rows x 96 cols
+      [
+        `........................................................................#............... .......#`,
+        `........................................................................#............... .......#`,
+        `........................................................................#............... .......#`,
+        `.............................................4..........................#............... .......#`,
+        `.........................h...w..............===.......w.................#............... .......#`,
+        `..................---...IIIIII.....3.................III......4.........#............... .......#`,
+        `............3....IIII...#....#...IIII....---.....1...III.....III........#............... .......#`,
+        `......---..IIII.........#..1.#..........IIII....III..III................#............... .......#`,
+        `..1..IIII...............#====#..C..h..................M.......2..E..w...#............... .......#`,
+        `..III..........2........#....H..IIII....2.......h............IIII.......G............... .......#`,
+        `S.............IIII......#....H..........III..M..IIII..3.................G............... ..B....#`,
+        `IIIII..IIII...IIII..IIIII....IIIII..IIIIIII.....III..IIII..IIIIII..IIIIIIIIIIIIIIIIIIIIIIIIIIIII`,
+        `IIIII^^IIII~~~IIII^^IIIII~~~~IIIII^^IIIIIII~~~~~III^^IIII~~IIIIII^^IIIIIIIIIIIIIIIIIIIIIIIIIIIII`,
+        `######################################################################################## ########`,
+        `######################################################################################## ########`
+      ],
+      // 2: BLAZE-9 (Magma Foundry) — 15 rows x 96 cols
+      [
+        `........................................................................#............... .......#`,
+        `........................................................................#............... .......#`,
+        `........................................................................#............... .......#`,
+        `..........................................4.............................#............... .......#`,
+        `..................................h......====........w..................#............... .......#`,
+        `.........................---.....====...........1...====.....4..........#............... .......#`,
+        `...............3........====.............2.....====.........====........#............... .......#`,
+        `........1.....====..............M.......====.........---................#............... .......#`,
+        `..---..====............C..w....................3....====.....2...E..w...#............... .......#`,
+        `..===...........2.....====....1........h......====..........====........G............... .......#`,
+        `S..............====..........====.....====..................====........G............... ..B....#`,
+        `#####..#####...####...####.......####.......####....#####..#####...##################### ########`,
+        `#####~~#####~~~####~~~####~~~~~~~####~~~~~~~####~~~~#####~~#####~~~##################### ########`,
+        `######################################################################################## ########`,
+        `######################################################################################## ########`
+      ],
+      // 3: BLADE-3 (Razor Mill) — 15 rows x 96 cols
+      [
+        `........................................................................#............... .......#`,
+        `........................................................................#............... .......#`,
+        `........................................................................#............... .......#`,
+        `.......................................4................................#............... .......#`,
+      `..........................h...w.......====........h...4.................#............... .......#`,
+      `..................---....======.................====.====...............#............... .......#`,
+      `............2....====.............1.............H............1..........#............... .......#`,
+      `......1....====..................====....---....H....M......====........#............... .......#`,
+      `..---====...............C..w............====....H................E..w...#............... .......#`,
+      `..===...........3......======...2...............H....3......====........G............... .......#`,
+      `S..............>>>>.............<<<<............H...>>>>....<<<<........G............... ..B....#`,
+      `#####..>>>>>...####..H.======...####...>>>>>..#####.####...#####....#################### ########`,
+      `#####^^>>>>>^^^####^^H^======^^^####^^^>>>>>^^#####^####^^^#####^^^^#################### ########`,
+      `######################################################################################## ########`,
+      `######################################################################################## ########`
+    ],
+    // 4: OMEGA-X (Sovereign Citadel) — 15 rows x 96 cols
+    [
+      `........................................................................#............... .......#`,
+      `........................................................................#............... .......#`,
+      `........................................................................#............... .......#`,
+      `........................................4...............................#............... .......#`,
+      `........................h...w..........====.......w...4.................#............... .......#`,
+      `.................---...======...................====.====...............#............... .......#`,
+      `............2...====.............3..............H...........2...........#............... .......#`,
+      `......1....====.................====.....---....H...M......====.........#............... .......#`,
+      `..---====..............C..E..w..........====....H...............E...w...#............... .......#`,
+      `..===..........3......======....2...............H...3......====.........G............... .......#`,
+      `S.............>>>>..............IIII............H..>>>>....<<<<.........G............... ..B....#`,
+      `#####..IIIII..####...H.======...IIII...>>>>>..#####.####...#####....#################### ########`,
+      `#####^^IIIII~~####^^^H^======~~~IIII^^^>>>>>^^#####^####^^^#####^^^^#################### ########`,
+      `######################################################################################## ########`,
+      `######################################################################################## ########`
+    ]
+];
+
+// =========================================================================
+// 2. PROCEDURAL 8-BIT PIXEL ART SPRITE MATRICES
+// =========================================================================
+// Palette codes: . = transparent, 1 = dark/outline, 2 = main, 3 = light/visor, 4 = skin/white, 5 = accent/red
+const SPRITES = {
+    heroIdle: [
+      `....111111......`,
+      `...12222221.....`,
+      `..1223333221....`,
+      `..1223443221....`,
+      `..1114444111....`,
+      `...12222221.....`,
+      `..1223223221....`,
+      `.122222222221...`,
+      `.133122221331...`,
+      `..11.1221.11....`,
+      `.....1221.......`,
+      `....121.121.....`,
+      `...1221.1221....`,
+      `...1331.1331....`,
+      `..11111.11111...`,
+      `................`
+  ],
+  heroRun1: [
+    `....111111......`,
+    `...12222221.....`,
+    `..1223333221....`,
+    `..1223443221....`,
+    `..1114444111....`,
+    `...12222221.....`,
+    `..1223223221....`,
+    `.122222222221...`,
+    `.133122221331...`,
+    `..11.1221.11....`,
+    `....122221......`,
+    `...1221.1221....`,
+    `..1331...1331...`,
+    `.1111.....1111..`,
+    `................`,
+    `................`
+  ],
+  heroRun2: [
+    `....111111......`,
+    `...12222221.....`,
+    `..1223333221....`,
+    `..1223443221....`,
+    `..1114444111....`,
+    `...12222221.....`,
+    `..1223223221....`,
+    `.122222222221...`,
+    `.133122221331...`,
+    `..11.1221.11....`,
+    `.....1221.......`,
+    `....12221.......`,
+    `....1331121.....`,
+    `...1111.1331....`,
+    `........1111....`,
+    `................`
+  ],
+  heroJump: [
+    `....111111......`,
+    `...12222221.....`,
+    `..1223333221....`,
+    `..1223443221....`,
+    `..1114444111....`,
+    `.131222222131...`,
+    `.122232232221...`,
+    `..1122222211....`,
+    `....122221......`,
+    `...12211221.....`,
+    `..1331..1331....`,
+    `..111....111....`,
+    `................`,
+    `................`,
+    `................`,
+    `................`
+  ],
+  heroShoot: [
+    `....111111......`,
+    `...12222221.....`,
+    `..1223333221....`,
+    `..1223443221....`,
+    `..1114444111....`,
+    `...12222221.....`,
+    `..1223223221111.`,
+    `.122222222233331`,
+    `.13312222111111.`,
+    `..11.1221.......`,
+    `.....1221.......`,
+    `....121.121.....`,
+    `...1221.1221....`,
+    `...1331.1331....`,
+    `..11111.11111...`,
+    `................`
+  ],
+  sentry: [
+    `...11111111.....`,
+    `..1222222221....`,
+    `.122333333221...`,
+    `.123553355321...`,
+    `.122333333221...`,
+    `..1122222211....`,
+    `...12233221.....`,
+     `..1222222221....`,
+     `...111..111.....`,
+     `..1331..1331....`,
+     `................`,
+     `................`
+   ],
+   shield: [
+     `...1111111......`,
+     `..122222221.....`,
+     `.12233333221....`,
+     `.12355555321....`,
+     `.12233333221....`,
+     `.11222222211....`,
+     `13312222221.....`,
+     `13312222221.....`,
+     `13312222221.....`,
+     `13311221121.....`,
+     `.11.1331131.....`,
+     `....1111111.....`
+   ],
+   hopper: [
+     `.....1111.......`,
+     `...11222211.....`,
+     `..1223553221....`,
+     `..1222222221....`,
+     `.111222222111...`,
+     `1221.1221.1221..`,
+     `131..1111..131..`,
+     `11..........11..`
+   ],
+   boss: [
+     `......11111111........`,
+     `....112222222211......`,
+     `...12233333333221.....`,
+     `..1223553333553221....`,
+     `..1223333333333221....`,
+     `...11122222222111.....`,
+     `..1222233223322221....`,
+     `.122222222222222221...`,
+     `.133122233332221331...`,
+     `.133122222222221331...`,
+     `..11.1222222221.11....`,
+     `.....1222112221.......`,
+     `....12221..12221......`,
+     `...12221....12221.....`,
+     `...13331....13331.....`,
+     `..111111....111111....`
+   ]
+  };
+
+  function drawMatrix(ctx, matrix, x, y, scale, flipX, pal) {
+   const rows = matrix.length;
+   const cols = matrix[0].length;
+   const ix = Math.round(x);
+   const iy = Math.round(y);
+   const pxW = Math.ceil(scale);
+   for (let r = 0; r < rows; r++) {
+    const row = matrix[r];
+    for (let c = 0; c < cols; c++) {
+      const ch = row[c];
+      if (ch === `.`) continue;
+      ctx.fillStyle = pal[ch] || `#ffffff`;
+      const drawC = flipX ? (cols - 1 - c) : c;
+      ctx.fillRect(Math.round(ix + drawC * scale), Math.round(iy + r * scale), pxW, pxW);
+    }
+   }
+  }
+
+  // =========================================================================
+  // 3. SYNTHESIZED 8-BIT WEB AUDIO ENGINE (NO EXTERNAL AUDIO FILES)
+  // =========================================================================
+  const AudioEngine = {
+    ctx: null,
+    sfxOn: true,
+    bgmOn: true,
+    bgmTimer: null,
+    bgmStep: 0,
+    bgmMode: `title`, // title, stage, boss, victory
+
+   ensureCtx() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === `suspended`) {
+      this.ctx.resume().catch(function() {});
+    }
+    return this.ctx;
+  },
+
+  tone(type, f1, f2, dur, vol) {
+    if (!this.sfxOn) return;
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f1, now);
+    if (f2 !== f1) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(30, f2), now + dur);
+    }
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.01);
+  },
+
+  noise(dur, vol) {
+    if (!this.sfxOn) return;
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    src.start();
+  },
+
+  sfxShoot(wpnId) {
+    if (wpnId === 0) this.tone(`square`, 920, 280, 0.09, 0.11);
+    else if (wpnId === 1) this.tone(`sawtooth`, 1320, 360, 0.14, 0.12);
+    else if (wpnId === 2) this.tone(`triangle`, 1480, 620, 0.13, 0.14);
+    else if (wpnId === 3) { this.tone(`sawtooth`, 480, 140, 0.16, 0.12); this.noise(0.1, 0.08); }
+    else this.tone(`square`, 1150, 740, 0.1, 0.11);
+  },
+  sfxJump() { this.tone(`square`, 240, 560, 0.11, 0.09); },
+  sfxLand() { this.tone(`triangle`, 160, 80, 0.05, 0.08); },
+  sfxHit() { this.noise(0.08, 0.12); this.tone(`square`, 220, 110, 0.07, 0.08); },
+  sfxTink() { this.tone(`square`, 1760, 1420, 0.06, 0.08); },
+  sfxHurt() { this.tone(`sawtooth`, 320, 95, 0.22, 0.14); this.noise(0.16, 0.11); },
+  sfxExplode() { this.noise(0.28, 0.16); this.tone(`sawtooth`, 140, 45, 0.28, 0.12); },
+  sfxPickup() {
+    this.tone(`square`, 660, 880, 0.07, 0.1);
+    setTimeout(() => this.tone(`square`, 990, 1320, 0.09, 0.1), 60);
+  },
+  sfxCursor() { this.tone(`square`, 740, 820, 0.04, 0.07); },
+  sfxConfirm() {
+    this.tone(`square`, 523, 523, 0.06, 0.1);
+    setTimeout(() => this.tone(`square`, 659, 659, 0.06, 0.1), 65);
+    setTimeout(() => this.tone(`square`, 1046, 1046, 0.14, 0.1), 130);
+  },
+  sfxBossFill() { this.tone(`square`, 480, 520, 0.035, 0.06); },
+  sfxFanfare() {
+    const notes = [523, 659, 784, 1046, 784, 1046];
+    const times = [0, 90, 180, 270, 420, 540];
+    for (let i = 0; i < notes.length; i++) {
+      setTimeout(() => this.tone(`square`, notes[i], notes[i], 0.14, 0.1), times[i]);
+    }
+  },
+
+  startBgm(mode) {
+    this.bgmMode = mode;
+    if (this.bgmTimer) {
+      clearInterval(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+    if (!this.bgmOn) return;
+    this.bgmStep = 0;
+    const self = this;
+    const tempo = mode === `boss` ? 115 : mode === `title` ? 165 : 140;
+    this.bgmTimer = setInterval(function() {
+      if (!self.bgmOn || !self.ctx || self.ctx.state !== `running`) return;
+      self.tickBgm();
+    }, tempo);
+  },
+
+  stopBgm() {
+    if (this.bgmTimer) {
+      clearInterval(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+  },
+
+  tickBgm() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const step = this.bgmStep++;
+
+    // 8-bit lead + triangle bassline patterns (16-step loops)
+    const patterns = {
+      title: {
+        lead: [330, 0, 392, 440, 494, 0, 440, 392, 330, 0, 294, 330, 392, 0, 330, 294],
+        bass: [110, 110, 165, 110, 131, 131, 196, 131, 98, 98, 147, 98, 110, 110, 147, 165]
+      },
+      stage: {
+        lead: [440, 440, 523, 587, 659, 0, 587, 523, 440, 392, 440, 523, 587, 659, 784, 659],
+        bass: [110, 220, 110, 220, 131, 262, 131, 262, 98, 196, 98, 196, 147, 294, 165, 330]
+      },
+      boss: {
+        lead: [659, 0, 622, 659, 784, 0, 659, 587, 523, 0, 587, 659, 880, 784, 659, 587],
+        bass: [165, 165, 330, 165, 147, 147, 294, 147, 131, 131, 262, 131, 147, 165, 196, 220]
+      }
+    };
+    const pat = patterns[this.bgmMode] || patterns.stage;
+    const idx = step % 16;
+    const fLead = pat.lead[idx];
+    const fBass = pat.bass[idx];
+
+    if (fLead > 0) {
+      const o1 = ctx.createOscillator();
+      const g1 = ctx.createGain();
+      o1.type = `square`;
+      o1.frequency.setValueAtTime(fLead, now);
+      g1.gain.setValueAtTime(0.032, now);
+      g1.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      o1.connect(g1);
+      g1.connect(ctx.destination);
+      o1.start(now);
+      o1.stop(now + 0.12);
+    }
+
+    if (fBass > 0) {
+      const o2 = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      o2.type = `triangle`;
+      o2.frequency.setValueAtTime(fBass, now);
+      g2.gain.setValueAtTime(0.05, now);
+      g2.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      o2.connect(g2);
+      g2.connect(ctx.destination);
+      o2.start(now);
+      o2.stop(now + 0.13);
+    }
+  }
+};
+
+// =========================================================================
+// 4. GAME STATE & PERSISTENCE (notebookAppApi)
+// =========================================================================
+const saveData = {
+   defeated: [false, false, false, false, false],
+   unlocked: [true, false, false, false, false],
+   bestScore: 0,
+   sfxOn: true,
+   bgmOn: true,
+   touchMode: `auto` // auto | on | off
+};
+
+let saveTimer = null;
+function scheduleSave() {
+   if (saveTimer) clearTimeout(saveTimer);
+   saveTimer = setTimeout(async function() {
+     if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+       try {
+         await window.notebookAppApi.setAppState({
+           defeated: saveData.defeated,
+           unlocked: saveData.unlocked,
+           bestScore: saveData.bestScore,
+           sfxOn: saveData.sfxOn,
+           bgmOn: saveData.bgmOn,
+           touchMode: saveData.touchMode
+         });
+         flashSaveStatus(`Progress synced`);
+       } catch (err) {
+         // ignore sandbox errors gracefully
+       }
+     }
+   }, 180);
+}
+
+function flashSaveStatus(msg) {
+   const el = document.getElementById(`save-status`);
+   if (!el) return;
+   el.textContent = msg;
+   setTimeout(function() {
+     if (el.textContent === msg) el.textContent = ``;
+   }, 2400);
+}
+
+// =========================================================================
+// 5. INPUT HANDLING (KEYBOARD + MULTI-TOUCH POINTER DECK)
+// =========================================================================
+const input = {
+   left: false, right: false, up: false, down: false,
+   jump: false, shoot: false,
+   jumpPressed: false, shootPressed: false,
+   upPressed: false, downPressed: false, leftPressed: false, rightPressed: false,
+   pausePressed: false
+};
+const prevInput = { jump: false, shoot: false, up: false, down: false, left: false, right: false };
+const keyMap = {};
+const touchKeys = { left: false, right: false, up: false, down: false, jump: false, shoot: false };
+
+function updateInputEdges() {
+   const l = Boolean(keyMap.ArrowLeft || keyMap.KeyA || touchKeys.left);
+   const r = Boolean(keyMap.ArrowRight || keyMap.KeyD || touchKeys.right);
+   const u = Boolean(keyMap.ArrowUp || keyMap.KeyW || touchKeys.up);
+   const d = Boolean(keyMap.ArrowDown || keyMap.KeyS || touchKeys.down);
+   const j = Boolean(keyMap.KeyZ || keyMap.Space || keyMap.KeyK || touchKeys.jump);
+   const s = Boolean(keyMap.KeyX || keyMap.KeyJ || keyMap.Enter || touchKeys.shoot);
+
+   input.left = l; input.right = r; input.up = u; input.down = d;
+   input.jump = j; input.shoot = s;
+
+   input.leftPressed = l && !prevInput.left;
+   input.rightPressed = r && !prevInput.right;
+   input.upPressed = u && !prevInput.up;
+   input.downPressed = d && !prevInput.down;
+   input.jumpPressed = j && !prevInput.jump;
+   input.shootPressed = s && !prevInput.shoot;
+
+   prevInput.left = l; prevInput.right = r; prevInput.up = u; prevInput.down = d;
+   prevInput.jump = j; prevInput.shoot = s;
+}
+
+window.addEventListener(`keydown`, function(e) {
+  AudioEngine.ensureCtx();
+  if ([`ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`, `Space`].indexOf(e.code) !== -1) {
+    if (document.activeElement && document.activeElement.tagName !== `INPUT`) {
+      e.preventDefault();
+    }
+  }
+  if (!e.repeat) {
+    if (e.code === `KeyQ`) cycleWeapon(-1);
+    if (e.code === `KeyE`) cycleWeapon(1);
+    if (e.code === `Digit1`) selectWeapon(0);
+    if (e.code === `Digit2`) selectWeapon(1);
+    if (e.code === `Digit3`) selectWeapon(2);
+    if (e.code === `Digit4`) selectWeapon(3);
+    if (e.code === `Digit5`) selectWeapon(4);
+    if (e.code === `KeyP` || e.code === `Escape`) input.pausePressed = true;
+  }
+  keyMap[e.code] = true;
+});
+
+window.addEventListener(`keyup`, function(e) {
+  keyMap[e.code] = false;
+});
+
+function setupTouchDeck() {
+  const deck = document.getElementById(`touch-deck`);
+  if (!deck) return;
+  const btns = deck.querySelectorAll(`[data-key]`);
+  const activePointers = new Map();
+
+  function refreshTouchState() {
+    touchKeys.left = false; touchKeys.right = false;
+    touchKeys.up = false; touchKeys.down = false;
+    touchKeys.jump = false; touchKeys.shoot = false;
+
+    btns.forEach(function(b) { b.classList.remove(`is-pressed`); });
+    activePointers.forEach(function(k) {
+      touchKeys[k] = true;
+      const btn = deck.querySelector(`[data-key="` + k + `"]`);
+      if (btn) btn.classList.add(`is-pressed`);
+    });
+  }
+
+  btns.forEach(function(btn) {
+    const k = btn.getAttribute(`data-key`);
+    btn.addEventListener(`pointerdown`, function(e) {
+      e.preventDefault();
+      AudioEngine.ensureCtx();
+      btn.setPointerCapture(e.pointerId);
+      activePointers.set(e.pointerId, k);
+      refreshTouchState();
+    });
+    btn.addEventListener(`pointerup`, function(e) {
+      activePointers.delete(e.pointerId);
+      refreshTouchState();
+    });
+    btn.addEventListener(`pointercancel`, function(e) {
+      activePointers.delete(e.pointerId);
+      refreshTouchState();
+    });
+  });
+}
+
+function applyTouchDeckVisibility() {
+  const deck = document.getElementById(`touch-deck`);
+  const btn = document.getElementById(`btn-touch`);
+  if (!deck || !btn) return;
+  let show = false;
+  if (saveData.touchMode === `on`) show = true;
+  else if (saveData.touchMode === `off`) show = false;
+  else {
+    const isMobileApi = window.notebookAppApi && window.notebookAppApi.clientType === `notebooklm-mobile`;
+    const isCoarse = window.matchMedia && window.matchMedia(`(pointer: coarse)`).matches;
+    show = Boolean(isMobileApi || isCoarse || window.innerWidth <= 760);
+  }
+  deck.classList.toggle(`is-visible`, show);
+  btn.textContent = `Touch: ` + saveData.touchMode.toUpperCase();
+  btn.classList.toggle(`is-active`, show);
+}
+
+// =========================================================================
+// 6. CORE GAME ENGINE STATE
+// =========================================================================
+// Modes: 'title' | 'select' | 'intro' | 'play' | 'pause' | 'weaponget' | 'gameover' | 'victory'
+const game = {
+   mode: `title`,
+   tick: 0,
+   selectIdx: 0,
+   stageIdx: 0,
+   introTimer: 0,
+   weaponGetTimer: 0,
+   newWeaponId: 1,
+   score: 0,
+   lives: 3,
+   camX: 0,
+   mapW: 96,
+   mapH: 15,
+   grid: [],
+   checkpointX: 32,
+   checkpointY: 140,
+   bossLocked: false,
+   bossAlertTimer: 0,
+   bossFillHp: 0,
+   screenShake: 0,
+   flashTimer: 0,
+
+   player: {
+     x: 32, y: 144, vx: 0, vy: 0, w: 12, h: 15,
+     dir: 1, onGround: false, onLadder: false,
+     hp: 28, maxHp: 28,
+     wpnEnergy: [28, 28, 28, 28, 28],
+     equipped: 0,
+     invuln: 0, shootTimer: 0, animTick: 0,
+     coyote: 0, jumpBuf: 0,
+     conveyorPush: 0, onIce: false
+   },
+
+   bullets: [],
+   enemyBullets: [],
+   enemies: [],
+   pickups: [],
+   platforms: [],
+   particles: [],
+   boss: null
+};
+
+function allFourCleared() {
+   return saveData.defeated[0] && saveData.defeated[1] && saveData.defeated[2] && saveData.defeated[3];
+}
+
+function loadStage(idx) {
+   game.stageIdx = idx;
+   const raw = STAGE_MAPS[idx];
+   game.mapH = raw.length;
+   game.mapW = raw[0].length;
+   game.grid = [];
+   game.bullets = [];
+   game.enemyBullets = [];
+   game.enemies = [];
+   game.pickups = [];
+   game.platforms = [];
+   game.particles = [];
+   game.bossLocked = false;
+   game.bossAlertTimer = 0;
+   game.boss = null;
+   game.camX = 0;
+
+   let spawnX = 32;
+   let spawnY = 144;
+
+   for (let r = 0; r < game.mapH; r++) {
+     const row = [];
+     for (let c = 0; c < game.mapW; c++) {
+       const ch = raw[r][c];
+       const px = c * TILE;
+       const py = r * TILE;
+       let tile = `.`;
+       if (ch === `#` || ch === `=` || ch === `-` || ch === `H` || ch === `^` || ch === `~` || ch === `I` || ch === `>` || ch === `<` || ch === `G`) {
+         tile = ch;
+     } else if (ch === `S`) {
+      spawnX = px; spawnY = py;
+     } else if (ch === `C`) {
+      game.pickups.push({ x: px + 2, y: py + 2, kind: `checkpoint`, collected: false });
+     } else if (ch === `h`) {
+      game.pickups.push({ x: px + 4, y: py + 6, kind: `hp_small`, collected: false });
+     } else if (ch === `E`) {
+      game.pickups.push({ x: px + 2, y: py + 2, kind: `hp_big`, collected: false });
+     } else if (ch === `w`) {
+      game.pickups.push({ x: px + 4, y: py + 4, kind: `wpn_big`, collected: false });
+     } else if (ch === `M`) {
+      game.platforms.push({ x: px, y: py, baseX: px, baseY: py, w: 32, h: 8, dx: 0.75, range: 36, dir: 1, vx: 0 });
+     } else if (ch === `1`) {
+      game.enemies.push({
+        type: `sentry`, x: px, y: py, w: 14, h: 12, vx: -0.7, vy: 0,
+        hp: 3, maxHp: 3, dir: -1, timer: 40, frozen: 0, hitFlash: 0, originX: px
+      });
+     } else if (ch === `2`) {
+      game.enemies.push({
+        type: `shield`, x: px, y: py, w: 14, h: 14, vx: 0, vy: 0,
+        hp: 5, maxHp: 5, dir: -1, timer: 0, state: `guard`, frozen: 0, hitFlash: 0
+      });
+     } else if (ch === `3`) {
+      game.enemies.push({
+        type: `hopper`, x: px, y: py, w: 14, h: 10, vx: 0, vy: 0,
+        hp: 2, maxHp: 2, dir: -1, timer: 30, onGround: false, frozen: 0, hitFlash: 0
+      });
+     } else if (ch === `4`) {
+      game.enemies.push({
+        type: `turret`, x: px, y: py, w: 12, h: 12, vx: 0, vy: 0,
+        hp: 3, maxHp: 3, dir: -1, timer: 50, frozen: 0, hitFlash: 0
+      });
+     } else if (ch === `B`) {
+      game.boss = {
+        id: idx,
+        name: STAGES[idx].bossName,
+        x: px, y: 40, w: 30, h: 24, vx: 0, vy: 0,
+        hp: 28, maxHp: 28, dir: -1,
+        state: `intro`, timer: 0, hitFlash: 0, onGround: false,
+        shielded: false
+      };
+     }
+     row.push(tile);
+   }
+   game.grid.push(row);
+ }
+
+ game.checkpointX = spawnX;
+ game.checkpointY = spawnY;
+ respawnPlayer(true);
+ updateHudDom();
+}
+
+function respawnPlayer(fullHp) {
+ const p = game.player;
+ p.x = game.checkpointX;
+ p.y = game.checkpointY;
+ p.vx = 0; p.vy = 0;
+ p.dir = 1;
+ p.onGround = false;
+ p.onLadder = false;
+ p.invuln = 45;
+ p.shootTimer = 0;
+ p.coyote = 0;
+ p.jumpBuf = 0;
+ if (fullHp) {
+   p.hp = p.maxHp;
+   p.wpnEnergy = [28, 28, 28, 28, 28];
+ }
+ game.bullets = [];
+ game.enemyBullets = [];
+ if (game.bossLocked && game.boss) {
+   // Reset boss fight cleanly if player died inside arena
+   game.bossLocked = false;
+   game.boss.hp = game.boss.maxHp;
+   game.boss.x = 90 * TILE;
+   game.boss.y = 40;
+   game.boss.state = `intro`;
+   game.boss.timer = 0;
+   game.boss.vx = 0;
+    game.boss.vy = 0;
+    // Re-open gate tiles
+    for (let r = 0; r < game.mapH; r++) {
+      if (game.grid[r][72] === `#` && r >= 9 && r <= 10) game.grid[r][72] = `G`;
+    }
+   }
+   game.camX = Math.max(0, Math.min(game.checkpointX - W * 0.35, 72 * TILE - W));
+  }
+
+  function tileAt(col, row) {
+   if (row < 0) return `.`;
+   if (row >= game.mapH) return `~`;
+   if (col < 0 || col >= game.mapW) return `#`;
+   return game.grid[row][col];
+  }
+
+  function isSolid(t) {
+   return t === `#` || t === `=` || t === `I` || t === `>` || t === `<`;
+  }
+
+  function isOneWay(t) {
+   return t === `-`;
+  }
+
+  // =========================================================================
+  // 7. PLAYER PHYSICS & STOLEN WEAPON SYSTEM
+  // =========================================================================
+  function updatePlayer() {
+    const p = game.player;
+    const stg = STAGES[game.stageIdx];
+
+   if (p.invuln > 0) p.invuln--;
+   if (p.shootTimer > 0) p.shootTimer--;
+   if (input.jumpPressed) p.jumpBuf = 7;
+   else if (p.jumpBuf > 0) p.jumpBuf--;
+
+   // Check ladder overlap
+   const cx = Math.floor((p.x + p.w * 0.5) / TILE);
+   const cyTop = Math.floor((p.y + 2) / TILE);
+   const cyMid = Math.floor((p.y + p.h * 0.6) / TILE);
+   const cyFoot = Math.floor((p.y + p.h + 1) / TILE);
+   const onLadderTile = tileAt(cx, cyTop) === `H` || tileAt(cx, cyMid) === `H`;
+   const ladderBelow = tileAt(cx, cyFoot) === `H`;
+
+   if (!p.onLadder && ((input.up && onLadderTile) || (input.down && ladderBelow))) {
+     p.onLadder = true;
+     p.x = cx * TILE + (TILE - p.w) * 0.5;
+     p.vx = 0;
+     p.vy = 0;
+   }
+
+   if (p.onLadder) {
+     if (input.left) p.dir = -1;
+     if (input.right) p.dir = 1;
+     if (input.up) {
+       p.vy = -CLIMB_SPD;
+       p.animTick++;
+     } else if (input.down) {
+       p.vy = CLIMB_SPD;
+       p.animTick++;
+     } else {
+       p.vy = 0;
+     }
+     p.y += p.vy;
+
+    const stillLadder = tileAt(cx, Math.floor((p.y + p.h * 0.5) / TILE)) === `H` ||
+                   tileAt(cx, Math.floor((p.y + p.h) / TILE)) === `H`;
+    if (!stillLadder || input.jumpPressed) {
+      p.onLadder = false;
+      if (input.jumpPressed) p.vy = JUMP_VY * 0.85;
+    }
+   } else {
+    // Horizontal movement with ice friction support
+    const targetVx = (input.right ? RUN_SPD : 0) - (input.left ? RUN_SPD : 0);
+    if (targetVx !== 0) p.dir = targetVx > 0 ? 1 : -1;
+
+    const accel = p.onIce ? 0.08 : 0.45;
+    if (targetVx !== 0) {
+      p.vx += (targetVx - p.vx) * accel;
+      if (Math.abs(p.vx - targetVx) < 0.05) p.vx = targetVx;
+    } else {
+   const decel = p.onIce ? 0.03 : 0.6;
+   p.vx *= (1 - decel);
+   if (Math.abs(p.vx) < 0.06) p.vx = 0;
+  }
+
+  if (p.onGround) p.coyote = 6;
+  else if (p.coyote > 0) p.coyote--;
+
+  // Jump execution
+  if (p.jumpBuf > 0 && p.coyote > 0) {
+    p.vy = JUMP_VY;
+    p.onGround = false;
+    p.coyote = 0;
+    p.jumpBuf = 0;
+    AudioEngine.sfxJump();
+    spawnDust(p.x + p.w * 0.5, p.y + p.h, 4);
+  }
+
+  // Variable jump height on release
+  if (!input.jump && p.vy < -1.8) {
+    p.vy *= 0.62;
+  }
+
+  p.vy = Math.min(MAX_FALL, p.vy + GRAV);
+
+  // Horizontal Move & Collision
+  p.x += p.vx + p.conveyorPush;
+  p.conveyorPush = 0;
+  const minCamBound = game.bossLocked ? 72 * TILE : 0;
+  const maxCamBound = game.bossLocked ? 96 * TILE - p.w : game.mapW * TILE - p.w;
+  p.x = Math.max(minCamBound, Math.min(maxCamBound, p.x));
+
+  const leftC = Math.floor(p.x / TILE);
+  const rightC = Math.floor((p.x + p.w - 0.01) / TILE);
+  const topR = Math.floor((p.y + 1) / TILE);
+  const botR = Math.floor((p.y + p.h - 1) / TILE);
+
+  for (let r = topR; r <= botR; r++) {
+   if (p.vx > 0 && isSolid(tileAt(rightC, r))) {
+     p.x = rightC * TILE - p.w;
+     p.vx = 0;
+     break;
+   }
+   if (p.vx < 0 && isSolid(tileAt(leftC, r))) {
+     p.x = (leftC + 1) * TILE;
+     p.vx = 0;
+     break;
+   }
+  }
+
+  // Vertical Move & Collision
+  const wasGround = p.onGround;
+  p.onGround = false;
+  p.onIce = false;
+  const prevBottom = p.y + p.h;
+  p.y += p.vy;
+
+  const lC = Math.floor((p.x + 1) / TILE);
+  const rC = Math.floor((p.x + p.w - 1.01) / TILE);
+  const tR = Math.floor(p.y / TILE);
+  const bR = Math.floor((p.y + p.h - 0.01) / TILE);
+
+  if (p.vy < 0) {
+    for (let c = lC; c <= rC; c++) {
+      if (isSolid(tileAt(c, tR))) {
+        p.y = (tR + 1) * TILE;
+        p.vy = 0;
+        break;
+      }
+    }
+  } else if (p.vy >= 0) {
+    for (let c = lC; c <= rC; c++) {
+      const t = tileAt(c, bR);
+      if (isSolid(t) || (isOneWay(t) && prevBottom <= bR * TILE + 4 && !input.down)) {
+        p.y = bR * TILE - p.h;
+        p.vy = 0;
+        p.onGround = true;
+        if (t === `I`) p.onIce = true;
+        if (t === `>`) p.conveyorPush = 0.85;
+        if (t === `<`) p.conveyorPush = -0.85;
+        break;
+       }
+     }
+   }
+
+   // Moving platforms + Frozen enemies as platforms!
+   for (let i = 0; i < game.platforms.length; i++) {
+     const pl = game.platforms[i];
+     if (p.vy >= 0 && p.x + p.w > pl.x && p.x < pl.x + pl.w &&
+         prevBottom <= pl.y + 4 && p.y + p.h >= pl.y) {
+       p.y = pl.y - p.h;
+       p.vy = 0;
+       p.onGround = true;
+       p.conveyorPush = pl.vx;
+     }
+   }
+   for (let i = 0; i < game.enemies.length; i++) {
+     const en = game.enemies[i];
+     if (en.frozen > 0 && p.vy >= 0 && p.x + p.w > en.x && p.x < en.x + en.w &&
+         prevBottom <= en.y + 5 && p.y + p.h >= en.y) {
+       p.y = en.y - p.h;
+       p.vy = 0;
+       p.onGround = true;
+     }
+   }
+
+   if (!wasGround && p.onGround) AudioEngine.sfxLand();
+   if (Math.abs(p.vx) > 0.25) p.animTick++;
+ }
+
+ // Hazards: Spikes & Lava/Volt/Acid Pits
+ const midC = Math.floor((p.x + p.w * 0.5) / TILE);
+ const midR = Math.floor((p.y + p.h * 0.5) / TILE);
+ const footR = Math.floor((p.y + p.h - 1) / TILE);
+ const footTile = tileAt(midC, footR);
+ const bodyTile = tileAt(midC, midR);
+
+ if (footTile === `^` || bodyTile === `^`) {
+   damagePlayer(5);
+ } else if (footTile === `~` || p.y > H + 12) {
+   damagePlayer(8, true);
+ }
+
+ // Firing Weapons
+ if (input.shootPressed && p.shootTimer <= 0) {
+   fireWeapon();
+ }
+
+ // Boss Gate Trigger (col 70..72)
+ if (!game.bossLocked && p.x >= 72 * TILE + 6) {
+   game.bossLocked = true;
+   game.bossAlertTimer = 75;
+   game.bossFillHp = 0;
+   // Seal gate behind player
+   for (let r = 0; r < game.mapH; r++) {
+     if (game.grid[r][72] === `G`) game.grid[r][72] = `#`;
+   }
+   AudioEngine.startBgm(`boss`);
+ }
+
+ // Camera Scroll
+ if (!game.bossLocked) {
+   const targetCam = Math.max(0, Math.min(p.x - W * 0.38, 72 * TILE - W));
+   game.camX += (targetCam - game.camX) * 0.16;
+ } else {
+   const arenaCam = 72 * TILE;
+   game.camX += (arenaCam - game.camX) * 0.2;
+ }
+}
+
+function fireWeapon() {
+ const p = game.player;
+ const wpn = WEAPONS[p.equipped];
+
+ if (p.equipped > 0) {
+   if (p.wpnEnergy[p.equipped] < wpn.cost) {
+     AudioEngine.sfxTink();
+     return;
+   }
+   if (game.bullets.length >= 4) return;
+   p.wpnEnergy[p.equipped] -= wpn.cost;
+ } else {
+    if (game.bullets.length >= 3) return;
+   }
+
+   p.shootTimer = 10;
+   AudioEngine.sfxShoot(p.equipped);
+   const muzzleX = p.x + (p.dir > 0 ? p.w + 1 : -5);
+   const muzzleY = p.y + 5;
+
+   if (p.equipped === 0) {
+     // Pulse Buster
+     game.bullets.push({
+       kind: 0, x: muzzleX, y: muzzleY, w: 6, h: 4,
+       vx: p.dir * 5.2, vy: 0, dmg: 1, life: 75, pierce: false
+     });
+   } else if (p.equipped === 1) {
+     // Volt Arc: travels along floors & walls
+     game.bullets.push({
+       kind: 1, x: muzzleX, y: muzzleY, w: 8, h: 8,
+       vx: p.dir * 3.4, vy: 1.5, dmg: 2, life: 110, pierce: false, crawlDir: p.dir
+     });
+   } else if (p.equipped === 2) {
+     // Frost Shard: freezes enemies & splits on wall hit
+     game.bullets.push({
+       kind: 2, x: muzzleX, y: muzzleY - 1, w: 8, h: 6,
+       vx: p.dir * 4.4, vy: 0, dmg: 2, life: 80, pierce: false, splitDone: false
+     });
+   } else if (p.equipped === 3) {
+     // Blaze Burst: heavy arcing fireball that creates flame pillar
+     game.bullets.push({
+       kind: 3, x: muzzleX, y: muzzleY - 2, w: 10, h: 10,
+       vx: p.dir * 3.6, vy: -1.4, dmg: 3, life: 85, pierce: false
+     });
+   } else if (p.equipped === 4) {
+     // Blade Disc: 8-way aimed throwing saw
+     let ax = p.dir;
+     let ay = 0;
+     if (input.up) ay = -1;
+     else if (input.down) ay = 1;
+     if ((input.up || input.down) && !input.left && !input.right) ax = 0;
+     const len = Math.hypot(ax, ay) || 1;
+     game.bullets.push({
+       kind: 4, x: muzzleX, y: muzzleY - 2, w: 10, h: 10,
+       vx: (ax / len) * 4.6, vy: (ay / len) * 4.6, dmg: 2, life: 95, pierce: true
+     });
+   }
+  }
+
+  function damagePlayer(amt, pitFall) {
+   const p = game.player;
+   if (p.invuln > 0 && !pitFall) return;
+   p.hp = Math.max(0, p.hp - amt);
+   p.invuln = 65;
+   game.screenShake = 8;
+   AudioEngine.sfxHurt();
+   spawnBurst(p.x + p.w * 0.5, p.y + p.h * 0.5, `#ff2d78`, 8);
+
+   if (p.hp <= 0) {
+     game.lives--;
+     AudioEngine.sfxExplode();
+     if (game.lives <= 0) {
+       game.mode = `gameover`;
+       try { if (window.SovereignBus && SovereignBus.reportScore) SovereignBus.reportScore('Cyber Buster 2', Math.round(Number(game.score) || 0)); } catch (e) {}
+       AudioEngine.stopBgm();
+     } else {
+       respawnPlayer(true);
+     }
+     return;
+   }
+
+   if (pitFall) {
+     respawnPlayer(false);
+   } else {
+     p.onLadder = false;
+     p.vy = -3.2;
+     p.vx = -p.dir * 1.8;
+   }
+  }
+
+  // =========================================================================
+  // 8. BULLETS, ENEMIES, PLATFORMS & BOSS AI
+  // =========================================================================
+  function updateBullets() {
+ for (let i = game.bullets.length - 1; i >= 0; i--) {
+  const b = game.bullets[i];
+  b.life--;
+
+  if (b.kind === 1) {
+    // Volt Arc crawling behavior
+    b.vy = Math.min(3.5, b.vy + 0.25);
+    b.x += b.vx;
+    b.y += b.vy;
+    const bc = Math.floor((b.x + b.w * 0.5) / TILE);
+    const br = Math.floor((b.y + b.h) / TILE);
+    if (isSolid(tileAt(bc, br))) {
+      b.y = br * TILE - b.h;
+      b.vy = 0;
+      b.vx = b.crawlDir * 3.5;
+    }
+    const sideC = Math.floor((b.x + (b.vx > 0 ? b.w : 0)) / TILE);
+    const midR = Math.floor((b.y + b.h * 0.5) / TILE);
+    if (isSolid(tileAt(sideC, midR))) {
+      b.vx = 0;
+      b.vy = -3.2;
+    }
+  } else if (b.kind === 3) {
+    // Blaze Burst gravity arc
+    b.vy += 0.14;
+    b.x += b.vx;
+    b.y += b.vy;
+    const bc = Math.floor((b.x + b.w * 0.5) / TILE);
+    const br = Math.floor((b.y + b.h * 0.5) / TILE);
+    if (isSolid(tileAt(bc, br))) {
+      spawnBurst(b.x + 4, b.y + 4, `#ff6b35`, 10);
+      game.bullets.splice(i, 1);
+      continue;
+    }
+  } else {
+    b.x += b.vx;
+    b.y += b.vy;
+    const bc = Math.floor((b.x + b.w * 0.5) / TILE);
+    const br = Math.floor((b.y + b.h * 0.5) / TILE);
+    if (b.kind === 2 && isSolid(tileAt(bc, br)) && !b.splitDone) {
+      // Frost Shard splits into 2 diagonal splinters
+      game.bullets.push({ kind: 2, x: b.x, y: b.y, w: 5, h: 5, vx: -b.vx * 0.7, vy: -2.2, dmg: 1, life: 28, pierce: false, splitDone: true });
+      game.bullets.push({ kind: 2, x: b.x, y: b.y, w: 5, h: 5, vx: -b.vx * 0.7, vy: 2.2, dmg: 1, life: 28, pierce: false, splitDone: true });
+      game.bullets.splice(i, 1);
+      continue;
+    } else if (b.kind !== 4 && isSolid(tileAt(bc, br))) {
+      spawnDust(b.x, b.y, 3);
+      game.bullets.splice(i, 1);
+      continue;
+    }
+  }
+
+  if (b.life <= 0 || b.x < game.camX - 30 || b.x > game.camX + W + 30 || b.y < -30 || b.y > H + 30) {
+    game.bullets.splice(i, 1);
+    continue;
+  }
+
+  // Hit Enemies
+  let removed = false;
+  for (let j = game.enemies.length - 1; j >= 0; j--) {
+    const en = game.enemies[j];
+    if (rectHit(b, en)) {
+      if (en.type === `shield` && en.state === `guard` && b.kind !== 4 &&
+          ((en.dir < 0 && b.vx > 0) || (en.dir > 0 && b.vx < 0))) {
+        AudioEngine.sfxTink();
+        b.vx = -b.vx;
+        b.vy = -2;
+        b.kind = 0;
+        break;
+      }
+      if (b.kind === 2 && en.frozen <= 0) {
+        en.frozen = 180;
+      }
+      en.hp -= b.dmg;
+      en.hitFlash = 6;
+      AudioEngine.sfxHit();
+      if (en.hp <= 0) {
+        killEnemy(j);
+        }
+        if (!b.pierce) {
+          game.bullets.splice(i, 1);
+          removed = true;
+        }
+        break;
+      }
+    }
+    if (removed) continue;
+
+    // Hit Boss
+    if (game.boss && game.bossLocked && game.bossAlertTimer <= 0 && rectHit(b, game.boss)) {
+      const bs = game.boss;
+      if (bs.shielded && b.kind !== STAGES[bs.id].weaknessId) {
+        AudioEngine.sfxTink();
+        game.bullets.splice(i, 1);
+        continue;
+      }
+      const weak = STAGES[bs.id].weaknessId;
+      const dmg = (b.kind === weak) ? b.dmg * 3 : b.dmg;
+      bs.hp = Math.max(0, bs.hp - dmg);
+      bs.hitFlash = 8;
+      AudioEngine.sfxHit();
+      if (b.kind === weak) {
+        spawnBurst(bs.x + bs.w * 0.5, bs.y + bs.h * 0.5, `#ffe04a`, 8);
+      }
+      game.bullets.splice(i, 1);
+      if (bs.hp <= 0) {
+        defeatBoss();
+      }
+    }
+  }
+}
+
+function killEnemy(idx) {
+  const en = game.enemies[idx];
+  AudioEngine.sfxExplode();
+  spawnBurst(en.x + en.w * 0.5, en.y + en.h * 0.5, `#00ffcc`, 10);
+  game.score += 150;
+  if (game.score > saveData.bestScore) {
+    saveData.bestScore = game.score;
+    scheduleSave();
+  }
+  // 35% drop chance for HP or weapon energy
+  const roll = Math.random();
+  if (roll < 0.18) {
+    game.pickups.push({ x: en.x + 2, y: en.y + 2, kind: `hp_small`, collected: false });
+  } else if (roll < 0.34) {
+    game.pickups.push({ x: en.x + 2, y: en.y + 2, kind: `wpn_big`, collected: false });
+  }
+  game.enemies.splice(idx, 1);
+  updateHudDom();
+}
+
+function updatePlatformsAndEnemies() {
+  for (let i = 0; i < game.platforms.length; i++) {
+    const pl = game.platforms[i];
+    const nextX = pl.x + pl.dx * pl.dir;
+    if (Math.abs(nextX - pl.baseX) > pl.range) pl.dir *= -1;
+    pl.vx = pl.dx * pl.dir;
+    pl.x += pl.vx;
+  }
+
+  const p = game.player;
+  for (let i = 0; i < game.enemies.length; i++) {
+    const en = game.enemies[i];
+    if (en.hitFlash > 0) en.hitFlash--;
+    if (en.frozen > 0) {
+      en.frozen--;
+      continue;
+    }
+    if (Math.abs(en.x - p.x) > W) continue; // Sleep offscreen enemies
+
+    if (en.type === `sentry`) {
+      en.x += en.vx;
+      const frontC = Math.floor((en.x + (en.vx > 0 ? en.w : 0)) / TILE);
+      const midR = Math.floor((en.y + en.h * 0.5) / TILE);
+      const floorR = Math.floor((en.y + en.h + 2) / TILE);
+      if (isSolid(tileAt(frontC, midR)) || !isSolid(tileAt(frontC, floorR)) || Math.abs(en.x - en.originX) > 48) {
+        en.vx *= -1;
+        en.dir = en.vx > 0 ? 1 : -1;
+      }
+      en.timer--;
+      if (en.timer <= 0) {
+        en.timer = 95;
+        const aim = p.x < en.x ? -1 : 1;
+        game.enemyBullets.push({ x: en.x + 4, y: en.y + 4, vx: aim * 2.2, vy: 0, r: 3, color: `#ff2d78` });
+      }
+    } else if (en.type === `shield`) {
+      en.dir = p.x < en.x ? -1 : 1;
+      en.timer++;
+      if (en.state === `guard` && en.timer > 85) {
+        en.state = `open`;
+        en.timer = 0;
+        game.enemyBullets.push({ x: en.x + 5, y: en.y + 4, vx: en.dir * 2.4, vy: -0.6, r: 3, color: `#ffe04a` });
+        game.enemyBullets.push({ x: en.x + 5, y: en.y + 4, vx: en.dir * 2.5, vy: 0, r: 3, color: `#ffe04a` });
+        game.enemyBullets.push({ x: en.x + 5, y: en.y + 4, vx: en.dir * 2.4, vy: 0.6, r: 3, color: `#ffe04a` });
+      } else if (en.state === `open` && en.timer > 42) {
+        en.state = `guard`;
+        en.timer = 0;
+      }
+    } else if (en.type === `hopper`) {
+      en.vy = Math.min(4.5, en.vy + 0.22);
+      en.x += en.vx;
+      en.y += en.vy;
+      const c = Math.floor((en.x + en.w * 0.5) / TILE);
+      const br = Math.floor((en.y + en.h) / TILE);
+      if (en.vy >= 0 && isSolid(tileAt(c, br))) {
+        en.y = br * TILE - en.h;
+        en.vy = 0;
+        en.vx = 0;
+        en.timer--;
+        if (en.timer <= 0) {
+          en.timer = 45;
+          en.vy = -3.8;
+          en.vx = (p.x < en.x ? -1 : 1) * 1.4;
+        }
+      }
+    } else if (en.type === `turret`) {
+      en.timer--;
+      if (en.timer <= 0) {
+        en.timer = 105;
+        const dx = (p.x + p.w * 0.5) - (en.x + 6);
+        const dy = (p.y + p.h * 0.5) - (en.y + 6);
+        const len = Math.hypot(dx, dy) || 1;
+        game.enemyBullets.push({
+          x: en.x + 4, y: en.y + 4,
+          vx: (dx / len) * 2.1, vy: (dy / len) * 2.1,
+          r: 3, color: `#ff6b35`
+        });
+      }
+    }
+
+    if (rectHit(p, en)) {
+      damagePlayer(3);
+    }
+  }
+
+  // Enemy Bullets
+  for (let i = game.enemyBullets.length - 1; i >= 0; i--) {
+    const eb = game.enemyBullets[i];
+    eb.x += eb.vx;
+    eb.y += eb.vy;
+    if (eb.grav) eb.vy += eb.grav;
+    if (eb.x < game.camX - 24 || eb.x > game.camX + W + 24 || eb.y < -20 || eb.y > H + 20) {
+      game.enemyBullets.splice(i, 1);
+      continue;
+    }
+    if (rectHit(p, { x: eb.x - eb.r, y: eb.y - eb.r, w: eb.r * 2, h: eb.r * 2 })) {
+      game.enemyBullets.splice(i, 1);
+      damagePlayer(eb.dmg || 3);
+    }
+  }
+
+  // Pickups
+  for (let i = 0; i < game.pickups.length; i++) {
+    const pk = game.pickups[i];
+    if (pk.collected) continue;
+    if (rectHit(p, { x: pk.x, y: pk.y, w: 12, h: 12 })) {
+      pk.collected = true;
+      AudioEngine.sfxPickup();
+      if (pk.kind === `checkpoint`) {
+        game.checkpointX = pk.x;
+        game.checkpointY = pk.y - 4;
+        p.hp = Math.min(p.maxHp, p.hp + 10);
+        spawnBurst(pk.x + 6, pk.y + 6, `#00ffcc`, 10);
+      } else if (pk.kind === `hp_small`) {
+        p.hp = Math.min(p.maxHp, p.hp + 4);
+      } else if (pk.kind === `hp_big`) {
+        p.hp = Math.min(p.maxHp, p.hp + 12);
+      } else if (pk.kind === `wpn_big`) {
+        if (p.equipped > 0) p.wpnEnergy[p.equipped] = Math.min(28, p.wpnEnergy[p.equipped] + 10);
+        else {
+          for (let w = 1; w <= 4; w++) p.wpnEnergy[w] = Math.min(28, p.wpnEnergy[w] + 6);
+        }
+      }
+    }
+  }
+}
+
+function updateBoss() {
+  const bs = game.boss;
+  if (!bs || !game.bossLocked) return;
+
+  if (game.bossAlertTimer > 0) {
+    game.bossAlertTimer--;
+    if (game.bossAlertTimer % 3 === 0 && game.bossFillHp < bs.maxHp) {
+      game.bossFillHp++;
+      AudioEngine.sfxBossFill();
+    }
+    if (bs.y < 11 * TILE - bs.h) {
+      bs.y = Math.min(11 * TILE - bs.h, bs.y + 3);
+    }
+    return;
+  }
+
+  if (bs.hitFlash > 0) bs.hitFlash--;
+  const p = game.player;
+  const minX = 73 * TILE;
+  const maxX = 95 * TILE - bs.w;
+  const floorY = 11 * TILE - bs.h;
+
+  bs.vy = Math.min(5.0, bs.vy + 0.25);
+  bs.x += bs.vx;
+  bs.y += bs.vy;
+  if (bs.y >= floorY) {
+    bs.y = floorY;
+    bs.vy = 0;
+    bs.onGround = true;
+  } else {
+    bs.onGround = false;
+  }
+  if (bs.x < minX) { bs.x = minX; bs.vx = 0; }
+  if (bs.x > maxX) { bs.x = maxX; bs.vx = 0; }
+
+  bs.timer++;
+  const face = p.x < bs.x ? -1 : 1;
+  bs.dir = face;
+
+  // Distinct Boss Attack Patterns per Robot Master
+  if (bs.id === 0) {
+    // VOLT-7: Dash + High Jump Lightning Spread
+    if (bs.timer === 30) {
+      bs.vx = face * 3.1;
+    } else if (bs.timer === 75) {
+      bs.vx = 0;
+      bs.vy = -5.6;
+    } else if (bs.timer === 96) {
+      for (let k = -1; k <= 1; k++) {
+        game.enemyBullets.push({ x: bs.x + 10, y: bs.y + 16, vx: k * 1.4, vy: 2.6, r: 4, color: `#ffe04a`, dmg: 4 });
+      }
+    } else if (bs.timer > 130) {
+      bs.timer = 0;
+    }
+  } else if (bs.id === 1) {
+    // FROST-4: Cryo Slide + Icicle Rain
+    if (bs.timer === 25) {
+      bs.shielded = true;
+      bs.vx = face * 2.8;
+    } else if (bs.timer === 70) {
+      bs.shielded = false;
+      bs.vx = 0;
+      game.enemyBullets.push({ x: bs.x + 10, y: bs.y + 8, vx: face * 2.8, vy: 0, r: 4, color: `#48d8ff`, dmg: 4 });
+      // Drop ceiling icicles
+      for (let k = 0; k < 3; k++) {
+        const ix = minX + 40 + k * 95 + (Math.random() * 24 - 12);
+        game.enemyBullets.push({ x: ix, y: 16, vx: 0, vy: 2.3, r: 4, color: `#e0fbff`, dmg: 4 });
+      }
+    } else if (bs.timer > 125) {
+      bs.timer = 0;
+    }
+   } else if (bs.id === 2) {
+    // BLAZE-9: Bouncing Magma Balls + Flame Leap
+    if (bs.timer === 20 || bs.timer === 45) {
+      game.enemyBullets.push({ x: bs.x + 10, y: bs.y + 6, vx: face * 2.4, vy: -3.2, r: 4, color: `#ff6b35`, grav: 0.14, dmg: 4 });
+    } else if (bs.timer === 75) {
+      bs.vy = -5.2;
+      bs.vx = face * 2.2;
+    } else if (bs.timer === 105) {
+      bs.vx = 0;
+      game.enemyBullets.push({ x: bs.x + 10, y: floorY + 12, vx: -2.6, vy: 0, r: 5, color: `#ffe04a`, dmg: 4 });
+      game.enemyBullets.push({ x: bs.x + 10, y: floorY + 12, vx: 2.6, vy: 0, r: 5, color: `#ffe04a`, dmg: 4 });
+    } else if (bs.timer > 135) {
+      bs.timer = 0;
+    }
+   } else if (bs.id === 3) {
+    // BLADE-3: Aimed Triple Saw + Saw-Shield Rush
+    if (bs.timer === 20) {
+      bs.vy = -4.8;
+    } else if (bs.timer === 36) {
+      const dx = (p.x - bs.x);
+      const dy = (p.y - bs.y);
+      const len = Math.hypot(dx, dy) || 1;
+      game.enemyBullets.push({ x: bs.x + 10, y: bs.y + 10, vx: (dx / len) * 3.1, vy: (dy / len) * 3.1, r: 4, color: `#ff2d78`, dmg: 4 });
+      game.enemyBullets.push({ x: bs.x + 10, y: bs.y + 10, vx: face * 2.9, vy: 0, r: 4, color: `#ff2d78`, dmg: 4 });
+    } else if (bs.timer === 75) {
+      bs.shielded = true;
+      bs.vx = face * 3.4;
+    } else if (bs.timer === 115) {
+      bs.shielded = false;
+      bs.vx = 0;
+    } else if (bs.timer > 135) {
+      bs.timer = 0;
+    }
+   } else {
+    // OMEGA-X: Final Boss Teleport & Dual Rings
+    const overdrive = bs.hp <= 14 ? 0.75 : 1.0;
+    if (bs.timer === Math.floor(30 * overdrive)) {
+      // Fire 3-way plasma fan
+      for (let a = -1; a <= 1; a++) {
+        game.enemyBullets.push({ x: bs.x + 10, y: bs.y + 10, vx: face * 2.8, vy: a * 1.1, r: 4, color: `#00ffcc`, dmg: 4 });
+      }
+    } else if (bs.timer === Math.floor(65 * overdrive)) {
+      // Teleport to opposite side of arena
+      spawnBurst(bs.x + 11, bs.y + 12, `#ff2d78`, 10);
+      bs.x = bs.x > 84 * TILE ? minX + 16 : maxX - 16;
+      bs.y = 6 * TILE;
+      bs.vy = 0;
+      spawnBurst(bs.x + 11, bs.y + 12, `#00ffcc`, 10);
+    } else if (bs.timer === Math.floor(95 * overdrive)) {
+      const dx = p.x - bs.x;
+      const dy = p.y - bs.y;
+      const len = Math.hypot(dx, dy) || 1;
+      game.enemyBullets.push({ x: bs.x + 10, y: bs.y + 10, vx: (dx / len) * 3.3, vy: (dy / len) * 3.3, r: 5, color: `#ff2d78`, dmg: 5 });
+    } else if (bs.timer > Math.floor(120 * overdrive)) {
+      bs.timer = 0;
+    }
+   }
+
+   if (rectHit(p, bs)) {
+     damagePlayer(4);
+   }
+  }
+
+  function defeatBoss() {
+   const idx = game.stageIdx;
+   const bs = game.boss;
+   AudioEngine.sfxExplode();
+   AudioEngine.stopBgm();
+   spawnBurst(bs.x + bs.w * 0.5, bs.y + bs.h * 0.5, `#ffffff`, 28);
+   game.screenShake = 14;
+   game.score += 2500;
+   if (game.score > saveData.bestScore) saveData.bestScore = game.score;
+
+   saveData.defeated[idx] = true;
+   const wpnId = STAGES[idx].weaponId;
+   if (wpnId > 0) {
+     saveData.unlocked[wpnId] = true;
+     game.newWeaponId = wpnId;
+     game.player.equipped = wpnId;
+     game.weaponGetTimer = 0;
+     game.mode = `weaponget`;
+     AudioEngine.sfxFanfare();
+   } else {
+     game.mode = `victory`;
+     AudioEngine.sfxFanfare();
+   }
+
+   scheduleSave();
+   updateHudDom();
+  }
+
+  // =========================================================================
+  // 9. PARTICLES & COLLISION HELPERS
+  // =========================================================================
+  function rectHit(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function spawnDust(x, y, n) {
+   for (let i = 0; i < n; i++) {
+    game.particles.push({
+      x: x, y: y, vx: (Math.random() - 0.5) * 1.8, vy: -Math.random() * 1.4,
+      life: 14, maxLife: 14, color: `#a098b0`, size: 2
+    });
+   }
+  }
+
+  function spawnBurst(x, y, color, n) {
+   for (let i = 0; i < n; i++) {
+    const ang = (Math.PI * 2 * i) / n + Math.random() * 0.3;
+    const spd = 1.2 + Math.random() * 2.6;
+    game.particles.push({
+      x: x, y: y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+      life: 24, maxLife: 24, color: color, size: 3
+    });
+   }
+  }
+
+  function updateParticles() {
+   for (let i = game.particles.length - 1; i >= 0; i--) {
+    const pt = game.particles[i];
+    pt.x += pt.vx;
+    pt.y += pt.vy;
+    pt.life--;
+    if (pt.life <= 0) game.particles.splice(i, 1);
+   }
+  }
+
+  // =========================================================================
+  // 10. CANVAS RENDERING (8-BIT PIXEL ART & SCREENS)
+  // =========================================================================
+  const canvas = document.getElementById(`game-canvas`);
+  const ctx = canvas ? canvas.getContext(`2d`) : null;
+
+  function drawMeter(x, y, val, maxVal, fillCol) {
+   ctx.fillStyle = `#07070d`;
+   ctx.fillRect(x, y, 8, 58);
+   ctx.strokeStyle = `#e8e0f0`;
+ ctx.lineWidth = 1;
+ ctx.strokeRect(x + 0.5, y + 0.5, 7, 57);
+ const segs = Math.round((val / maxVal) * 14);
+ for (let i = 0; i < segs; i++) {
+   ctx.fillStyle = fillCol;
+   ctx.fillRect(x + 2, y + 54 - i * 4, 4, 2);
+ }
+}
+
+function renderGame() {
+ if (!ctx) return;
+ ctx.imageSmoothingEnabled = false;
+
+ if (game.mode === `title`) {
+   renderTitleScreen();
+   return;
+ }
+ if (game.mode === `select`) {
+   renderStageSelect();
+   return;
+ }
+ if (game.mode === `intro`) {
+   renderBossIntro();
+   return;
+ }
+ if (game.mode === `weaponget`) {
+   renderWeaponGet();
+   return;
+ }
+ if (game.mode === `victory`) {
+   renderVictoryScreen();
+   return;
+ }
+
+ // Gameplay Render
+ const stg = STAGES[game.stageIdx];
+ const grad = ctx.createLinearGradient(0, 0, 0, H);
+ grad.addColorStop(0, stg.skyTop);
+ grad.addColorStop(1, stg.skyBot);
+ ctx.fillStyle = grad;
+ ctx.fillRect(0, 0, W, H);
+
+ // Parallax Cyberpunk Skyline Silhouettes
+ ctx.fillStyle = `rgba(255, 255, 255, 0.04)`;
+ const pOffset = Math.floor(game.camX * 0.25) % 64;
+ for (let x = -pOffset; x < W + 64; x += 64) {
+   ctx.fillRect(x, 120, 26, 120);
+   ctx.fillRect(x + 32, 95, 22, 145);
+   ctx.fillStyle = stg.accent + `22`;
+   ctx.fillRect(x + 6, 130, 4, 4);
+   ctx.fillRect(x + 38, 108, 4, 4);
+   ctx.fillStyle = `rgba(255, 255, 255, 0.04)`;
+ }
+
+ ctx.save();
+ let sx = 0; let sy = 0;
+ if (game.screenShake > 0) {
+   sx = (Math.random() - 0.5) * 4;
+   sy = (Math.random() - 0.5) * 4;
+   game.screenShake--;
+ }
+ ctx.translate(Math.round(-game.camX + sx), Math.round(sy));
+
+ // Draw Visible Tiles
+ const cStart = Math.max(0, Math.floor(game.camX / TILE));
+ const cEnd = Math.min(game.mapW - 1, Math.ceil((game.camX + W) / TILE));
+
+ for (let r = 0; r < game.mapH; r++) {
+   for (let c = cStart; c <= cEnd; c++) {
+     const t = game.grid[r][c];
+     if (t === `.`) continue;
+     const tx = c * TILE;
+     const ty = r * TILE;
+
+     if (t === `#` || t === `=`) {
+       ctx.fillStyle = stg.blockDark;
+       ctx.fillRect(tx, ty, TILE, TILE);
+       ctx.fillStyle = stg.blockMain;
+       ctx.fillRect(tx + 1, ty + 1, TILE - 2, TILE - 2);
+       ctx.fillStyle = stg.blockHi;
+       ctx.fillRect(tx, ty, TILE, 2);
+        ctx.fillRect(tx + 3, ty + 5, 3, 3);
+        ctx.fillRect(tx + 10, ty + 10, 3, 3);
+      } else if (t === `-`) {
+        ctx.fillStyle = stg.blockHi;
+        ctx.fillRect(tx, ty, TILE, 4);
+        ctx.fillStyle = stg.blockDark;
+        ctx.fillRect(tx + 2, ty + 4, 4, 2);
+        ctx.fillRect(tx + 10, ty + 4, 4, 2);
+      } else if (t === `I`) {
+        ctx.fillStyle = `#164b6e`;
+        ctx.fillRect(tx, ty, TILE, TILE);
+        ctx.fillStyle = `#48d8ff`;
+        ctx.fillRect(tx + 1, ty + 1, TILE - 2, TILE - 2);
+        ctx.fillStyle = `#e0fbff`;
+        ctx.fillRect(tx, ty, TILE, 3);
+        ctx.fillRect(tx + 3, ty + 5, 6, 2);
+      } else if (t === `>` || t === `<`) {
+        ctx.fillStyle = `#2a1e38`;
+        ctx.fillRect(tx, ty, TILE, TILE);
+        ctx.fillStyle = `#ff2d78`;
+        ctx.fillRect(tx, ty, TILE, 3);
+        const shift = Math.floor(game.tick * 0.3) % 8;
+        ctx.fillStyle = `#ffe04a`;
+        const arrowX = t === `>` ? tx + shift : tx + (8 - shift);
+        ctx.fillRect(arrowX, ty + 7, 4, 2);
+      } else if (t === `H`) {
+        ctx.fillStyle = `#a098b0`;
+        ctx.fillRect(tx + 3, ty, 2, TILE);
+        ctx.fillRect(tx + 11, ty, 2, TILE);
+        ctx.fillStyle = stg.accent;
+        ctx.fillRect(tx + 3, ty + 3, 10, 2);
+        ctx.fillRect(tx + 3, ty + 11, 10, 2);
+      } else if (t === `^`) {
+        ctx.fillStyle = `#e8e0f0`;
+        ctx.beginPath();
+        ctx.moveTo(tx, ty + TILE); ctx.lineTo(tx + 4, ty + 4); ctx.lineTo(tx + 8, ty + TILE);
+        ctx.moveTo(tx + 8, ty + TILE); ctx.lineTo(tx + 12, ty + 4); ctx.lineTo(tx + 16, ty + TILE);
+        ctx.fill();
+        ctx.fillStyle = `#ff4444`;
+        ctx.fillRect(tx + 3, ty + 6, 2, 2);
+        ctx.fillRect(tx + 11, ty + 6, 2, 2);
+      } else if (t === `~`) {
+        ctx.fillStyle = stg.hazardType === `lava` ? `#ff4411` : stg.hazardType === `volt` ? `#ffe04a` : `#2266aa`;
+        ctx.fillRect(tx, ty + 3, TILE, TILE - 3);
+        ctx.fillStyle = `#ffffff`;
+        const wave = ((game.tick >> 3) + c) % 2 === 0 ? 0 : 4;
+        ctx.fillRect(tx + wave, ty + 3, 6, 2);
+      } else if (t === `G`) {
+        ctx.fillStyle = `#ff2d78`;
+        ctx.fillRect(tx + 4, ty, 8, TILE);
+        ctx.fillStyle = `#ffffff`;
+        ctx.fillRect(tx + 6, ty + 3, 4, 2);
+        ctx.fillRect(tx + 6, ty + 10, 4, 2);
+      }
+    }
+  }
+
+  // Moving Platforms
+  for (let i = 0; i < game.platforms.length; i++) {
+    const pl = game.platforms[i];
+    ctx.fillStyle = `#141422`;
+    ctx.fillRect(Math.round(pl.x), Math.round(pl.y), pl.w, pl.h);
+    ctx.fillStyle = stg.accent;
+    ctx.fillRect(Math.round(pl.x), Math.round(pl.y), pl.w, 3);
+  }
+
+  // Pickups
+  for (let i = 0; i < game.pickups.length; i++) {
+    const pk = game.pickups[i];
+    if (pk.collected) continue;
+    const bob = Math.sin(game.tick * 0.12 + i) * 1.5;
+    const py = Math.round(pk.y + bob);
+    if (pk.kind === `checkpoint`) {
+      ctx.fillStyle = `#00ffcc`;
+      ctx.fillRect(pk.x + 2, pk.y, 8, 12);
+      ctx.fillStyle = `#ffffff`;
+      ctx.fillRect(pk.x + 4, pk.y + 3, 4, 6);
+    } else if (pk.kind === `hp_small` || pk.kind === `hp_big`) {
+      const sz = pk.kind === `hp_big` ? 12 : 8;
+      ctx.fillStyle = `#e8e0f0`;
+      ctx.fillRect(pk.x, py, sz, sz);
+      ctx.fillStyle = `#ff2d78`;
+      ctx.fillRect(pk.x + 2, py + 2, sz - 4, sz - 4);
+    } else if (pk.kind === `wpn_big`) {
+      ctx.fillStyle = `#ffe04a`;
+      ctx.fillRect(pk.x, py, 10, 10);
+      ctx.fillStyle = `#0a0a12`;
+      ctx.fillRect(pk.x + 3, py + 3, 4, 4);
+    }
+  }
+
+  // Enemies
+  for (let i = 0; i < game.enemies.length; i++) {
+    const en = game.enemies[i];
+    const frozenPal = { 1: `#0a2033`, 2: `#48d8ff`, 3: `#e0fbff`, 4: `#ffffff`, 5: `#ffffff` };
+    const flashPal = { 1: `#ffffff`, 2: `#ffffff`, 3: `#ffffff`, 4: `#ffffff`, 5: `#ffffff` };
+    const stdPal = {
+      1: `#0a0a12`,
+      2: en.type === `shield` ? `#b3004e` : en.type === `hopper` ? `#00ffcc` : `#ff6b35`,
+      3: `#e8e0f0`,
+      4: `#ffffff`,
+      5: `#ffe04a`
+    };
+    const pal = en.hitFlash > 0 ? flashPal : en.frozen > 0 ? frozenPal : stdPal;
+
+    if (en.type === `turret`) {
+      ctx.fillStyle = pal[2];
+      ctx.fillRect(Math.round(en.x), Math.round(en.y), en.w, en.h);
+      ctx.fillStyle = pal[5];
+      ctx.fillRect(Math.round(en.x + 3), Math.round(en.y + 3), 6, 6);
+    } else {
+      const mat = en.type === `shield` ? SPRITES.shield : en.type === `hopper` ? SPRITES.hopper : SPRITES.sentry;
+      drawMatrix(ctx, mat, en.x - 1, en.y - 1, 1, en.dir > 0, pal);
+    }
+  }
+
+  // Boss
+  if (game.boss && (game.bossLocked || game.camX + W > 82 * TILE)) {
+    const bs = game.boss;
+    const bStg = STAGES[bs.id];
+    const bPal = bs.hitFlash > 0 ?
+      { 1: `#ffffff`, 2: `#ffffff`, 3: `#ffffff`, 4: `#ffffff`, 5: `#ffffff` } :
+      { 1: `#0a0a12`, 2: bStg.blockMain, 3: bStg.accent, 4: `#ffffff`, 5: `#ff2d78` };
+    drawMatrix(ctx, SPRITES.boss, bs.x - 1, bs.y, 1.5, bs.dir > 0, bPal);
+    if (bs.shielded) {
+      ctx.strokeStyle = bStg.accent;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(Math.round(bs.x - 3), Math.round(bs.y - 3), bs.w + 8, bs.h + 6);
+    }
+  }
+
+  // Player (AXEL-09) with Equipped Weapon Palette Swap!
+  const p = game.player;
+  if (p.invuln === 0 || (p.invuln >> 2) % 2 === 0) {
+    const wpn = WEAPONS[p.equipped];
+    const pPal = {
+      1: `#07070d`,
+      2: wpn.heroMain,
+      3: wpn.heroLight,
+      4: `#ffd9c4`,
+      5: `#ff2d78`
+    };
+    let spr = SPRITES.heroIdle;
+    if (!p.onGround && !p.onLadder) spr = SPRITES.heroJump;
+    else if (p.shootTimer > 0) spr = SPRITES.heroShoot;
+    else if (Math.abs(p.vx) > 0.25 || p.onLadder) {
+      spr = ((p.animTick >> 2) % 2 === 0) ? SPRITES.heroRun1 : SPRITES.heroRun2;
+    }
+    drawMatrix(ctx, spr, p.x - 2, p.y - 1, 1, p.dir < 0, pPal);
+  }
+
+  // Player Bullets
+  for (let i = 0; i < game.bullets.length; i++) {
+    const b = game.bullets[i];
+    const wCol = WEAPONS[b.kind] ? WEAPONS[b.kind].color : `#00ffcc`;
+    ctx.fillStyle = wCol;
+    if (b.kind === 4) {
+     // Spinning Blade Disc
+     ctx.fillRect(Math.round(b.x), Math.round(b.y + 2), b.w, b.h - 4);
+     ctx.fillRect(Math.round(b.x + 2), Math.round(b.y), b.w - 4, b.h);
+     ctx.fillStyle = `#ffffff`;
+     ctx.fillRect(Math.round(b.x + 3), Math.round(b.y + 3), 4, 4);
+   } else {
+     ctx.fillRect(Math.round(b.x), Math.round(b.y), b.w, b.h);
+     ctx.fillStyle = `#ffffff`;
+     ctx.fillRect(Math.round(b.x + 1), Math.round(b.y + 1), Math.max(2, b.w - 3), Math.max(2, b.h - 2));
+   }
+ }
+
+ // Enemy Bullets
+ for (let i = 0; i < game.enemyBullets.length; i++) {
+   const eb = game.enemyBullets[i];
+   ctx.fillStyle = eb.color;
+   ctx.fillRect(Math.round(eb.x - eb.r), Math.round(eb.y - eb.r), eb.r * 2, eb.r * 2);
+   ctx.fillStyle = `#ffffff`;
+   ctx.fillRect(Math.round(eb.x - 1), Math.round(eb.y - 1), 2, 2);
+ }
+
+ // Particles
+ for (let i = 0; i < game.particles.length; i++) {
+   const pt = game.particles[i];
+   ctx.fillStyle = pt.color;
+   ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+ }
+
+ ctx.restore();
+
+ // In-Game HUD Overlay (Meters + Score + Lives)
+ const wpn = WEAPONS[p.equipped];
+ drawMeter(10, 10, p.hp, p.maxHp, `#00ffcc`);
+ if (p.equipped > 0) {
+   drawMeter(22, 10, p.wpnEnergy[p.equipped], 28, wpn.color);
+ }
+ if (game.bossLocked && game.boss) {
+   const shownHp = game.bossAlertTimer > 0 ? game.bossFillHp : game.boss.hp;
+   drawMeter(W - 20, 10, shownHp, game.boss.maxHp, `#ff2d78`);
+ }
+
+ ctx.font = `bold 8px "Space Mono", monospace`;
+ ctx.fillStyle = `#e8e0f0`;
+ ctx.fillText(`SCORE ` + String(game.score).padStart(5, `0`), 42, 18);
+ ctx.fillStyle = wpn.color;
+ ctx.fillText(wpn.short, 42, 28);
+ ctx.fillStyle = `#ffe04a`;
+ ctx.fillText(`LIVES x` + game.lives, W - 78, 18);
+
+ if (game.bossAlertTimer > 0 && (game.bossAlertTimer >> 3) % 2 === 0) {
+   ctx.fillStyle = `rgba(10, 10, 18, 0.78)`;
+   ctx.fillRect(W * 0.5 - 88, 36, 176, 26);
+   ctx.strokeStyle = `#ff2d78`;
+   ctx.strokeRect(W * 0.5 - 88, 36, 176, 26);
+   ctx.fillStyle = `#ff2d78`;
+   ctx.textAlign = `center`;
+   ctx.fillText(`WARNING: ` + game.boss.name + ` ENGAGED`, W * 0.5, 52);
+   ctx.textAlign = `left`;
+ }
+
+ if (game.mode === `pause`) {
+   ctx.fillStyle = `rgba(10, 10, 18, 0.82)`;
+   ctx.fillRect(0, 0, W, H);
+   ctx.strokeStyle = `#00ffcc`;
+   ctx.strokeRect(72, 54, W - 144, H - 108);
+   ctx.textAlign = `center`;
+   ctx.fillStyle = `#00ffcc`;
+   ctx.font = `bold 14px "Sora", sans-serif`;
+   ctx.fillText(`SYSTEM PAUSED`, W * 0.5, 86);
+   ctx.fillStyle = `#e8e0f0`;
+   ctx.font = `9px "Space Mono", monospace`;
+   ctx.fillText(`PRESS START / P / SPACE TO RESUME`, W * 0.5, 114);
+   ctx.fillStyle = `#ffe04a`;
+   ctx.fillText(`PRESS X / FIRE TO RETURN TO STAGE SELECT`, W * 0.5, 134);
+   ctx.textAlign = `left`;
+ } else if (game.mode === `gameover`) {
+   ctx.fillStyle = `rgba(10, 10, 18, 0.88)`;
+   ctx.fillRect(0, 0, W, H);
+   ctx.textAlign = `center`;
+   ctx.fillStyle = `#ff2d78`;
+    ctx.font = `bold 16px "Sora", sans-serif`;
+    ctx.fillText(`SIGNAL LOST — GAME OVER`, W * 0.5, 92);
+    ctx.fillStyle = `#e8e0f0`;
+    ctx.font = `10px "Space Mono", monospace`;
+    ctx.fillText(`FINAL SCORE: ` + game.score, W * 0.5, 118);
+    ctx.fillStyle = `#00ffcc`;
+    ctx.fillText(`PRESS JUMP / FIRE / TAP TO RETRY`, W * 0.5, 146);
+    ctx.textAlign = `left`;
+  }
+}
+
+function renderTitleScreen() {
+  ctx.fillStyle = `#0a0a12`;
+  ctx.fillRect(0, 0, W, H);
+
+  // Horizon grid
+  ctx.strokeStyle = `#302840`;
+  ctx.lineWidth = 1;
+  for (let y = 148; y < H; y += 14) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  for (let x = 0; x <= W; x += 32) {
+    ctx.beginPath(); ctx.moveTo(W * 0.5 + (x - W * 0.5) * 0.3, 148); ctx.lineTo(x, H); ctx.stroke();
+  }
+
+  ctx.textAlign = `center`;
+  ctx.fillStyle = `#00ffcc`;
+  ctx.font = `bold 9px "Space Mono", monospace`;
+  ctx.fillText(`THE SOVEREIGN ARCADE PRESENTS`, W * 0.5, 42);
+
+  ctx.fillStyle = `#ff2d78`;
+  ctx.font = `800 24px "Sora", sans-serif`;
+  ctx.fillText(`CYBER BUSTER 2`, W * 0.5, 76);
+
+  // Draw Hero Preview
+  drawMatrix(ctx, SPRITES.heroShoot, W * 0.5 - 16, 94, 2, false, {
+    1: `#07070d`, 2: `#2aa4ff`, 3: `#9cf6ff`, 4: `#ffd9c4`, 5: `#ff2d78`
+  });
+
+  if ((game.tick >> 4) % 2 === 0) {
+    ctx.fillStyle = `#ffe04a`;
+    ctx.font = `bold 10px "Space Mono", monospace`;
+    ctx.fillText(`PRESS JUMP / ENTER / CLICK TO START`, W * 0.5, 184);
+  }
+  ctx.fillStyle = `#a098b0`;
+  ctx.font = `8px "Space Mono", monospace`;
+  ctx.fillText(`100% ORIGINAL IP · SYNTHESIZED 8-BIT AUDIO`, W * 0.5, 214);
+  ctx.textAlign = `left`;
+}
+
+function renderStageSelect() {
+  ctx.fillStyle = `#0a0a12`;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.textAlign = `center`;
+  ctx.fillStyle = `#00ffcc`;
+  ctx.font = `bold 11px "Space Mono", monospace`;
+  ctx.fillText(`SELECT SECTOR TARGET · USE ARROWS + JUMP/FIRE`, W * 0.5, 20);
+  ctx.textAlign = `left`;
+
+  // 3x2 Classic Grid:
+  // [0: VOLT-7] [1: FROST-4] [2: BLAZE-9]
+  // [3: BLADE-3] [HERO: AXEL] [4: OMEGA-X]
+  const cells = [
+    { type: `stage`, id: 0, col: 0, row: 0 },
+    { type: `stage`, id: 1, col: 1, row: 0 },
+    { type: `stage`, id: 2, col: 2, row: 0 },
+    { type: `stage`, id: 3, col: 0, row: 1 },
+    { type: `hero`, id: -1, col: 1, row: 1 },
+    { type: `stage`, id: 4, col: 2, row: 1 }
+  ];
+  const orderToCell = [0, 1, 2, 3, 5]; // selectable stage indices -> cell index
+  const cw = 104;
+  const ch = 86;
+  const gapX = 12;
+  const gapY = 12;
+  const startX = (W - (cw * 3 + gapX * 2)) * 0.5;
+  const startY = 34;
+
+  for (let i = 0; i < cells.length; i++) {
+   const cell = cells[i];
+   const cx = startX + cell.col * (cw + gapX);
+   const cy = startY + cell.row * (ch + gapY);
+
+   if (cell.type === `hero`) {
+     ctx.fillStyle = `#141422`;
+     ctx.fillRect(cx, cy, cw, ch);
+     ctx.strokeStyle = `#00ffcc`;
+     ctx.lineWidth = 1;
+     ctx.strokeRect(cx + 0.5, cy + 0.5, cw - 1, ch - 1);
+     drawMatrix(ctx, SPRITES.heroIdle, cx + 36, cy + 12, 2, false, {
+       1: `#07070d`, 2: `#2aa4ff`, 3: `#9cf6ff`, 4: `#ffd9c4`, 5: `#ff2d78`
+     });
+     ctx.textAlign = `center`;
+     ctx.fillStyle = `#e8e0f0`;
+     ctx.font = `bold 8px "Space Mono", monospace`;
+     ctx.fillText(`AXEL-09`, cx + cw * 0.5, cy + 58);
+     const clearedCount = saveData.defeated.slice(0, 4).filter(Boolean).length;
+     ctx.fillStyle = `#00ffcc`;
+     ctx.fillText(`CORES: ` + clearedCount + `/4`, cx + cw * 0.5, cy + 72);
+     ctx.textAlign = `left`;
+     continue;
+   }
+
+   const stg = STAGES[cell.id];
+   const isSelected = game.selectIdx === cell.id;
+   const isCleared = saveData.defeated[cell.id];
+   const isLocked = cell.id === 4 && !allFourCleared();
+
+   ctx.fillStyle = isSelected ? `#1e1e30` : `#111118`;
+   ctx.fillRect(cx, cy, cw, ch);
+   ctx.strokeStyle = isSelected && (game.tick >> 3) % 2 === 0 ? `#ff2d78` : isCleared ? `#00ffcc` : `#5a5068`;
+   ctx.lineWidth = isSelected ? 2 : 1;
+   ctx.strokeRect(cx + 0.5, cy + 0.5, cw - 1, ch - 1);
+
+   if (isLocked) {
+     ctx.textAlign = `center`;
+     ctx.fillStyle = `#ffe04a`;
+     ctx.font = `bold 9px "Space Mono", monospace`;
+     ctx.fillText(`CITADEL`, cx + cw * 0.5, cy + 32);
+     ctx.fillStyle = `#a098b0`;
+     ctx.font = `8px "Space Mono", monospace`;
+     ctx.fillText(`NEED 4 CORES`, cx + cw * 0.5, cy + 48);
+     ctx.textAlign = `left`;
+   } else {
+     // Boss portrait
+     const bPal = isCleared ?
+       { 1: `#0a0a12`, 2: `#302840`, 3: `#5a5068`, 4: `#a098b0`, 5: `#5a5068` } :
+       { 1: `#0a0a12`, 2: stg.blockMain, 3: stg.accent, 4: `#ffffff`, 5: `#ff2d78` };
+     drawMatrix(ctx, SPRITES.boss, cx + 30, cy + 12, 2, false, bPal);
+
+     ctx.textAlign = `center`;
+     ctx.fillStyle = isCleared ? `#00ffcc` : `#e8e0f0`;
+     ctx.font = `bold 9px "Space Mono", monospace`;
+     ctx.fillText(stg.bossName, cx + cw * 0.5, cy + 60);
+     ctx.fillStyle = isCleared ? `#00ffcc` : stg.accent;
+     ctx.font = `8px "Space Mono", monospace`;
+     ctx.fillText(isCleared ? `CLEARED` : stg.stageName, cx + cw * 0.5, cy + 74);
+     ctx.textAlign = `left`;
+   }
+ }
+}
+
+function renderBossIntro() {
+ const stg = STAGES[game.stageIdx];
+ ctx.fillStyle = `#0a0a12`;
+ ctx.fillRect(0, 0, W, H);
+ ctx.fillStyle = stg.blockDark;
+ ctx.fillRect(0, 82, W, 76);
+ ctx.fillStyle = stg.accent;
+ ctx.fillRect(0, 82, W, 2);
+ ctx.fillRect(0, 156, W, 2);
+
+ drawMatrix(ctx, SPRITES.boss, W * 0.5 - 22, 92, 2, false, {
+   1: `#0a0a12`, 2: stg.blockMain, 3: stg.accent, 4: `#ffffff`, 5: `#ff2d78`
+ });
+ ctx.textAlign = `center`;
+ ctx.fillStyle = `#e8e0f0`;
+ ctx.font = `800 16px "Sora", sans-serif`;
+ ctx.fillText(stg.bossName, W * 0.5, 184);
+   ctx.fillStyle = stg.accent;
+   ctx.font = `bold 9px "Space Mono", monospace`;
+   ctx.fillText(stg.stageName + ` · ` + stg.tagline.toUpperCase(), W * 0.5, 202);
+   ctx.textAlign = `left`;
+  }
+
+  function renderWeaponGet() {
+   const wpn = WEAPONS[game.newWeaponId];
+   ctx.fillStyle = `#0a0a12`;
+   ctx.fillRect(0, 0, W, H);
+   ctx.strokeStyle = wpn.color;
+   ctx.lineWidth = 2;
+   ctx.strokeRect(24, 24, W - 48, H - 48);
+
+   ctx.textAlign = `center`;
+   ctx.fillStyle = `#ffe04a`;
+   ctx.font = `bold 11px "Space Mono", monospace`;
+   ctx.fillText(`CORE ABSORBED — WEAPON UNLOCKED`, W * 0.5, 52);
+
+   drawMatrix(ctx, SPRITES.heroShoot, W * 0.5 - 16, 70, 2, false, {
+    1: `#07070d`, 2: wpn.heroMain, 3: wpn.heroLight, 4: `#ffd9c4`, 5: `#ff2d78`
+   });
+
+   ctx.fillStyle = wpn.color;
+   ctx.font = `800 16px "Sora", sans-serif`;
+   ctx.fillText(`YOU GOT: ` + wpn.name, W * 0.5, 134);
+
+   ctx.fillStyle = `#e8e0f0`;
+   ctx.font = `9px "Space Mono", monospace`;
+   ctx.fillText(wpn.desc, W * 0.5, 156);
+
+   ctx.fillStyle = `#00ffcc`;
+   ctx.fillText(`PRESS JUMP / FIRE / TAP TO CONTINUE`, W * 0.5, 192);
+   ctx.textAlign = `left`;
+  }
+
+  function renderVictoryScreen() {
+   ctx.fillStyle = `#0a0a12`;
+   ctx.fillRect(0, 0, W, H);
+   ctx.strokeStyle = `#00ffcc`;
+   ctx.lineWidth = 2;
+   ctx.strokeRect(18, 18, W - 36, H - 36);
+
+   ctx.textAlign = `center`;
+   ctx.fillStyle = `#00ffcc`;
+   ctx.font = `800 18px "Sora", sans-serif`;
+   ctx.fillText(`SOVEREIGN CITADEL LIBERATED!`, W * 0.5, 62);
+
+   drawMatrix(ctx, SPRITES.heroIdle, W * 0.5 - 16, 78, 2, false, {
+    1: `#07070d`, 2: `#2aa4ff`, 3: `#9cf6ff`, 4: `#ffd9c4`, 5: `#ff2d78`
+   });
+
+   ctx.fillStyle = `#ffe04a`;
+   ctx.font = `bold 11px "Space Mono", monospace`;
+   ctx.fillText(`OMEGA-X DESTROYED · SCORE: ` + game.score, W * 0.5, 146);
+   ctx.fillStyle = `#e8e0f0`;
+   ctx.font = `9px "Space Mono", monospace`;
+   ctx.fillText(`ALL SECTOR CORES RECOVERED BY AXEL-09`, W * 0.5, 168);
+   ctx.fillStyle = `#ff2d78`;
+   ctx.fillText(`PRESS JUMP / FIRE / TAP FOR STAGE SELECT`, W * 0.5, 196);
+   ctx.textAlign = `left`;
+  }
+
+  // =========================================================================
+  // 11. MAIN 60HZ FIXED-TIMESTEP LOOP
+  // =========================================================================
+  function stepGame() {
+    updateInputEdges();
+    game.tick++;
+
+   if (game.mode === `title`) {
+     if (input.jumpPressed || input.shootPressed) {
+       AudioEngine.sfxConfirm();
+       game.mode = `select`;
+       AudioEngine.startBgm(`title`);
+       updateHudDom();
+     }
+   } else if (game.mode === `select`) {
+     if (input.rightPressed) {
+       game.selectIdx = (game.selectIdx + 1) % 5;
+       AudioEngine.sfxCursor();
+    } else if (input.leftPressed) {
+     game.selectIdx = (game.selectIdx + 4) % 5;
+     AudioEngine.sfxCursor();
+    } else if (input.downPressed || input.upPressed) {
+     game.selectIdx = game.selectIdx < 3 ? 3 : 0;
+     AudioEngine.sfxCursor();
+    }
+
+    if (input.jumpPressed || input.shootPressed) {
+      if (game.selectIdx === 4 && !allFourCleared()) {
+        AudioEngine.sfxTink();
+      } else {
+        startSelectedStage(game.selectIdx);
+      }
+    }
+   } else if (game.mode === `intro`) {
+    game.introTimer--;
+    if (game.introTimer <= 0 || input.jumpPressed || input.shootPressed) {
+      game.mode = `play`;
+      AudioEngine.startBgm(`stage`);
+      updateHudDom();
+    }
+   } else if (game.mode === `play`) {
+    if (input.pausePressed) {
+      input.pausePressed = false;
+      game.mode = `pause`;
+      AudioEngine.sfxCursor();
+      return;
+    }
+    updatePlayer();
+    updateBullets();
+    updatePlatformsAndEnemies();
+    updateBoss();
+    updateParticles();
+   } else if (game.mode === `pause`) {
+    if (input.pausePressed || input.jumpPressed) {
+      input.pausePressed = false;
+      game.mode = `play`;
+      AudioEngine.sfxCursor();
+    } else if (input.shootPressed) {
+      returnToStageSelect();
+    }
+   } else if (game.mode === `weaponget`) {
+    game.weaponGetTimer++;
+    if (game.weaponGetTimer > 45 && (input.jumpPressed || input.shootPressed)) {
+      returnToStageSelect();
+    }
+   } else if (game.mode === `gameover`) {
+    if (input.jumpPressed || input.shootPressed) {
+      game.lives = 3;
+      game.score = Math.max(0, game.score - 500);
+      returnToStageSelect();
+    }
+   } else if (game.mode === `victory`) {
+    if (input.jumpPressed || input.shootPressed) {
+      returnToStageSelect();
+    }
+   }
+
+   input.pausePressed = false;
+  }
+
+  function startSelectedStage(idx) {
+   AudioEngine.sfxConfirm();
+   game.lives = 3;
+   loadStage(idx);
+   game.introTimer = 95;
+   game.mode = `intro`;
+   updateHudDom();
+  }
+
+  // Canvas Click / Tap to Interact directly with Title, Stage Select Grid, or Resume
+  if (canvas) {
+    canvas.addEventListener(`click`, function(e) {
+      AudioEngine.ensureCtx();
+      canvas.focus();
+      const rect = canvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * W;
+      const y = ((e.clientY - rect.top) / rect.height) * H;
+
+    if (game.mode === `title`) {
+       AudioEngine.sfxConfirm();
+       game.mode = `select`;
+       AudioEngine.startBgm(`title`);
+       updateHudDom();
+     } else if (game.mode === `select`) {
+       const cw = 104; const ch = 86; const gapX = 12; const gapY = 12;
+       const startX = (W - (cw * 3 + gapX * 2)) * 0.5;
+       const startY = 34;
+       const mapCells = [
+         { id: 0, col: 0, row: 0 }, { id: 1, col: 1, row: 0 }, { id: 2, col: 2, row: 0 },
+         { id: 3, col: 0, row: 1 }, { id: 4, col: 2, row: 1 }
+       ];
+       for (let i = 0; i < mapCells.length; i++) {
+         const c = mapCells[i];
+         const cx = startX + c.col * (cw + gapX);
+         const cy = startY + c.row * (ch + gapY);
+         if (x >= cx && x <= cx + cw && y >= cy && y <= cy + ch) {
+           if (c.id === 4 && !allFourCleared()) {
+             AudioEngine.sfxTink();
+           } else {
+             game.selectIdx = c.id;
+             startSelectedStage(c.id);
+           }
+           break;
+         }
+       }
+     } else if (game.mode === `weaponget` || game.mode === `victory`) {
+       returnToStageSelect();
+     } else if (game.mode === `gameover`) {
+       game.lives = 3;
+       returnToStageSelect();
+     } else if (game.mode === `pause`) {
+       game.mode = `play`;
+     }
+   });
+}
+
+// =========================================================================
+// 12. DOM SYNC & HOISTED HANDLERS
+// =========================================================================
+function updateHudDom() {
+   const stageEl = document.getElementById(`hud-stage-name`);
+   const wpnEl = document.getElementById(`hud-weapon-name`);
+   const coresEl = document.getElementById(`kpi-cores`);
+   const scoreEl = document.getElementById(`kpi-score`);
+
+   if (stageEl) {
+     stageEl.textContent = (game.mode === `play` || game.mode === `intro` || game.mode === `pause`)
+       ? STAGES[game.stageIdx].stageName
+       : game.mode === `select` ? `STAGE SELECT` : `STANDBY`;
+   }
+   const wpn = WEAPONS[game.player.equipped];
+   if (wpnEl && wpn) wpnEl.textContent = wpn.name;
+
+   const clearedCount = saveData.defeated.slice(0, 4).filter(Boolean).length;
+   if (coresEl) coresEl.textContent = clearedCount + ` / 4`;
+   if (scoreEl) scoreEl.textContent = String(Math.max(game.score, saveData.bestScore)).padStart(5, `0`);
+
+   for (let i = 0; i < 5; i++) {
+     const btn = document.getElementById(`wpn-btn-` + i);
+     const meta = document.getElementById(`wpn-meta-` + i);
+     if (btn) {
+       btn.disabled = !saveData.unlocked[i];
+       btn.classList.toggle(`is-equipped`, game.player.equipped === i);
+     }
+     if (meta && i > 0) {
+       meta.textContent = saveData.unlocked[i] ? (`ENG: ` + game.player.wpnEnergy[i] + `/28`) : (`Locked (` + STAGES[i - 1].bossName + `)`);
+     }
+   }
+
+   for (let i = 0; i < 5; i++) {
+     const row = document.getElementById(`roster-` + i);
+     const tag = document.getElementById(`roster-tag-` + i);
+     const isCleared = saveData.defeated[i];
+     const isLocked = i === 4 && !allFourCleared();
+     if (row) {
+       row.disabled = isLocked;
+       row.classList.toggle(`is-cleared`, isCleared);
+    }
+    if (tag) {
+      tag.className = `boss-tag` + (isCleared ? ` is-cleared` : isLocked ? ` is-locked` : ``);
+      tag.textContent = isCleared ? `Cleared` : isLocked ? `Locked` : `Active`;
+    }
+  }
+}
+
+// Expose hoisted global handlers for HTML buttons
+window.selectWeapon = function(id) {
+  if (!saveData.unlocked[id]) return;
+  game.player.equipped = id;
+  AudioEngine.sfxCursor();
+  updateHudDom();
+};
+
+window.cycleWeapon = function(dir) {
+  let idx = game.player.equipped;
+  for (let step = 0; step < 5; step++) {
+    idx = (idx + dir + 5) % 5;
+    if (saveData.unlocked[idx]) {
+      game.player.equipped = idx;
+      AudioEngine.sfxCursor();
+      updateHudDom();
+      return;
+    }
+  }
+};
+
+window.launchStageFromSidebar = function(idx) {
+  AudioEngine.ensureCtx();
+  if (idx === 4 && !allFourCleared()) return;
+  game.selectIdx = idx;
+  startSelectedStage(idx);
+};
+
+window.returnToStageSelect = function() {
+  AudioEngine.ensureCtx();
+  AudioEngine.sfxCursor();
+  game.mode = `select`;
+  AudioEngine.startBgm(`title`);
+  updateHudDom();
+};
+
+window.togglePauseOrConfirm = function() {
+  AudioEngine.ensureCtx();
+  if (game.mode === `title`) {
+    AudioEngine.sfxConfirm();
+    game.mode = `select`;
+    AudioEngine.startBgm(`title`);
+    updateHudDom();
+  } else if (game.mode === `select`) {
+    if (game.selectIdx === 4 && !allFourCleared()) AudioEngine.sfxTink();
+    else startSelectedStage(game.selectIdx);
+  } else if (game.mode === `play`) {
+    game.mode = `pause`;
+    AudioEngine.sfxCursor();
+  } else if (game.mode === `pause`) {
+    game.mode = `play`;
+    AudioEngine.sfxCursor();
+  } else if (game.mode === `weaponget` || game.mode === `victory` || game.mode === `gameover`) {
+    game.lives = 3;
+    returnToStageSelect();
+  }
+};
+
+window.toggleSfx = function() {
+  AudioEngine.ensureCtx();
+  saveData.sfxOn = !saveData.sfxOn;
+  AudioEngine.sfxOn = saveData.sfxOn;
+  const btn = document.getElementById(`btn-sfx`);
+  if (btn) {
+    btn.textContent = `SFX: ` + (saveData.sfxOn ? `On` : `Off`);
+    btn.classList.toggle(`is-active`, saveData.sfxOn);
+  }
+  if (saveData.sfxOn) AudioEngine.sfxCursor();
+  scheduleSave();
+};
+
+window.toggleBgm = function() {
+  AudioEngine.ensureCtx();
+  saveData.bgmOn = !saveData.bgmOn;
+  AudioEngine.bgmOn = saveData.bgmOn;
+  const btn = document.getElementById(`btn-bgm`);
+  if (btn) {
+    btn.textContent = `BGM: ` + (saveData.bgmOn ? `On` : `Off`);
+    btn.classList.toggle(`is-active`, saveData.bgmOn);
+  }
+  if (saveData.bgmOn) AudioEngine.startBgm(game.bossLocked ? `boss` : game.mode === `play` ? `stage` : `title`);
+  else AudioEngine.stopBgm();
+  scheduleSave();
+};
+
+window.cycleTouchMode = function() {
+  const order = [`auto`, `on`, `off`];
+  const next = order[(order.indexOf(saveData.touchMode) + 1) % order.length];
+  saveData.touchMode = next;
+  applyTouchDeckVisibility();
+  AudioEngine.sfxCursor();
+  scheduleSave();
+};
+
+window.resetProgress = function(btn) {
+  if (!btn) return;
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `Confirm Reset?`;
+    setTimeout(function() {
+      if (btn.dataset.armed === `true`) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Reset Save`;
+      }
+    }, 3000);
+    return;
+  }
+  btn.dataset.armed = `false`;
+  btn.textContent = `Reset Save`;
+  saveData.defeated = [false, false, false, false, false];
+  saveData.unlocked = [true, false, false, false, false];
+  saveData.bestScore = 0;
+  game.score = 0;
+  game.player.equipped = 0;
+  AudioEngine.sfxHurt();
+  scheduleSave();
+  flashSaveStatus(`Save cleared`);
+  returnToStageSelect();
+};
+
+// =========================================================================
+// 13. BOOTSTRAP & SINGLE ANIMATION LOOP
+// =========================================================================
+let animId = 0;
+let lastTime = 0;
+let acc = 0;
+const STEP = 1000 / 60;
+
+function mainLoop(ts) {
+  if (!lastTime) lastTime = ts;
+  const dt = Math.min(80, ts - lastTime);
+  lastTime = ts;
+  acc += dt;
+  while (acc >= STEP) {
+    stepGame();
+    acc -= STEP;
+  }
+  renderGame();
+  if (game.mode === `play` && game.tick % 12 === 0) {
+    updateHudDom();
+  }
+  animId = requestAnimationFrame(mainLoop);
+}
+
+async function initApp() {
+  setupTouchDeck();
+  window.addEventListener(`resize`, applyTouchDeckVisibility);
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+    try {
+      const saved = await window.notebookAppApi.getAppState();
+       if (saved && typeof saved === `object`) {
+         if (Array.isArray(saved.defeated) && saved.defeated.length === 5) saveData.defeated = saved.defeated;
+         if (Array.isArray(saved.unlocked) && saved.unlocked.length === 5) saveData.unlocked = saved.unlocked;
+         if (typeof saved.bestScore === `number`) saveData.bestScore = saved.bestScore;
+         if (typeof saved.sfxOn === `boolean`) saveData.sfxOn = saved.sfxOn;
+         if (typeof saved.bgmOn === `boolean`) saveData.bgmOn = saved.bgmOn;
+         if (typeof saved.touchMode === `string`) saveData.touchMode = saved.touchMode;
+       }
+     } catch (err) {
+       // fallback to defaults
+     }
+   }
+
+   AudioEngine.sfxOn = saveData.sfxOn;
+   AudioEngine.bgmOn = saveData.bgmOn;
+   const sfxBtn = document.getElementById(`btn-sfx`);
+   if (sfxBtn) {
+     sfxBtn.textContent = `SFX: ` + (saveData.sfxOn ? `On` : `Off`);
+     sfxBtn.classList.toggle(`is-active`, saveData.sfxOn);
+   }
+   const bgmBtn = document.getElementById(`btn-bgm`);
+   if (bgmBtn) {
+     bgmBtn.textContent = `BGM: ` + (saveData.bgmOn ? `On` : `Off`);
+     bgmBtn.classList.toggle(`is-active`, saveData.bgmOn);
+   }
+
+   applyTouchDeckVisibility();
+   updateHudDom();
+
+   cancelAnimationFrame(animId);
+   animId = requestAnimationFrame(mainLoop);
+
+   if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+     window.notebookAppApi.notifyAppReady();
+   }
+}
+
+initApp();
+})();
+</script>
+<script src="../backend/sovereign-arcade-bus.js"></script>
+<script src="../backend/sovereign-gamepad.js"></script>
+<script src="../backend/sovereign-wiring.js"></script>
+</body>
+</html>

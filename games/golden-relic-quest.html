@@ -1,0 +1,4124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="neon_noir">
+<title>Golden Relic Quest — The Sovereign Arcade</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+
+    /* Neon Noir Core Palette */
+    --background: #0a0a12;
+    --surface-container-low: #111118;
+    --surface-container: #141422;
+    --surface-container-high: #1e1e30;
+
+    --on-surface: #e8e0f0;
+    --on-surface-variant: #a098b0;
+
+    --outline: #5a5068;
+    --outline-variant: #302840;
+
+    --primary: #ff2d78;
+    --on-primary: #1a0010;
+    --primary-container: #b3004e;
+    --on-primary-container: #ffe0ec;
+    --secondary: #00ffcc;
+    --tertiary: #ffe04a;
+    --error: #ff4444;
+    --on-error: #1a0000;
+
+    --data-1: #ff2d78;
+    --data-2: #00ffcc;
+    --data-3: #ffe04a;
+    --data-4: #b388ff;
+    --data-context: #6e6680;
+
+    --font-headline: 'Sora', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-label: 'Space Mono', monospace;
+
+    --rounded: 0.125rem;
+    --rounded-lg: 0.25rem;
+    --rounded-full: 0.75rem;
+
+    --glow-text: 0 0 8px currentColor;
+    --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+    --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+    --glow-tertiary: 0 0 14px color-mix(in srgb, var(--tertiary) 45%, transparent);
+    --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+    --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 50%, transparent);
+    --neon-border-cyan: 1px solid color-mix(in srgb, var(--secondary) 32%, transparent);
+    --neon-border-gold: 1px solid color-mix(in srgb, var(--tertiary) 45%, transparent);
+    --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+    --neon-inset-cyan: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+    --glow-line: drop-shadow(0 0 4px currentColor);
+    --scanlines: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px);
+
+    /* Shared Tokens */
+    --positive: #00ffcc;
+    --warning: #ffe04a;
+    --focus: #ff2d78;
+
+    --canvas-backdrop: #07070d;
+    --scrim: color-mix(in srgb, var(--background) 86%, transparent);
+    --keycap-bg: #181828;
+
+   /* Type Scale (Focused Tool / Arcade) */
+   --display-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.15rem);
+   --headline-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.4rem);
+   --subhead-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.1rem);
+   --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);
+   --label-size: 0.75rem;
+
+   /* Spacing Scale */
+   --space-xs: 0.25rem;
+   --space-sm: 0.5rem;
+   --space-md: 1rem;
+   --space-lg: 1.5rem;
+   --space-xl: 2.5rem;
+   --space-2xl: 4rem;
+   --space-3xl: 6rem;
+
+   /* Motion */
+   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+   --dur-micro: 120ms;
+   --dur-short: 220ms;
+   --dur-long: 420ms;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+   overflow-x: clip;
+   margin: 0;
+   padding: 0;
+   background-color: var(--background);
+   background-image: var(--scanlines);
+   color: var(--on-surface);
+   font-family: var(--font-body);
+   font-size: var(--body-size);
+   line-height: 1.55;
+   -webkit-tap-highlight-color: transparent;
+  }
+  header { position: static !important; }
+
+  /* Focus Rings */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Main Asymmetric Arcade Grid */
+  .page-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.85fr);
+    gap: var(--space-lg);
+    padding: var(--space-md) var(--space-lg);
+    max-width: 1240px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  .page-grid * { min-width: 0; }
+
+  /* Header */
+  .arcade-header {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding-bottom: var(--space-md);
+    border-bottom: 1px solid var(--outline-variant);
+  }
+  .title-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .kicker {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--secondary);
+    text-shadow: var(--glow-text);
+    margin: 0;
+  }
+  .arcade-title {
+    font-family: var(--font-headline);
+    font-size: var(--display-size);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    margin: 0;
+    color: var(--on-surface);
+  }
+  .arcade-subtitle {
+    margin: 0;
+    font-size: var(--body-size);
+    color: var(--on-surface-variant);
+    max-width: 62ch;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  /* Buttons (Neon Noir: dark fill, neon edge, glow on hover) */
+  .btn-neon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 44px;
+    padding: var(--space-xs) var(--space-md);
+    background: var(--surface-container);
+    color: var(--primary);
+    border: var(--neon-border-lit);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: box-shadow var(--dur-short) var(--ease-out),
+             border-color var(--dur-short) var(--ease-out),
+             background-color var(--dur-micro) var(--ease-out),
+             transform var(--dur-micro) var(--ease-out);
+  }
+  .btn-neon:hover {
+    border-color: var(--primary);
+    box-shadow: var(--glow-primary);
+    text-shadow: var(--glow-text);
+  }
+  .btn-neon:active {
+    transform: translateY(1px);
+    background: var(--surface-container-high);
+  }
+  .btn-neon.is-cyan {
+    color: var(--secondary);
+    border-color: color-mix(in srgb, var(--secondary) 45%, transparent);
+  }
+  .btn-neon.is-cyan:hover {
+    border-color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+  .btn-neon.is-muted {
+    color: var(--on-surface-variant);
+    border-color: var(--outline);
+  }
+  .btn-neon.is-muted:hover {
+    color: var(--on-surface);
+    border-color: var(--on-surface-variant);
+    box-shadow: none;
+    text-shadow: none;
+  }
+  .btn-neon.is-active {
+    background: var(--surface-container-high);
+    border-color: var(--secondary);
+    color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+  .btn-neon.is-armed {
+    color: var(--tertiary);
+    border-color: var(--tertiary);
+    box-shadow: var(--glow-tertiary);
+  }
+  .btn-neon:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* Primary Cabinet Panel */
+  .cabinet-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+  .neon-panel {
+    background: var(--surface-container);
+    border: var(--neon-border);
+    box-shadow: var(--neon-inset);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-md);
+  }
+  .neon-panel.is-cyan {
+    border: var(--neon-border-cyan);
+    box-shadow: var(--neon-inset-cyan);
+  }
+
+  /* Live 8-Bit HUD Bar above Canvas */
+  .game-hud {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    margin-bottom: var(--space-sm);
+    align-items: center;
+  }
+  .hud-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .hud-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+  }
+  .hud-value {
+    font-family: var(--font-label);
+    font-size: var(--subhead-size);
+    font-weight: 700;
+    color: var(--on-surface);
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+  }
+  .hud-value.is-gold { color: var(--tertiary); }
+  .hud-value.is-cyan { color: var(--secondary); }
+  .hud-value.is-pink { color: var(--primary); }
+
+  .hearts-row {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .heart-pip {
+    width: 14px;
+    height: 14px;
+    display: inline-block;
+  }
+
+  /* Canvas Stage */
+  .stage-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 11;
+    min-height: 240px;
+    background: var(--canvas-backdrop);
+    border: 1px solid var(--outline);
+    border-radius: var(--rounded);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+  }
+  #game-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* Overlay Screens (Start, Pause, Game Over, Victory) */
+  .stage-overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--scrim);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: var(--space-lg);
+    gap: var(--space-md);
+    z-index: 4;
+    transition: opacity var(--dur-short) var(--ease-out);
+  }
+  .stage-overlay.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .overlay-badge {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 2px var(--space-sm);
+    border: 1px solid var(--tertiary);
+    color: var(--tertiary);
+    border-radius: var(--rounded);
+  }
+  .overlay-title {
+    font-family: var(--font-headline);
+    font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2.1rem);
+    font-weight: 800;
+    margin: 0;
+    color: var(--on-surface);
+  }
+  .overlay-title.is-pink { color: var(--primary); text-shadow: var(--glow-text); }
+  .overlay-title.is-gold { color: var(--tertiary); text-shadow: var(--glow-text); }
+  .overlay-desc {
+    margin: 0;
+    max-width: 44ch;
+    color: var(--on-surface-variant);
+    font-size: var(--body-size);
+  }
+  .overlay-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-sm);
+    width: 100%;
+    max-width: 420px;
+  }
+  .overlay-stat {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-sm);
+  }
+  .overlay-stat-num {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: var(--subhead-size);
+    color: var(--secondary);
+  }
+
+  /* Dialog Banner inside Stage */
+  .dialog-banner {
+    margin-top: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container-low);
+    border-left: 3px solid var(--secondary);
+    border-radius: var(--rounded);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    min-height: 46px;
+  }
+  .dialog-text {
+    margin: 0;
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--on-surface);
+    line-height: 1.45;
+  }
+  .zone-chip {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--tertiary);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Mobile Touch Controls Deck (Telegram Mini App Ready) */
+  .touch-deck {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-md);
+    background: var(--surface-container);
+    border: var(--neon-border-cyan);
+    box-shadow: var(--neon-inset-cyan);
+    border-radius: var(--rounded-lg);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  .touch-deck.is-visible {
+    display: flex;
+  }
+
+  .dpad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 52px);
+    grid-template-rows: repeat(3, 52px);
+    gap: 6px;
+    touch-action: none;
+  }
+  .dpad-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--rounded);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline);
+    color: var(--on-surface);
+    font-family: var(--font-label);
+    font-size: 1.1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: none;
+    transition: background-color var(--dur-micro) var(--ease-out),
+             border-color var(--dur-micro) var(--ease-out),
+             box-shadow var(--dur-micro) var(--ease-out);
+  }
+  .dpad-btn.is-pressed, .dpad-btn:active {
+    background: var(--surface-container-high);
+    border-color: var(--secondary);
+    color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+  .dpad-center {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--rounded);
+    background: var(--canvas-backdrop);
+    border: 1px solid var(--outline-variant);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--outline);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+  }
+
+  .action-cluster {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    touch-action: none;
+  }
+  .arcade-btn {
+    min-width: 72px;
+    min-height: 72px;
+    padding: var(--space-sm);
+    border-radius: var(--rounded-full);
+    background: var(--surface-container-low);
+    border: 2px solid var(--primary);
+    color: var(--primary);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    touch-action: none;
+    transition: transform var(--dur-micro) var(--ease-out),
+             box-shadow var(--dur-micro) var(--ease-out),
+             background-color var(--dur-micro) var(--ease-out);
+  }
+  .arcade-btn.is-item {
+    border-color: var(--secondary);
+    color: var(--secondary);
+    margin-top: var(--space-lg);
+  }
+  .arcade-btn.is-pressed, .arcade-btn:active {
+    transform: scale(0.95);
+    background: var(--surface-container-high);
+    box-shadow: var(--glow-primary);
+  }
+  .arcade-btn.is-item.is-pressed, .arcade-btn.is-item:active {
+    box-shadow: var(--glow-secondary);
+  }
+  .arcade-btn-sub {
+    font-size: 0.65rem;
+    color: var(--on-surface-variant);
+  }
+
+  /* Sidecar Telemetry Column */
+  .sidecar-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+  .panel-heading {
+    font-family: var(--font-headline);
+    font-size: var(--headline-size);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0 0 var(--space-sm) 0;
+    color: var(--on-surface);
+  }
+  .panel-kicker {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--on-surface-variant);
+    margin: 0 0 var(--space-xs) 0;
+  }
+
+  /* Minimap Grid */
+  .minimap-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+  .minimap-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xs);
+    background: var(--surface-container-low);
+    padding: var(--space-sm);
+    border-radius: var(--rounded);
+    border: 1px solid var(--outline-variant);
+  }
+  .map-cell {
+    aspect-ratio: 16 / 11;
+    border-radius: var(--rounded);
+    background: var(--canvas-backdrop);
+    border: 1px solid var(--outline-variant);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-label);
+    font-size: 0.65rem;
+    color: var(--on-surface-variant);
+    padding: 2px;
+    text-align: center;
+  }
+  .map-cell.is-visited {
+    background: var(--surface-container-high);
+    border-color: var(--outline);
+    color: var(--on-surface);
+  }
+  .map-cell.is-current {
+    border-color: var(--secondary);
+    color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+  .map-cell.is-boss {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .map-cell.is-vault {
+    border-color: var(--tertiary);
+    color: var(--tertiary);
+  }
+  .map-cell.is-empty {
+    opacity: 0.2;
+    border-style: dashed;
+  }
+
+  /* Inventory & Loadout List */
+  .gear-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+  .gear-slot {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .gear-slot.is-unlocked {
+    border-color: color-mix(in srgb, var(--secondary) 45%, transparent);
+  }
+  .gear-slot.is-relic {
+    border-color: color-mix(in srgb, var(--tertiary) 65%, transparent);
+  }
+  .gear-name {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+    color: var(--on-surface);
+  }
+  .gear-meta {
+    font-size: 0.78rem;
+    color: var(--on-surface-variant);
+  }
+
+  /* Key Stats & Controls */
+  .telemetry-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+  .telemetry-tile {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-sm);
+  }
+  .telemetry-num {
+    font-family: var(--font-headline);
+    font-size: var(--headline-size);
+    font-weight: 700;
+    color: var(--primary);
+    text-shadow: var(--glow-text);
+    line-height: 1.1;
+    margin-top: 2px;
+  }
+  .telemetry-num.is-cyan {
+    color: var(--secondary);
+  }
+
+  .controls-table {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-top: var(--space-xs);
+  }
+  .control-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: 4px 0;
+    border-bottom: 1px solid var(--outline-variant);
+    font-size: 0.85rem;
+  }
+  .control-row:last-child { border-bottom: none; }
+  .keycap {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    background: var(--keycap-bg);
+    border: 1px solid var(--outline);
+     border-radius: var(--rounded);
+     padding: 2px 6px;
+     color: var(--on-surface);
+     white-space: nowrap;
+   }
+
+   .source-footer {
+     grid-column: 1 / -1;
+     padding-top: var(--space-md);
+     border-top: 1px solid var(--outline-variant);
+     font-size: 0.82rem;
+     color: var(--on-surface-variant);
+     display: flex;
+     flex-wrap: wrap;
+     justify-content: space-between;
+     gap: var(--space-sm);
+   }
+
+   /* Responsive Mobile & Telegram Mini App Breakpoints */
+   @media (max-width: 900px) {
+     .page-grid {
+       grid-template-columns: minmax(0, 1fr);
+       padding: var(--space-sm);
+       gap: var(--space-md);
+     }
+     .touch-deck {
+       display: flex;
+     }
+   }
+
+   @media (max-width: 640px) {
+     .game-hud {
+       grid-template-columns: repeat(2, minmax(0, 1fr));
+     }
+     .dpad-grid {
+       grid-template-columns: repeat(3, 46px);
+       grid-template-rows: repeat(3, 46px);
+       gap: 5px;
+     }
+     .dpad-btn, .dpad-center {
+       width: 46px;
+       height: 46px;
+     }
+     .arcade-btn {
+       min-width: 64px;
+       min-height: 64px;
+     }
+     .overlay-stats {
+       grid-template-columns: 1fr;
+     }
+   }
+
+   @media (hover: none) and (pointer: coarse) {
+     .touch-deck {
+       display: flex;
+     }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+     *, *::before, *::after {
+       animation-duration: 0.01ms !important;
+       transition-duration: 0.01ms !important;
+       scroll-behavior: auto !important;
+     }
+   }
+</style>
+</head>
+<body>
+<main class="page-grid">
+   <!-- Arcade Masthead -->
+   <header class="arcade-header">
+     <div class="title-stack">
+       <p class="kicker">The Sovereign Arcade · 100% Free-to-Play · Original 8-Bit IP</p>
+       <h1 class="arcade-title">Golden Relic Quest</h1>
+       <p class="arcade-subtitle">Explore the 9-screen Sunward Frontier, unlock the Sunken Vault of Aethel, recover the Gale Boomerang, and defeat Vorath to claim the Sunfire Relic.</p>
+     </div>
+     <div class="toolbar-actions">
+      <button type="button" id="btn-sfx" class="btn-neon is-active" aria-pressed="true">SFX: On</button>
+      <button type="button" id="btn-bgm" class="btn-neon is-muted" aria-pressed="false">BGM: Off</button>
+      <button type="button" id="btn-touch-toggle" class="btn-neon is-cyan" aria-pressed="false">Touch Pad</button>
+      <button type="button" id="btn-pause" class="btn-neon is-muted">Pause</button>
+      <button type="button" id="btn-reset" class="btn-neon is-muted">New Run</button>
+     </div>
+    </header>
+
+    <!-- Primary Playfield Column -->
+    <section class="cabinet-column" aria-label="Arcade Cabinet">
+     <div class="neon-panel">
+      <!-- 8-Bit HUD Bar -->
+      <div class="game-hud" aria-live="polite">
+        <div class="hud-cell">
+         <span class="hud-label">Vitality</span>
+         <div class="hud-value">
+           <div id="hud-hearts" class="hearts-row" aria-label="Health"></div>
+         </div>
+        </div>
+        <div class="hud-cell">
+         <span class="hud-label">Rubies &amp; Keys</span>
+         <div class="hud-value is-gold">
+           <span id="hud-rubies">000</span>
+           <span id="hud-keys" class="hud-value is-cyan">Key: 0</span>
+         </div>
+        </div>
+        <div class="hud-cell">
+         <span class="hud-label">Gear (A / B)</span>
+         <div class="hud-value is-pink">
+           <span id="hud-gear">Blade / —</span>
+         </div>
+        </div>
+        <div class="hud-cell">
+         <span class="hud-label">Elapsed</span>
+         <div class="hud-value" id="hud-timer">00:00</div>
+        </div>
+      </div>
+
+      <!-- Pixel Art Canvas Stage -->
+      <div class="stage-frame">
+        <canvas id="game-canvas" width="256" height="176" aria-label="Golden Relic Quest Playfield"></canvas>
+
+        <!-- Start Overlay -->
+        <div id="overlay-start" class="stage-overlay">
+         <span class="overlay-badge">Original 8-Bit Action-Adventure</span>
+         <h2 class="overlay-title is-pink">Golden Relic Quest</h2>
+         <p class="overlay-desc">Wield the Iron Blade and Oak Buckler as Kael. Explore the overworld, solve push-block puzzles inside the Sunken Vault, and topple Vorath.</p>
+         <button type="button" id="btn-start-game" class="btn-neon is-cyan">Start Quest</button>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="overlay-pause" class="stage-overlay is-hidden">
+         <span class="overlay-badge">Quest Paused</span>
+         <h2 class="overlay-title">Take a Breather</h2>
+         <p class="overlay-desc" id="pause-objective">Objective: Head North from Sunward Glade toward the Sunken Vault.</p>
+         <div class="toolbar-actions">
+           <button type="button" id="btn-resume-game" class="btn-neon is-cyan">Resume Quest</button>
+           <button type="button" id="btn-pause-reset" class="btn-neon">Restart Run</button>
+         </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="overlay-gameover" class="stage-overlay is-hidden">
+         <span class="overlay-badge">Fallen in Battle</span>
+         <h2 class="overlay-title is-pink">Quest Ended</h2>
+         <p class="overlay-desc">Kael fell before reclaiming the Golden Sunfire Relic. Rise again at Sunward Glade.</p>
+         <button type="button" id="btn-retry-game" class="btn-neon is-cyan">Rise Again</button>
+        </div>
+
+        <!-- Victory Overlay -->
+        <div id="overlay-victory" class="stage-overlay is-hidden">
+         <span class="overlay-badge">Sovereign Champion</span>
+         <h2 class="overlay-title is-gold">Sunfire Relic Claimed!</h2>
+         <p class="overlay-desc">Vorath, the Obsidian Warden, is vanquished and the Golden Sunfire Relic shines once more over the Frontier.</p>
+         <div class="overlay-stats">
+           <div class="overlay-stat">
+         <div class="hud-label">Clear Time</div>
+         <div class="overlay-stat-num" id="vic-time">00:00</div>
+       </div>
+       <div class="overlay-stat">
+         <div class="hud-label">Rubies</div>
+         <div class="overlay-stat-num" id="vic-rubies">0</div>
+       </div>
+       <div class="overlay-stat">
+         <div class="hud-label">Foes Slain</div>
+         <div class="overlay-stat-num" id="vic-slain">0</div>
+       </div>
+      </div>
+      <button type="button" id="btn-play-again" class="btn-neon is-cyan">Play New Quest</button>
+     </div>
+    </div>
+
+    <!-- Live Message & Location Banner -->
+    <div class="dialog-banner" aria-live="polite">
+     <p class="dialog-text" id="dialog-text">Welcome to Sunward Glade. Press Start Quest or Space to begin.</p>
+     <span class="zone-chip" id="zone-chip">Overworld · (1,2)</span>
+    </div>
+   </div>
+
+   <!-- Responsive Mobile / Telegram Mini App Touch Controls -->
+   <div id="touch-deck" class="touch-deck" aria-label="On-Screen Touch Controls">
+    <div class="dpad-grid" role="group" aria-label="Directional Pad">
+     <div></div>
+     <button type="button" class="dpad-btn" data-dir="up" aria-label="Move Up">&#9650;</button>
+     <div></div>
+     <button type="button" class="dpad-btn" data-dir="left" aria-label="Move Left">&#9664;</button>
+     <div class="dpad-center" aria-hidden="true">+</div>
+     <button type="button" class="dpad-btn" data-dir="right" aria-label="Move Right">&#9654;</button>
+     <div></div>
+     <button type="button" class="dpad-btn" data-dir="down" aria-label="Move Down">&#9660;</button>
+     <div></div>
+    </div>
+
+    <div class="action-cluster" role="group" aria-label="Action Buttons">
+     <button type="button" id="touch-btn-b" class="arcade-btn is-item" aria-label="Use Item">
+      <span>B · Item</span>
+      <span class="arcade-btn-sub" id="touch-item-label">Boomerang</span>
+     </button>
+     <button type="button" id="touch-btn-a" class="arcade-btn" aria-label="Sword Slash">
+      <span>A · Slash</span>
+      <span class="arcade-btn-sub">Iron Blade</span>
+     </button>
+    </div>
+   </div>
+  </section>
+
+  <!-- Sidecar Telemetry, Map & Gear Column -->
+  <aside class="sidecar-column" aria-label="Quest Telemetry and Map">
+   <!-- Live Minimap -->
+   <section class="neon-panel is-cyan">
+    <p class="panel-kicker">Cartography</p>
+    <h2 class="panel-heading" id="map-heading">Sunward Frontier (3×3)</h2>
+    <div class="minimap-wrap">
+      <div id="minimap-grid" class="minimap-grid" aria-label="Current Area Minimap"></div>
+      <p class="gear-meta" id="quest-hint">Current objective: Explore the Frontier and enter the Sunken Vault at the northern peak.</p>
+    </div>
+   </section>
+
+   <!-- Arsenal & Relic Inventory -->
+   <section class="neon-panel">
+    <p class="panel-kicker">Equipment &amp; Relics</p>
+    <h2 class="panel-heading">Kael's Satchel</h2>
+    <div class="gear-grid">
+     <div class="gear-slot is-unlocked" id="slot-sword">
+       <span class="gear-name">Iron Blade</span>
+       <span class="gear-meta">Wide 8-bit slash · Cuts brush</span>
+     </div>
+     <div class="gear-slot is-unlocked" id="slot-shield">
+       <span class="gear-name">Oak Buckler</span>
+       <span class="gear-meta">Auto-blocks front bolts</span>
+     </div>
+     <div class="gear-slot" id="slot-boomerang">
+       <span class="gear-name">Gale Boomerang</span>
+       <span class="gear-meta" id="status-boomerang">Hidden in Vault West</span>
+      </div>
+      <div class="gear-slot" id="slot-bosskey">
+       <span class="gear-name">Vault Master Key</span>
+       <span class="gear-meta" id="status-bosskey">Locked in Central Hall</span>
+      </div>
+      <div class="gear-slot" id="slot-relic">
+       <span class="gear-name">Sunfire Relic</span>
+       <span class="gear-meta" id="status-relic">Guarded by Vorath</span>
+      </div>
+      <div class="gear-slot is-unlocked" id="slot-hearts">
+       <span class="gear-name">Heart Containers</span>
+       <span class="gear-meta" id="status-hearts">3 / 6 Max</span>
+      </div>
+     </div>
+    </section>
+
+    <!-- Sovereign Arcade Persistent Records & Controls -->
+    <section class="neon-panel">
+     <p class="panel-kicker">Sovereign Arcade Records</p>
+     <h2 class="panel-heading">Leaderboard &amp; Controls</h2>
+     <div class="telemetry-list">
+      <div class="telemetry-tile">
+        <div class="hud-label">Vault Clears</div>
+        <div class="telemetry-num is-cyan" id="stat-clears">0</div>
+      </div>
+      <div class="telemetry-tile">
+        <div class="hud-label">Best Clear</div>
+        <div class="telemetry-num" id="stat-best-time">--:--</div>
+      </div>
+      <div class="telemetry-tile">
+        <div class="hud-label">Best Rubies</div>
+        <div class="telemetry-num is-cyan" id="stat-best-rubies">0</div>
+      </div>
+      <div class="telemetry-tile">
+        <div class="hud-label">Secrets Found</div>
+        <div class="telemetry-num" id="stat-secrets">0 / 3</div>
+      </div>
+     </div>
+
+     <div class="controls-table" aria-label="Keyboard Controls">
+      <div class="control-row">
+        <span>Move Kael</span>
+        <span class="keycap">WASD / Arrows</span>
+      </div>
+      <div class="control-row">
+        <span>Iron Blade Slash</span>
+        <span class="keycap">Space / J / Z</span>
+      </div>
+      <div class="control-row">
+        <span>Gale Boomerang</span>
+        <span class="keycap">K / X / Shift</span>
+      </div>
+      <div class="control-row">
+        <span>Pause / Mute SFX</span>
+        <span class="keycap">P / M</span>
+      </div>
+     </div>
+    </section>
+   </aside>
+
+   <footer class="source-footer">
+    <span>The Sovereign Arcade · Golden Relic Quest · 100% Original Pixel Art &amp; Web Audio Synthesis</span>
+    <span>Built for Desktop &amp; Telegram Mini App WebView · Zero External Assets</span>
+   </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+  (function () {
+    'use strict';
+
+   // -------------------------------------------------------------------------
+   // 1. PERSISTENT STATE (Gemini Notebook API Shim)
+   // -------------------------------------------------------------------------
+   let persistentRecords = {
+     clears: 0,
+     bestTimeSec: null,
+     bestRubies: 0,
+     sfxEnabled: true,
+   bgmEnabled: false
+  };
+
+  async function loadPersistentState() {
+   try {
+     if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+       const saved = await window.notebookAppApi.getAppState();
+       if (saved && typeof saved === `object`) {
+         if (typeof saved.clears === `number`) persistentRecords.clears = saved.clears;
+         if (typeof saved.bestTimeSec === `number`) persistentRecords.bestTimeSec = saved.bestTimeSec;
+         if (typeof saved.bestRubies === `number`) persistentRecords.bestRubies = saved.bestRubies;
+         if (typeof saved.sfxEnabled === `boolean`) persistentRecords.sfxEnabled = saved.sfxEnabled;
+         if (typeof saved.bgmEnabled === `boolean`) persistentRecords.bgmEnabled = saved.bgmEnabled;
+       }
+     }
+   } catch (err) {
+     // Fallback silently to defaults
+   }
+   syncAudioButtons();
+   updateRecordsUI();
+  }
+
+  async function savePersistentState() {
+   try {
+     if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+       await window.notebookAppApi.setAppState({
+         clears: persistentRecords.clears,
+         bestTimeSec: persistentRecords.bestTimeSec,
+         bestRubies: persistentRecords.bestRubies,
+         sfxEnabled: persistentRecords.sfxEnabled,
+         bgmEnabled: persistentRecords.bgmEnabled
+       });
+     }
+   } catch (err) {
+     // Ignore storage errors
+   }
+  }
+
+  // Telegram Mini App optional viewport expansion (safe no-op outside Telegram)
+  try {
+    if (window.Telegram && window.Telegram.WebApp) {
+      if (typeof window.Telegram.WebApp.ready === `function`) window.Telegram.WebApp.ready();
+      if (typeof window.Telegram.WebApp.expand === `function`) window.Telegram.WebApp.expand();
+    }
+  } catch (e) {}
+
+  // -------------------------------------------------------------------------
+  // 2. SYNTHESIZED 8-BIT WEB AUDIO ENGINE (Zero external audio files)
+  // -------------------------------------------------------------------------
+  let audioCtx = null;
+  let bgmTimer = null;
+  let bgmStep = 0;
+
+  function ensureAudio() {
+   if (!audioCtx) {
+     const Ctx = window.AudioContext || window.webkitAudioContext;
+     if (Ctx) audioCtx = new Ctx();
+   }
+   if (audioCtx && audioCtx.state === `suspended`) {
+     audioCtx.resume().catch(() => {});
+   }
+   return audioCtx;
+  }
+
+  function playTone(freq, endFreq, duration, type, volume, delay = 0) {
+   if (!persistentRecords.sfxEnabled) return;
+   const ctx = ensureAudio();
+   if (!ctx) return;
+   const t = ctx.currentTime + delay;
+   const osc = ctx.createOscillator();
+   const gain = ctx.createGain();
+   osc.type = type || `square`;
+   osc.frequency.setValueAtTime(freq, t);
+   if (endFreq && endFreq !== freq) {
+     osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + duration);
+   }
+   gain.gain.setValueAtTime(volume || 0.12, t);
+   gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+   osc.connect(gain);
+   gain.connect(ctx.destination);
+   osc.start(t);
+   osc.stop(t + duration + 0.01);
+  }
+
+  function playNoise(duration, volume, highpassFreq = 800) {
+   if (!persistentRecords.sfxEnabled) return;
+   const ctx = ensureAudio();
+   if (!ctx) return;
+   const len = Math.floor(ctx.sampleRate * duration);
+   const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+   const data = buf.getChannelData(0);
+   for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+   const src = ctx.createBufferSource();
+   src.buffer = buf;
+   const filter = ctx.createBiquadFilter();
+   filter.type = `bandpass`;
+   filter.frequency.value = highpassFreq;
+   const gain = ctx.createGain();
+   const t = ctx.currentTime;
+   gain.gain.setValueAtTime(volume || 0.12, t);
+   gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+   src.connect(filter);
+   filter.connect(gain);
+   gain.connect(ctx.destination);
+   src.start(t);
+  }
+
+  const sfx = {
+   sword: () => {
+    playNoise(0.09, 0.14, 1800);
+    playTone(540, 210, 0.09, `square`, 0.08);
+   },
+   boomerang: () => {
+    playTone(620, 920, 0.07, `triangle`, 0.1);
+    playTone(880, 580, 0.07, `triangle`, 0.08, 0.07);
+   },
+   shield: () => {
+    playTone(1180, 1520, 0.06, `square`, 0.11);
+    playTone(1760, 1320, 0.08, `triangle`, 0.09, 0.04);
+   },
+   hitEnemy: () => {
+    playTone(220, 75, 0.1, `square`, 0.14);
+    playNoise(0.07, 0.1, 600);
+   },
+   stun: () => {
+    playTone(440, 660, 0.08, `triangle`, 0.09);
+   },
+   playerHurt: () => {
+    playTone(260, 95, 0.2, `sawtooth`, 0.14);
+    playTone(180, 70, 0.2, `square`, 0.1, 0.06);
+   },
+   ruby: () => {
+    playTone(987, 987, 0.06, `square`, 0.09);
+    playTone(1318, 1318, 0.11, `square`, 0.09, 0.06);
+   },
+   heart: () => {
+    playTone(523, 523, 0.06, `triangle`, 0.12);
+    playTone(659, 659, 0.06, `triangle`, 0.12, 0.06);
+    playTone(784, 784, 0.1, `triangle`, 0.12, 0.12);
+   },
+   key: () => {
+    playTone(659, 659, 0.07, `square`, 0.1);
+    playTone(880, 880, 0.07, `square`, 0.1, 0.07);
+    playTone(1174, 1174, 0.14, `square`, 0.1, 0.14);
+   },
+   secret: () => {
+    const notes = [587, 622, 659, 784, 987, 1174];
+    notes.forEach((n, i) => playTone(n, n, 0.1, `square`, 0.1, i * 0.08));
+   },
+   blockPush: () => {
+    playNoise(0.22, 0.14, 240);
+    playTone(110, 82, 0.22, `triangle`, 0.12);
+   },
+   doorOpen: () => {
+    playTone(320, 480, 0.08, `square`, 0.11);
+    playTone(640, 880, 0.12, `square`, 0.11, 0.08);
+   },
+   bossKill: () => {
+     const notes = [392, 493, 587, 784, 987, 1174, 1568];
+     notes.forEach((n, i) => playTone(n, n, 0.14, `square`, 0.11, i * 0.09));
+   },
+   victory: () => {
+     const melody = [523, 659, 784, 1046, 784, 1046];
+     const durs = [0.12, 0.12, 0.12, 0.28, 0.12, 0.42];
+     let acc = 0;
+     melody.forEach((n, i) => {
+       playTone(n, n, durs[i], `square`, 0.11, acc);
+       acc += durs[i] + 0.03;
+     });
+   }
+  };
+
+  const OVERWORLD_SEQ = [330, 0, 392, 440, 494, 0, 440, 392, 330, 0, 294, 330, 392, 440, 392, 294];
+  const DUNGEON_SEQ = [220, 247, 262, 220, 208, 220, 262, 196, 220, 247, 294, 262, 247, 220, 196, 175];
+
+  function startBGM() {
+   stopBGM();
+   if (!persistentRecords.bgmEnabled) return;
+   ensureAudio();
+   bgmTimer = window.setInterval(() => {
+     if (!persistentRecords.bgmEnabled || !game || game.mode !== `playing`) return;
+     const ctx = audioCtx;
+     if (!ctx || ctx.state !== `running`) return;
+     const seq = game.location === `dungeon` ? DUNGEON_SEQ : OVERWORLD_SEQ;
+     const freq = seq[bgmStep % seq.length];
+     bgmStep++;
+     if (freq > 0) {
+       const t = ctx.currentTime;
+       const osc = ctx.createOscillator();
+       const gain = ctx.createGain();
+       osc.type = game.location === `dungeon` ? `triangle` : `square`;
+       osc.frequency.setValueAtTime(freq, t);
+       gain.gain.setValueAtTime(0.032, t);
+       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+       osc.connect(gain);
+       gain.connect(ctx.destination);
+       osc.start(t);
+       osc.stop(t + 0.19);
+     }
+   }, 220);
+  }
+
+  function stopBGM() {
+   if (bgmTimer !== null) {
+     clearInterval(bgmTimer);
+     bgmTimer = null;
+   }
+  }
+
+  // -------------------------------------------------------------------------
+  // 3. ORIGINAL 8-BIT PIXEL ART SPRITE GENERATOR (Offscreen Canvas Cache)
+  // -------------------------------------------------------------------------
+  const PAL = {
+    '.': null,
+    'k': `#0b0c14`, // deep ink
+    'w': `#f4f1fb`, // crisp white
+    'g': `#2eb872`, // meadow emerald
+    'G': `#187a4a`, // deep forest
+    'l': `#64e398`, // bright leaf
+    's': `#d9b066`, // sandy gold
+    'S': `#a87c3e`, // earth brown
+    'b': `#26466d`, // deep slate blue
+    'c': `#00d9c0`, // shimmering cyan
+    'r': `#ff3b6b`, // crimson ruby
+    'R': `#a8163e`, // dark crimson
+    'y': `#ffe04a`, // sunfire gold
+    'Y': `#c49a16`, // burnished brass
+    'p': `#9b6bff`, // arcane violet
+    'P': `#533483`, // deep obsidian purple
+    'm': `#7c859e`, // steel gray
+    'M': `#454b60`, // dark slate stone
+    'd': `#222436`, // vault dark stone
+    'D': `#141524`, // chasm abyss
+    'f': `#ff7b39`, // torch flame
+   'h': `#ffd0a6` // warm skin tone
+  };
+
+  const SPRITE_DEFS = {
+   // Tiles (16x16)
+   GRASS: [
+     `gggggggggggggggg`,
+     `glgggggggggggggg`,
+     `ggggggggglgggggg`,
+     `gggggggggggggggg`,
+     `gggglggggggggggg`,
+     `gggggggggggglggg`,
+     `gggggggggggggggg`,
+     `gglggggggggggggg`,
+     `ggggggggglgggggg`,
+     `gggggggggggggggg`,
+     `ggggggggggggglgg`,
+     `ggglgggggggggggg`,
+     `gggggggggggggggg`,
+     `gggggggglggggggg`,
+     `gggggggggggggggg`,
+     `gggggggggggggggg`
+   ],
+   PATH: [
+     `ssssssssssssssss`,
+     `ssSsssssssssssss`,
+     `sssssssssssSssss`,
+     `sssssSssssssssss`,
+     `ssssssssssssssss`,
+     `ssSssssssssSssss`,
+     `ssssssssssssssss`,
+     `ssssssSsssssssss`,
+     `sssssssssssSssss`,
+     `ssssssssssssssss`,
+     `sssSssssssssssss`,
+     `ssssssssssSsssss`,
+     `ssssssssssssssss`,
+     `sssssSssssssssss`,
+     `ssssssssssssSsss`,
+     `ssssssssssssssss`
+   ],
+   TREE: [
+     `..kkkk....kkkk..`,
+     `.kllllk..kllllk.`,
+     `kllggllkkllggllk`,
+     `klggggllllgggglk`,
+     `kggGGggggggGGggk`,
+     `kGGGggggggggGGGk`,
+     `kllGGGGllGGGGllk`,
+     `klggggllllgggglk`,
+     `kggGGggggggGGggk`,
+     `kGGGGggggggGGGGk`,
+     `.kGGGGGGGGGGGGk.`,
+     `..kkkkSSSSkkkk..`,
+     `.....kSSSSk.....`,
+     `.....kSkSSk.....`,
+     `.....kSSSSk.....`,
+     `.....kkkkkk.....`
+   ],
+   ROCK: [
+     `...kkkkkkkkkk...`,
+     `.kkmmmmmmmmmmkk.`,
+     `kmmwwwwmmwwwwmmk`,
+     `kmmmmmMMMMmmmmmk`,
+     `kmmmmMMMMMMmmmmk`,
+     `kmMMMMMMMMMMMMmk`,
+     `kmMMmmMMMMmmMMmk`,
+     `kMMMMMMMMMMMMMMk`,
+     `kMMMMMMMMMMMMMMk`,
+     `kMMmmMMMMMMmmMMk`,
+     `kMMMMMMMMMMMMMMk`,
+     `kMMMMddddddMMMMk`,
+     `.kkMMddddddMMkk.`,
+     `...kkkkkkkkkk...`,
+     `................`,
+     `................`
+   ],
+   BUSH: [
+    `...kkkkkkkkkk...`,
+    `.kkllllllllllkk.`,
+    `kllggggllggggllk`,
+    `klggggllllgggglk`,
+    `kggGGggggggGGggk`,
+    `kllggggllggggllk`,
+    `kgggGGggggGGgggk`,
+    `kggggGGggGGggggk`,
+    `kGGGGggggggGGGGk`,
+    `kGGGGGGggGGGGGGk`,
+    `.kkGGGGGGGGGGkk.`,
+    `...kkkkkkkkkk...`,
+    `................`,
+    `................`,
+    `................`,
+    `................`
+  ],
+  WATER_0: [
+    `bbbbbbbbbbbbbbbb`,
+    `bbccbbbbbbbbccbb`,
+    `bbbbbbbbbbbbbbbb`,
+    `bbbbbbccbbbbbbbb`,
+    `bbbbbbbbbbbbbbbb`,
+    `bcccbbbbbbbbcccb`,
+    `bbbbbbbbbbbbbbbb`,
+    `bbbbbbbccbbbbbbb`,
+    `bbbbbbbbbbbbbbbb`,
+    `bbccbbbbbbbbccbb`,
+    `bbbbbbbbbbbbbbbb`,
+    `bbbbbbcccbbbbbbb`,
+    `bbbbbbbbbbbbbbbb`,
+    `bcccbbbbbbbbccbb`,
+    `bbbbbbbbbbbbbbbb`,
+    `bbbbbbbbbbbbbbbb`
+  ],
+  WATER_1: [
+    `bbbbbbbbbbbbbbbb`,
+    `bbbbccbbbbbbbbcc`,
+    `bbbbbbbbbbbbbbbb`,
+    `bbbbbbbbccbbbbbb`,
+    `bbbbbbbbbbbbbbbb`,
+    `bbbcccbbbbbbbbcc`,
+    `bbbbbbbbbbbbbbbb`,
+    `bbccbbbbbbbbccbb`,
+    `bbbbbbbbbbbbbbbb`,
+    `bbbbccbbbbbbbbcc`,
+    `bbbbbbbbbbbbbbbb`,
+    `bbbbbbbbcccbbbbb`,
+    `bbbbbbbbbbbbbbbb`,
+    `bbbcccbbbbbbbbbb`,
+    `bbbbbbbbbbbbbbbb`,
+    `bbbbbbbbbbbbbbbb`
+  ],
+  BRIDGE: [
+    `kkkkkkkkkkkkkkkk`,
+    `SSSSSSSSSSSSSSSS`,
+    `SssSsSSssSsSSssS`,
+    `SssSsSSssSsSSssS`,
+    `kkkkkkkkkkkkkkkk`,
+    `SssSsSSssSsSSssS`,
+    `SssSsSSssSsSSssS`,
+    `SssSsSSssSsSSssS`,
+    `kkkkkkkkkkkkkkkk`,
+    `SssSsSSssSsSSssS`,
+    `SssSsSSssSsSSssS`,
+    `kkkkkkkkkkkkkkkk`,
+    `SssSsSSssSsSSssS`,
+    `SssSsSSssSsSSssS`,
+    `SSSSSSSSSSSSSSSS`,
+    `kkkkkkkkkkkkkkkk`
+  ],
+  SAND: [
+    `yyyyyyyyyyyyyyyy`,
+    `yyysyyyyyyyyysyy`,
+    `yyyyyyyyyyyyyyyy`,
+    `yyyyyysyyyyyyyyy`,
+    `yyyyyyyyyyyyysyy`,
+    `yysyyyyyyyyyyyyy`,
+    `yyyyyyyyysyyyyyy`,
+    `yyyyyyyyyyyyyyyy`,
+    `yyyysyyyyyyyyyyy`,
+    `yyyyyyyyyyyysyyy`,
+    `yyyyyyyyyyyyyyyy`,
+    `yysyyyyysyyyyyyy`,
+    `yyyyyyyyyyyyyyyy`,
+    `yyyyyysyyyyyyyyy`,
+    `yyyyyyyyyyyyysyy`,
+    `yyyyyyyyyyyyyyyy`
+  ],
+  DUNGEON_GATE: [
+    `kkkkkkkkkkkkkkkk`,
+    `kMMMMMMMMMMMMMMk`,
+    `kMmmmmmmmmmmmmMk`,
+    `kMmkkkkkkkkkkmMk`,
+    `kMmkDDDDDDDDkmMk`,
+    `kMmkDDDDDDDDkmMk`,
+    `kMmkDDDDDDDDkmMk`,
+    `kMmkDDDDDDDDkmMk`,
+    `kMmkDDDDDDDDkmMk`,
+    `kMmkDDDDDDDDkmMk`,
+    `kMmkDDDDDDDDkmMk`,
+    `kMmkDDDDDDDDkmMk`,
+    `kMmkDDDDDDDDkmMk`,
+    `kMmkDDDDDDDDkmMk`,
+    `kMmkDDDDDDDDkmMk`,
+    `kMmkDDDDDDDDkmMk`
+  ],
+  STONE_FLOOR: [
+    `dddddddddddddddd`,
+    `dMMddddddddMMddd`,
+    `dddddddddddddddd`,
+    `dddddddddddddddd`,
+    `dddddddkdddddddd`,
+    `dddddddddddddddd`,
+    `dMdMdddddddddddd`,
+    `dddddddddddddddd`,
+    `dddddddddddMMddd`,
+    `dddddddddddddddd`,
+    `dddddddddddddddd`,
+    `dddkdddddddddddd`,
+    `dddddddddddddddd`,
+    `ddddddMMdddddddd`,
+    `dddddddddddddddd`,
+    `dddddddddddddddd`
+  ],
+  STONE_WALL: [
+    `kkkkkkkkkkkkkkkk`,
+    `kMMMMMMkMMMMMMMk`,
+    `kMmmmmMkMmmmmmmk`,
+    `kMmddmMkMmddddmk`,
+    `kMmmmmMkMmmmmmmk`,
+    `kkkkkkkkkkkkkkkk`,
+    `kMMMkMMMMMMMkMMk`,
+    `kmmMkMmmmmmmkmmk`,
+    `kddMkMmddddmkddk`,
+    `kmmMkMmmmmmmkmmk`,
+    `kkkkkkkkkkkkkkkk`,
+    `kMMMMMMkMMMMMMMk`,
+    `kMmmmmMkMmmmmmmk`,
+    `kMmddmMkMmddddmk`,
+    `kMmmmmMkMmmmmmmk`,
+    `kkkkkkkkkkkkkkkk`
+  ],
+  CHASM: [
+    `DDDDDDDDDDDDDDDD`,
+    `DDDDDDDDDDDDDDDD`,
+    `DDkDDDDDDDDkDDDD`,
+    `DDDDDDDDDDDDDDDD`,
+    `DDDDDDDDDDDDDDDD`,
+    `DDDDDDkDDDDDDDDD`,
+    `DDDDDDDDDDDDDDDD`,
+    `DDDDDDDDDDDDkDDD`,
+    `DDDDDDDDDDDDDDDD`,
+    `DDDkDDDDDDDDDDDD`,
+    `DDDDDDDDDDDDDDDD`,
+    `DDDDDDDDkDDDDDDD`,
+    `DDDDDDDDDDDDDDDD`,
+    `DDDDDDDDDDDDDDDD`,
+    `DDDDDDDDDDDkDDDD`,
+    `DDDDDDDDDDDDDDDD`
+  ],
+  PUSH_BLOCK: [
+    `kkkkkkkkkkkkkkkk`,
+    `kmmmmmmmmmmmmmmk`,
+    `kmMwwwwMMwwwwMmk`,
+    `kmMmmmmMMmmmmMmk`,
+    `kmMmkkcccckkmMmk`,
+    `kmMmkcyyyycKmMmk`,
+    `kmMmkcywwyckmMmk`,
+    `kmMmkcywwyckmMmk`,
+    `kmMmkcyyyycKmMmk`,
+    `kmMmkkcccckkmMmk`,
+    `kmMmmmmMMmmmmMmk`,
+    `kmMMMMMMMMMMMMmk`,
+    `kmMddddddddddMmk`,
+    `kmMMMMMMMMMMMMmk`,
+    `kMMMMMMMMMMMMMMk`,
+    `kkkkkkkkkkkkkkkk`
+  ],
+  PLATE: [
+    `dddddddddddddddd`,
+    `dkkkkkkkkkkkkkkd`,
+    `dkMMMMMMMMMMMMkd`,
+    `dkMccccccccccMkd`,
+    `dkMcddddddddcMkd`,
+    `dkMcdccccccdcMkd`,
+    `dkMcdcddddcdcMkd`,
+    `dkMcdcddddcdcMkd`,
+    `dkMcdccccccdcMkd`,
+    `dkMcddddddddcMkd`,
+    `dkMccccccccccMkd`,
+    `dkMMMMMMMMMMMMkd`,
+    `dkkkkkkkkkkkkkkd`,
+    `dddddddddddddddd`,
+    `dddddddddddddddd`,
+    `dddddddddddddddd`
+  ],
+  LOCKED_DOOR: [
+    `kkkkkkkkkkkkkkkk`,
+    `kSSSSSSSSSSSSSSk`,
+    `kSmmSSSSSSSSmmSk`,
+    `kSmmSSSSSSSSmmSk`,
+    `kSSSSSSSSSSSSSSk`,
+    `kSSSSSkkkkSSSSSk`,
+    `kSSSSkmmmmkSSSSk`,
+    `kSSSSkmkkmkSSSSk`,
+    `kSSSSkmkkmkSSSSk`,
+    `kSSSSkmmmmkSSSSk`,
+    `kSSSSSkkkkSSSSSk`,
+    `kSSSSSSSSSSSSSSk`,
+    `kSmmSSSSSSSSmmSk`,
+    `kSmmSSSSSSSSmmSk`,
+    `kSSSSSSSSSSSSSSk`,
+    `kkkkkkkkkkkkkkkk`
+  ],
+  BOSS_DOOR: [
+    `kkkkkkkkkkkkkkkk`,
+    `kYYYYYYYYYYYYYYk`,
+    `kYyyYYYYYYYYyyYk`,
+    `kYyyYYkkkkYYyyYk`,
+    `kYYYYkrrrrkYYYYk`,
+    `kYYYkrrrrrrkYYYk`,
+    `kYYYkrkyykrkYYYk`,
+    `kYYYkrkyykrkYYYk`,
+    `kYYYkrrrrrrkYYYk`,
+    `kYYYYkrrrrkYYYYk`,
+    `kYYYYYkkkkYYYYYk`,
+    `kYyyYYYYYYYYyyYk`,
+    `kYyyYYYYYYYYyyYk`,
+    `kYYYYYYYYYYYYYYk`,
+    `kYYYYYYYYYYYYYYk`,
+    `kkkkkkkkkkkkkkkk`
+  ],
+  BARRED_DOOR: [
+    `kkkkkkkkkkkkkkkk`,
+    `kmkDDDDmkDDDDmkk`,
+    `kmkDDDDmkDDDDmkk`,
+    `kmkDDDDmkDDDDmkk`,
+    `kmkDDDDmkDDDDmkk`,
+    `kmkDDDDmkDDDDmkk`,
+    `kmkDDDDmkDDDDmkk`,
+    `kkkkkkkkkkkkkkkk`,
+    `kmkDDDDmkDDDDmkk`,
+    `kmkDDDDmkDDDDmkk`,
+    `kmkDDDDmkDDDDmkk`,
+    `kmkDDDDmkDDDDmkk`,
+    `kmkDDDDmkDDDDmkk`,
+    `kmkDDDDmkDDDDmkk`,
+    `kmkDDDDmkDDDDmkk`,
+    `kkkkkkkkkkkkkkkk`
+  ],
+  TORCH_0: [
+    `......kfk.......`,
+    `.....kffyk......`,
+    `....kffyyyk.....`,
+    `....kffwyyk.....`,
+    `.....kfffk......`,
+    `......kkk.......`,
+    `.....kYYYk......`,
+    `.....kSmSk......`,
+    `......kSk.......`,
+    `......kSk.......`,
+    `......kSk.......`,
+    `......kSk.......`,
+    `.....kMMMk......`,
+    `.....kdddk......`,
+    `......kkk.......`,
+    `................`
+  ],
+  TORCH_1: [
+    `.......kfk......`,
+    `.....kyffk......`,
+    `....kyyyffk.....`,
+    `....kyywffk.....`,
+    `.....kfffk......`,
+    `......kkk.......`,
+    `.....kYYYk......`,
+    `.....kSmSk......`,
+    `......kSk.......`,
+    `......kSk.......`,
+    `......kSk.......`,
+    `......kSk.......`,
+    `.....kMMMk......`,
+    `.....kdddk......`,
+    `......kkk.......`,
+    `................`
+  ],
+  CHEST_CLOSED: [
+    `................`,
+    `..kkkkkkkkkkkk..`,
+    `.kYYYYYYYYYYYYk.`,
+    `.kYSSSSSSSSSSYk.`,
+    `.kYSSSSSSSSSSYk.`,
+    `.kYYYYYkkYYYYYk.`,
+    `.kYYYYkyykYYYYk.`,
+    `.kYYYYkyykYYYYk.`,
+    `.kkkkkkkkkkkkkk.`,
+    `.kYSSSSSSSSSSYk.`,
+    `.kYSSSSSSSSSSYk.`,
+    `.kYSSSSSSSSSSYk.`,
+    `.kYYYYYYYYYYYYk.`,
+    `..kkkkkkkkkkkk..`,
+    `................`,
+    `................`
+  ],
+  CHEST_OPEN: [
+    `..kkkkkkkkkkkk..`,
+    `.kYYYYYYYYYYYYk.`,
+    `.kYDDDDDDDDDDYk.`,
+    `.kYDDDDDDDDDDYk.`,
+    `.kkkkkkkkkkkkkk.`,
+    `.kYSSSSSSSSSSYk.`,
+    `.kYSSSSSSSSSSYk.`,
+    `.kYYYYYkkYYYYYk.`,
+    `.kYYYYkyykYYYYk.`,
+    `.kYSSSSSSSSSSYk.`,
+    `.kYSSSSSSSSSSYk.`,
+    `.kYYYYYYYYYYYYk.`,
+    `..kkkkkkkkkkkk..`,
+    `................`,
+    `................`,
+    `................`
+  ],
+  TABLET: [
+    `...kkkkkkkkkk...`,
+    `..kmmmmmmmmmmk..`,
+    `.kmmwwwwwwwwmmk.`,
+    `.kmMccccccccMmk.`,
+    `.kmMmmmmmmmmmMk.`,
+    `.kmMcccmmcccMMk.`,
+    `.kmMmmmmmmmmmMk.`,
+    `.kmMccccccccMmk.`,
+    `.kmMmmmmmmmmmMk.`,
+    `.kmMMMMMMMMMMMk.`,
+    `.kMMddddddddMMk.`,
+    `.kMMddddddddMMk.`,
+    `.kkkkkkkkkkkkkk.`,
+    `................`,
+    `................`,
+    `................`
+  ],
+  STAIRS_UP: [
+    `kkkkkkkkkkkkkkkk`,
+    `kmmmmmmmmmmmmmmk`,
+    `kmmmmmmmmmmmmmmk`,
+    `kkkkkkkkkkkkkkkk`,
+    `kMMMMMMMMMMMMMMk`,
+    `kMMMMMMMMMMMMMMk`,
+    `kkkkkkkkkkkkkkkk`,
+    `kddddddddddddddk`,
+    `kddddddddddddddk`,
+    `kkkkkkkkkkkkkkkk`,
+    `kDDDDDDDDDDDDDDk`,
+    `kDDDDDDDDDDDDDDk`,
+    `kDDDDDDDDDDDDDDk`,
+    `kDDDDDDDDDDDDDDk`,
+    `kDDDDDDDDDDDDDDk`,
+    `kkkkkkkkkkkkkkkk`
+  ],
+
+  // Hero Kael (16x16)
+  KAEL_DOWN_0: [
+    `.....kkkkkk.....`,
+    `....kllllllk....`,
+    `...klgggggglk...`,
+    `...kgyyyyyygk...`,
+    `...kyhhhhhhyk...`,
+    `...khhkhhkhhk...`,
+    `...khhhhhhhhk...`,
+    `....kkkkkkkk....`,
+    `..kkggggggggkk..`,
+    `.kSSkggggggkSSk.`,
+    `.kSYSkYYYYkSYSk.`,
+    `.kSSSkggggkSSSk.`,
+    `..kkkggggggkkk..`,
+    `....kSSkkSSk....`,
+    `....kSSkkSSk....`,
+    `....kkkkkkkk....`
+  ],
+  KAEL_DOWN_1: [
+    `.....kkkkkk.....`,
+    `....kllllllk....`,
+    `...klgggggglk...`,
+    `...kgyyyyyygk...`,
+    `...kyhhhhhhyk...`,
+    `...khhkhhkhhk...`,
+    `...khhhhhhhhk...`,
+    `....kkkkkkkk....`,
+    `..kkggggggggkk..`,
+    `.kSSkggggggkSSk.`,
+    `.kSYSkYYYYkSYSk.`,
+    `.kSSSkggggkSSSk.`,
+    `..kkkggggggkkk..`,
+    `...kSSk..kSSk...`,
+    `...kSSk..kSSk...`,
+    `...kkkk..kkkk...`
+  ],
+  KAEL_UP_0: [
+    `.....kkkkkk.....`,
+    `....kllllllk....`,
+    `...klgggggglk...`,
+    `...kggggggggk...`,
+    `...kggggggggk...`,
+    `...kGGggggGGk...`,
+    `...kyyyyyyyyk...`,
+    `....kkkkkkkk....`,
+    `..kkggggggggkk..`,
+    `.kSSkggggggkSSk.`,
+    `.kSYSkYYYYkSYSk.`,
+    `.kSSSkggggkSSSk.`,
+    `..kkkggggggkkk..`,
+    `....kSSkkSSk....`,
+    `....kSSkkSSk....`,
+    `....kkkkkkkk....`
+  ],
+  KAEL_UP_1: [
+    `.....kkkkkk.....`,
+    `....kllllllk....`,
+    `...klgggggglk...`,
+    `...kggggggggk...`,
+    `...kggggggggk...`,
+    `...kGGggggGGk...`,
+    `...kyyyyyyyyk...`,
+    `....kkkkkkkk....`,
+    `..kkggggggggkk..`,
+    `.kSSkggggggkSSk.`,
+    `.kSYSkYYYYkSYSk.`,
+    `.kSSSkggggkSSSk.`,
+    `..kkkggggggkkk..`,
+    `...kSSk..kSSk...`,
+    `...kSSk..kSSk...`,
+    `...kkkk..kkkk...`
+  ],
+  KAEL_RIGHT_0: [
+    `....kkkkkk......`,
+    `...kllllllk.....`,
+    `..klgggggglk....`,
+    `..kggggyyyyk....`,
+    `..kggyyhhhhk....`,
+    `...kyhhhkhhk....`,
+    `...khhhhhhhk....`,
+    `....kkkkkkk.....`,
+    `...kggggggkk....`,
+    `...kggggkSSSk...`,
+    `...kYYYYkSYSk...`,
+    `...kggggkSSSk...`,
+    `...kgggggkkk....`,
+    `....kSSkkSSk....`,
+    `....kSSkkSSk....`,
+    `....kkkkkkkk....`
+  ],
+  KAEL_RIGHT_1: [
+    `....kkkkkk......`,
+    `...kllllllk.....`,
+    `..klgggggglk....`,
+    `..kggggyyyyk....`,
+    `..kggyyhhhhk....`,
+    `...kyhhhkhhk....`,
+    `...khhhhhhhk....`,
+    `....kkkkkkk.....`,
+    `...kggggggkk....`,
+    `...kggggkSSSk...`,
+    `...kYYYYkSYSk...`,
+    `...kggggkSSSk...`,
+    `...kgggggkkk....`,
+    `...kSSk..kSSk...`,
+    `...kSSk..kSSk...`,
+    `...kkkk..kkkk...`
+  ],
+
+  // Enemies (16x16)
+  SLIME_0: [
+    `................`,
+    `................`,
+    `................`,
+    `.....kkkkkk.....`,
+    `...kkcccccckk...`,
+    `..kcwwwcccccck..`,
+    `.kcwwccccccccck.`,
+    `.kcckcckcccccck.`,
+    `.kcckcckcccccck.`,
+    `.kcccccccccccck.`,
+    `.kcGccccccccGck.`,
+    `..kGGccccccGGk..`,
+    `..kGGGGGGGGGGk..`,
+    `...kkkkkkkkkk...`,
+    `................`,
+    `................`
+  ],
+  SLIME_1: [
+    `................`,
+    `................`,
+    `................`,
+    `................`,
+    `................`,
+    `....kkkkkkkk....`,
+    `..kkcccccccckk..`,
+    `.kcwwccccccccck.`,
+    `.kcckcckcccccck.`,
+    `.kcckcckcccccck.`,
+    `.kcccccccccccck.`,
+    `.kGGccccccccGGk.`,
+    `..kGGGGGGGGGGk..`,
+    `...kkkkkkkkkk...`,
+    `................`,
+    `................`
+  ],
+  STALKER_0: [
+    `....kkkkkkkk....`,
+    `...krrrrrrrrk...`,
+    `..krRRRRRRRRrk..`,
+    `..krkyyyyyykrk..`,
+    `..krkykrrkykrk..`,
+    `...krrrrrrrrk...`,
+    `....kkkkkkkk....`,
+    `..kkRRRRRRRRkk..`,
+    `.krRkRRRRRRkRrk.`,
+    `.krRkRyyyyRkRrk.`,
+    `.krrkRRRRRRkrrk.`,
+    `..kkkRRRRRRkkk..`,
+    `....kRRkkRRk....`,
+    `....kRRkkRRk....`,
+    `....kkkkkkkk....`,
+    `................`
+  ],
+  STALKER_1: [
+    `....kkkkkkkk....`,
+    `...krrrrrrrrk...`,
+    `..krRRRRRRRRrk..`,
+    `..krkyyyyyykrk..`,
+    `..krkykrrkykrk..`,
+    `...krrrrrrrrk...`,
+    `....kkkkkkkk....`,
+    `..kkRRRRRRRRkk..`,
+    `.krRkRRRRRRkRrk.`,
+    `.krRkRyyyyRkRrk.`,
+    `.krrkRRRRRRkrrk.`,
+    `..kkkRRRRRRkkk..`,
+    `...kRRk..kRRk...`,
+    `...kRRk..kRRk...`,
+    `...kkkk..kkkk...`,
+    `................`
+  ],
+  BAT_0: [
+    `................`,
+    `................`,
+    `k..............k`,
+    `kpk..........kpk`,
+    `kppkk..kk..kkppk`,
+    `kpPPpkppppkpPPpk`,
+    `kPPppkpkpkppPPPk`,
+    `.kPPPpppppPPPk..`,
+    `..kkkprrrpkkk...`,
+    `.....kpppk......`,
+    `......kkk.......`,
+    `................`,
+    `................`,
+    `................`,
+    `................`,
+    `................`
+  ],
+  BAT_1: [
+    `................`,
+    `................`,
+    `................`,
+    `................`,
+    `......kkkk......`,
+    `....kkppppkk....`,
+    `..kkppkpkppkk...`,
+    `.kpppppprrpppk..`,
+    `kPPpkppppppkPPpk`,
+    `kPpk.kppppk.kPpk`,
+    `kk....kkkk....kk`,
+    `................`,
+    `................`,
+    `................`,
+    `................`,
+    `................`
+  ],
+  SENTINEL_0: [
+    `....kkkkkkkk....`,
+    `...kwwwwwwwwk...`,
+    `..kwwkkkkkkwwk..`,
+    `..kwkrrrrrrkwk..`,
+    `..kwwkkkkkkwwk..`,
+    `...kwwkwwkwwk...`,
+    `....kkkkkkkk....`,
+    `.kkkPPPPPPPPkkk.`,
+    `kmmkPPmmmmPPkmmk`,
+    `kmMkPmmmmmmPkMmk`,
+    `kmmkPPPPPPPPkmmk`,
+    `.kkkPPmmmmPPkkk.`,
+    `....kmmkkmmk....`,
+    `....kMMkkMMk....`,
+    `....kkkkkkkk....`,
+    `................`
+  ],
+  SENTINEL_1: [
+    `....kkkkkkkk....`,
+    `...kwwwwwwwwk...`,
+    `..kwwkkkkkkwwk..`,
+    `..kwkrrrrrrkwk..`,
+    `..kwwkkkkkkwwk..`,
+    `...kwwkwwkwwk...`,
+    `....kkkkkkkk....`,
+    `.kkkPPPPPPPPkkk.`,
+    `kmmkPPmmmmPPkmmk`,
+    `kmMkPmmmmmmPkMmk`,
+    `kmmkPPPPPPPPkmmk`,
+    `.kkkPPmmmmPPkkk.`,
+    `...kmmk..kmmk...`,
+    `...kMMk..kMMk...`,
+    `...kkkk..kkkk...`,
+    `................`
+  ],
+
+  // Items (16x16)
+  HEART: [
+    `................`,
+    `................`,
+    `..kkkk....kkkk..`,
+    `.krrrrk..krrrrk.`,
+    `krwwrrrkkrwwrrrk`,
+    `krwrrrrrrrrrrrrk`,
+    `krrrrrrrrrrrrrrk`,
+    `krrrrrrrrrrRRrrk`,
+    `.krrrrrrrrRRrrk.`,
+    `..krrrrrrRRrrk..`,
+    `...krrrrRRrrk...`,
+    `....krrRRrrk....`,
+    `.....krRRrk.....`,
+    `......krrk......`,
+    `.......kk.......`,
+    `................`
+  ],
+  HEART_CONTAINER: [
+    `..kkkk....kkkk..`,
+    `.kyyyyk..kyyyyk.`,
+    `kyrrrrrkkyrrrrrk`,
+    `kyrwwrrrrrwwrrrk`,
+    `kyrwrrrrrrrrrryk`,
+    `kyrrrrrrrrrrrryk`,
+    `kyrrrrrrrrrrrryk`,
+    `.kyrrrrrrrrrryk.`,
+    `..kyrrrrrrrryk..`,
+    `...kyrrrrrryk...`,
+    `....kyrrrryk....`,
+    `.....kyrryk.....`,
+    `......kyyk......`,
+    `.......kk.......`,
+    `................`,
+    `................`
+  ],
+  RUBY: [
+    `................`,
+    `......kkkk......`,
+    `.....krrrrk.....`,
+    `....krwrrrrk....`,
+    `...krwwrrrrrk...`,
+    `...krwrrrrrrk...`,
+    `...krrrrrrrrk...`,
+    `...krrrrrRRrk...`,
+    `...krrrrRRrrk...`,
+    `...krrrRRrrrk...`,
+    `....krrRRrrk....`,
+    `.....krRRrk.....`,
+    `......kkkk......`,
+    `................`,
+    `................`,
+    `................`
+  ],
+  KEY: [
+    `................`,
+    `.....kkkkkk.....`,
+    `....kcccccck....`,
+    `...kcwwwwccck...`,
+    `...kcckkkkcck...`,
+    `...kcccccccck...`,
+    `....kkkcckkk....`,
+    `......kcck......`,
+    `......kcck......`,
+    `......kcckkk....`,
+    `......kccckk....`,
+    `......kcck......`,
+    `......kcckkk....`,
+    `......kccckk....`,
+    `.......kkk......`,
+    `................`
+  ],
+  BOSS_KEY: [
+    `.....kkkkkk.....`,
+    `....kyyyyyyk....`,
+    `...kywyyyywwk...`,
+    `...kyykrrkyyk...`,
+    `...kyyyyyyyyk...`,
+    `....kkkyykkk....`,
+    `......kyyk......`,
+    `......kyyk......`,
+    `......kyykkk....`,
+    `......kyyyyk....`,
+    `......kyyk......`,
+    `......kyykkk....`,
+    `......kyyyyk....`,
+     `.......kkkk.....`,
+     `................`,
+     `................`
+   ],
+   BOOMERANG_0: [
+     `................`,
+     `................`,
+     `....kkkkkk......`,
+     `...kcccccck.....`,
+     `..kccyyyycck....`,
+     `..kcyk..kcyk....`,
+     `..kkk....kcck...`,
+     `.........kcck...`,
+     `.........kcyk...`,
+     `........kcck....`,
+     `......kccck.....`,
+     `.....kcck.......`,
+     `......kk........`,
+     `................`,
+     `................`,
+     `................`
+   ],
+   SUNFIRE_RELIC: [
+     `......kkkk......`,
+     `.....kywwyk.....`,
+     `....kyyyyyyk....`,
+     `...kyyryyryyk...`,
+     `..kyyyrrrrryyk..`,
+     `..kyyrrwwrryyk..`,
+     `.kyyyrrwwrryyyk.`,
+     `.kyyyyyyyyyyyyk.`,
+     `..kYYYYyyyyYYk..`,
+     `...kYYyyyyYYk...`,
+     `....kkkkkkkk....`,
+     `.....kYYYYk.....`,
+     `....kyyyyyyk....`,
+     `...kYYYYYYYYk...`,
+     `...kkkkkkkkkk...`,
+     `................`
+   ]
+  };
+
+  const BOSS_SPRITE_0 = [
+    `....kkkkkk..............kkkkkk....`,
+    '...krrrrrk..............krrrrrk...',
+    '..krrPPrrk..kkkkkkkkkk..krrPPrrk..',
+    '..kPPPPPkkkkPPPPPPPPPPkkkkPPPPPk..',
+    '...kPPPPPPPPPPPPPPPPPPPPPPPPPPk...',
+    '...kPPPPPddddddddddddddddPPPPPk...',
+    '..kPPPPddddddddddddddddddddPPPPk..',
+    '..kPPPddkrrrrkddddddkrrrrkddPPPk..',
+    '..kPPPddkrrrrkddddddkrrrrkddPPPk..',
+    '..kPPPddkkyykkddddddkkyykkddPPPk..',
+    '..kPPPdddddddddddddddddPPPPPPPPk..',
+    '...kPPddddddddkwwwwkddddddPPPPk...',
+    '...kPPddddddddkmmmmkddddddPPPPk...',
+    '....kkkkPPPPPPPPPPPPPPPPPPkkkk....',
+    '..kkmmmmPPPPrrrrrrrrrrPPPPmmmmkk..',
+    '.kmmMMMMmPPrrYYYYYYYYrrPPmMMMMmmk.',
+    '.kmMwwwwMPPrrYyyyyyyYrrPPMwwwwMmk.',
+    '.kmMmmmmMPPrrYyrrrryYrrPPMmmmmMmk.',
+    '.kMMMMMMmPPrrYYYYYYYYrrPPmMMMMMMk.',
+    '.kmmMMMMmPPPPrrrrrrrrPPPPmMMMMmmk.',
+    '..kkmmmmPPPPPPPPPPPPPPPPPPmmmmkk..',
+    '....kPPPddddPPPPPPPPPPddddPPPk....',
+    '....kPPPddddPPyyyyyyPPddddPPPk....',
+    '....kPPPddddPPPPPPPPPPddddPPPk....',
+    '.....kPPPPPPPPPPPPPPPPPPPPPPk.....',
+    '.....kPPPPPPk........kPPPPPPk.....',
+    '.....kPPddPPk........kPPddPPk.....',
+    '.....kmmmmmmk........kmmmmmmk.....',
+    '.....kMMMMMMk........kMMMMMMk.....',
+    '.....kkkkkkkk........kkkkkkkk.....'
+  ];
+
+  const spriteCache = {};
+
+  function buildSpriteCanvas(rows, flipX = false) {
+   const h = rows.length;
+   const w = rows[0].length;
+   const c = document.createElement(`canvas`);
+   c.width = w;
+   c.height = h;
+   const g = c.getContext(`2d`);
+   for (let y = 0; y < h; y++) {
+    const line = rows[y];
+    for (let x = 0; x < w; x++) {
+      const ch = line[x];
+      const col = PAL[ch];
+      if (col) {
+        g.fillStyle = col;
+        g.fillRect(flipX ? (w - 1 - x) : x, y, 1, 1);
+      }
+    }
+   }
+   return c;
+  }
+
+  function initSprites() {
+   Object.keys(SPRITE_DEFS).forEach(key => {
+    spriteCache[key] = buildSpriteCanvas(SPRITE_DEFS[key], false);
+   });
+   spriteCache.KAEL_LEFT_0 = buildSpriteCanvas(SPRITE_DEFS.KAEL_RIGHT_0, true);
+   spriteCache.KAEL_LEFT_1 = buildSpriteCanvas(SPRITE_DEFS.KAEL_RIGHT_1, true);
+   spriteCache.BOSS_0 = buildSpriteCanvas(BOSS_SPRITE_0, false);
+  }
+
+  // -------------------------------------------------------------------------
+  // 4. WORLD & DUNGEON MAP DATA (9 Overworld Screens + 6 Dungeon Rooms)
+  // -------------------------------------------------------------------------
+  // Tile codes in ASCII maps (16x11):
+  // . = GRASS, , = PATH, T = TREE, R = ROCK, B = BUSH, W = WATER, = = BRIDGE, S = SAND
+  // G = DUNGEON_GATE
+  // _ = STONE_FLOOR, # = STONE_WALL, ~ = CHASM, P = PUSH_BLOCK, O = PLATE
+  // L = LOCKED_DOOR, D = BOSS_DOOR, X = BARRED_DOOR, ^ = STAIRS_UP, t = TORCH
+  // M = TABLET
+
+  const TILE_PROPS = {
+   '.': { sprite: `GRASS`, solid: false },
+   ',': { sprite: `PATH`, solid: false },
+   'T': { sprite: `TREE`, solid: true },
+   'R': { sprite: `ROCK`, solid: true },
+   'B': { sprite: `BUSH`, solid: true, cuttable: true },
+   'W': { sprite: `WATER`, solid: true, flyOver: true },
+   '=': { sprite: `BRIDGE`, solid: false },
+   'S': { sprite: `SAND`, solid: false },
+   'G': { sprite: `DUNGEON_GATE`, solid: false, gate: true },
+   '_': { sprite: `STONE_FLOOR`, solid: false },
+   '#': { sprite: `STONE_WALL`, solid: true },
+   '~': { sprite: `CHASM`, solid: true, flyOver: true },
+   'P': { sprite: `PUSH_BLOCK`, solid: true, pushable: true },
+   'O': { sprite: `PLATE`, solid: false, plate: true },
+   'L': { sprite: `LOCKED_DOOR`, solid: true, lockedDoor: true },
+   'D': { sprite: `BOSS_DOOR`, solid: true, bossDoor: true },
+   'X': { sprite: `BARRED_DOOR`, solid: true, barred: true },
+   '^': { sprite: `STAIRS_UP`, solid: false, stairs: true },
+   't': { sprite: `TORCH`, solid: true },
+   'M': { sprite: `TABLET`, solid: true, tablet: true }
+  };
+
+  const OVERWORLD_MAPS = {
+   '1,2': {
+     name: `Sunward Glade`,
+     tablet: `Monument: "Brave the Sunken Vault to the North! Slash brush, push rune stones, and seek the Gale Boomerang within."`,
+     grid: [
+      `TTTTTTT,,TTTTTTT`,
+      `T...B......B...T`,
+      `T..B........B..T`,
+      `T......M.......T`,
+      `T..B........B..T`,
+      `,,,..........,,,`,
+      `,,,..........,,,`,
+      `T.....,,,,.....T`,
+      `T..BB.,,,,.BB..T`,
+      `T.....,,,,.....T`,
+      `TTTTTTTTTTTTTTTT`
+    ],
+    enemies: [
+      { type: `slime`, x: 4, y: 7 },
+      { type: `slime`, x: 11, y: 7 }
+    ],
+    items: []
+  },
+  '0,2': {
+    name: `Whispering Woods`,
+    tablet: `Carved Post: "Rune boulders slide when pushed firmly!"`,
+    grid: [
+      `TTTTTTT,,TTTTTTT`,
+      `T..RRRRRR..B...T`,
+      `T..R....R......T`,
+      `T..R.P..R..BB..T`,
+      `T..RR..RR......T`,
+      `T....,,......,,,`,
+      `T....,,......,,,`,
+      `T..B.,,,,,,....T`,
+      `T....,,...B....T`,
+      `T......M.......T`,
+      `TTTTTTTTTTTTTTTT`
+    ],
+    enemies: [
+      { type: `slime`, x: 10, y: 3 },
+      { type: `stalker`, x: 10, y: 8 }
+    ],
+    secretReward: { type: `heart_container`, x: 7, y: 2, trigger: `push`, msg: `Secret grove opened! A Heart Container materialized!` }
+  },
+  '2,2': {
+    name: `Amber Coastline`,
+    tablet: `Anchor Stone: "The eastern waters hide ruby caches for daring rangers."`,
+    grid: [
+      `TTTTTTT,,TTTTTTT`,
+      `T.....,,,,..SSWT`,
+      `T..B..,,,,..SSWT`,
+      `T......SSWWWWWW.`,
+      `T.....SSSS==SSW.`,
+      `,,,...SSSSSSWWW.`,
+      `,,,...SSSSWWWWWW`,
+      `T..SSSWWWWWWWWWW`,
+      `T..SSSWWWWWWWWWW`,
+      `T....MWWWWWWWWWW`,
+      `TTTTTTTTTTTTTTTT`
+    ],
+    enemies: [
+      { type: `stalker`, x: 6, y: 3 },
+      { type: `stalker`, x: 7, y: 7 }
+    ],
+    items: [
+      { type: `ruby`, x: 13, y: 4, value: 5 },
+      { type: `heart`, x: 12, y: 4 }
+    ]
+  },
+  '0,1': {
+    name: `Elder's Cairn`,
+    tablet: `Shrine Inscription: "Vanquish every foe in this cairn to earn an Iron Key."`,
+    grid: [
+      `RRRRRRR,,RRRRRRR`,
+      `R..............R`,
+      `R..RR......RR..R`,
+      `R..R........R..R`,
+      `R......M.......R`,
+      `R..............,`,
+      `R..............,`,
+      `R..RR..BB..RR..R`,
+      `R......,,......R`,
+      `R......,,......R`,
+      `RRRRRRR,,RRRRRRR`
+    ],
+    enemies: [
+      { type: `stalker`, x: 4, y: 5 },
+      { type: `stalker`, x: 11, y: 5 },
+      { type: `slime`, x: 8, y: 2 }
+    ],
+    secretReward: { type: `key`, x: 7.5, y: 6, trigger: `clear`, msg: `All foes defeated! An Iron Key appeared at the cairn!` }
+  },
+  '1,1': {
+    name: `Crossroads Keep`,
+    tablet: `Waystone: "North leads to the Vault Threshold. Watch for thorn darts!"`,
+    grid: [
+      `RRRRRRR,,RRRRRRR`,
+      `R..B...,,...B..R`,
+      `R......,,......R`,
+      `WWWWWWW==WWWWWWW`,
+      `R......,,......R`,
+      `,,,,,,,M,,,,,,,,`,
+      `,,,,,,,,,,,,,,,,`,
+      `R..R...,,...R..R`,
+      `R..B...,,...B..R`,
+      `R......,,......R`,
+      `TTTTTTT,,TTTTTTT`
+    ],
+    enemies: [
+      { type: `stalker`, x: 3, y: 7 },
+      { type: `stalker`, x: 12, y: 7 },
+      { type: `bat`, x: 8, y: 1 }
+    ],
+    items: []
+  },
+  '2,1': {
+    name: `Sunken Marsh`,
+    tablet: `Sage Note: "Stand facing incoming bolts without swinging to deflect them with your Oak Buckler!"`,
+    grid: [
+      `RRRRRRR,,RRRRRRR`,
+      `R..WW......WW..R`,
+      `R..WW..BB..WW..R`,
+      `R......,,......R`,
+      `R..WW..M...WW..R`,
+      `,..==......==..R`,
+      `,......,,......R`,
+      `R..WW..,,,,WW..R`,
+      `R......,,......R`,
+      `R......,,......R`,
+      `TTTTTTT,,TTTTTTT`
+    ],
+    enemies: [
+      { type: `slime`, x: 5, y: 2 },
+      { type: `bat`, x: 10, y: 2 },
+      { type: `bat`, x: 8, y: 8 }
+    ],
+    items: [
+      { type: `ruby`, x: 13, y: 5, value: 5 }
+    ]
+  },
+  '0,0': {
+    name: `Cragwatch Peak`,
+    tablet: `Lookout Plaque: "Heart Containers forge permanent strength for the Sunken Vault."`,
+    grid: [
+      `RRRRRRRRRRRRRRRR`,
+      `R....R....R....R`,
+      `R..............R`,
+      `R..RR......RR..R`,
+      `R......M.......R`,
+      `R..............,`,
+      `R..............,`,
+      `R..R........R..R`,
+      `R......,,......R`,
+      `R......,,......R`,
+      `RRRRRRR,,RRRRRRR`
+    ],
+    enemies: [
+      { type: `stalker`, x: 3, y: 6 },
+      { type: `sentinel`, x: 11, y: 3 }
+    ],
+    items: [
+      { type: `heart_container`, x: 7.5, y: 2 }
+    ]
+  },
+  '1,0': {
+    name: `Vault Threshold`,
+    tablet: `Gate Pillar: "Beyond lies the Sunken Vault of Aethel. Step into the dark archway!"`,
+    grid: [
+      `RRRRRRRRRRRRRRRR`,
+      `RRRRRRtGGtRRRRRR`,
+      `RRRRRRtGGtRRRRRR`,
+      `R......,,......R`,
+       `R..R...,,...R..R`,
+       `,,,,,,,M,,,,,,,,`,
+       `,,,,,,,,,,,,,,,,`,
+       `R..R...,,...R..R`,
+       `R......,,......R`,
+       `R......,,......R`,
+       `RRRRRRR,,RRRRRRR`
+     ],
+     enemies: [
+       { type: `bat`, x: 4, y: 3 },
+       { type: `bat`, x: 11, y: 3 }
+     ],
+     items: []
+   },
+   '2,0': {
+     name: `Ashen Wastes`,
+     tablet: `Basalt Marker: "Even the Obsidian Warden's outer guard yields treasure."`,
+     grid: [
+       `RRRRRRRRRRRRRRRR`,
+       `R..R........R..R`,
+       `R..R..P..R..R..R`,
+       `R..R.....R.....R`,
+       `R......M.......R`,
+       `,..............R`,
+       `,..............R`,
+       `R..R........R..R`,
+       `R..R...,,...R..R`,
+       `R......,,......R`,
+       `RRRRRRR,,RRRRRRR`
+     ],
+     enemies: [
+       { type: `sentinel`, x: 10, y: 5 },
+       { type: `sentinel`, x: 5, y: 7 }
+     ],
+     secretReward: { type: `ruby10`, x: 7.5, y: 2, trigger: `push`, msg: `Basalt seal shifted! +10 Ruby Cache uncovered!` }
+   }
+  };
+
+  const DUNGEON_MAPS = {
+   'D1': {
+    name: `D1 · Entrance Hall`,
+    tablet: `Vault Plaque: "Seek keys in the West and East wings. Push rune blocks to uncover hidden gear!"`,
+    exits: { west: `D2`, east: `D3`, north: `D4`, south: `OVERWORLD` },
+    grid: [
+      `#######LL#######`,
+      `#t____________t#`,
+      `#______________#`,
+      `#___#______#___#`,
+      `#______________#`,
+      `_......M......._`,
+      `#______________#`,
+      `#___#______#___#`,
+      `#t____________t#`,
+      `#______^^______#`,
+      `################`
+    ],
+    enemies: [
+      { type: `slime`, x: 4, y: 4 },
+      { type: `slime`, x: 11, y: 4 }
+    ],
+    items: []
+   },
+   'D2': {
+    name: `D2 · West Puzzle Chamber`,
+    tablet: `Rune Carving: "Push the rune block onto the glowing floor plate to unlock the Gale Boomerang!"`,
+    exits: { east: `D1` },
+    grid: [
+      `################`,
+      `#t____________t#`,
+      `#__~~~~~~~~~~__#`,
+      `#__~________~__#`,
+      `#_____O________#`,
+      `#_____P_____M___`,
+      `#______________#`,
+      `#__~________~__#`,
+      `#t_~~~~~~~~~~_t#`,
+      `#______________#`,
+      `################`
+      ],
+      enemies: [
+        { type: `bat`, x: 10, y: 3 },
+        { type: `bat`, x: 10, y: 7 }
+      ],
+      chests: [
+        { id: `chest_boomerang`, x: 2, y: 1, item: `boomerang`, requiresPlate: true, msg: `Found the Gale Boomerang! Press K / X / B to throw & grab distant loot!` }
+      ],
+      secretReward: { type: `key`, x: 11, y: 5, trigger: `clear`, msg: `Cinder Bats cleared! Iron Key #1 appeared!` }
+     },
+     'D3': {
+      name: `D3 · East Crypt`,
+      tablet: `Crypt Stone: "Bone Sentinels guard the eastern vault key."`,
+      exits: { west: `D1` },
+      grid: [
+        `################`,
+        `#t____________t#`,
+        `#___#______#___#`,
+        `#___#______#___#`,
+        `#______________#`,
+        `_......M_______#`,
+        `#______________#`,
+        `#___#______#___#`,
+        `#t__#______#__t#`,
+        `#______________#`,
+        `################`
+      ],
+      enemies: [
+        { type: `sentinel`, x: 7, y: 3 },
+        { type: `sentinel`, x: 11, y: 5 },
+        { type: `stalker`, x: 7, y: 8 }
+      ],
+      secretReward: { type: `key`, x: 12, y: 5, trigger: `clear`, msg: `Crypt purified! Iron Key #2 appeared!` }
+     },
+     'D4': {
+      name: `D4 · Central Gauntlet`,
+      tablet: `Sanctum Warning: "Defeat the Vault Guards to unseal the Master Key chest!"`,
+      exits: { south: `D1`, west: `D5`, north: `D6` },
+      grid: [
+        `#######DD#######`,
+        `#t____________t#`,
+        `#__~~______~~__#`,
+        `#__~~______~~__#`,
+        `#______________#`,
+        `L______M_______#`,
+        `#______________#`,
+        `#__~~__P___~~__#`,
+        `#t_~~______~~_t#`,
+        `#______________#`,
+        `#######__#######`
+      ],
+      enemies: [
+        { type: `sentinel`, x: 4, y: 4 },
+        { type: `sentinel`, x: 11, y: 4 },
+        { type: `bat`, x: 7, y: 2 }
+      ],
+      chests: [
+        { id: `chest_bosskey`, x: 13, y: 1, item: `boss_key`, requiresClear: true, msg: `Found the Vault Master Key! Unlock the Golden Boss Door to the North!` }
+      ],
+      secretReward: { type: `ruby10`, x: 9, y: 8, trigger: `push`, msg: `Hidden ruby alcove unsealed (+10 Rubies)!` }
+     },
+     'D5': {
+      name: `D5 · Sanctum Treasury`,
+      tablet: `Royal Plaque: "May this Heart Container sustain you against Vorath!"`,
+      exits: { east: `D4` },
+      grid: [
+        `################`,
+        `#t____________t#`,
+        `#___########___#`,
+        `#______________#`,
+        `#______________#`,
+        `#______M________`,
+        `#______________#`,
+        `#___########___#`,
+        `#t____________t#`,
+        `#______________#`,
+         `################`
+       ],
+       enemies: [
+         { type: `sentinel`, x: 5, y: 4 },
+         { type: `bat`, x: 10, y: 6 }
+       ],
+       chests: [
+         { id: `chest_d5_hc`, x: 3, y: 1, item: `heart_container`, requiresClear: false, msg: `Found a Heart Container! Max vitality increased & fully restored!` },
+         { id: `chest_d5_ruby`, x: 12, y: 1, item: `ruby10`, requiresClear: false, msg: `Royal Treasury Cache: +10 Rubies!` }
+       ]
+     },
+     'D6': {
+       name: `D6 · Obsidian Sanctum`,
+       tablet: `Altar: "Vorath, the Obsidian Warden!"`,
+       exits: { south: `D4` },
+       grid: [
+         `################`,
+         `#t____________t#`,
+         `#______________#`,
+         `#__~________~__#`,
+         `#______________#`,
+         `#______________#`,
+         `#______________#`,
+         `#__~________~__#`,
+         `#t____________t#`,
+         `#______________#`,
+         `#######__#######`
+       ],
+       enemies: [
+         { type: `boss`, x: 7, y: 3 }
+       ],
+       items: []
+     }
+   };
+
+   // Repair D1 stone floor character mapping: note '.' in D1 was meant to be '_' except tablet M. Let's normalize '.' -> '_' in dungeon rooms!
+   Object.keys(DUNGEON_MAPS).forEach(k => {
+     DUNGEON_MAPS[k].grid = DUNGEON_MAPS[k].grid.map(row => row.replace(/\./g, `_`));
+   });
+
+   // -------------------------------------------------------------------------
+   // 5. GAME ENGINE STATE & HELPERS
+   // -------------------------------------------------------------------------
+   const TILE = 16;
+   const COLS = 16;
+   const ROWS = 11;
+   const VIEW_W = COLS * TILE; // 256
+   const VIEW_H = ROWS * TILE; // 176
+
+   const canvas = document.getElementById(`game-canvas`);
+   const ctx = canvas ? canvas.getContext(`2d`) : null;
+
+   let game = null;
+   let animLoopId = null;
+   let lastTimestamp = 0;
+
+   const inputState = {
+     up: false,
+     down: false,
+     left: false,
+     right: false,
+     swordPressed: false,
+     itemPressed: false
+   };
+
+   function createInitialGameState() {
+     return {
+       mode: `start`, // 'start' | 'playing' | 'paused' | 'gameover' | 'victory'
+       location: `overworld`, // 'overworld' | 'dungeon'
+       owX: 1,
+       owY: 2,
+       dungeonRoom: `D1`,
+       visitedOverworld: { '1,2': true },
+       visitedDungeon: {},
+       player: {
+         x: 7.5 * TILE,
+         y: 6.5 * TILE,
+      w: 12,
+      h: 12,
+      dir: `down`, // 'up' | 'down' | 'left' | 'right'
+      speed: 68, // px/sec
+      hp: 6, // 2 per heart -> 3 hearts start
+      maxHp: 6,
+      invuln: 0,
+      swordTimer: 0,
+      swordCooldown: 0,
+      walkFrame: 0,
+      walkTimer: 0,
+      knockVx: 0,
+      knockVy: 0,
+      knockTimer: 0,
+      pushTileKey: null,
+      pushTimer: 0
+    },
+    rubies: 0,
+    keys: 0,
+    hasBoomerang: false,
+    hasBossKey: false,
+    hasRelic: false,
+    slainCount: 0,
+    elapsedSec: 0,
+    unlockedDoors: {}, // e.g. 'D1:7,0': true
+    openedChests: {}, // chestId: true
+    solvedSecrets: {}, // screenKey: true
+    collectedSecrets: {}, // screenKey: true
+    pickedStaticItems: {}, // screenKey + ':' + idx: true
+    bossDefeated: false,
+    roomGrid: [],
+    enemies: [],
+    projectiles: [],
+    pickups: [],
+    particles: [],
+    boomerang: null,
+    transition: null, // screen fade/slide
+    pushBlocksState: {}, // reset per room entry unless solved
+    activeTabletCooldown: 0,
+    dialogMsg: `Welcome to Sunward Glade. Press Start Quest or Space to begin.`
+   };
+  }
+
+  function getScreenKey() {
+   return game.location === `overworld`
+    ? `${game.owX},${game.owY}`
+    : game.dungeonRoom;
+  }
+
+  function getCurrentMapDef() {
+   return game.location === `overworld`
+    ? OVERWORLD_MAPS[`${game.owX},${game.owY}`]
+    : DUNGEON_MAPS[game.dungeonRoom];
+  }
+
+  function loadCurrentScreen(spawnX, spawnY) {
+   const def = getCurrentMapDef();
+   const sKey = getScreenKey();
+   if (game.location === `overworld`) game.visitedOverworld[sKey] = true;
+   else game.visitedDungeon[sKey] = true;
+
+   // Clone tile grid
+   game.roomGrid = def.grid.map((row, ry) => {
+     const arr = row.split(``);
+     for (let rx = 0; rx < arr.length; rx++) {
+      const ch = arr[rx];
+      // Check unlocked doors
+      if ((ch === `L` || ch === `D`) && game.unlockedDoors[`${sKey}:${rx},${ry}`]) {
+        arr[rx] = `_`;
+      }
+      // If secret already solved, remove push block from starting spot or keep plate clear
+      if (ch === `P` && game.solvedSecrets[sKey]) {
+        arr[rx] = game.location === `overworld` ? `,` : `_`;
+      }
+     }
+     return arr;
+   });
+
+   // Position player
+   if (typeof spawnX === `number` && typeof spawnY === `number`) {
+     game.player.x = spawnX;
+     game.player.y = spawnY;
+   }
+
+   // Reset transient room entities
+   game.projectiles = [];
+   game.particles = [];
+   game.boomerang = null;
+   game.player.pushTileKey = null;
+   game.player.pushTimer = 0;
+
+   // Spawn enemies
+   game.enemies = [];
+   if (!(sKey === `D6` && game.bossDefeated)) {
+     (def.enemies || []).forEach((eDef, idx) => {
+       // If room clear secret already solved in Cairn/D2/D3, still allow light respawn or keep cleared for D2/D3
+       const e = spawnEnemy(eDef.type, eDef.x * TILE, eDef.y * TILE, idx);
+       game.enemies.push(e);
+     });
+   }
+
+   // Spawn pickups (static items + already-triggered uncollected rewards)
+   game.pickups = [];
+   (def.items || []).forEach((it, idx) => {
+     const pickKey = `${sKey}:item:${idx}`;
+     if (!game.pickedStaticItems[pickKey]) {
+       game.pickups.push({
+         type: it.type,
+         x: it.x * TILE + 8,
+         y: it.y * TILE + 8,
+         value: it.value || 1,
+         staticKey: pickKey,
+         bob: Math.random() * 6
+       });
+     }
+   });
+
+   // Re-spawn uncollected secret reward if already triggered in this room
+   if (def.secretReward && game.solvedSecrets[sKey] && !game.collectedSecrets[sKey]) {
+     game.pickups.push({
+       type: def.secretReward.type,
+       x: def.secretReward.x * TILE + 8,
+       y: def.secretReward.y * TILE + 8,
+       value: def.secretReward.type === `ruby10` ? 10 : 1,
+       secretKey: sKey,
+       bob: 0
+     });
+   }
+
+   // Spawn Sunfire Relic if boss defeated in D6 and relic not yet grabbed
+   if (sKey === `D6` && game.bossDefeated && !game.hasRelic) {
+     game.pickups.push({
+       type: `sunfire_relic`,
+       x: 8 * TILE,
+       y: 4.5 * TILE,
+       bob: 0
+     });
+   }
+
+   updateHUD();
+   updateMinimap();
+   updateZoneBanner(def.name);
+  }
+
+  function spawnEnemy(type, x, y, idx) {
+   const configs = {
+    slime: { w: 12, h: 12, hp: 2, speed: 24, dmg: 1, cooldown: 1.4 },
+    stalker: { w: 13, h: 14, hp: 3, speed: 32, dmg: 1, shoots: true, cooldown: 2.0 },
+    bat: { w: 13, h: 11, hp: 2, speed: 44, dmg: 1, flies: true, cooldown: 0.9 },
+    sentinel: { w: 14, h: 14, hp: 4, speed: 38, dmg: 2, cooldown: 1.1 },
+    boss: { w: 28, h: 26, hp: 12, maxHp: 12, speed: 34, dmg: 2, shoots: true, cooldown: 1.5 }
+   };
+   const cfg = configs[type] || configs.slime;
+   return {
+    id: `${type}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+    type,
+    x,
+    y,
+    w: cfg.w,
+    h: cfg.h,
+    hp: cfg.hp,
+    maxHp: cfg.maxHp || cfg.hp,
+    speed: cfg.speed,
+    dmg: cfg.dmg,
+    shoots: Boolean(cfg.shoots),
+    flies: Boolean(cfg.flies),
+    vx: 0,
+    vy: 0,
+    aiTimer: 0.4 + Math.random() * 0.8,
+    shootTimer: cfg.cooldown || 1.8,
+    stunTimer: 0,
+    hurtTimer: 0,
+    knockVx: 0,
+    knockVy: 0,
+    knockTimer: 0,
+    animTimer: 0,
+    frame: 0
+   };
+  }
+
+  // -------------------------------------------------------------------------
+  // 6. COLLISION, PUSH BLOCKS, DOORS & CHESTS
+  // -------------------------------------------------------------------------
+  function getTileAt(tx, ty) {
+    if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS) return null;
+    return game.roomGrid[ty][tx];
+  }
+
+  function isTileSolidFor(tx, ty, isFlyer = false) {
+   const ch = getTileAt(tx, ty);
+   if (!ch) return false;
+   const p = TILE_PROPS[ch];
+   if (!p) return false;
+   if (isFlyer && p.flyOver) return false;
+   return Boolean(p.solid);
+  }
+
+  function rectCollidesMap(nx, ny, w, h, isFlyer = false) {
+   const left = Math.floor((nx - w / 2) / TILE);
+   const right = Math.floor((nx + w / 2 - 0.01) / TILE);
+   const top = Math.floor((ny - h / 2) / TILE);
+   const bottom = Math.floor((ny + h / 2 - 0.01) / TILE);
+   for (let ty = top; ty <= bottom; ty++) {
+     for (let tx = left; tx <= right; tx++) {
+       if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS) {
+         // Outside bounds allowed only for player screen edge detection
+         continue;
+       }
+       if (isTileSolidFor(tx, ty, isFlyer)) return { tx, ty, ch: game.roomGrid[ty][tx] };
+     }
+   }
+   // Also check closed/open chests as solid obstacles
+   const def = getCurrentMapDef();
+   if (def.chests) {
+     for (const c of def.chests) {
+       if (!isChestVisible(c)) continue;
+       const cx = c.x * TILE + 8;
+       const cy = c.y * TILE + 8;
+       if (Math.abs(nx - cx) < (w / 2 + 7) && Math.abs(ny - cy) < (h / 2 + 7)) {
+         return { chest: c };
+       }
+     }
+   }
+   return null;
+  }
+
+  function isChestVisible(chest) {
+   const sKey = getScreenKey();
+   if (game.openedChests[chest.id]) return true;
+   if (chest.requiresPlate && !game.solvedSecrets[sKey]) return false;
+   if (chest.requiresClear && game.enemies.length > 0 && !game.solvedSecrets[`clear_${sKey}`]) return false;
+   return true;
+  }
+
+  function tryInteractTile(tx, ty, dir) {
+   const ch = getTileAt(tx, ty);
+   if (!ch) return;
+   const sKey = getScreenKey();
+   const def = getCurrentMapDef();
+
+   // Tablet read
+   if (ch === `M` && game.activeTabletCooldown <= 0) {
+     game.activeTabletCooldown = 1.6;
+     setDialog(def.tablet || `Ancient markings etched in stone.`);
+     sfx.stun();
+   }
+
+   // Locked Door (Iron Key)
+   if (ch === `L`) {
+     if (game.keys > 0) {
+       game.keys--;
+       game.unlockedDoors[`${sKey}:${tx},${ty}`] = true;
+       // Also unlock adjacent paired door tile if double-wide
+       if (getTileAt(tx + 1, ty) === `L`) {
+         game.roomGrid[ty][tx + 1] = `_`;
+         game.unlockedDoors[`${sKey}:${tx + 1},${ty}`] = true;
+       }
+       if (getTileAt(tx - 1, ty) === `L`) {
+         game.roomGrid[ty][tx - 1] = `_`;
+         game.unlockedDoors[`${sKey}:${tx - 1},${ty}`] = true;
+       }
+       game.roomGrid[ty][tx] = `_`;
+       sfx.doorOpen();
+       spawnBurst(tx * TILE + 8, ty * TILE + 8, `#00ffcc`, 12);
+       setDialog(`Unlocked the iron door using a Key!`);
+       updateHUD();
+     } else {
+       if (game.activeTabletCooldown <= 0) {
+         game.activeTabletCooldown = 1.4;
+         setDialog(`Locked iron door. Find an Iron Key in the West or East wings!`);
+       }
+     }
+   }
+
+   // Boss Door (Master Key)
+   if (ch === `D`) {
+     if (game.hasBossKey) {
+       game.unlockedDoors[`${sKey}:${tx},${ty}`] = true;
+       if (getTileAt(tx + 1, ty) === `D`) {
+         game.roomGrid[ty][tx + 1] = `_`;
+         game.unlockedDoors[`${sKey}:${tx + 1},${ty}`] = true;
+       }
+       if (getTileAt(tx - 1, ty) === `D`) {
+         game.roomGrid[ty][tx - 1] = `_`;
+         game.unlockedDoors[`${sKey}:${tx - 1},${ty}`] = true;
+       }
+       game.roomGrid[ty][tx] = `_`;
+       sfx.doorOpen();
+       spawnBurst(tx * TILE + 8, ty * TILE + 8, `#ffe04a`, 16);
+       setDialog(`Vault Master Key turned! Vorath awaits beyond!`);
+       updateHUD();
+     } else {
+       if (game.activeTabletCooldown <= 0) {
+         game.activeTabletCooldown = 1.4;
+         setDialog(`Sealed by the Vault Master Lock. Defeat this room's guards to unseal the chest!`);
+       }
+     }
+   }
+  }
+
+  function tryPushBlock(tx, ty, dir, dt) {
+   const ch = getTileAt(tx, ty);
+   if (ch !== `P`) return;
+   const key = `${tx},${ty}:${dir}`;
+   if (game.player.pushTileKey !== key) {
+     game.player.pushTileKey = key;
+     game.player.pushTimer = 0;
+     return;
+   }
+   game.player.pushTimer += dt;
+   if (game.player.pushTimer < 0.22) return;
+
+   const dx = dir === `left` ? -1 : dir === `right` ? 1 : 0;
+   const dy = dir === `up` ? -1 : dir === `down` ? 1 : 0;
+   const nx = tx + dx;
+   const ny = ty + dy;
+   const dest = getTileAt(nx, ny);
+   if (!dest) return;
+   if (dest !== `.` && dest !== `,` && dest !== `_` && dest !== `O`) return;
+
+   // Slide block 1 tile
+   const sKey = getScreenKey();
+   const def = getCurrentMapDef();
+   game.roomGrid[ty][tx] = game.location === `overworld` ? `,` : `_`;
+   game.roomGrid[ny][nx] = `P`;
+   game.player.pushTileKey = null;
+   game.player.pushTimer = 0;
+   sfx.blockPush();
+   spawnBurst(nx * TILE + 8, ny * TILE + 8, `#00ffcc`, 8);
+
+   // Check push secret trigger
+   if (def.secretReward && def.secretReward.trigger === `push` && !game.solvedSecrets[sKey]) {
+     triggerSecretReward(sKey, def.secretReward);
+   }
+   // Check D2 plate trigger
+   if (sKey === `D2` && dest === `O` && !game.solvedSecrets[sKey]) {
+     game.solvedSecrets[sKey] = true;
+     sfx.secret();
+     spawnBurst(2 * TILE + 8, 1 * TILE + 8, `#ffe04a`, 16);
+     setDialog(`Stone plate pressed! A Treasure Chest appeared in the northwest corner!`);
+     updateInventoryUI();
+     updateRecordsUI();
+   }
+  }
+
+  function triggerSecretReward(sKey, reward) {
+   game.solvedSecrets[sKey] = true;
+   sfx.secret();
+   spawnBurst(reward.x * TILE + 8, reward.y * TILE + 8, `#ffe04a`, 14);
+   game.pickups.push({
+    type: reward.type,
+    x: reward.x * TILE + 8,
+    y: reward.y * TILE + 8,
+    value: reward.type === `ruby10` ? 10 : 1,
+    secretKey: sKey,
+    bob: 0
+   });
+   setDialog(reward.msg);
+   updateRecordsUI();
+  }
+
+  function openChestIfTouched(chest) {
+   if (game.openedChests[chest.id] || !isChestVisible(chest)) return;
+   game.openedChests[chest.id] = true;
+   sfx.secret();
+   spawnBurst(chest.x * TILE + 8, chest.y * TILE + 8, `#ffe04a`, 18);
+
+   if (chest.item === `boomerang`) {
+     game.hasBoomerang = true;
+   } else if (chest.item === `boss_key`) {
+     game.hasBossKey = true;
+   } else if (chest.item === `heart_container`) {
+     game.player.maxHp = Math.min(12, game.player.maxHp + 2);
+     game.player.hp = game.player.maxHp;
+   } else if (chest.item === `ruby10`) {
+     game.rubies += 10;
+   }
+   setDialog(chest.msg);
+   updateHUD();
+   updateInventoryUI();
+  }
+
+  // -------------------------------------------------------------------------
+  // 7. PLAYER COMBAT, BOOMERANG & PICKUPS
+  // -------------------------------------------------------------------------
+  function triggerSword() {
+    const p = game.player;
+    if (p.swordTimer > 0 || p.swordCooldown > 0) return;
+    p.swordTimer = 0.20;
+    p.swordCooldown = 0.28;
+    sfx.sword();
+
+   const hitbox = getSwordHitbox();
+   // Cut bushes
+   const left = Math.max(0, Math.floor(hitbox.x / TILE));
+   const right = Math.min(COLS - 1, Math.floor((hitbox.x + hitbox.w) / TILE));
+   const top = Math.max(0, Math.floor(hitbox.y / TILE));
+   const bottom = Math.min(ROWS - 1, Math.floor((hitbox.y + hitbox.h) / TILE));
+   for (let ty = top; ty <= bottom; ty++) {
+     for (let tx = left; tx <= right; tx++) {
+      if (game.roomGrid[ty][tx] === `B`) {
+        game.roomGrid[ty][tx] = `.`;
+        spawnBurst(tx * TILE + 8, ty * TILE + 8, `#64e398`, 8);
+        const roll = Math.random();
+        if (roll < 0.28) {
+          game.pickups.push({ type: `heart`, x: tx * TILE + 8, y: ty * TILE + 8, bob: 0 });
+        } else if (roll < 0.55) {
+          game.pickups.push({ type: `ruby`, x: tx * TILE + 8, y: ty * TILE + 8, value: 1, bob: 0 });
+        }
+      }
+     }
+   }
+
+   // Check chests in sword swing
+   const def = getCurrentMapDef();
+   if (def.chests) {
+     for (const c of def.chests) {
+       const cx = c.x * TILE;
+       const cy = c.y * TILE;
+       if (rectsOverlap(hitbox.x, hitbox.y, hitbox.w, hitbox.h, cx, cy, TILE, TILE)) {
+         openChestIfTouched(c);
+       }
+     }
+   }
+
+   // Hit enemies
+   hitEnemiesInRect(hitbox.x, hitbox.y, hitbox.w, hitbox.h, 1, p.dir);
+  }
+
+  function getSwordHitbox() {
+   const p = game.player;
+   if (p.dir === `up`) return { x: p.x - 10, y: p.y - 20, w: 20, h: 16 };
+   if (p.dir === `down`) return { x: p.x - 10, y: p.y + 4, w: 20, h: 16 };
+   if (p.dir === `left`) return { x: p.x - 20, y: p.y - 10, w: 16, h: 20 };
+   return { x: p.x + 4, y: p.y - 10, w: 16, h: 20 };
+  }
+
+  function triggerBoomerang() {
+   if (!game.hasBoomerang || game.boomerang) return;
+   const p = game.player;
+   const spd = 175;
+   const vx = p.dir === `left` ? -spd : p.dir === `right` ? spd : 0;
+   const vy = p.dir === `up` ? -spd : p.dir === `down` ? spd : 0;
+   game.boomerang = {
+     x: p.x,
+     y: p.y,
+     vx,
+     vy,
+     dist: 0,
+     maxDist: 92,
+     returning: false,
+     rot: 0,
+     carriedPickups: []
+   };
+   sfx.boomerang();
+  }
+
+  function hitEnemiesInRect(rx, ry, rw, rh, dmg, pushDir, isBoomerang = false) {
+   for (let i = game.enemies.length - 1; i >= 0; i--) {
+    const e = game.enemies[i];
+    if (e.hurtTimer > 0 && !isBoomerang) continue;
+    if (!rectsOverlap(rx, ry, rw, rh, e.x - e.w / 2, e.y - e.h / 2, e.w, e.h)) continue;
+
+    if (isBoomerang) {
+      if (e.type === `bat` || e.type === `slime`) {
+        damageEnemy(i, 1, pushDir);
+      } else {
+        e.stunTimer = e.type === `boss` ? 1.6 : 2.6;
+        sfx.stun();
+       spawnBurst(e.x, e.y, `#00ffcc`, 7);
+     }
+     if (game.boomerang) game.boomerang.returning = true;
+    } else {
+     damageEnemy(i, dmg, pushDir);
+    }
+   }
+  }
+
+  function damageEnemy(idx, dmg, pushDir) {
+   const e = game.enemies[idx];
+   if (!e) return;
+   e.hp -= dmg;
+   e.hurtTimer = 0.25;
+   const kb = e.type === `boss` ? 40 : 120;
+   e.knockVx = pushDir === `left` ? -kb : pushDir === `right` ? kb : 0;
+   e.knockVy = pushDir === `up` ? -kb : pushDir === `down` ? kb : 0;
+   e.knockTimer = 0.14;
+   sfx.hitEnemy();
+   spawnBurst(e.x, e.y, `#ff2d78`, 8);
+
+   if (e.hp <= 0) {
+     game.slainCount++;
+     const ex = e.x;
+     const ey = e.y;
+     const wasBoss = e.type === `boss`;
+     game.enemies.splice(idx, 1);
+
+    if (wasBoss) {
+      game.bossDefeated = true;
+      sfx.bossKill();
+      spawnBurst(ex, ey, `#ffe04a`, 32);
+      spawnBurst(ex, ey, `#ff2d78`, 24);
+      game.pickups.push({ type: `heart_container`, x: ex - 16, y: ey, bob: 0 });
+      game.pickups.push({ type: `sunfire_relic`, x: 8 * TILE, y: 4.5 * TILE, bob: 0 });
+      setDialog(`Vorath vanquished! Claim the Golden Sunfire Relic!`);
+      updateHUD();
+    } else {
+      spawnBurst(ex, ey, `#ffe04a`, 10);
+      const r = Math.random();
+      if (r < 0.32) {
+        game.pickups.push({ type: `ruby`, x: ex, y: ey, value: 1, bob: 0 });
+      } else if (r < 0.56) {
+        game.pickups.push({ type: `heart`, x: ex, y: ey, bob: 0 });
+      }
+    }
+
+    // Check room-clear secrets
+    const sKey = getScreenKey();
+    const def = getCurrentMapDef();
+    if (game.enemies.length === 0) {
+      if (def.secretReward && def.secretReward.trigger === `clear` && !game.solvedSecrets[sKey]) {
+        triggerSecretReward(sKey, def.secretReward);
+      }
+      if (sKey === `D4` && !game.solvedSecrets[`clear_D4`]) {
+        game.solvedSecrets[`clear_D4`] = true;
+        sfx.secret();
+        spawnBurst(13 * TILE + 8, 1 * TILE + 8, `#ffe04a`, 18);
+        setDialog(`Vault Guards defeated! The Master Key Chest appeared in the northeast!`);
+      }
+    }
+   }
+  }
+
+  function damagePlayer(dmg, srcX, srcY) {
+   const p = game.player;
+   if (p.invuln > 0) return;
+   p.hp = Math.max(0, p.hp - dmg);
+   p.invuln = 1.0;
+   const dx = p.x - srcX;
+   const dy = p.y - srcY;
+   const len = Math.hypot(dx, dy) || 1;
+   p.knockVx = (dx / len) * 130;
+   p.knockVy = (dy / len) * 130;
+   p.knockTimer = 0.16;
+   sfx.playerHurt();
+   spawnBurst(p.x, p.y, `#ff4444`, 10);
+   updateHUD();
+
+   if (p.hp <= 0) {
+     game.mode = `gameover`;
+     showOverlay(`gameover`);
+   }
+  }
+
+  function collectPickup(pk) {
+   if (pk.staticKey) game.pickedStaticItems[pk.staticKey] = true;
+   if (pk.secretKey) game.collectedSecrets[pk.secretKey] = true;
+   if (pk.type === `heart`) {
+     game.player.hp = Math.min(game.player.maxHp, game.player.hp + 2);
+     sfx.heart();
+     setDialog(`Restored 1 Heart of vitality!`);
+   } else if (pk.type === `heart_container`) {
+     game.player.maxHp = Math.min(12, game.player.maxHp + 2);
+     game.player.hp = game.player.maxHp;
+     sfx.secret();
+     setDialog(`Heart Container claimed! Max vitality increased!`);
+   } else if (pk.type === `ruby` || pk.type === `ruby10`) {
+     game.rubies += pk.value || (pk.type === `ruby10` ? 10 : 1);
+     sfx.ruby();
+   } else if (pk.type === `key`) {
+     game.keys++;
+     sfx.key();
+     setDialog(`Picked up an Iron Key! Use it on locked Vault doors.`);
+   } else if (pk.type === `sunfire_relic`) {
+     game.hasRelic = true;
+     game.mode = `victory`;
+     sfx.victory();
+     stopBGM();
+     recordVictory();
+     showOverlay(`victory`);
+   }
+   updateHUD();
+   updateInventoryUI();
+  }
+
+  function recordVictory() {
+   const t = Math.floor(game.elapsedSec);
+   persistentRecords.clears += 1;
+   if (persistentRecords.bestTimeSec === null || t < persistentRecords.bestTimeSec) {
+     persistentRecords.bestTimeSec = t;
+   }
+   if (game.rubies > persistentRecords.bestRubies) {
+     persistentRecords.bestRubies = game.rubies;
+   }
+   savePersistentState();
+   updateRecordsUI();
+  }
+
+  // -------------------------------------------------------------------------
+  // 8. UPDATE LOOP (Fixed-Clamped Delta Physics)
+  // -------------------------------------------------------------------------
+  function updateGame(dt) {
+    if (game.mode !== `playing`) return;
+
+   game.elapsedSec += dt;
+   if (game.activeTabletCooldown > 0) game.activeTabletCooldown -= dt;
+
+   const p = game.player;
+   if (p.invuln > 0) p.invuln -= dt;
+   if (p.swordTimer > 0) p.swordTimer -= dt;
+   if (p.swordCooldown > 0) p.swordCooldown -= dt;
+
+   // Consume action button presses
+   if (inputState.swordPressed) {
+     inputState.swordPressed = false;
+     triggerSword();
+   }
+   if (inputState.itemPressed) {
+     inputState.itemPressed = false;
+     triggerBoomerang();
+   }
+
+   // Movement
+   let mvx = 0;
+   let mvy = 0;
+  if (p.knockTimer > 0) {
+    p.knockTimer -= dt;
+    mvx = p.knockVx;
+    mvy = p.knockVy;
+  } else if (p.swordTimer <= 0.04) {
+    const ix = (inputState.right ? 1 : 0) - (inputState.left ? 1 : 0);
+    const iy = (inputState.down ? 1 : 0) - (inputState.up ? 1 : 0);
+    if (ix !== 0 || iy !== 0) {
+      if (Math.abs(ix) >= Math.abs(iy)) p.dir = ix > 0 ? `right` : `left`;
+      else p.dir = iy > 0 ? `down` : `up`;
+      const norm = Math.hypot(ix, iy);
+      mvx = (ix / norm) * p.speed;
+      mvy = (iy / norm) * p.speed;
+      p.walkTimer += dt;
+      if (p.walkTimer > 0.14) {
+        p.walkTimer = 0;
+        p.walkFrame = 1 - p.walkFrame;
+      }
+    } else {
+      p.pushTileKey = null;
+      p.pushTimer = 0;
+    }
+  }
+
+  // Move X
+  if (mvx !== 0) {
+    const nx = p.x + mvx * dt;
+    const hit = rectCollidesMap(nx, p.y, p.w, p.h, false);
+    if (!hit) {
+      p.x = nx;
+    } else if (hit.chest) {
+      openChestIfTouched(hit.chest);
+    } else if (typeof hit.tx === `number`) {
+      tryInteractTile(hit.tx, hit.ty, p.dir);
+      if (mvx > 0 && p.dir === `right`) tryPushBlock(hit.tx, hit.ty, `right`, dt);
+      if (mvx < 0 && p.dir === `left`) tryPushBlock(hit.tx, hit.ty, `left`, dt);
+    }
+  }
+
+  // Move Y
+  if (mvy !== 0) {
+    const ny = p.y + mvy * dt;
+    const hit = rectCollidesMap(p.x, ny, p.w, p.h, false);
+    if (!hit) {
+      p.y = ny;
+    } else if (hit.chest) {
+      openChestIfTouched(hit.chest);
+    } else if (typeof hit.ty === `number`) {
+      tryInteractTile(hit.tx, hit.ty, p.dir);
+      if (mvy > 0 && p.dir === `down`) tryPushBlock(hit.tx, hit.ty, `down`, dt);
+      if (mvy < 0 && p.dir === `up`) tryPushBlock(hit.tx, hit.ty, `up`, dt);
+    }
+  }
+
+  // Dungeon Gate / Stairs transitions
+  const ptx = Math.floor(p.x / TILE);
+  const pty = Math.floor(p.y / TILE);
+  const underTile = getTileAt(ptx, pty);
+  if (game.location === `overworld` && underTile === `G`) {
+    game.location = `dungeon`;
+    game.dungeonRoom = `D1`;
+    sfx.doorOpen();
+    setDialog(`Entered the Sunken Vault of Aethel!`);
+    loadCurrentScreen(8 * TILE, 8.5 * TILE);
+    startBGM();
+    return;
+  }
+  if (game.location === `dungeon` && underTile === `^`) {
+    game.location = `overworld`;
+    game.owX = 1;
+    game.owY = 0;
+    sfx.doorOpen();
+    setDialog(`Returned to the Sunward Frontier.`);
+    loadCurrentScreen(8 * TILE, 3.6 * TILE);
+    startBGM();
+    return;
+  }
+
+  // Screen Edge Transitions
+  if (checkScreenTransitions()) return;
+
+  // Update Boomerang
+  if (game.boomerang) {
+    const b = game.boomerang;
+    b.rot += dt * 16;
+    if (!b.returning) {
+      const nbx = b.x + b.vx * dt;
+      const nby = b.y + b.vy * dt;
+      b.dist += Math.hypot(nbx - b.x, nby - b.y);
+      b.x = nbx;
+      b.y = nby;
+      const btx = Math.floor(b.x / TILE);
+      const bty = Math.floor(b.y / TILE);
+      if (btx < 0 || bty < 0 || btx >= COLS || bty >= ROWS || isTileSolidFor(btx, bty, true) || b.dist >= b.maxDist) {
+        b.returning = true;
+        sfx.stun();
+      }
+    } else {
+      const dx = p.x - b.x;
+      const dy = p.y - b.y;
+      const d = Math.hypot(dx, dy) || 1;
+      b.x += (dx / d) * 190 * dt;
+      b.y += (dy / d) * 190 * dt;
+      if (d < 10) {
+        b.carriedPickups.forEach(pk => collectPickup(pk));
+        game.boomerang = null;
+      }
+    }
+    if (game.boomerang) {
+      hitEnemiesInRect(b.x - 6, b.y - 6, 12, 12, 0, p.dir, true);
+      // Grab pickups
+      for (let i = game.pickups.length - 1; i >= 0; i--) {
+        const pk = game.pickups[i];
+        if (pk.type === `sunfire_relic`) continue;
+        if (Math.hypot(pk.x - b.x, pk.y - b.y) < 12) {
+          b.carriedPickups.push(pk);
+          game.pickups.splice(i, 1);
+        }
+      }
+      if (b.carriedPickups) {
+        b.carriedPickups.forEach(pk => { pk.x = b.x; pk.y = b.y; });
+      }
+    }
+  }
+
+  // Update Enemies
+  for (let i = 0; i < game.enemies.length; i++) {
+    const e = game.enemies[i];
+    if (e.hurtTimer > 0) e.hurtTimer -= dt;
+    if (e.stunTimer > 0) {
+      e.stunTimer -= dt;
+      continue;
+    }
+    e.animTimer += dt;
+    if (e.animTimer > 0.22) {
+      e.animTimer = 0;
+      e.frame = 1 - e.frame;
+    }
+
+   let evx = 0;
+   let evy = 0;
+   if (e.knockTimer > 0) {
+     e.knockTimer -= dt;
+     evx = e.knockVx;
+     evy = e.knockVy;
+   } else {
+     e.aiTimer -= dt;
+     if (e.aiTimer <= 0) {
+       if (e.type === `boss`) {
+         // Vorath tracks player & dashes in phase 2
+         const dx = p.x - e.x;
+         const dy = p.y - e.y;
+         const d = Math.hypot(dx, dy) || 1;
+         const phaseSpd = e.hp <= 6 ? e.speed * 1.45 : e.speed;
+         e.vx = (dx / d) * phaseSpd;
+         e.vy = (dy / d) * phaseSpd;
+      e.aiTimer = 0.65;
+     } else if (e.type === `sentinel` || e.type === `bat`) {
+      const chase = Math.random() < 0.65;
+      if (chase) {
+        const dx = p.x - e.x;
+        const dy = p.y - e.y;
+        const d = Math.hypot(dx, dy) || 1;
+        e.vx = (dx / d) * e.speed;
+        e.vy = (dy / d) * e.speed;
+      } else {
+        const ang = Math.random() * Math.PI * 2;
+        e.vx = Math.cos(ang) * e.speed;
+        e.vy = Math.sin(ang) * e.speed;
+      }
+      e.aiTimer = 0.7 + Math.random() * 0.7;
+     } else {
+      const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]];
+      const pick = dirs[Math.floor(Math.random() * dirs.length)];
+      e.vx = pick[0] * e.speed;
+      e.vy = pick[1] * e.speed;
+      e.aiTimer = 0.8 + Math.random() * 0.9;
+     }
+    }
+    evx = e.vx;
+    evy = e.vy;
+
+    // Shooting
+    if (e.shoots) {
+      e.shootTimer -= dt;
+      if (e.shootTimer <= 0) {
+        const dx = p.x - e.x;
+        const dy = p.y - e.y;
+        const baseAng = Math.atan2(dy, dx);
+        if (e.type === `boss`) {
+          const spread = e.hp <= 6 ? [-0.36, 0, 0.36] : [-0.2, 0.2];
+          spread.forEach(off => {
+            game.projectiles.push({
+             x: e.x,
+             y: e.y,
+             vx: Math.cos(baseAng + off) * 95,
+             vy: Math.sin(baseAng + off) * 95,
+             dmg: 1,
+             bossOrb: true
+            });
+          });
+          e.shootTimer = e.hp <= 6 ? 1.35 : 1.9;
+        } else {
+          game.projectiles.push({
+            x: e.x,
+            y: e.y,
+            vx: Math.cos(baseAng) * 85,
+            vy: Math.sin(baseAng) * 85,
+            dmg: 1
+          });
+          e.shootTimer = 2.3 + Math.random() * 0.8;
+        }
+      }
+    }
+   }
+
+   // Move Enemy X & Y safely inside bounds
+   const nex = Math.max(TILE + e.w / 2, Math.min(VIEW_W - TILE - e.w / 2, e.x + evx * dt));
+   if (!rectCollidesMap(nex, e.y, e.w, e.h, e.flies)) e.x = nex;
+   else e.vx = -e.vx;
+
+   const ney = Math.max(TILE + e.h / 2, Math.min(VIEW_H - TILE - e.h / 2, e.y + evy * dt));
+   if (!rectCollidesMap(e.x, ney, e.w, e.h, e.flies)) e.y = ney;
+   else e.vy = -e.vy;
+
+   // Contact damage with Kael
+   if (Math.abs(e.x - p.x) < (e.w / 2 + p.w / 2 - 2) && Math.abs(e.y - p.y) < (e.h / 2 + p.h / 2 - 2)) {
+     damagePlayer(e.dmg, e.x, e.y);
+   }
+  }
+
+  // Update Projectiles & Oak Buckler Shield Block
+  for (let i = game.projectiles.length - 1; i >= 0; i--) {
+    const pr = game.projectiles[i];
+    pr.x += pr.vx * dt;
+    pr.y += pr.vy * dt;
+    const ptx2 = Math.floor(pr.x / TILE);
+    const pty2 = Math.floor(pr.y / TILE);
+    if (ptx2 < 0 || pty2 < 0 || ptx2 >= COLS || pty2 >= ROWS || isTileSolidFor(ptx2, pty2, true)) {
+      game.projectiles.splice(i, 1);
+      continue;
+    }
+    if (Math.hypot(pr.x - p.x, pr.y - p.y) < 9) {
+      // Check Oak Buckler front block (when not swinging sword)
+      const blocked = p.swordTimer <= 0 && isFacingIncoming(p.dir, pr.vx, pr.vy);
+      if (blocked) {
+        sfx.shield();
+        spawnBurst(pr.x, pr.y, `#ffe04a`, 8);
+        game.projectiles.splice(i, 1);
+      } else {
+        damagePlayer(pr.dmg, pr.x, pr.y);
+        game.projectiles.splice(i, 1);
+      }
+    }
+   }
+
+   // Update Pickups
+   for (let i = game.pickups.length - 1; i >= 0; i--) {
+     const pk = game.pickups[i];
+     pk.bob += dt * 5;
+     if (Math.hypot(pk.x - p.x, pk.y - p.y) < 12) {
+       game.pickups.splice(i, 1);
+       collectPickup(pk);
+       if (game.mode !== `playing`) return;
+     }
+   }
+
+   // Update Particles
+   for (let i = game.particles.length - 1; i >= 0; i--) {
+     const pt = game.particles[i];
+     pt.x += pt.vx * dt;
+     pt.y += pt.vy * dt;
+     pt.life -= dt;
+     if (pt.life <= 0) game.particles.splice(i, 1);
+   }
+
+   // Update HUD timer string
+   const timerEl = document.getElementById(`hud-timer`);
+   if (timerEl) timerEl.textContent = formatTime(game.elapsedSec);
+  }
+
+  function isFacingIncoming(dir, projVx, projVy) {
+   if (dir === `left` && projVx > 10) return true;
+   if (dir === `right` && projVx < -10) return true;
+   if (dir === `up` && projVy > 10) return true;
+   if (dir === `down` && projVy < -10) return true;
+   return false;
+  }
+
+  function checkScreenTransitions() {
+   const p = game.player;
+   const def = getCurrentMapDef();
+
+   if (game.location === `overworld`) {
+     if (p.x < 4 && game.owX > 0) {
+       game.owX--;
+       loadCurrentScreen(VIEW_W - 14, p.y);
+       return true;
+     }
+     if (p.x > VIEW_W - 4 && game.owX < 2) {
+       game.owX++;
+       loadCurrentScreen(14, p.y);
+       return true;
+     }
+     if (p.y < 4 && game.owY > 0) {
+       game.owY--;
+       loadCurrentScreen(p.x, VIEW_H - 14);
+       return true;
+     }
+     if (p.y > VIEW_H - 4 && game.owY < 2) {
+       game.owY++;
+       loadCurrentScreen(p.x, 14);
+      return true;
+    }
+   } else {
+    const exits = def.exits || {};
+    if (p.x < 4 && exits.west) {
+      game.dungeonRoom = exits.west;
+      loadCurrentScreen(VIEW_W - 14, p.y);
+      return true;
+    }
+    if (p.x > VIEW_W - 4 && exits.east) {
+      game.dungeonRoom = exits.east;
+      loadCurrentScreen(14, p.y);
+      return true;
+    }
+    if (p.y < 4 && exits.north) {
+      game.dungeonRoom = exits.north;
+      loadCurrentScreen(p.x, VIEW_H - 14);
+      if (game.dungeonRoom === `D6` && !game.bossDefeated) {
+        setDialog(`Vorath, the Obsidian Warden, awakens! Slash or stun with the Boomerang!`);
+      }
+      return true;
+    }
+    if (p.y > VIEW_H - 4 && exits.south) {
+      if (game.dungeonRoom === `D6` && !game.bossDefeated) {
+        p.y = VIEW_H - 14;
+        return false;
+      }
+      game.dungeonRoom = exits.south;
+      loadCurrentScreen(p.x, 14);
+      return true;
+    }
+   }
+   return false;
+  }
+
+  function spawnBurst(x, y, color, count) {
+   for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 25 + Math.random() * 65;
+    game.particles.push({
+      x,
+      y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      color,
+      life: 0.25 + Math.random() * 0.25
+    });
+   }
+  }
+
+  function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+   return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+  }
+
+  // -------------------------------------------------------------------------
+  // 9. PIXEL ART CANVAS RENDERER
+  // -------------------------------------------------------------------------
+  function renderGame(nowMs) {
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+
+   const animPhase = Math.floor(nowMs / 320) % 2;
+
+   // 1. Draw Tiles
+   for (let ty = 0; ty < ROWS; ty++) {
+     for (let tx = 0; tx < COLS; tx++) {
+      const ch = game.roomGrid[ty][tx];
+      const prop = TILE_PROPS[ch] || TILE_PROPS[`.`];
+      let sprKey = prop.sprite;
+      if (sprKey === `WATER`) sprKey = `WATER_${animPhase}`;
+      if (sprKey === `TORCH`) sprKey = `TORCH_${animPhase}`;
+      // Draw base floor under non-full-square props
+      if (ch === `T` || ch === `R` || ch === `B` || ch === `M`) {
+        const base = game.location === `dungeon` ? `STONE_FLOOR` : `GRASS`;
+        ctx.drawImage(spriteCache[base], tx * TILE, ty * TILE);
+      } else if (ch === `t` || ch === `P` || ch === `O`) {
+        const base = game.location === `dungeon` ? `STONE_FLOOR` : `PATH`;
+        ctx.drawImage(spriteCache[base], tx * TILE, ty * TILE);
+    }
+    if (spriteCache[sprKey]) {
+      ctx.drawImage(spriteCache[sprKey], tx * TILE, ty * TILE);
+    }
+   }
+  }
+
+  // 2. Draw Chests
+  const def = getCurrentMapDef();
+  if (def.chests) {
+    def.chests.forEach(c => {
+      if (!isChestVisible(c)) return;
+      const spr = game.openedChests[c.id] ? spriteCache.CHEST_OPEN : spriteCache.CHEST_CLOSED;
+      ctx.drawImage(spr, c.x * TILE, c.y * TILE);
+    });
+  }
+
+  // 3. Draw Pickups
+  game.pickups.forEach(pk => {
+    const bobY = Math.sin(pk.bob) * 1.5;
+    let spr = spriteCache.RUBY;
+    if (pk.type === `heart`) spr = spriteCache.HEART;
+    else if (pk.type === `heart_container`) spr = spriteCache.HEART_CONTAINER;
+    else if (pk.type === `key`) spr = spriteCache.KEY;
+    else if (pk.type === `sunfire_relic`) spr = spriteCache.SUNFIRE_RELIC;
+    ctx.drawImage(spr, Math.round(pk.x - 8), Math.round(pk.y - 8 + bobY));
+  });
+
+  // 4. Draw Enemies
+  game.enemies.forEach(e => {
+    if (e.hurtTimer > 0 && Math.floor(e.hurtTimer * 30) % 2 === 0) return;
+    if (e.type === `boss`) {
+      ctx.drawImage(spriteCache.BOSS_0, Math.round(e.x - 17), Math.round(e.y - 15));
+      // Boss HP Bar at top of room
+      const barW = 96;
+      const bx = (VIEW_W - barW) / 2;
+      ctx.fillStyle = `#0b0c14`;
+      ctx.fillRect(bx - 1, 5, barW + 2, 7);
+      ctx.fillStyle = `#ff2d78`;
+      ctx.fillRect(bx, 6, Math.round((e.hp / e.maxHp) * barW), 5);
+      if (e.stunTimer > 0) {
+        ctx.strokeStyle = `#00ffcc`;
+        ctx.strokeRect(Math.round(e.x - 16), Math.round(e.y - 15), 32, 30);
+      }
+      return;
+    }
+    const prefix = e.type.toUpperCase();
+    const spr = spriteCache[`${prefix}_${e.frame}`] || spriteCache.SLIME_0;
+    ctx.drawImage(spr, Math.round(e.x - 8), Math.round(e.y - 8));
+    if (e.stunTimer > 0) {
+      ctx.fillStyle = `#00ffcc`;
+      ctx.fillRect(Math.round(e.x - 3), Math.round(e.y - 11), 2, 2);
+      ctx.fillRect(Math.round(e.x + 1), Math.round(e.y - 11), 2, 2);
+    }
+  });
+
+  // 5. Draw Kael
+  const p = game.player;
+  const showPlayer = !(p.invuln > 0 && Math.floor(p.invuln * 20) % 2 === 0);
+  if (showPlayer) {
+    const dirKey = p.dir.toUpperCase();
+    const kSpr = spriteCache[`KAEL_${dirKey}_${p.walkFrame}`] || spriteCache.KAEL_DOWN_0;
+    ctx.drawImage(kSpr, Math.round(p.x - 8), Math.round(p.y - 8));
+  }
+
+  // 6. Draw Sword Slash Arc
+  if (p.swordTimer > 0) {
+    const hb = getSwordHitbox();
+    ctx.fillStyle = `#f4f1fb`;
+    if (p.dir === `up` || p.dir === `down`) {
+      const sx = Math.round(p.x - 2);
+      const sy = p.dir === `up` ? Math.round(p.y - 19) : Math.round(p.y + 6);
+      ctx.fillRect(sx, sy, 4, 13);
+      ctx.fillStyle = `#00ffcc`;
+      ctx.fillRect(hb.x + 2, p.dir === `up` ? hb.y + 1 : hb.y + hb.h - 3, hb.w - 4, 2);
+    } else {
+      const sx = p.dir === `left` ? Math.round(p.x - 19) : Math.round(p.x + 6);
+      const sy = Math.round(p.y - 2);
+         ctx.fillRect(sx, sy, 13, 4);
+         ctx.fillStyle = `#00ffcc`;
+         ctx.fillRect(p.dir === `left` ? hb.x + 1 : hb.x + hb.w - 3, hb.y + 2, 2, hb.h - 4);
+       }
+     }
+
+     // 7. Draw Boomerang
+     if (game.boomerang) {
+       const b = game.boomerang;
+       ctx.save();
+       ctx.translate(Math.round(b.x), Math.round(b.y));
+       ctx.rotate(b.rot);
+       ctx.drawImage(spriteCache.BOOMERANG_0, -8, -8);
+       ctx.restore();
+     }
+
+     // 8. Draw Projectiles
+     game.projectiles.forEach(pr => {
+       ctx.fillStyle = pr.bossOrb ? `#ff2d78` : `#ffe04a`;
+       ctx.fillRect(Math.round(pr.x - 2), Math.round(pr.y - 2), 5, 5);
+       ctx.fillStyle = `#f4f1fb`;
+       ctx.fillRect(Math.round(pr.x - 1), Math.round(pr.y - 1), 2, 2);
+     });
+
+     // 9. Draw Particles
+     game.particles.forEach(pt => {
+       ctx.fillStyle = pt.color;
+       ctx.fillRect(Math.round(pt.x), Math.round(pt.y), 2, 2);
+     });
+   }
+
+   // -------------------------------------------------------------------------
+   // 10. UI & TELEMETRY SYNC
+   // -------------------------------------------------------------------------
+   function formatTime(sec) {
+     const s = Math.max(0, Math.floor(sec));
+     const m = Math.floor(s / 60);
+     const r = s % 60;
+     return `${String(m).padStart(2, `0`)}:${String(r).padStart(2, `0`)}`;
+   }
+
+   function updateHUD() {
+     const heartsEl = document.getElementById(`hud-hearts`);
+     if (heartsEl) {
+       const totalHearts = Math.floor(game.player.maxHp / 2);
+       let html = ``;
+       for (let i = 0; i < totalHearts; i++) {
+         const heartHp = Math.max(0, Math.min(2, game.player.hp - i * 2));
+         const fill = heartHp === 2 ? `var(--primary)` : heartHp === 1 ? `var(--tertiary)` : `var(--outline-variant)`;
+         html += `<svg class="heart-pip" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14s-6-3.7-6-8a3.5 3.5 0 0 1 6-2.4A3.5 3.5 0 0 1 14 6c0 4.3-6 8-6 8z" fill="${fill}" stroke="var(--on-surface)" stroke-width="1"/></svg>`;
+       }
+       heartsEl.innerHTML = html;
+     }
+
+     const rubiesEl = document.getElementById(`hud-rubies`);
+     if (rubiesEl) rubiesEl.textContent = `♦ ${String(game.rubies).padStart(3, `0`)}`;
+
+     const keysEl = document.getElementById(`hud-keys`);
+     if (keysEl) {
+       keysEl.textContent = game.hasBossKey ? `Key: ${game.keys} + Master` : `Key: ${game.keys}`;
+     }
+
+     const gearEl = document.getElementById(`hud-gear`);
+     if (gearEl) gearEl.textContent = game.hasBoomerang ? `Blade / Boomerang` : `Blade / —`;
+
+     const timerEl = document.getElementById(`hud-timer`);
+     if (timerEl) timerEl.textContent = formatTime(game.elapsedSec);
+
+     const touchItemLabel = document.getElementById(`touch-item-label`);
+     if (touchItemLabel) touchItemLabel.textContent = game.hasBoomerang ? `Boomerang` : `Locked`;
+   }
+
+   function updateInventoryUI() {
+     const slotBoom = document.getElementById(`slot-boomerang`);
+     const statusBoom = document.getElementById(`status-boomerang`);
+     if (slotBoom && statusBoom) {
+       slotBoom.classList.toggle(`is-unlocked`, game.hasBoomerang);
+    statusBoom.textContent = game.hasBoomerang ? `Equipped · Stuns & fetches loot` : `Hidden in Vault West (D2)`;
+   }
+
+   const slotBoss = document.getElementById(`slot-bosskey`);
+   const statusBoss = document.getElementById(`status-bosskey`);
+   if (slotBoss && statusBoss) {
+     slotBoss.classList.toggle(`is-unlocked`, game.hasBossKey);
+     statusBoss.textContent = game.hasBossKey ? `Ready for Obsidian Sanctum` : `Locked in Central Hall (D4)`;
+   }
+
+   const slotRelic = document.getElementById(`slot-relic`);
+   const statusRelic = document.getElementById(`status-relic`);
+   if (slotRelic && statusRelic) {
+     slotRelic.classList.toggle(`is-relic`, game.hasRelic);
+     statusRelic.textContent = game.hasRelic ? `Claimed!` : `Guarded by Vorath (D6)`;
+   }
+
+   const statusHearts = document.getElementById(`status-hearts`);
+   if (statusHearts) {
+     statusHearts.textContent = `${Math.floor(game.player.maxHp / 2)} / 6 Max`;
+   }
+  }
+
+  function updateMinimap() {
+   const gridEl = document.getElementById(`minimap-grid`);
+   const headingEl = document.getElementById(`map-heading`);
+   const hintEl = document.getElementById(`quest-hint`);
+   if (!gridEl) return;
+
+   if (game.location === `overworld`) {
+     if (headingEl) headingEl.textContent = `Sunward Frontier (3×3)`;
+     const labels = {
+       '0,0': `Peak`, '1,0': `Vault`, '2,0': `Wastes`,
+       '0,1': `Cairn`, '1,1': `Keep`, '2,1': `Marsh`,
+       '0,2': `Woods`, '1,2': `Glade`, '2,2': `Coast`
+     };
+     let html = ``;
+     for (let y = 0; y < 3; y++) {
+       for (let x = 0; x < 3; x++) {
+         const k = `${x},${y}`;
+         const isCur = game.owX === x && game.owY === y;
+         const isVis = Boolean(game.visitedOverworld[k]);
+         const isVault = k === `1,0`;
+         const cls = [
+           `map-cell`,
+           isVis ? `is-visited` : ``,
+           isVault ? `is-vault` : ``,
+           isCur ? `is-current` : ``
+         ].join(` `);
+         html += `<div class="${cls}">${labels[k]}</div>`;
+       }
+     }
+     gridEl.innerHTML = html;
+   } else {
+     if (headingEl) headingEl.textContent = `Sunken Vault (6 Rooms)`;
+     const layout = [
+       [null, `D6`, null],
+       [`D5`, `D4`, null],
+       [`D2`, `D1`, `D3`]
+     ];
+     let html = ``;
+     for (let r = 0; r < 3; r++) {
+       for (let c = 0; c < 3; c++) {
+         const code = layout[r][c];
+         if (!code) {
+           html += `<div class="map-cell is-empty"></div>`;
+           continue;
+         }
+         const isCur = game.dungeonRoom === code;
+         const isVis = Boolean(game.visitedDungeon[code]);
+         const isBoss = code === `D6`;
+         const cls = [
+           `map-cell`,
+           isVis ? `is-visited` : ``,
+           isBoss ? `is-boss` : ``,
+           isCur ? `is-current` : ``
+         ].join(` `);
+         const tag = code === `D6` ? `Boss` : code === `D5` ? `Treas` : code;
+        html += `<div class="${cls}">${tag}</div>`;
+      }
+    }
+    gridEl.innerHTML = html;
+  }
+
+  if (hintEl) {
+    let hint = `Explore the Frontier and head north to the Sunken Vault.`;
+    if (game.hasRelic) hint = `Sunfire Relic reclaimed! Quest complete!`;
+    else if (game.hasBossKey) hint = `Unlock the Golden Boss Door at the north end of D4 to face Vorath!`;
+    else if (game.location === `dungeon` && !game.hasBoomerang) hint = `Solve the push-block puzzle in D2 (West) for the Gale Boomerang, and collect Keys in D2 & D3.`;
+    else if (game.location === `dungeon`) hint = `Unlock D1's north door and defeat D4's guards for the Vault Master Key.`;
+    hintEl.textContent = hint;
+
+    const pauseObj = document.getElementById(`pause-objective`);
+    if (pauseObj) pauseObj.textContent = `Objective: ${hint}`;
+  }
+ }
+
+ function updateRecordsUI() {
+  const clearsEl = document.getElementById(`stat-clears`);
+  const timeEl = document.getElementById(`stat-best-time`);
+  const rubiesEl = document.getElementById(`stat-best-rubies`);
+  const secretsEl = document.getElementById(`stat-secrets`);
+
+  if (clearsEl) clearsEl.textContent = String(persistentRecords.clears);
+  if (timeEl) timeEl.textContent = persistentRecords.bestTimeSec === null ? `--:--` : formatTime(persistentRecords.bestTimeSec);
+  if (rubiesEl) rubiesEl.textContent = String(persistentRecords.bestRubies);
+
+  if (secretsEl && game) {
+    let count = 0;
+    if (game.solvedSecrets[`0,2`]) count++;
+    if (game.solvedSecrets[`2,0`]) count++;
+    if (game.solvedSecrets[`D2`]) count++;
+    secretsEl.textContent = `${count} / 3`;
+  }
+ }
+
+ function setDialog(msg) {
+  if (game) game.dialogMsg = msg;
+  const el = document.getElementById(`dialog-text`);
+  if (el) el.textContent = msg;
+ }
+
+ function updateZoneBanner(name) {
+  const el = document.getElementById(`zone-chip`);
+  if (el) el.textContent = `${name}`;
+ }
+
+ function showOverlay(which) {
+  const ids = [`start`, `pause`, `gameover`, `victory`];
+  ids.forEach(id => {
+    const el = document.getElementById(`overlay-${id}`);
+    if (el) el.classList.toggle(`is-hidden`, id !== which);
+  });
+  if (which === `victory`) {
+    const vt = document.getElementById(`vic-time`);
+    const vr = document.getElementById(`vic-rubies`);
+    const vs = document.getElementById(`vic-slain`);
+    if (vt) vt.textContent = formatTime(game.elapsedSec);
+    if (vr) vr.textContent = String(game.rubies);
+    if (vs) vs.textContent = String(game.slainCount);
+  }
+ }
+
+ function syncAudioButtons() {
+  const btnSfx = document.getElementById(`btn-sfx`);
+  const btnBgm = document.getElementById(`btn-bgm`);
+  if (btnSfx) {
+    btnSfx.textContent = persistentRecords.sfxEnabled ? `SFX: On` : `SFX: Off`;
+    btnSfx.classList.toggle(`is-active`, persistentRecords.sfxEnabled);
+    btnSfx.classList.toggle(`is-muted`, !persistentRecords.sfxEnabled);
+    btnSfx.setAttribute(`aria-pressed`, String(persistentRecords.sfxEnabled));
+  }
+  if (btnBgm) {
+    btnBgm.textContent = persistentRecords.bgmEnabled ? `BGM: On` : `BGM: Off`;
+    btnBgm.classList.toggle(`is-active`, persistentRecords.bgmEnabled);
+    btnBgm.classList.toggle(`is-muted`, !persistentRecords.bgmEnabled);
+    btnBgm.setAttribute(`aria-pressed`, String(persistentRecords.bgmEnabled));
+   }
+  }
+
+  // -------------------------------------------------------------------------
+  // 11. INPUT BINDINGS (Keyboard + Multi-Touch Telegram Mini App D-Pad)
+  // -------------------------------------------------------------------------
+  function bindInputs() {
+    window.addEventListener(`keydown`, e => {
+      const code = e.code;
+      if ([`ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`, `Space`].includes(code)) {
+        if (game && game.mode === `playing`) e.preventDefault();
+      }
+      if (code === `ArrowUp` || code === `KeyW`) inputState.up = true;
+      if (code === `ArrowDown` || code === `KeyS`) inputState.down = true;
+      if (code === `ArrowLeft` || code === `KeyA`) inputState.left = true;
+      if (code === `ArrowRight` || code === `KeyD`) inputState.right = true;
+      if (code === `Space` || code === `KeyJ` || code === `KeyZ`) {
+        if (game && game.mode === `start`) {
+          startNewQuest();
+        } else {
+          inputState.swordPressed = true;
+        }
+      }
+      if (code === `KeyK` || code === `KeyX` || code === `ShiftLeft` || code === `ShiftRight`) {
+        inputState.itemPressed = true;
+      }
+      if (code === `KeyP` || code === `Escape`) {
+        togglePause();
+      }
+      if (code === `KeyM`) {
+        toggleSfx();
+      }
+    });
+
+   window.addEventListener(`keyup`, e => {
+    const code = e.code;
+    if (code === `ArrowUp` || code === `KeyW`) inputState.up = false;
+    if (code === `ArrowDown` || code === `KeyS`) inputState.down = false;
+    if (code === `ArrowLeft` || code === `KeyA`) inputState.left = false;
+    if (code === `ArrowRight` || code === `KeyD`) inputState.right = false;
+   });
+
+   // Touch D-Pad buttons
+   const dpadBtns = document.querySelectorAll(`.dpad-btn`);
+   dpadBtns.forEach(btn => {
+     const dir = btn.dataset.dir;
+     const press = ev => {
+      ev.preventDefault();
+      ensureAudio();
+      inputState[dir] = true;
+      btn.classList.add(`is-pressed`);
+     };
+     const release = ev => {
+      ev.preventDefault();
+      inputState[dir] = false;
+      btn.classList.remove(`is-pressed`);
+     };
+     btn.addEventListener(`pointerdown`, press);
+     btn.addEventListener(`pointerup`, release);
+     btn.addEventListener(`pointercancel`, release);
+     btn.addEventListener(`pointerleave`, release);
+   });
+
+   const btnA = document.getElementById(`touch-btn-a`);
+   if (btnA) {
+     btnA.addEventListener(`pointerdown`, ev => {
+       ev.preventDefault();
+       ensureAudio();
+       btnA.classList.add(`is-pressed`);
+       if (game && game.mode === `start`) startNewQuest();
+       else inputState.swordPressed = true;
+     });
+     const relA = () => btnA.classList.remove(`is-pressed`);
+     btnA.addEventListener(`pointerup`, relA);
+     btnA.addEventListener(`pointercancel`, relA);
+   }
+
+   const btnB = document.getElementById(`touch-btn-b`);
+   if (btnB) {
+     btnB.addEventListener(`pointerdown`, ev => {
+       ev.preventDefault();
+       ensureAudio();
+       btnB.classList.add(`is-pressed`);
+       inputState.itemPressed = true;
+     });
+     const relB = () => btnB.classList.remove(`is-pressed`);
+     btnB.addEventListener(`pointerup`, relB);
+     btnB.addEventListener(`pointercancel`, relB);
+   }
+  }
+
+  function toggleSfx() {
+   persistentRecords.sfxEnabled = !persistentRecords.sfxEnabled;
+   syncAudioButtons();
+   savePersistentState();
+   if (persistentRecords.sfxEnabled) sfx.ruby();
+  }
+
+  function toggleBgm() {
+   persistentRecords.bgmEnabled = !persistentRecords.bgmEnabled;
+   syncAudioButtons();
+   savePersistentState();
+   if (persistentRecords.bgmEnabled) startBGM();
+   else stopBGM();
+  }
+
+  function togglePause() {
+   if (!game) return;
+   if (game.mode === `playing`) {
+     game.mode = `paused`;
+     showOverlay(`pause`);
+   } else if (game.mode === `paused`) {
+     game.mode = `playing`;
+     showOverlay(null);
+   }
+  }
+
+  function startNewQuest() {
+   ensureAudio();
+   game = createInitialGameState();
+   game.mode = `playing`;
+   loadCurrentScreen(7.5 * TILE, 6.5 * TILE);
+   updateInventoryUI();
+   updateRecordsUI();
+   showOverlay(null);
+   setDialog(`Adventure begins in Sunward Glade! Push boulders, slash brush, and seek the Sunken Vault.`);
+   sfx.secret();
+   startBGM();
+  }
+
+  function bindToolbar() {
+   const btnSfx = document.getElementById(`btn-sfx`);
+   if (btnSfx) btnSfx.addEventListener(`click`, toggleSfx);
+
+   const btnBgm = document.getElementById(`btn-bgm`);
+   if (btnBgm) btnBgm.addEventListener(`click`, toggleBgm);
+
+   const btnTouch = document.getElementById(`btn-touch-toggle`);
+   const touchDeck = document.getElementById(`touch-deck`);
+   if (btnTouch && touchDeck) {
+     btnTouch.addEventListener(`click`, () => {
+       const shown = touchDeck.classList.toggle(`is-visible`);
+       btnTouch.classList.toggle(`is-active`, shown);
+       btnTouch.setAttribute(`aria-pressed`, String(shown));
+     });
+   }
+
+   const btnPause = document.getElementById(`btn-pause`);
+   if (btnPause) btnPause.addEventListener(`click`, togglePause);
+
+   const btnReset = document.getElementById(`btn-reset`);
+   if (btnReset) {
+     btnReset.addEventListener(`click`, () => {
+       if (btnReset.dataset.armed !== `true`) {
+          btnReset.dataset.armed = `true`;
+          btnReset.textContent = `Confirm?`;
+          btnReset.classList.add(`is-armed`);
+          window.setTimeout(() => {
+           if (btnReset.dataset.armed === `true`) {
+             btnReset.dataset.armed = `false`;
+             btnReset.textContent = `New Run`;
+             btnReset.classList.remove(`is-armed`);
+           }
+          }, 3000);
+          return;
+        }
+        btnReset.dataset.armed = `false`;
+        btnReset.textContent = `New Run`;
+        btnReset.classList.remove(`is-armed`);
+        startNewQuest();
+      });
+    }
+
+    const btnStart = document.getElementById(`btn-start-game`);
+    if (btnStart) btnStart.addEventListener(`click`, startNewQuest);
+
+    const btnResume = document.getElementById(`btn-resume-game`);
+    if (btnResume) btnResume.addEventListener(`click`, togglePause);
+
+    const btnPauseReset = document.getElementById(`btn-pause-reset`);
+    if (btnPauseReset) btnPauseReset.addEventListener(`click`, startNewQuest);
+
+    const btnRetry = document.getElementById(`btn-retry-game`);
+    if (btnRetry) btnRetry.addEventListener(`click`, startNewQuest);
+
+    const btnPlayAgain = document.getElementById(`btn-play-again`);
+    if (btnPlayAgain) btnPlayAgain.addEventListener(`click`, startNewQuest);
+  }
+
+  // -------------------------------------------------------------------------
+  // 12. SINGLE MAIN LOOP & BOOTSTRAP
+  // -------------------------------------------------------------------------
+  function mainLoop(timestamp) {
+    if (!lastTimestamp) lastTimestamp = timestamp;
+    const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+    lastTimestamp = timestamp;
+
+    if (game) {
+      updateGame(dt);
+      renderGame(timestamp);
+    }
+    animLoopId = requestAnimationFrame(mainLoop);
+  }
+
+  async function initApp() {
+    initSprites();
+    game = createInitialGameState();
+    loadCurrentScreen(7.5 * TILE, 6.5 * TILE);
+    updateInventoryUI();
+    bindInputs();
+    bindToolbar();
+    await loadPersistentState();
+
+    if (animLoopId !== null) cancelAnimationFrame(animLoopId);
+    animLoopId = requestAnimationFrame(mainLoop);
+
+    if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+      window.notebookAppApi.notifyAppReady();
+    }
+  }
+
+  if (document.readyState === `loading`) {
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  } else {
+    initApp();
+  }
+})();
+</script>
+<script src="../backend/sovereign-arcade-bus.js"></script>
+<script src="../backend/sovereign-gamepad.js"></script>
+<script src="../backend/sovereign-wiring.js"></script>
+</body>
+</html>

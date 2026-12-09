@@ -1,0 +1,21 @@
+{
+  "name": "the-sovereign-arcade-server",
+  "version": "3.0.0",
+  "description": "Zero-dependency Node.js webhook, shared ledger, Manager Brain, and WebSocket multiplayer room relay for The Sovereign Arcade (@ThefiltylumexBot).",
+  "main": "thefiltylumexbot-webhook-v3.js",
+  "scripts": {
+     "start": "node thefiltylumexbot-webhook-v3.js"
+  },
+  "engines": {
+     "node": ">=18.0.0"
+  },
+  "keywords": [
+     "telegram",
+     "mini-app",
+     "arcade",
+     "websocket",
+     "multiplayer"
+  ],
+  "license": "UNLICENSED",
+  "private": true
+}

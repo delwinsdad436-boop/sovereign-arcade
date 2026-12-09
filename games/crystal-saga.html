@@ -1,0 +1,4022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="neon_noir">
+<title>Aethelward: The Four Sigils — Sovereign Arcade 8-Bit RPG</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+color-scheme: dark;
+
+/* Neon Noir Base Tokens */
+--background: #0a0a12;
+--surface-container-low: #111118;
+--surface-container: #141422;
+--surface-container-high: #1e1e30;
+
+--on-surface: #e8e0f0;
+--on-surface-variant: #a098b0;
+
+--outline: #5a5068;
+--outline-variant: #302840;
+
+--primary: #ff2d78;
+--on-primary: #1a0010;
+--primary-container: #b3004e;
+--on-primary-container: #ffe0ec;
+--secondary: #00ffcc;
+--tertiary: #ffe04a;
+--error: #ff4444;
+--on-error: #1a0000;
+
+--data-1: #ff2d78;
+--data-2: #00ffcc;
+--data-3: #ffe04a;
+--data-4: #b388ff;
+--data-context: #6e6680;
+
+--font-headline: 'Sora', sans-serif;
+--font-body: 'Inter', sans-serif;
+--font-label: 'Space Mono', monospace;
+--font-pixel: 'Press Start 2P', 'Space Mono', monospace;
+
+--rounded: 0.125rem;
+--rounded-lg: 0.25rem;
+--rounded-full: 0.75rem;
+
+--glow-text: 0 0 8px currentColor;
+--glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+--glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+--neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+--neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 50%, transparent);
+--cyan-border: 1px solid color-mix(in srgb, var(--secondary) 35%, transparent);
+--neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+--cyan-inset: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+--scanlines: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px);
+
+/* Authentic 1987 NES RPG Window Tokens */
+--rpg-bg: #081878;
+--rpg-bg-deep: #040c44;
+--rpg-border: #f0f4ff;
+--rpg-border-shadow: #2848b8;
+--rpg-text: #ffffff;
+--rpg-muted: #b8c8f8;
+--rpg-gold: #ffe04a;
+--rpg-hp-good: #4ade80;
+--rpg-hp-warn: #fbbf24;
+--rpg-hp-low: #ff5a5a;
+--rpg-crt-bezel: #050509;
+--rpg-dpad-face: #242438;
+--rpg-dpad-edge: #3e3e5e;
+--rpg-btn-a: #c81e5a;
+--rpg-btn-b: #169c84;
+
+/* Shared Foundation Tokens */
+--positive: #00ffcc;
+--warning: #ffe04a;
+--focus: #ff2d78;
+
+--display-size: clamp(1.35rem, 1.1rem + 1vw, 1.85rem);
+--headline-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+--subhead-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+--body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+--label-size: 0.75rem;
+
+--space-xs: 0.25rem;
+--space-sm: 0.5rem;
+--space-md: 1rem;
+--space-lg: 1.5rem;
+--space-xl: 2.5rem;
+--space-2xl: 4rem;
+--space-3xl: 6rem;
+
+--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+--dur-micro: 120ms;
+--dur-short: 220ms;
+--dur-long: 420ms;
+}
+
+/* Base Reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+overflow-x: clip;
+margin: 0;
+padding: 0;
+background-color: var(--background);
+background-image: var(--scanlines);
+color: var(--on-surface);
+font-family: var(--font-body);
+font-size: var(--body-size);
+line-height: 1.5;
+-webkit-tap-highlight-color: transparent;
+user-select: none;
+}
+header { position: static !important; }
+
+button, input, select {
+font-family: inherit;
+color: inherit;
+}
+
+:focus-visible {
+outline: 2px solid var(--focus);
+outline-offset: 2px;
+}
+
+.page-grid {
+display: grid;
+grid-template-columns: minmax(0, 1fr);
+gap: var(--space-md);
+padding: var(--space-md);
+max-width: 960px;
+margin: 0 auto;
+}
+.page-grid * { min-width: 0; }
+
+/* Arcade Header */
+.arcade-header {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: var(--space-sm);
+padding-bottom: var(--space-sm);
+border-bottom: 1px solid var(--outline-variant);
+}
+.brand-block {
+display: flex;
+flex-direction: column;
+gap: var(--space-xs);
+}
+.kicker {
+font-family: var(--font-label);
+font-size: var(--label-size);
+text-transform: uppercase;
+letter-spacing: 0.1em;
+color: var(--secondary);
+text-shadow: var(--glow-text);
+}
+.game-title {
+margin: 0;
+font-family: var(--font-headline);
+font-size: var(--display-size);
+font-weight: 700;
+letter-spacing: -0.02em;
+line-height: 1.1;
+color: var(--on-surface);
+}
+.header-actions {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: var(--space-sm);
+}
+.hud-pill {
+display: inline-flex;
+align-items: center;
+gap: var(--space-xs);
+padding: var(--space-xs) var(--space-sm);
+background: var(--surface-container);
+border: 1px solid var(--outline-variant);
+border-radius: var(--rounded);
+font-family: var(--font-label);
+font-size: var(--label-size);
+color: var(--on-surface-variant);
+}
+.hud-pill strong {
+color: var(--tertiary);
+}
+
+.btn-arcade {
+min-height: 44px;
+padding: var(--space-xs) var(--space-md);
+background: var(--surface-container);
+color: var(--secondary);
+border: var(--cyan-border);
+border-radius: var(--rounded);
+font-family: var(--font-label);
+font-size: var(--label-size);
+text-transform: uppercase;
+letter-spacing: 0.08em;
+cursor: pointer;
+transition: border-color var(--dur-micro) var(--ease-out),
+          box-shadow var(--dur-micro) var(--ease-out),
+          color var(--dur-micro) var(--ease-out);
+}
+.btn-arcade:hover {
+border-color: var(--secondary);
+box-shadow: var(--glow-secondary);
+}
+.btn-arcade.is-pink {
+color: var(--primary);
+border: var(--neon-border-lit);
+}
+.btn-arcade.is-pink:hover {
+border-color: var(--primary);
+box-shadow: var(--glow-primary);
+}
+.btn-arcade.is-muted {
+color: var(--on-surface-variant);
+border-color: var(--outline);
+}
+
+/* Main Console Cabinet */
+.cabinet-shell {
+background: var(--surface-container);
+border: var(--neon-border);
+box-shadow: var(--neon-inset);
+border-radius: var(--rounded-lg);
+padding: var(--space-md);
+display: flex;
+flex-direction: column;
+gap: var(--space-md);
+}
+
+.screen-bezel {
+position: relative;
+background: var(--rpg-crt-bezel);
+border: 2px solid var(--outline);
+border-radius: var(--rounded-lg);
+padding: var(--space-xs);
+box-shadow: inset 0 0 20px var(--background);
+}
+
+.screen-stage {
+position: relative;
+width: 100%;
+aspect-ratio: 16 / 10;
+min-height: 240px;
+background: var(--rpg-crt-bezel);
+overflow: hidden;
+border-radius: var(--rounded);
+}
+
+#game-canvas {
+display: block;
+width: 100%;
+height: 100%;
+image-rendering: pixelated;
+image-rendering: crisp-edges;
+}
+
+/* Classic 1987 NES Blue-Bordered White-Text Windows */
+.rpg-overlay {
+position: absolute;
+inset: 0;
+pointer-events: none;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+padding: 2%;
+z-index: 4;
+}
+.rpg-overlay.is-modal {
+pointer-events: auto;
+background: color-mix(in srgb, var(--rpg-crt-bezel) 72%, transparent);
+justify-content: center;
+align-items: center;
+}
+.rpg-win {
+pointer-events: auto;
+background: linear-gradient(180deg, var(--rpg-bg) 0%, var(--rpg-bg-deep) 100%);
+border: 3px solid var(--rpg-border);
+box-shadow: inset 0 0 0 2px var(--rpg-border-shadow), 0 0 0 2px var(--rpg-crt-bezel);
+border-radius: var(--rounded);
+color: var(--rpg-text);
+font-family: var(--font-pixel);
+font-size: clamp(9px, 1.55vw, 13px);
+line-height: 1.55;
+padding: clamp(6px, 1.4vw, 12px);
+}
+.rpg-win-title {
+color: var(--rpg-gold);
+margin: 0 0 var(--space-xs) 0;
+font-size: clamp(10px, 1.7vw, 14px);
+text-transform: uppercase;
+letter-spacing: 0.04em;
+}
+.rpg-sub {
+color: var(--rpg-muted);
+font-size: clamp(8px, 1.3vw, 11px);
+}
+.rpg-menu-list {
+list-style: none;
+margin: 0;
+padding: 0;
+display: flex;
+flex-direction: column;
+gap: 3px;
+}
+.rpg-menu-btn {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: var(--space-sm);
+width: 100%;
+background: transparent;
+border: none;
+color: var(--rpg-text);
+font-family: var(--font-pixel);
+font-size: inherit;
+line-height: 1.45;
+text-align: left;
+padding: 4px 6px;
+cursor: pointer;
+border-radius: var(--rounded);
+}
+.rpg-menu-btn:hover,
+.rpg-menu-btn.is-active {
+background: color-mix(in srgb, var(--rpg-border) 16%, transparent);
+color: var(--rpg-gold);
+}
+.rpg-menu-btn.is-disabled {
+color: var(--rpg-muted);
+opacity: 0.55;
+}
+.rpg-cursor {
+display: inline-block;
+width: 1.1em;
+color: var(--rpg-gold);
+}
+
+/* Title & Party Creation Overlay */
+.title-screen-card {
+width: min(96%, 680px);
+max-height: 96%;
+overflow-y: auto;
+display: flex;
+flex-direction: column;
+gap: var(--space-sm);
+}
+.title-banner {
+text-align: center;
+padding: var(--space-sm) var(--space-xs);
+border-bottom: 2px solid var(--rpg-border-shadow);
+}
+.title-banner h2 {
+margin: 0;
+font-family: var(--font-pixel);
+font-size: clamp(12px, 2.5vw, 20px);
+color: var(--rpg-gold);
+line-height: 1.4;
+}
+.title-banner p {
+margin: var(--space-xs) 0 0 0;
+font-size: clamp(8px, 1.3vw, 11px);
+color: var(--rpg-muted);
+}
+.title-actions {
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+gap: var(--space-sm);
+margin-top: var(--space-xs);
+}
+.rpg-action-pill {
+min-height: 44px;
+padding: var(--space-xs) var(--space-md);
+background: var(--rpg-bg-deep);
+border: 2px solid var(--rpg-border);
+border-radius: var(--rounded);
+color: var(--rpg-text);
+font-family: var(--font-pixel);
+font-size: clamp(9px, 1.5vw, 12px);
+cursor: pointer;
+}
+.rpg-action-pill:hover,
+.rpg-action-pill.is-primary {
+border-color: var(--rpg-gold);
+color: var(--rpg-gold);
+}
+
+/* Party Builder Grid */
+.party-grid {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: var(--space-sm);
+}
+.hero-slot-card {
+background: var(--rpg-bg-deep);
+border: 2px solid var(--rpg-border-shadow);
+padding: var(--space-sm);
+border-radius: var(--rounded);
+display: flex;
+flex-direction: column;
+gap: var(--space-xs);
+}
+.hero-slot-card.is-selected {
+border-color: var(--rpg-gold);
+}
+.hero-slot-top {
+display: flex;
+align-items: center;
+gap: var(--space-sm);
+}
+.hero-mini-canvas {
+width: 32px;
+height: 32px;
+image-rendering: pixelated;
+flex-shrink: 0;
+background: var(--rpg-crt-bezel);
+border: 1px solid var(--rpg-border-shadow);
+}
+.hero-field-label {
+display: block;
+font-size: 9px;
+color: var(--rpg-muted);
+margin-bottom: 2px;
+}
+.rpg-input {
+width: 100%;
+min-height: 34px;
+padding: 4px 6px;
+background: var(--rpg-crt-bezel);
+border: 1px solid var(--rpg-border);
+color: var(--rpg-text);
+font-family: var(--font-pixel);
+font-size: 10px;
+border-radius: var(--rounded);
+}
+.class-cycle-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 4px;
+}
+.mini-arrow-btn {
+min-width: 34px;
+min-height: 34px;
+background: var(--rpg-bg);
+border: 1px solid var(--rpg-border);
+color: var(--rpg-gold);
+font-family: var(--font-pixel);
+font-size: 10px;
+cursor: pointer;
+}
+.class-name-tag {
+font-size: 10px;
+color: var(--rpg-gold);
+text-align: center;
+flex: 1;
+}
+.class-stat-line {
+font-size: 8px;
+color: var(--rpg-muted);
+line-height: 1.4;
+}
+
+/* Battle HUD Layout inside Overlay */
+.battle-hud {
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+height: 100%;
+pointer-events: none;
+}
+.battle-log-bar {
+align-self: stretch;
+padding: 6px 10px;
+min-height: 2.4em;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: var(--space-sm);
+}
+.battle-bottom-row {
+display: grid;
+grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+gap: 6px;
+align-items: end;
+}
+.battle-commands-wrap {
+position: relative;
+}
+.battle-submenu {
+max-height: 128px;
+overflow-y: auto;
+}
+.party-status-grid {
+display: grid;
+grid-template-columns: 1fr;
+gap: 3px;
+}
+.party-row {
+display: grid;
+grid-template-columns: minmax(0, 1.1fr) auto auto;
+gap: 6px;
+align-items: center;
+font-size: clamp(8px, 1.3vw, 11px);
+padding: 2px 4px;
+border-radius: var(--rounded);
+}
+.party-row.is-turn {
+background: color-mix(in srgb, var(--rpg-gold) 18%, transparent);
+}
+.party-row.is-ko {
+opacity: 0.55;
+color: var(--rpg-hp-low);
+}
+.hp-good { color: var(--rpg-hp-good); }
+.hp-warn { color: var(--rpg-hp-warn); }
+.hp-low { color: var(--rpg-hp-low); }
+
+/* Town / Chest / Dialogue Bottom Box */
+.dialogue-win {
+margin-top: auto;
+display: flex;
+flex-direction: column;
+gap: var(--space-xs);
+}
+.dialogue-footer {
+display: flex;
+justify-content: space-between;
+align-items: center;
+font-size: 9px;
+color: var(--rpg-gold);
+}
+
+/* Shop & Party Pause Modal Windows */
+.menu-modal-win {
+width: min(96%, 680px);
+max-height: 94%;
+overflow-y: auto;
+display: flex;
+flex-direction: column;
+gap: var(--space-sm);
+}
+.menu-split {
+display: grid;
+grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr);
+gap: var(--space-sm);
+}
+.menu-pane {
+background: var(--rpg-bg-deep);
+border: 2px solid var(--rpg-border-shadow);
+padding: var(--space-xs);
+border-radius: var(--rounded);
+max-height: 220px;
+overflow-y: auto;
+}
+.stat-card-mini {
+padding: 6px;
+border-bottom: 1px solid var(--rpg-border-shadow);
+font-size: 9px;
+line-height: 1.55;
+}
+.stat-card-mini:last-child { border-bottom: none; }
+
+/* Mobile Touch Controls Deck */
+.controls-deck {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: var(--space-md);
+padding: var(--space-sm) var(--space-xs) 0;
+border-top: 1px solid var(--outline-variant);
+}
+
+.dpad-grid {
+display: grid;
+grid-template-columns: repeat(3, 46px);
+grid-template-rows: repeat(3, 46px);
+gap: 4px;
+flex-shrink: 0;
+}
+.dpad-btn {
+width: 46px;
+height: 46px;
+background: var(--rpg-dpad-face);
+border: 2px solid var(--rpg-dpad-edge);
+border-radius: var(--rounded);
+color: var(--on-surface);
+font-family: var(--font-label);
+font-size: 16px;
+font-weight: 700;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+touch-action: none;
+transition: transform var(--dur-micro) var(--ease-out),
+         border-color var(--dur-micro) var(--ease-out);
+}
+.dpad-btn:active,
+.dpad-btn.is-pressed {
+transform: scale(0.94);
+border-color: var(--secondary);
+color: var(--secondary);
+}
+.dpad-center {
+background: var(--surface-container-low);
+border: 1px solid var(--outline-variant);
+border-radius: var(--rounded);
+}
+
+.mid-sys-btns {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: var(--space-sm);
+}
+.sys-pill-row {
+display: flex;
+gap: var(--space-sm);
+}
+.sys-btn {
+min-width: 72px;
+min-height: 44px;
+padding: var(--space-xs) var(--space-sm);
+background: var(--surface-container-high);
+border: 1px solid var(--outline);
+border-radius: var(--rounded);
+color: var(--on-surface);
+font-family: var(--font-label);
+font-size: var(--label-size);
+text-transform: uppercase;
+cursor: pointer;
+touch-action: manipulation;
+}
+.sys-btn:active {
+border-color: var(--tertiary);
+color: var(--tertiary);
+}
+.kbd-hint {
+font-family: var(--font-label);
+font-size: 11px;
+color: var(--on-surface-variant);
+text-align: center;
+}
+
+.ab-cluster {
+display: flex;
+align-items: center;
+gap: var(--space-md);
+flex-shrink: 0;
+}
+.ab-btn {
+width: 56px;
+height: 56px;
+border-radius: 50%;
+border: 2px solid var(--on-surface);
+font-family: var(--font-pixel);
+font-size: 14px;
+color: var(--rpg-text);
+cursor: pointer;
+touch-action: manipulation;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+transition: transform var(--dur-micro) var(--ease-out),
+           box-shadow var(--dur-micro) var(--ease-out);
+}
+.ab-btn span {
+font-family: var(--font-label);
+font-size: 9px;
+margin-top: 2px;
+opacity: 0.9;
+}
+.ab-btn.is-b {
+background: var(--rpg-btn-b);
+margin-top: 14px;
+}
+.ab-btn.is-a {
+background: var(--rpg-btn-a);
+margin-bottom: 14px;
+}
+.ab-btn:active {
+transform: scale(0.93);
+box-shadow: var(--glow-primary);
+}
+
+/* Field Guide & Telemetry Strip below Console */
+.guide-panel {
+background: var(--surface-container);
+border: var(--cyan-border);
+box-shadow: var(--cyan-inset);
+border-radius: var(--rounded-lg);
+padding: var(--space-md);
+display: flex;
+flex-direction: column;
+gap: var(--space-sm);
+}
+.guide-head {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: var(--space-sm);
+}
+.guide-head h3 {
+margin: 0;
+font-family: var(--font-headline);
+font-size: var(--headline-size);
+font-weight: 600;
+}
+.guide-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+gap: var(--space-md);
+}
+.guide-card {
+background: var(--surface-container-low);
+border: 1px solid var(--outline-variant);
+border-radius: var(--rounded);
+padding: var(--space-sm) var(--space-md);
+}
+.guide-card h4 {
+margin: 0 0 var(--space-xs) 0;
+font-family: var(--font-label);
+font-size: var(--label-size);
+text-transform: uppercase;
+letter-spacing: 0.08em;
+color: var(--tertiary);
+}
+.guide-card p, .guide-card ul {
+margin: 0;
+padding-left: 1rem;
+font-size: 0.875rem;
+color: var(--on-surface-variant);
+}
+.guide-card p { padding-left: 0; }
+.inline-msg {
+font-family: var(--font-label);
+font-size: var(--label-size);
+color: var(--secondary);
+min-height: 1.2em;
+}
+
+@media (max-width: 640px) {
+.page-grid { padding: var(--space-sm); gap: var(--space-sm); }
+.cabinet-shell { padding: var(--space-sm); }
+.party-grid { grid-template-columns: 1fr; }
+.menu-split { grid-template-columns: 1fr; }
+.controls-deck {
+   flex-wrap: wrap;
+   justify-content: space-between;
+   gap: var(--space-sm);
+}
+.mid-sys-btns {
+   order: 3;
+   width: 100%;
+   flex-direction: row;
+   justify-content: space-between;
+}
+.kbd-hint { display: none; }
+.dpad-grid {
+   grid-template-columns: repeat(3, 44px);
+   grid-template-rows: repeat(3, 44px);
+}
+.dpad-btn { width: 44px; height: 44px; }
+.ab-btn { width: 52px; height: 52px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+*, *::before, *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+}
+</style>
+</head>
+<body>
+<div class="page-grid">
+<header class="arcade-header">
+  <div class="brand-block">
+    <span class="kicker">The Sovereign Arcade · Telegram Mini App</span>
+    <h1 class="game-title">Aethelward: The Four Sigils</h1>
+  </div>
+  <div class="header-actions">
+    <div class="hud-pill" aria-live="polite">
+     <span>ZONE:</span> <strong id="hud-zone">TITLE</strong>
+    </div>
+    <div class="hud-pill" aria-live="polite">
+     <span>CROWNS:</span> <strong id="hud-gold">250</strong>
+    </div>
+    <button type="button" class="btn-arcade" id="btn-audio" onclick="toggleAudio()">Audio: ON</button>
+    <button type="button" class="btn-arcade is-pink" id="btn-quick-save" onclick="quickSaveGame()">Save</button>
+  </div>
+</header>
+
+<main class="cabinet-shell">
+  <div class="screen-bezel">
+    <div class="screen-stage" id="screen-stage">
+     <canvas id="game-canvas" width="384" height="240" aria-label="8-bit RPG viewport"></canvas>
+
+     <!-- Dynamic Blue-Bordered RPG UI Layer -->
+     <div class="rpg-overlay" id="rpg-overlay"></div>
+    </div>
+  </div>
+
+  <div class="inline-msg" id="arcade-toast" aria-live="polite"></div>
+
+  <!-- Tactile Mobile + Desktop Controls -->
+  <div class="controls-deck" aria-label="Gamepad Controls">
+    <div class="dpad-grid" role="group" aria-label="Directional Pad">
+     <div></div>
+     <button type="button" class="dpad-btn" data-dir="up" aria-label="Up">▲</button>
+     <div></div>
+     <button type="button" class="dpad-btn" data-dir="left" aria-label="Left">◀</button>
+     <div class="dpad-center" aria-hidden="true"></div>
+     <button type="button" class="dpad-btn" data-dir="right" aria-label="Right">▶</button>
+     <div></div>
+     <button type="button" class="dpad-btn" data-dir="down" aria-label="Down">▼</button>
+     <div></div>
+    </div>
+
+    <div class="mid-sys-btns">
+     <div class="sys-pill-row">
+      <button type="button" class="sys-btn" id="btn-menu" onclick="pressMenu()">Menu</button>
+      <button type="button" class="sys-btn" id="btn-map" onclick="toggleMinimap()">Atlas</button>
+     </div>
+     <div class="kbd-hint">Arrows/WASD: Move · Z/Enter: A · X/Esc: B · M: Menu</div>
+    </div>
+
+    <div class="ab-cluster" role="group" aria-label="Action Buttons">
+     <button type="button" class="ab-btn is-b" onclick="pressB()" aria-label="B Cancel">
+      B<span>BACK</span>
+     </button>
+     <button type="button" class="ab-btn is-a" onclick="pressA()" aria-label="A Confirm">
+      A<span>ACT</span>
+     </button>
+    </div>
+  </div>
+</main>
+
+<section class="guide-panel" aria-label="Adventurer Field Guide">
+    <div class="guide-head">
+      <h3>Adventurer Field Guide &amp; Quest Log</h3>
+      <span class="hud-pill">QUEST: <strong id="hud-quest">Awaken the 4 Sigils</strong></span>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-card">
+       <h4>Controls &amp; Exploration</h4>
+       <p>Walk across Aethelward to find <strong>Havenford Town</strong> (south of the river) for weapons, armor, spells, and the Slumbering Hearth Inn. Cross the northern bridge to enter the <strong>3-floor Sunken Citadel</strong>.</p>
+      </div>
+      <div class="guide-card">
+       <h4>6 Hero Archetypes</h4>
+       <p>Balance frontline steel (<strong>Knight, Brawler, Rogue</strong>) with 3-tier spellcasters (<strong>Flame Mage, Light Cleric, Mystic Sage</strong>). Spell slots recharge when resting at the Inn or using Aether Vials.</p>
+      </div>
+      <div class="guide-card">
+       <h4>100% Original IP</h4>
+       <p>Built exclusively for The Sovereign Arcade with original procedural 8-bit pixel sprites, synthesized Web Audio chiptunes, original spell &amp; monster lore, and persistent cloud-shim save slots.</p>
+      </div>
+    </div>
+</section>
+</div>
+
+<api-shim></api-shim>
+<script>
+// ============================================================
+// AETHELWARD: THE FOUR SIGILS — 100% ORIGINAL-IP 8-BIT RPG
+// ============================================================
+
+const CANVAS_W = 384;
+const CANVAS_H = 240;
+const TILE_SIZE = 16;
+
+// --- Original Classes (6 Archetypes) ---
+const HERO_CLASSES = [
+{
+    id: `knight`,
+    name: `Knight`,
+    desc: `High HP & heavy plate armor. Masters broadblades & shields.`,
+    hp: 40, str: 11, agi: 6, int: 4, vit: 11,
+    hpGain: 9, strGain: 2, agiGain: 1, intGain: 1,
+    slots: [0, 0, 0], slotMax: [0, 0, 0],
+    weaponTypes: [`sword`],
+    armorTypes: [`heavy`, `light`, `shield`],
+    startWeapon: `rust_blade`,
+    startArmor: `cloth_tunic`,
+    startSpells: [],
+    spriteColor: `#d6334c`
+},
+{
+    id: `brawler`,
+    name: `Brawler`,
+    desc: `Bare-knuckle or claw combos. Strikes scale hard with level.`,
+    hp: 36, str: 13, agi: 9, int: 3, vit: 8,
+    hpGain: 8, strGain: 3, agiGain: 2, intGain: 0,
+    slots: [0, 0, 0], slotMax: [0, 0, 0],
+    weaponTypes: [`fist`],
+    armorTypes: [`light`],
+    startWeapon: `wrap_fists`,
+    startArmor: `cloth_tunic`,
+    startSpells: [],
+    spriteColor: `#f59e0b`
+},
+{
+    id: `rogue`,
+    name: `Rogue`,
+    desc: `Swift twin-strike criticals & high evasion with daggers.`,
+    hp: 29, str: 9, agi: 14, int: 5, vit: 6,
+    hpGain: 6, strGain: 2, agiGain: 3, intGain: 1,
+    slots: [0, 0, 0], slotMax: [0, 0, 0],
+    weaponTypes: [`dagger`],
+    armorTypes: [`light`],
+    startWeapon: `iron_dirk`,
+    startArmor: `cloth_tunic`,
+    startSpells: [],
+    spriteColor: `#10b981`
+},
+{
+    id: `flame_mage`,
+    name: `Flame Mage`,
+    desc: `Commands destructive fire, spark & frost arcane blasts.`,
+    hp: 22, str: 4, agi: 7, int: 14, vit: 5,
+    hpGain: 4, strGain: 1, agiGain: 1, intGain: 3,
+    slots: [3, 1, 0], slotMax: [6, 4, 3],
+    weaponTypes: [`staff`],
+    armorTypes: [`robe`],
+    startWeapon: `ash_staff`,
+    startArmor: `linen_robe`,
+    startSpells: [`ignis`, `spark`],
+    spriteColor: `#2563eb`
+},
+{
+    id: `light_cleric`,
+    name: `Light Cleric`,
+    desc: `Channels restorative hymns, shields & radiant bursts.`,
+    hp: 27, str: 5, agi: 6, int: 12, vit: 7,
+    hpGain: 6, strGain: 1, agiGain: 1, intGain: 2,
+    slots: [3, 1, 0], slotMax: [6, 4, 3],
+    weaponTypes: [`staff`, `mace`],
+    armorTypes: [`robe`, `light`],
+    startWeapon: `oak_mace`,
+    startArmor: `linen_robe`,
+    startSpells: [`mend`, `ward`],
+    spriteColor: `#f8fafc`
+},
+{
+    id: `mystic_sage`,
+    name: `Mystic Sage`,
+    desc: `Blade-and-spell generalist blending martial steel & magic.`,
+    hp: 31, str: 8, agi: 9, int: 9, vit: 7,
+    hpGain: 7, strGain: 2, agiGain: 2, intGain: 2,
+    slots: [2, 0, 0], slotMax: [4, 3, 1],
+    weaponTypes: [`sword`, `dagger`, `staff`],
+    armorTypes: [`light`, `robe`, `shield`],
+    startWeapon: `rust_blade`,
+    startArmor: `cloth_tunic`,
+    startSpells: [`ignis`, `mend`],
+    spriteColor: `#a855f7`
+}
+];
+
+const RANDOM_NAMES = [
+`Alden`, `Lyra`, `Kael`, `Sera`, `Orin`, `Thrain`, `Vesper`, `Rowan`,
+`Bram`, `Elara`, `Corin`, `Nyx`, `Darian`, `Faye`, `Garrick`, `Talia`
+];
+
+// --- Original Items, Weapons, Armor & Spells ---
+const WEAPONS = {
+wrap_fists: { id: `wrap_fists`, name: `Cloth Wraps`, type: `fist`, atk: 5, price: 20 },
+battle_claws: { id: `battle_claws`, name: `Iron Knuckles`, type: `fist`, atk: 12, price: 110 },
+dragon_fists: { id: `dragon_fists`, name: `Cinder Claws`, type: `fist`, atk: 20, price: 280 },
+rust_blade: { id: `rust_blade`, name: `Short Blade`, type: `sword`, atk: 7, price: 30 },
+broad_sword: { id: `broad_sword`, name: `Iron Broadblade`, type: `sword`, atk: 14, price: 130 },
+sun_claymore: { id: `sun_claymore`, name: `Sunforged Blade`, type: `sword`, atk: 24, price: 340 },
+iron_dirk: { id: `iron_dirk`, name: `Iron Dirk`, type: `dagger`, atk: 6, price: 25 },
+steel_rapier: { id: `steel_rapier`, name: `Swift Rapier`, type: `dagger`, atk: 13, price: 120 },
+shadow_fang: { id: `shadow_fang`, name: `Viper Kris`, type: `dagger`, atk: 21, price: 300 },
+ash_staff: { id: `ash_staff`, name: `Ashwood Staff`, type: `staff`, atk: 4, price: 20 },
+runic_rod: { id: `runic_rod`, name: `Runic Scepter`, type: `staff`, atk: 10, price: 140 },
+oak_mace: { id: `oak_mace`, name: `Oak Cudgel`, type: `mace`, atk: 6, price: 25 },
+flanged_mace: { id: `flanged_mace`, name: `Dawn Hammer`, type: `mace`, atk: 14, price: 150 }
+};
+
+const ARMORS = {
+cloth_tunic: { id: `cloth_tunic`, name: `Cloth Tunic`, type: `light`, def: 3, price: 20 },
+linen_robe: { id: `linen_robe`, name: `Scholar Robe`, type: `robe`, def: 3, price: 20 },
+boiled_leather: { id: `boiled_leather`, name: `Hunter Leather`, type: `light`, def: 8, price: 95 },
+sage_vestments: { id: `sage_vestments`, name: `Aether Vestment`, type: `robe`, def: 9, price: 120 },
+chain_hauberk: { id: `chain_hauberk`, name: `Chain Hauberk`, type: `heavy`, def: 13, price: 170 },
+knight_plate: { id: `knight_plate`, name: `Citadel Plate`, type: `heavy`, def: 20, price: 320 }
+};
+
+const SHIELDS = {
+none: { id: `none`, name: `No Shield`, def: 0, price: 0 },
+buckler: { id: `buckler`, name: `Oak Buckler`, def: 4, price: 65 },
+kite_shield: { id: `kite_shield`, name: `Iron Kite Shield`, def: 8, price: 180 }
+};
+
+const CONSUMABLES = {
+herb_salve: { id: `herb_salve`, name: `Herb Salve`, desc: `Restores 40 HP to one hero.`, price: 25, kind: `heal`, power: 40 },
+aether_vial: { id: `aether_vial`, name: `Aether Vial`, desc: `Restores 2 Tier-1 & 1 Tier-2 spell charges.`, price: 70, kind: `mp`, power: 2 },
+revive_ash: { id: `revive_ash`, name: `Dawn Ash`, desc: `Revives a fallen hero with 35% HP.`, price: 90, kind: `revive`, power: 0.35 },
+elixir_dawn: { id: `elixir_dawn`, name: `Elixir of Dawn`, desc: `Fully restores one hero's HP & spells.`, price: 220, kind: `full`, power: 999 }
+};
+
+const SPELLS = {
+ignis: { id: `ignis`, name: `Ignis`, tier: 1, price: 60, target: `enemy`, kind: `dmg`, power: 22, elem: `fire`, users: [`flame_mage`, `mystic_sage`], desc: `Sears one foe with ember flame.` },
+spark: { id: `spark`, name: `Spark`, tier: 1, price: 60, target: `enemy`, kind: `dmg`, power: 24, elem: `bolt`, users: [`flame_mage`], desc: `Strikes one foe with arc lightning.` },
+mend: { id: `mend`, name: `Mend`, tier: 1, price: 60, target: `ally`, kind: `heal`, power: 34, elem: `light`, users: [`light_cleric`, `mystic_sage`], desc: `Heals wounds on one ally.` },
+ward: { id: `ward`, name: `Ward`, tier: 1, price: 65, target: `ally`, kind: `buff_def`, power: 5, elem: `light`, users: [`light_cleric`], desc: `Raises an ally's defense for battle.` },
+frost_nova: { id: `frost_nova`, name: `Rime Burst`, tier: 2, price: 140, target: `all_enemies`, kind: `dmg`, power: 28, elem: `ice`, users: [`flame_mage`, `mystic_sage`], desc: `Sweeps all foes with glacial shards.` },
+radiant_all: { id: `radiant_all`, name: `Sun Hymn`, tier: 2, price: 150, target: `all_allies`, kind: `heal`, power: 36, elem: `light`, users: [`light_cleric`], desc: `Restores HP to the entire party.` },
+haste: { id: `haste`, name: `Quicken`, tier: 2, price: 140, target: `ally`, kind: `buff_atk`, power: 6, elem: `arcane`, users: [`flame_mage`, `mystic_sage`], desc: `Boosts an ally's attack power.` },
+flare_storm: { id: `flare_storm`, name: `Starflare`, tier: 3, price: 260, target: `all_enemies`, kind: `dmg`, power: 54, elem: `fire`, users: [`flame_mage`], desc: `Unleashes a devastating solar tempest.` },
+sanctify: { id: `sanctify`, name: `Revive Hymn`, tier: 3, price: 260, target: `ally`, kind: `revive`, power: 65, elem: `light`, users: [`light_cleric`], desc: `Revives & heals a fallen companion.` }
+};
+
+// --- Original Monster Roster (12 Enemies + Boss) ---
+const MONSTERS = {
+mire_slime: { id: `mire_slime`, name: `Mire Slime`, hp: 22, atk: 8, def: 2, agi: 4, exp: 14, gold: 14, sprite: `slime`, size: 16, zone: `overworld` },
+bramble_imp: { id: `bramble_imp`, name: `Bramble Imp`, hp: 28, atk: 11, def: 3, agi: 8, exp: 20, gold: 20, sprite: `imp`, size: 16, zone: `overworld` },
+fang_wolf: { id: `fang_wolf`, name: `Dire Fangwolf`, hp: 36, atk: 14, def: 4, agi: 11, exp: 28, gold: 26, sprite: `wolf`, size: 16, zone: `overworld` },
+gale_harpy: { id: `gale_harpy`, name: `Gale Harpy`, hp: 42, atk: 15, def: 5, agi: 13, exp: 34, gold: 32, sprite: `harpy`, size: 16, zone: `forest` },
+stone_golem: { id: `stone_golem`, name: `Crag Golem`, hp: 58, atk: 18, def: 9, agi: 5, exp: 48, gold: 45, sprite: `golem`, size: 20, zone: `b1` },
+bone_sentinel: { id: `bone_sentinel`, name: `Bone Sentinel`, hp: 50, atk: 17, def: 7, agi: 9, exp: 44, gold: 40, sprite: `skeleton`, size: 16, zone: `b1` },
+cinder_bat: { id: `cinder_bat`, name: `Cinder Bat`, hp: 38, atk: 15, def: 4, agi: 14, exp: 36, gold: 34, sprite: `bat`, size: 16, zone: `b1` },
+crypt_stalker: { id: `crypt_stalker`, name: `Crypt Stalker`, hp: 68, atk: 22, def: 8, agi: 12, exp: 65, gold: 58, sprite: `stalker`, size: 20, zone: `b2` },
+ruin_gargoyle: { id: `ruin_gargoyle`, name: `Ruin Gargoyle`, hp: 78, atk: 24, def: 11, agi: 10, exp: 76, gold: 66, sprite: `gargoyle`, size: 20, zone: `b2` },
+abyss_ooze: { id: `abyss_ooze`, name: `Abyssal Ooze`, hp: 84, atk: 23, def: 10, agi: 6, exp: 74, gold: 65, sprite: `slime_dark`, size: 20, zone: `b2` },
+dread_knight: { id: `dread_knight`, name: `Dread Knight`, hp: 105, atk: 29, def: 14, agi: 11, exp: 110, gold: 95, sprite: `dread_knight`, size: 20, zone: `b3` },
+vaelgor_boss: {
+    id: `vaelgor_boss`, name: `Warlord Vaelgor`, hp: 290, atk: 34, def: 14, agi: 12, exp: 500, gold: 500,
+    sprite: `vaelgor`, size: 28, zone: `boss`, isBoss: true,
+    specialSkill: `Crimson Cleave`
+}
+};
+
+// --- Maps Definition ---
+// Overworld legend:
+// . = grass, T = forest, ^ = mountain, ~ = water, = = bridge, : = road, H = Havenford Town, D = Citadel Dungeon, S = Healing Shrine
+const OVERWORLD_RAW = [
+`^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^`,
+`^^TTTTTT^^^^^..D..^^^^^^TTTTTT^^`,
+`^TTTT...^^....:::....^^...TTTTT^`,
+`^TTT..::.....:::::.....::..TTTT^`,
+`^TT..::::...:::T:::...::::..TTT^`,
+`^T..::..::.:::TTT:::..::.::..TT^`,
+`^..::....::::TTTTT::::....::..^^`,
+`^..:..S...::..TTT..::......:..^^`,
+`^..:......:....:....:......:..^^`,
+`^..::::::::....:....::::::::...^`,
+`^~~~~~~~~~~====~====~~~~~~~~~~~^`,
+`^~~~~~~~~~~====~====~~~~~~~~~~~^`,
+`^.....::::.....:.....::::......^`,
+`^..TT.::::..T..:..T..::::.TT...^`,
+`^..TT..::..TTT.:.TTT..::..TT...^`,
+`^......::......H......::.......^`,
+`^..::..:::::::::::::::::..::...^`,
+`^..::.....:::::::.........::...^`,
+`^..TTT....::...::....TTT.......^`,
+`^..TTTT...::...::...TTTTT......^`,
+`^^..TT....:::::::....TTT......^^`,
+`^^^.......:::::::...........^^^^`,
+`^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^`
+];
+
+// Havenford Town (18x14)
+// # = wall, . = cobble, , = grass, I = Inn Counter, W = Weapon Shop, A = Armor Shop, M = Magic Shop, E = Elder NPC, X = Exit to Overworld, F = Fountain
+const TOWN_RAW = [
+`##################`,
+`#,,............,,#`,
+`#,..###....###..,#`,
+`#,..#W#....#A#..,#`,
+`#,...W......A...,#`,
+`#................#`,
+`#.......FF.......#`,
+`#....E..FF.......#`,
+`#................#`,
+`#,..###....###..,#`,
+`#,..#I#....#M#..,#`,
+`#,...I......M...,#`,
+`#.......XX.......#`,
+`########XX########`
+];
+
+// Dungeon B1 (22x16)
+// # = stone wall, _ = dungeon floor, C = chest, > = stairs down, < = stairs up
+const B1_RAW = [
+`######################`,
+`#<_....#......#.....C#`,
+`#__....#..##..#..##..#`,
+`#__.......##.....##..#`,
+`#####..#####..#####..#`,
+`#C..#.........#......#`,
+`#___#..#####..#..##..#`,
+`#___...#___#.....##..#`,
+`###..###___####..##..#`,
+`#......#______#......#`,
+`#..##..#__##__#..##..#`,
+`#..##.....##.....##..#`,
+`#..########...#####..#`,
+`#C........#..........#`,
+`#.........#........>_#`,
+`######################`
+];
+
+// Dungeon B2 (22x16)
+const B2_RAW = [
+`######################`,
+`#<__......#....C.....#`,
+`###..###..#..######..#`,
+`#....#....#..........#`,
+`#..###..#########..###`,
+`#..#....#C......#....#`,
+`#..#..###..###..#..#.#`,
+`#..........#.......#.#`,
+`#####..#####..######.#`,
+`#C..#.........#......#`,
+`#___#..#####..#..##..#`,
+`#___...#___#.....##..#`,
+`#..##..#___####..##..#`,
+`#..##.........#......#`,
+`#.............#....>_#`,
+`######################`
+];
+
+// Dungeon B3 (22x16) — Sanctum of Vaelgor (B = Boss Altar)
+const B3_RAW = [
+`######################`,
+`#<__......##.........#`,
+`#___..##..##..##..##.#`,
+`#.....##......##..##.#`,
+`####..##########..##.#`,
+`#C...................#`,
+`#___..####..####..####`,
+`#___..#________#.....#`,
+`#..####___BB___####..#`,
+`#.....#___BB___#.....#`,
+`#..##.#________#.##..#`,
+`#..##.####..####.##..#`,
+`#....................#`,
+`#.....##......##....C#`,
+`#.....##......##.....#`,
+`######################`
+];
+
+const CHEST_LOOT = {
+b1_0: { map: `b1`, x: 20, y: 1, type: `gold`, amount: 140, label: `140 Crowns` },
+b1_1: { map: `b1`, x: 1, y: 5, type: `item`, itemId: `herb_salve`, qty: 2, label: `2x Herb Salve` },
+b1_2: { map: `b1`, x: 1, y: 13, type: `weapon`, itemId: `steel_rapier`, label: `Swift Rapier` },
+b2_0: { map: `b2`, x: 15, y: 1, type: `item`, itemId: `aether_vial`, qty: 2, label: `2x Aether Vial` },
+b2_1: { map: `b2`, x: 9, y: 5, type: `armor`, itemId: `chain_hauberk`, label: `Chain Hauberk` },
+b2_2: { map: `b2`, x: 1, y: 9, type: `gold`, amount: 260, label: `260 Crowns` },
+b3_0: { map: `b3`, x: 1, y: 5, type: `weapon`, itemId: `sun_claymore`, label: `Sunforged Blade` },
+b3_1: { map: `b3`, x: 20, y: 13, type: `item`, itemId: `elixir_dawn`, qty: 1, label: `Elixir of Dawn` }
+};
+
+// ============================================================
+// 8-BIT PROCEDURAL PIXEL ART GENERATOR (100% ORIGINAL SPRITES)
+// ============================================================
+
+const PAL = {
+'.': null,
+'k': `#0d0f18`, 'w': `#f8fafc`, 's': `#cbd5e1`, 'g': `#64748b`,
+'r': `#e11d48`, 'R': `#9f1239`, 'b': `#2563eb`, 'B': `#1e3a8a`,
+'c': `#22d3ee`, 'y': `#facc15`, 'o': `#f97316`, 'e': `#10b981`,
+'E': `#065f46`, 'p': `#a855f7`, 'P': `#581c87`, 'f': `#fdba74`,
+'F': `#c28550`, 'n': `#78350f`, 'N': `#451a03`, 'l': `#84cc16`,
+'d': `#1e293b`, 'a': `#fef08a`
+};
+
+const SPRITE_MAPS = {
+knight: [
+   `.....rrrrr......`,
+   `....rsssssr.....`,
+   `...rsskksssr....`,
+   `...rsssssssr....`,
+   `....kfffffk.....`,
+   `...rrrrsrrrr....`,
+   `..rrsssssssrr...`,
+   `..rrsssysssrr...`,
+   `...ksssssssk....`,
+   `...rsss.sssr....`,
+   `...rbbb.bbbr....`,
+   `...kss...ssk....`,
+   `...kdd...ddk....`,
+   `..kkdd...ddkk...`
+],
+brawler: [
+   `....nnnnnn......`,
+   `...nkkkkkkn.....`,
+   `...rrrrrrrr.....`,
+   `...kffffffk.....`,
+   `...kfkfkffk.....`,
+   `....kffffk......`,
+   `...ooooooo......`,
+   `..ffoooooff.....`,
+   `..kkororokk.....`,
+   `....ooooo.......`,
+   `...dd...dd......`,
+   `...dd...dd......`,
+   `..kkk...kkk.....`,
+   `................`
+],
+rogue: [
+   `....eeeeee......`,
+   `...eeeeeeee.....`,
+   `..eeefffffee....`,
+   `..eekfkfkfee....`,
+   `...eefffffe.....`,
+   `...kEEEEEEk.....`,
+   `..sSEEEEEESs....`,
+    `..kkEEyyEEkk....`,
+    `...kEEEEEEk.....`,
+    `...kdd..ddk.....`,
+    `...kdd..ddk.....`,
+    `...kss..ssk.....`,
+    `..kkk....kkk....`,
+    `................`
+  ],
+  flame_mage: [
+    `......bb........`,
+    `.....bbbb.......`,
+    `....bbbbbb......`,
+    `..bbbbbbbbbb....`,
+    `...kkkkkkkk.....`,
+    `...kkykkykk.....`,
+    `...kkkkkkkk.....`,
+    `...bbbbbbbb.....`,
+    `..bbbyyybbbb....`,
+    `..ffbbbbbbff....`,
+    `...bbbbbbbb.....`,
+    `...BBBBBBBB.....`,
+    `...kkk..kkk.....`,
+    `................`
+  ],
+  light_cleric: [
+    `....wwwwww......`,
+    `...wwwwwwww.....`,
+    `...wwffffww.....`,
+    `...wfkfkffw.....`,
+    `....wffffw......`,
+    `...wwwwwwww.....`,
+    `..wwccccccww....`,
+    `..ffyccccyff....`,
+    `...cccccccc.....`,
+    `...cccccccc.....`,
+    `...bbbbbbbb.....`,
+    `...www..www.....`,
+    `..kkk....kkk....`,
+    `................`
+  ],
+  mystic_sage: [
+    `.....rrrrr......`,
+    `....yrrrrry.....`,
+    `...pppppppp.....`,
+    `...kffffffk.....`,
+    `...kfkfkffk.....`,
+    `...pppppppp.....`,
+    `..ssppppppss....`,
+    `..kkppyyppkk....`,
+    `...pppppppp.....`,
+    `...pdd..ddp.....`,
+    `...pdd..ddp.....`,
+    `...kkk..kkk.....`,
+    `..kkk....kkk....`,
+    `................`
+  ],
+  slime: [
+    `................`,
+    `......eeee......`,
+    `....eeeeeeee....`,
+    `...eeleeeleee...`,
+    `..eeeweeeweeee..`,
+    `..eeekeeekeeee..`,
+    `.eeeeeeeeeeeeee.`,
+    `.eeeeeeeeeeeeee.`,
+    `.eeEEEEEEEEEEee.`,
+    `..kEEEEEEEEEEk..`,
+    `...kkkkkkkkkk...`,
+    `................`
+  ],
+  slime_dark: [
+    `................`,
+    `......pppp......`,
+    `....pppppppp....`,
+    `...ppPpppPppp...`,
+    `..pppypppypppp..`,
+    `..pppkpppkpppp..`,
+    `.pppppppppppppp.`,
+    `.ppPppppppppPpp.`,
+    `.ppPPPPPPPPPPpp.`,
+    `..kPPPPPPPPPPk..`,
+    `...kkkkkkkkkk...`,
+    `................`
+  ],
+  imp: [
+    `..r..........r..`,
+    `..rr..rrrr..rr..`,
+    `...rrrrrrrrrr...`,
+    `...rrkyrrykrr...`,
+    `....rrrrrrrr....`,
+    `...RrrrrrrrrR...`,
+    `..RRrryyyyrrRR..`,
+    `..k.rrrrrrrr.k..`,
+    `....rrr..rrr....`,
+    `...rrr....rrr...`,
+    `..kkk......kkk..`,
+    `................`
+  ],
+  wolf: [
+    `..g........g....`,
+    `.ggg......ggg...`,
+    `.gggggggggggg...`,
+    `.gggkyggkyggg...`,
+    `..gggggggggg....`,
+    `...kwwkkwwk.....`,
+    `..ggggggggggg...`,
+    `.ggggggggggggg..`,
+    `.gg..gggg..ggg..`,
+    `.g...g..g...g...`,
+    `k....k..k....k..`,
+    `................`
+  ],
+  harpy: [
+    `....pp....pp....`,
+    `...pppp..pppp...`,
+    `..ppppffffpppp..`,
+    `..pppfkffkfppp..`,
+    `...pppyyypppp...`,
+    `.pppppppppppppp.`,
+    `pp..ppyyyypp..pp`,
+    `p...pppppppp...p`,
+    `.....yy..yy.....`,
+    `....yy....yy....`,
+    `...kk......kk...`,
+    `................`
+  ],
+  skeleton: [
+    `.....wwwwww.....`,
+    `....wwwwwwww....`,
+    `....wwkwwkww....`,
+    `....wwwwwwww....`,
+    `.....wkwwkw.....`,
+    `....ssssssss....`,
+    `..ss.wwkkww.ss..`,
+    `..s..wwkkww..r..`,
+    `.....ssssss.....`,
+    `....ww....ww....`,
+    `....ww....ww....`,
+    `...ss......ss...`
+  ],
+  bat: [
+    `................`,
+    `.k............k.`,
+    `.kk...kkkk...kk.`,
+    `kkkk.kkrrkk.kkkk`,
+    `kkkkkkkkkkkkkkkk`,
+    `.kk.kkykkykk.kk.`,
+    `....kkkkkkkk....`,
+    `.....kk..kk.....`,
+    `................`
+  ],
+  golem: [
+    `....gggggggg....`,
+    `...gggggggggg...`,
+    `..gggkyggykggg..`,
+    `..gggggggggggg..`,
+   `.ggggddddddgggg.`,
+   `gggggggggggggggg`,
+   `ggg.gggggggg.ggg`,
+   `gg..gggggggg..gg`,
+   `....ggg..ggg....`,
+   `...gggg..gggg...`,
+   `..kkkk....kkkk..`
+],
+stalker: [
+   `.....pppppp.....`,
+   `....pppppppp....`,
+   `...pppkyykppp...`,
+   `...pppppppppp...`,
+   `..PPPPPPPPPPPP..`,
+   `.PP..pppppp..PP.`,
+   `.k...ppccpp...k.`,
+   `.....pppppp.....`,
+   `....PP....PP....`,
+   `...PP......PP...`,
+   `..kk........kk..`
+],
+gargoyle: [
+   `.g............g.`,
+   `.gg..gggggg..gg.`,
+   `.gggggkyykggggg.`,
+   `..gggggggggggg..`,
+   `gggggggggggggggg`,
+   `ggg..gggggg..ggg`,
+   `gg...gggggg...gg`,
+   `.....gg..gg.....`,
+   `....ggg..ggg....`,
+   `...kkk....kkk...`
+],
+dread_knight: [
+   `....kkkkkkkk....`,
+   `...kRRRRRRRRk...`,
+   `...kRkykkyRk....`,
+   `...kRRRRRRRRk...`,
+   `..kkrrrrrrrrkk..`,
+   `.ssrrrrrrrrrrss.`,
+   `.s.rryyyyyyrr.s.`,
+   `...rrrrrrrrrr...`,
+   `...kkk....kkk...`,
+   `...ddd....ddd...`,
+   `..kkkk....kkkk..`
+],
+vaelgor: [
+   `..y............y..`,
+   `.yyy..kkkkkk..yyy.`,
+   `.yykkRRRRRRRRkkyy.`,
+   `..kkRRkyyyykRRkk..`,
+   `..kRRRRRRRRRRRRk..`,
+   `.kRRRRyyyyyyRRRRk.`,
+   `kkRRRrrrrrrrrRRRkk`,
+   `k.RRryyrrrrryyRR.k`,
+   `..RRrrrrrrrrrrRR..`,
+   `..kRRrrrrrrrrRRk..`,
+   `..kRRR..kk..RRRk..`,
+   `..kddd......dddk..`,
+   `.kkkkk......kkkkk.`
+]
+};
+
+const spriteCache = {};
+function getSpriteCanvas(key, scale = 2) {
+const cacheKey = key + `_` + scale;
+if (spriteCache[cacheKey]) return spriteCache[cacheKey];
+const rows = SPRITE_MAPS[key] || SPRITE_MAPS.knight;
+const h = rows.length;
+const w = rows[0].length;
+const c = document.createElement(`canvas`);
+c.width = w * scale;
+c.height = h * scale;
+const cx = c.getContext(`2d`);
+for (let y = 0; y < h; y++) {
+   for (let x = 0; x < w; x++) {
+    const ch = rows[y][x];
+    const col = PAL[ch];
+     if (col) {
+       cx.fillStyle = col;
+       cx.fillRect(x * scale, y * scale, scale, scale);
+     }
+   }
+}
+spriteCache[cacheKey] = c;
+return c;
+}
+
+// ============================================================
+// 8-BIT SYNTHESIZED WEB AUDIO CHIPTUNE & SFX ENGINE
+// ============================================================
+
+const AudioEngine = {
+ctx: null,
+enabled: true,
+currentTrack: null,
+stepTimer: null,
+stepIdx: 0,
+
+init() {
+   if (!this.ctx) {
+     const AC = window.AudioContext || window.webkitAudioContext;
+     if (AC) this.ctx = new AC();
+   }
+   if (this.ctx && this.ctx.state === `suspended`) {
+     this.ctx.resume().catch(() => {});
+   }
+},
+
+tone(freq, dur, type = `square`, vol = 0.08, delay = 0) {
+   if (!this.enabled || !freq) return;
+   this.init();
+   if (!this.ctx) return;
+   const now = this.ctx.currentTime + delay;
+   const osc = this.ctx.createOscillator();
+   const gain = this.ctx.createGain();
+   osc.type = type;
+   osc.frequency.setValueAtTime(freq, now);
+   gain.gain.setValueAtTime(vol, now);
+   gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+   osc.connect(gain);
+   gain.connect(this.ctx.destination);
+   osc.start(now);
+   osc.stop(now + dur + 0.02);
+},
+
+noise(dur, vol = 0.06, delay = 0) {
+   if (!this.enabled) return;
+   this.init();
+   if (!this.ctx) return;
+   const bufferSize = Math.floor(this.ctx.sampleRate * dur);
+   const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+   const data = buffer.getChannelData(0);
+   for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+   const src = this.ctx.createBufferSource();
+   src.buffer = buffer;
+   const gain = this.ctx.createGain();
+   const now = this.ctx.currentTime + delay;
+   gain.gain.setValueAtTime(vol, now);
+   gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+   src.connect(gain);
+   gain.connect(this.ctx.destination);
+   src.start(now);
+},
+
+sfx(kind) {
+   if (!this.enabled) return;
+   if (kind === `cursor`) this.tone(660, 0.045, `square`, 0.06);
+   else if (kind === `confirm`) { this.tone(523, 0.06, `square`, 0.07); this.tone(784, 0.09, `square`, 0.07, 0.055); }
+   else if (kind === `cancel`) { this.tone(330, 0.07, `square`, 0.06); this.tone(220, 0.1, `square`, 0.06, 0.06); }
+   else if (kind === `slash`) { this.noise(0.09, 0.09); this.tone(240, 0.08, `sawtooth`, 0.07); }
+   else if (kind === `hit`) { this.noise(0.11, 0.1); this.tone(130, 0.12, `triangle`, 0.12); }
+   else if (kind === `magic`) {
+     [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.08, `square`, 0.06, i * 0.045));
+   }
+   else if (kind === `heal`) {
+     [440, 554, 659, 880].forEach((f, i) => this.tone(f, 0.12, `triangle`, 0.09, i * 0.07));
+   }
+   else if (kind === `chest`) {
+     [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 0.12, `square`, 0.07, i * 0.08));
+   }
+   else if (kind === `inn`) {
+     [392, 493, 587, 784, 659, 784].forEach((f, i) => this.tone(f, 0.18, `triangle`, 0.09, i * 0.16));
+   }
+   else if (kind === `victory`) {
+     [523, 523, 523, 659, 587, 659, 784].forEach((f, i) => this.tone(f, i === 6 ? 0.35 : 0.11, `square`, 0.07, i * 0.11));
+   }
+   else if (kind === `levelup`) {
+     [440, 554, 659, 880, 1108].forEach((f, i) => this.tone(f, 0.14, `square`, 0.07, i * 0.09));
+   }
+  },
+
+  playTrack(name) {
+   if (this.currentTrack === name && this.stepTimer) return;
+   this.stopTrack();
+   this.currentTrack = name;
+   this.stepIdx = 0;
+   if (!this.enabled) return;
+
+   const TRACKS = {
+    title: {
+      tempo: 170,
+      lead: [261, 329, 392, 523, 659, 523, 392, 329, 293, 349, 440, 587, 698, 587, 440, 349],
+      bass: [130, 0, 196, 0, 130, 0, 196, 0, 146, 0, 220, 0, 146, 0, 220, 0]
+    },
+    overworld: {
+      tempo: 185,
+      lead: [392, 440, 493, 523, 587, 0, 523, 493, 440, 392, 440, 493, 392, 0, 329, 0],
+      bass: [196, 196, 246, 196, 220, 220, 261, 220, 196, 196, 246, 196, 164, 196, 246, 196]
+    },
+    town: {
+      tempo: 220,
+      lead: [523, 493, 440, 392, 440, 493, 523, 0, 587, 523, 493, 440, 392, 0, 329, 0],
+      bass: [130, 0, 196, 0, 174, 0, 130, 0, 146, 0, 196, 0, 130, 0, 164, 0]
+    },
+    dungeon: {
+      tempo: 210,
+      lead: [220, 0, 261, 246, 220, 0, 196, 174, 164, 0, 196, 220, 246, 220, 196, 0],
+      bass: [110, 110, 130, 110, 98, 98, 110, 98, 82, 82, 98, 82, 110, 98, 82, 0]
+    },
+    battle: {
+      tempo: 135,
+      lead: [440, 440, 523, 587, 659, 587, 523, 493, 440, 392, 440, 523, 587, 659, 784, 659],
+      bass: [110, 220, 110, 220, 130, 261, 130, 261, 98, 196, 98, 196, 110, 220, 146, 293]
+    },
+    boss: {
+      tempo: 115,
+      lead: [329, 349, 329, 311, 329, 392, 440, 493, 523, 493, 440, 392, 349, 329, 311, 293],
+      bass: [82, 164, 82, 164, 87, 174, 87, 174, 98, 196, 98, 196, 110, 220, 98, 82]
+    }
+   };
+
+   const tr = TRACKS[name];
+   if (!tr) return;
+
+   this.stepTimer = setInterval(() => {
+     if (!this.enabled || !this.ctx || this.ctx.state !== `running`) return;
+     const idx = this.stepIdx % tr.lead.length;
+     const l = tr.lead[idx];
+     const b = tr.bass[idx];
+     if (l) this.tone(l, (tr.tempo / 1000) * 0.8, `square`, 0.032);
+     if (b) this.tone(b, (tr.tempo / 1000) * 0.85, `triangle`, 0.05);
+     if ((name === `battle` || name === `boss`) && idx % 2 === 1) {
+       this.noise(0.03, 0.018);
+     }
+     this.stepIdx++;
+   }, tr.tempo);
+  },
+
+  stopTrack() {
+   if (this.stepTimer) {
+     clearInterval(this.stepTimer);
+     this.stepTimer = null;
+   }
+}
+};
+
+// ============================================================
+// GAME STATE & PERSISTENCE
+// ============================================================
+
+const state = {
+mode: `title`, // title | create | explore | dialogue | shop | menu | battle | victory | gameover | atlas
+hasSave: false,
+gold: 250,
+steps: 0,
+mapId: `overworld`,
+px: 15,
+py: 16,
+facing: `down`,
+openedChests: [],
+bossDefeated: false,
+party: [],
+inventory: {
+   consumables: { herb_salve: 3, aether_vial: 1, revive_ash: 1 },
+   weapons: [],
+   armors: [],
+   shields: []
+},
+// Creation screen state
+draftParty: [
+   { name: `Alden`, classIdx: 0 },
+   { name: `Kael`, classIdx: 2 },
+   { name: `Lyra`, classIdx: 3 },
+   { name: `Sera`, classIdx: 4 }
+],
+createSlot: 0,
+// UI Cursors & Submenus
+titleCursor: 0,
+dialogueLines: [],
+dialogueSpeaker: ``,
+dialogueIndex: 0,
+shopKind: `weapon`,
+shopCursor: 0,
+shopTargetHero: 0,
+shopMode: `buy`, // buy | equip_target
+menuTab: `status`, // status | magic | item | equip | order | save
+menuCursor: 0,
+menuSubCursor: 0,
+menuStep: 0,
+// Battle State
+battle: null,
+animTick: 0,
+flashTimer: 0
+};
+
+function makeHero(name, classId) {
+const cls = HERO_CLASSES.find(c => c.id === classId) || HERO_CLASSES[0];
+return {
+   name: name.trim() || cls.name,
+   classId: cls.id,
+   className: cls.name,
+   level: 1,
+   exp: 0,
+   nextExp: 45,
+   hp: cls.hp,
+   maxHp: cls.hp,
+   str: cls.str,
+   agi: cls.agi,
+   int: cls.int,
+   vit: cls.vit,
+   slots: [...cls.slots],
+   maxSlots: [...cls.slots],
+   weaponId: cls.startWeapon,
+   armorId: cls.startArmor,
+   shieldId: `none`,
+   spells: [...cls.startSpells],
+   guarding: false,
+   atkBonus: 0,
+   defBonus: 0
+};
+}
+
+function getHeroAtk(h) {
+const w = WEAPONS[h.weaponId];
+const bonus = h.classId === `brawler` ? Math.floor(h.level * 2.5) : 0;
+return h.str + (w ? w.atk : 2) + bonus + (h.atkBonus || 0);
+}
+
+function getHeroDef(h) {
+const a = ARMORS[h.armorId];
+const s = SHIELDS[h.shieldId];
+return Math.floor(h.vit / 2) + (a ? a.def : 0) + (s ? s.def : 0) + (h.defBonus || 0);
+}
+
+function showToast(msg) {
+const el = document.getElementById(`arcade-toast`);
+if (!el) return;
+el.textContent = msg;
+}
+
+function updateTopHud() {
+const zoneNames = {
+   overworld: `AETHELWARD`,
+   town: `HAVENFORD TOWN`,
+   b1: `CITADEL B1`,
+   b2: `CITADEL B2`,
+   b3: `SANCTUM B3`
+};
+const zEl = document.getElementById(`hud-zone`);
+const gEl = document.getElementById(`hud-gold`);
+const qEl = document.getElementById(`hud-quest`);
+if (zEl) zEl.textContent = state.mode === `battle` ? `BATTLE` : (state.mode === `title` || state.mode === `create` ? state.mode.toUpperCase() : (zoneNames[state.mapId] || `OVERWORLD`));
+if (gEl) gEl.textContent = String(state.gold);
+if (qEl) {
+   if (state.bossDefeated) qEl.textContent = `Aether Crown Restored!`;
+   else if (state.mapId === `b3`) qEl.textContent = `Confront Warlord Vaelgor`;
+   else if (state.mapId === `b1` || state.mapId === `b2`) qEl.textContent = `Descend the Sunken Citadel`;
+   else qEl.textContent = `Gear up in Havenford & Claim the Crown`;
+}
+}
+
+function buildSavePayload() {
+return {
+   gold: state.gold,
+   steps: state.steps,
+   mapId: state.mapId,
+   px: state.px,
+   py: state.py,
+   facing: state.facing,
+   openedChests: state.openedChests,
+   bossDefeated: state.bossDefeated,
+   party: state.party,
+   inventory: state.inventory
+};
+}
+
+async function quickSaveGame() {
+AudioEngine.init();
+if (!state.party || state.party.length === 0) {
+   showToast(`Start an adventure before saving.`);
+   return;
+}
+try {
+   if (window.notebookAppApi && window.notebookAppApi.setAppState) {
+     await window.notebookAppApi.setAppState(buildSavePayload());
+     state.hasSave = true;
+     AudioEngine.sfx(`confirm`);
+     showToast(`Quest saved to Sovereign Arcade memory.`);
+   }
+} catch (err) {
+   showToast(`Save skipped: memory unavailable.`);
+}
+}
+
+function restoreSavePayload(saved) {
+if (!saved || !Array.isArray(saved.party) || saved.party.length !== 4) return false;
+state.gold = typeof saved.gold === `number` ? saved.gold : 250;
+state.steps = saved.steps || 0;
+state.mapId = saved.mapId || `overworld`;
+state.px = typeof saved.px === `number` ? saved.px : 15;
+state.py = typeof saved.py === `number` ? saved.py : 16;
+state.facing = saved.facing || `down`;
+state.openedChests = Array.isArray(saved.openedChests) ? saved.openedChests : [];
+state.bossDefeated = Boolean(saved.bossDefeated);
+state.party = saved.party;
+state.inventory = saved.inventory || { consumables: { herb_salve: 2 }, weapons: [], armors: [], shields: [] };
+return true;
+}
+
+// ============================================================
+// MAP HELPERS & COLLISION
+// ============================================================
+
+function getCurrentMapGrid() {
+if (state.mapId === `town`) return TOWN_RAW;
+if (state.mapId === `b1`) return B1_RAW;
+if (state.mapId === `b2`) return B2_RAW;
+if (state.mapId === `b3`) return B3_RAW;
+return OVERWORLD_RAW;
+}
+
+function isTileWalkable(mapId, ch) {
+if (mapId === `overworld`) {
+   return ![`^`, `~`].includes(ch);
+}
+if (mapId === `town`) {
+   return ![`#`, `F`, `W`, `A`, `I`, `M`, `E`].includes(ch);
+}
+return ![`#`, `B`].includes(ch);
+}
+
+function tryMove(dx, dy) {
+if (state.mode !== `explore`) return;
+AudioEngine.init();
+if (dx < 0) state.facing = `left`;
+else if (dx > 0) state.facing = `right`;
+else if (dy < 0) state.facing = `up`;
+else if (dy > 0) state.facing = `down`;
+
+const grid = getCurrentMapGrid();
+const nx = state.px + dx;
+const ny = state.py + dy;
+if (ny < 0 || ny >= grid.length || nx < 0 || nx >= grid[0].length) return;
+const tile = grid[ny][nx];
+
+if (!isTileWalkable(state.mapId, tile)) {
+   // Stepping directly into town shop counters or boss triggers interaction!
+   if (state.mapId === `town` && [`W`, `A`, `I`, `M`, `E`, `F`].includes(tile)) {
+     interactTile(nx, ny, tile);
+   } else if (state.mapId === `b3` && tile === `B` && !state.bossDefeated) {
+     triggerBossBattle();
+   }
+   return;
+}
+
+state.px = nx;
+state.py = ny;
+state.steps++;
+
+// Portal checks
+if (state.mapId === `overworld`) {
+   if (tile === `H`) {
+     state.mapId = `town`;
+     state.px = 8;
+     state.py = 11;
+     AudioEngine.sfx(`confirm`);
+     AudioEngine.playTrack(`town`);
+     showToast(`Entered Havenford Town.`);
+     updateTopHud();
+     return;
+   }
+   if (tile === `D`) {
+     state.mapId = `b1`;
+     state.px = 2;
+     state.py = 1;
+     AudioEngine.sfx(`confirm`);
+     AudioEngine.playTrack(`dungeon`);
+     showToast(`Entered Sunken Citadel — Floor B1.`);
+     updateTopHud();
+     return;
+   }
+   if (tile === `S`) {
+     healPartyFull();
+     AudioEngine.sfx(`heal`);
+     openDialogue(`HERMIT SPRING`, [`Cool radiant waters wash over your party.`, `All HP and spell charges are restored!`]);
+     return;
+   }
+  } else if (state.mapId === `town`) {
+   if (tile === `X`) {
+     state.mapId = `overworld`;
+     state.px = 15;
+     state.py = 16;
+     AudioEngine.sfx(`confirm`);
+     AudioEngine.playTrack(`overworld`);
+     showToast(`Returned to Aethelward Overworld.`);
+     updateTopHud();
+     return;
+   }
+  } else if (state.mapId === `b1`) {
+   if (tile === `<`) {
+     state.mapId = `overworld`;
+     state.px = 15;
+     state.py = 2;
+     AudioEngine.playTrack(`overworld`);
+     updateTopHud();
+     return;
+   }
+   if (tile === `>`) {
+     state.mapId = `b2`;
+     state.px = 2;
+     state.py = 1;
+     AudioEngine.sfx(`confirm`);
+     showToast(`Descended to Floor B2.`);
+     updateTopHud();
+     return;
+   }
+  } else if (state.mapId === `b2`) {
+   if (tile === `<`) {
+     state.mapId = `b1`;
+     state.px = 19;
+     state.py = 14;
+     updateTopHud();
+     return;
+   }
+   if (tile === `>`) {
+     state.mapId = `b3`;
+     state.px = 2;
+     state.py = 1;
+     AudioEngine.sfx(`confirm`);
+     showToast(`Entered the Sanctum of Vaelgor (B3).`);
+     updateTopHud();
+     return;
+   }
+  } else if (state.mapId === `b3`) {
+   if (tile === `<`) {
+     state.mapId = `b2`;
+     state.px = 19;
+     state.py = 14;
+     updateTopHud();
+     return;
+   }
+  }
+
+  // Random encounter roll (never in town, never on road in overworld unless forest/grass)
+  if (state.mapId !== `town`) {
+    let rate = 0;
+    if (state.mapId === `overworld`) {
+      rate = tile === `T` ? 0.14 : (tile === `:` ? 0.04 : 0.09);
+    } else {
+      rate = 0.11;
+    }
+    if (Math.random() < rate) {
+      startRandomBattle(tile);
+    }
+}
+}
+
+function getFacingCoords() {
+const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[state.facing];
+return [state.px + d[0], state.py + d[1]];
+}
+
+function interactFacing() {
+if (state.mode !== `explore`) return;
+const grid = getCurrentMapGrid();
+const [fx, fy] = getFacingCoords();
+// Check current tile first (chests), then facing tile
+const curTile = grid[state.py][state.px];
+if (curTile === `C`) {
+   openChestAt(state.mapId, state.px, state.py);
+   return;
+}
+if (fy >= 0 && fy < grid.length && fx >= 0 && fx < grid[0].length) {
+   const fTile = grid[fy][fx];
+   interactTile(fx, fy, fTile);
+}
+}
+
+function interactTile(x, y, tile) {
+if (tile === `C`) {
+   openChestAt(state.mapId, x, y);
+   return;
+}
+if (state.mapId === `b3` && tile === `B` && !state.bossDefeated) {
+   triggerBossBattle();
+   return;
+}
+if (state.mapId === `town`) {
+   if (tile === `W`) { openShop(`weapon`); return; }
+   if (tile === `A`) { openShop(`armor`); return; }
+   if (tile === `M`) { openShop(`magic`); return; }
+   if (tile === `I`) {
+     if (state.gold >= 30) {
+       state.gold -= 30;
+       healPartyFull();
+       AudioEngine.sfx(`inn`);
+       quickSaveGame();
+       openDialogue(`SLUMBERING HEARTH INN`, [
+         `Welcome, travelers! For 30 Crowns, warm beds await.`,
+         `Your party rests soundly. HP and Spell Charges restored!`,
+         `(Your quest progress has been saved.)`
+       ]);
+     } else {
+       AudioEngine.sfx(`cancel`);
+       openDialogue(`SLUMBERING HEARTH INN`, [`A night's rest costs 30 Crowns. Come back when your purse is heavier!`]);
+     }
+     return;
+   }
+   if (tile === `E`) {
+     openDialogue(`ELDER MAREN`, [
+       `Four Sigils, one destiny. Warlord Vaelgor rules the Sunken Citadel to the north.`,
+       `Cross the twin bridges, outfit your heroes at the Forge & Apothecary, and watch your Spell Charges!`,
+       `Chest caches on B1–B3 hold rare steel and elixirs.`
+     ]);
+     return;
+   }
+   if (tile === `F`) {
+     openDialogue(`HAVENFORD FOUNTAIN`, [`Crystal waters shimmer beneath the town square. Citizens whisper of a golden crown sealed in B3.`]);
+     return;
+   }
+}
+}
+
+function openChestAt(mapId, x, y) {
+const key = Object.keys(CHEST_LOOT).find(k => CHEST_LOOT[k].map === mapId && CHEST_LOOT[k].x === x && CHEST_LOOT[k].y === y);
+if (!key) return;
+if (state.openedChests.includes(key)) {
+   AudioEngine.sfx(`cursor`);
+   openDialogue(`TREASURE CHEST`, [`The chest is empty.`]);
+   return;
+}
+state.openedChests.push(key);
+const loot = CHEST_LOOT[key];
+AudioEngine.sfx(`chest`);
+if (loot.type === `gold`) {
+   state.gold += loot.amount;
+} else if (loot.type === `item`) {
+   state.inventory.consumables[loot.itemId] = (state.inventory.consumables[loot.itemId] || 0) + loot.qty;
+} else if (loot.type === `weapon`) {
+   state.inventory.weapons.push(loot.itemId);
+} else if (loot.type === `armor`) {
+   state.inventory.armors.push(loot.itemId);
+}
+updateTopHud();
+openDialogue(`TREASURE CHEST`, [`Found ${loot.label}!`]);
+}
+
+function healPartyFull() {
+state.party.forEach(h => {
+   h.hp = h.maxHp;
+   h.slots = [...h.maxSlots];
+   h.guarding = false;
+   h.atkBonus = 0;
+   h.defBonus = 0;
+});
+}
+
+function openDialogue(speaker, lines) {
+state.mode = `dialogue`;
+state.dialogueSpeaker = speaker;
+state.dialogueLines = lines;
+state.dialogueIndex = 0;
+renderOverlay();
+}
+
+// ============================================================
+// SHOPS & PARTY MENU
+// ============================================================
+
+function getShopStock(kind) {
+if (kind === `weapon`) {
+   return Object.values(WEAPONS).filter(w => w.price >= 60 || w.atk >= 7);
+}
+if (kind === `armor`) {
+   return [
+     ...Object.values(ARMORS).filter(a => a.price >= 50),
+     ...Object.values(SHIELDS).filter(s => s.price > 0)
+   ];
+}
+if (kind === `magic`) {
+   return [
+     ...Object.values(CONSUMABLES).map(c => ({ ...c, isConsumable: true })),
+     ...Object.values(SPELLS).map(sp => ({ ...sp, isSpell: true }))
+   ];
+}
+return [];
+}
+
+function openShop(kind) {
+state.mode = `shop`;
+state.shopKind = kind;
+state.shopCursor = 0;
+state.shopMode = `buy`;
+state.shopTargetHero = 0;
+AudioEngine.sfx(`confirm`);
+renderOverlay();
+}
+
+function buyShopItem(idx) {
+const stock = getShopStock(state.shopKind);
+const entry = stock[idx];
+if (!entry) return;
+if (state.gold < entry.price) {
+   AudioEngine.sfx(`cancel`);
+   showToast(`Not enough Crowns! Need ${entry.price} CR.`);
+   return;
+}
+if (entry.isConsumable) {
+   state.gold -= entry.price;
+   state.inventory.consumables[entry.id] = (state.inventory.consumables[entry.id] || 0) + 1;
+   AudioEngine.sfx(`confirm`);
+   showToast(`Bought ${entry.name}.`);
+   updateTopHud();
+   renderOverlay();
+   return;
+}
+// Weapons, armor, shields, spells require picking a hero slot
+state.shopCursor = idx;
+state.shopMode = `pick_hero`;
+state.shopTargetHero = 0;
+AudioEngine.sfx(`cursor`);
+renderOverlay();
+}
+
+function canHeroUseEntry(hero, entry) {
+const cls = HERO_CLASSES.find(c => c.id === hero.classId);
+if (!cls) return false;
+if (state.shopKind === `weapon`) return cls.weaponTypes.includes(entry.type);
+if (state.shopKind === `armor`) {
+   if (SHIELDS[entry.id]) return cls.armorTypes.includes(`shield`);
+   return cls.armorTypes.includes(entry.type);
+}
+if (entry.isSpell) return entry.users.includes(hero.classId);
+return false;
+}
+
+function confirmShopHero(heroIdx) {
+const stock = getShopStock(state.shopKind);
+const entry = stock[state.shopCursor];
+const hero = state.party[heroIdx];
+if (!entry || !hero) return;
+
+if (!canHeroUseEntry(hero, entry)) {
+   AudioEngine.sfx(`cancel`);
+   showToast(`${hero.name} (${hero.className}) cannot use ${entry.name}.`);
+   return;
+}
+if (entry.isSpell) {
+   if (hero.spells.includes(entry.id)) {
+     AudioEngine.sfx(`cancel`);
+     showToast(`${hero.name} already knows ${entry.name}.`);
+     return;
+   }
+   if (hero.maxSlots[entry.tier - 1] <= 0) {
+     AudioEngine.sfx(`cancel`);
+     showToast(`${hero.name} needs higher level for Tier-${entry.tier} spells.`);
+     return;
+   }
+   state.gold -= entry.price;
+   hero.spells.push(entry.id);
+   AudioEngine.sfx(`magic`);
+   showToast(`${hero.name} learned ${entry.name}!`);
+} else if (state.shopKind === `weapon`) {
+   state.gold -= entry.price;
+   if (hero.weaponId) state.inventory.weapons.push(hero.weaponId);
+   hero.weaponId = entry.id;
+   AudioEngine.sfx(`confirm`);
+   showToast(`${hero.name} equipped ${entry.name}.`);
+} else if (state.shopKind === `armor`) {
+   state.gold -= entry.price;
+   if (SHIELDS[entry.id]) {
+     if (hero.shieldId && hero.shieldId !== `none`) state.inventory.shields.push(hero.shieldId);
+     hero.shieldId = entry.id;
+   } else {
+     if (hero.armorId) state.inventory.armors.push(hero.armorId);
+     hero.armorId = entry.id;
+   }
+   AudioEngine.sfx(`confirm`);
+   showToast(`${hero.name} equipped ${entry.name}.`);
+}
+state.shopMode = `buy`;
+updateTopHud();
+renderOverlay();
+}
+
+// ============================================================
+// TURN-BASED SIDE-VIEW BATTLE SYSTEM (1987 NES STYLE)
+// ============================================================
+
+function startRandomBattle(tile) {
+let pool = [`mire_slime`, `bramble_imp`, `fang_wolf`];
+let bg = `grass`;
+let count = 1 + Math.floor(Math.random() * 3);
+
+if (state.mapId === `overworld`) {
+   if (tile === `T`) { pool = [`bramble_imp`, `fang_wolf`, `gale_harpy`]; bg = `forest`; }
+} else if (state.mapId === `b1`) {
+   pool = [`bone_sentinel`, `cinder_bat`, `stone_golem`];
+   bg = `dungeon`;
+   count = 2 + Math.floor(Math.random() * 2);
+} else if (state.mapId === `b2`) {
+   pool = [`crypt_stalker`, `ruin_gargoyle`, `abyss_ooze`];
+   bg = `dungeon`;
+   count = 2 + Math.floor(Math.random() * 2);
+} else if (state.mapId === `b3`) {
+   pool = [`dread_knight`, `ruin_gargoyle`, `crypt_stalker`];
+   bg = `sanctum`;
+   count = 1 + Math.floor(Math.random() * 2);
+}
+
+const enemies = [];
+for (let i = 0; i < count; i++) {
+   const id = pool[Math.floor(Math.random() * pool.length)];
+   const tmpl = MONSTERS[id];
+   enemies.push({
+     ...tmpl,
+     uid: i,
+     maxHp: tmpl.hp,
+     hp: tmpl.hp,
+     flash: 0
+   });
+}
+launchBattle(enemies, bg, false);
+}
+
+function triggerBossBattle() {
+const tmpl = MONSTERS.vaelgor_boss;
+launchBattle([{ ...tmpl, uid: 0, maxHp: tmpl.hp, hp: tmpl.hp, flash: 0 }], `sanctum`, true);
+}
+
+function launchBattle(enemies, bgType, isBoss) {
+state.party.forEach(h => {
+   h.guarding = false;
+   h.atkBonus = 0;
+   h.defBonus = 0;
+});
+state.mode = `battle`;
+state.battle = {
+   bgType,
+   isBoss,
+   enemies,
+   phase: `command`, // command | submenu_spell | submenu_item | target_enemy | target_ally | resolving | win | lose
+   activeHeroIdx: findNextLivingHero(-1),
+   cmdCursor: 0,
+   subCursor: 0,
+   targetCursor: 0,
+   pendingType: null,
+   pendingId: null,
+   queuedActions: [null, null, null, null],
+   log: isBoss ? `Warlord Vaelgor blocks the Aether Crown!` : `${enemies[0].name} draws near!`,
+   heroStep: -1,
+   fxParticles: [],
+   popups: []
+};
+AudioEngine.playTrack(isBoss ? `boss` : `battle`);
+updateTopHud();
+renderOverlay();
+}
+
+function findNextLivingHero(afterIdx) {
+for (let i = afterIdx + 1; i < state.party.length; i++) {
+   if (state.party[i].hp > 0) return i;
+}
+return -1;
+}
+
+function findPrevLivingHero(beforeIdx) {
+for (let i = beforeIdx - 1; i >= 0; i--) {
+  if (state.party[i].hp > 0) return i;
+}
+return -1;
+}
+
+function queueHeroAction(actionObj) {
+const b = state.battle;
+if (!b) return;
+b.queuedActions[b.activeHeroIdx] = actionObj;
+const next = findNextLivingHero(b.activeHeroIdx);
+if (next !== -1) {
+  b.activeHeroIdx = next;
+  b.phase = `command`;
+  b.cmdCursor = 0;
+  renderOverlay();
+} else {
+  beginBattleRound();
+}
+}
+
+function beginBattleRound() {
+const b = state.battle;
+if (!b) return;
+b.phase = `resolving`;
+b.activeHeroIdx = -1;
+renderOverlay();
+
+// Build initiative queue
+const turns = [];
+state.party.forEach((h, idx) => {
+  if (h.hp > 0 && b.queuedActions[idx]) {
+    turns.push({ side: `hero`, idx, agi: h.agi + Math.random() * 4, action: b.queuedActions[idx] });
+  }
+});
+b.enemies.forEach((e, idx) => {
+  if (e.hp > 0) {
+    turns.push({ side: `enemy`, idx, agi: e.agi + Math.random() * 4 });
+  }
+});
+turns.sort((a, c) => c.agi - a.agi);
+
+let step = 0;
+function runNextTurn() {
+  if (!state.battle || state.mode !== `battle`) return;
+
+  // Check win/loss before each step
+  if (b.enemies.every(e => e.hp <= 0)) {
+    finishBattleWin();
+    return;
+  }
+  if (state.party.every(h => h.hp <= 0)) {
+    finishBattleLose();
+    return;
+  }
+
+  if (step >= turns.length) {
+    // End of round
+    state.party.forEach(h => { h.guarding = false; });
+    b.queuedActions = [null, null, null, null];
+    b.activeHeroIdx = findNextLivingHero(-1);
+    b.phase = `command`;
+    b.cmdCursor = 0;
+    b.heroStep = -1;
+    b.log = `Choose commands for your party.`;
+    renderOverlay();
+    return;
+  }
+
+  const t = turns[step++];
+  if (t.side === `hero`) {
+    const hero = state.party[t.idx];
+    if (!hero || hero.hp <= 0) { runNextTurn(); return; }
+    b.heroStep = t.idx;
+    executeHeroTurn(hero, t.idx, t.action, () => {
+      b.heroStep = -1;
+      setTimeout(runNextTurn, 520);
+    });
+  } else {
+    const enemy = b.enemies[t.idx];
+    if (!enemy || enemy.hp <= 0) { runNextTurn(); return; }
+    executeEnemyTurn(enemy, t.idx, () => {
+      setTimeout(runNextTurn, 520);
+    });
+  }
+}
+
+runNextTurn();
+}
+
+function addBattlePopup(x, y, text, color) {
+if (!state.battle) return;
+state.battle.popups.push({ x, y, text, color, life: 42 });
+}
+
+function addBattleBurst(x, y, color) {
+if (!state.battle) return;
+for (let i = 0; i < 10; i++) {
+  const ang = (Math.PI * 2 * i) / 10;
+  state.battle.fxParticles.push({
+    x, y,
+    vx: Math.cos(ang) * (1.2 + Math.random() * 1.5),
+    vy: Math.sin(ang) * (1.2 + Math.random() * 1.5),
+    color,
+    life: 24
+  });
+}
+}
+
+function getEnemyDrawPos(idx, total) {
+const cols = total > 2 ? 2 : 1;
+const row = Math.floor(idx / cols);
+const col = idx % cols;
+const x = cols === 1 ? 82 : 52 + col * 68;
+const y = total <= 2 ? 68 + idx * 48 : 58 + row * 52;
+return { x, y };
+}
+
+function getHeroDrawPos(idx) {
+return { x: 292 + (idx % 2) * 8, y: 44 + idx * 34 };
+}
+
+function executeHeroTurn(hero, heroIdx, act, done) {
+const b = state.battle;
+if (act.type === `guard`) {
+  hero.guarding = true;
+  b.log = `${hero.name} raises a guard stance!`;
+  AudioEngine.sfx(`cursor`);
+  renderOverlay();
+  done();
+  return;
+}
+
+if (act.type === `flee`) {
+  if (b.isBoss) {
+    b.log = `Cannot flee from Warlord Vaelgor!`;
+    AudioEngine.sfx(`cancel`);
+    renderOverlay();
+    done();
+    return;
+  }
+  if (Math.random() < 0.65) {
+    AudioEngine.sfx(`confirm`);
+    b.log = `The party escaped safely!`;
+    renderOverlay();
+    setTimeout(() => {
+      state.battle = null;
+      state.mode = `explore`;
+      AudioEngine.playTrack(state.mapId === `overworld` ? `overworld` : `dungeon`);
+      updateTopHud();
+      renderOverlay();
+    }, 650);
+    return;
+  } else {
+    AudioEngine.sfx(`cancel`);
+    b.log = `${hero.name} failed to flee!`;
+    renderOverlay();
+    done();
+    return;
+   }
+  }
+
+  if (act.type === `fight`) {
+    let target = b.enemies[act.targetIdx];
+    if (!target || target.hp <= 0) {
+      target = b.enemies.find(e => e.hp > 0);
+    }
+    if (!target) { done(); return; }
+    const tIdx = b.enemies.indexOf(target);
+    const pos = getEnemyDrawPos(tIdx, b.enemies.length);
+
+   const crit = Math.random() < (hero.classId === `rogue` ? 0.25 : 0.1);
+   const raw = getHeroAtk(hero) * (crit ? 1.75 : 1) + Math.floor(Math.random() * 5);
+   const dmg = Math.max(1, Math.floor(raw - target.def * 0.45));
+   target.hp = Math.max(0, target.hp - dmg);
+   target.flash = 16;
+
+   AudioEngine.sfx(`slash`);
+   addBattleBurst(pos.x + 16, pos.y + 16, crit ? `#ffe04a` : `#ffffff`);
+   addBattlePopup(pos.x + 12, pos.y, crit ? `CRIT ${dmg}!` : `${dmg}`, crit ? `#ffe04a` : `#ffffff`);
+   b.log = `${hero.name} strikes ${target.name} for ${dmg} DMG!`;
+   renderOverlay();
+   done();
+   return;
+  }
+
+  if (act.type === `spell`) {
+    const sp = SPELLS[act.spellId];
+    if (!sp || hero.slots[sp.tier - 1] <= 0) {
+      b.log = `${hero.name} is out of Tier-${sp ? sp.tier : 1} charges!`;
+      renderOverlay();
+      done();
+      return;
+    }
+    hero.slots[sp.tier - 1]--;
+    AudioEngine.sfx(sp.kind === `heal` || sp.kind === `revive` ? `heal` : `magic`);
+
+   if (sp.target === `enemy`) {
+     let target = b.enemies[act.targetIdx];
+     if (!target || target.hp <= 0) target = b.enemies.find(e => e.hp > 0);
+     if (!target) { done(); return; }
+     const pos = getEnemyDrawPos(b.enemies.indexOf(target), b.enemies.length);
+     const dmg = Math.max(4, Math.floor(sp.power + hero.int * 1.4 - target.def * 0.25 + Math.random() * 6));
+     target.hp = Math.max(0, target.hp - dmg);
+     target.flash = 18;
+     addBattleBurst(pos.x + 16, pos.y + 16, sp.elem === `bolt` ? `#00ffcc` : `#ff5a5a`);
+     addBattlePopup(pos.x + 10, pos.y, `${dmg}`, `#00ffcc`);
+     b.log = `${hero.name} casts ${sp.name}! ${target.name} takes ${dmg}!`;
+   } else if (sp.target === `all_enemies`) {
+     b.enemies.forEach((target, idx) => {
+       if (target.hp <= 0) return;
+       const pos = getEnemyDrawPos(idx, b.enemies.length);
+       const dmg = Math.max(4, Math.floor(sp.power + hero.int * 1.2 - target.def * 0.2));
+       target.hp = Math.max(0, target.hp - dmg);
+       target.flash = 18;
+       addBattleBurst(pos.x + 16, pos.y + 16, `#ffe04a`);
+       addBattlePopup(pos.x + 10, pos.y, `${dmg}`, `#ffe04a`);
+     });
+     b.log = `${hero.name} casts ${sp.name} across all foes!`;
+   } else if (sp.target === `ally`) {
+     const ally = state.party[act.targetIdx];
+     if (!ally) { done(); return; }
+     const hPos = getHeroDrawPos(act.targetIdx);
+     if (sp.kind === `heal`) {
+       if (ally.hp <= 0) {
+         b.log = `${sp.name} had no effect on fallen ${ally.name}.`;
+       } else {
+         const heal = Math.floor(sp.power + hero.int * 1.2);
+         ally.hp = Math.min(ally.maxHp, ally.hp + heal);
+         addBattleBurst(hPos.x + 12, hPos.y + 12, `#4ade80`);
+         addBattlePopup(hPos.x, hPos.y - 6, `+${heal}`, `#4ade80`);
+         b.log = `${hero.name} casts ${sp.name} on ${ally.name} (+${heal} HP)!`;
+      }
+    } else if (sp.kind === `revive`) {
+      if (ally.hp <= 0) {
+        ally.hp = Math.min(ally.maxHp, sp.power);
+        addBattleBurst(hPos.x + 12, hPos.y + 12, `#ffe04a`);
+        addBattlePopup(hPos.x, hPos.y - 6, `REVIVE`, `#ffe04a`);
+        b.log = `${hero.name} revives ${ally.name}!`;
+      } else {
+        ally.hp = Math.min(ally.maxHp, ally.hp + sp.power);
+        b.log = `${ally.name} recovers ${sp.power} HP!`;
+      }
+    } else if (sp.kind === `buff_def`) {
+      ally.defBonus += sp.power;
+      addBattleBurst(hPos.x + 12, hPos.y + 12, `#7cc4e8`);
+      b.log = `${ally.name}'s defense rises (+${sp.power})!`;
+    } else if (sp.kind === `buff_atk`) {
+      ally.atkBonus += sp.power;
+      addBattleBurst(hPos.x + 12, hPos.y + 12, `#ff2d78`);
+      b.log = `${ally.name}'s attack surges (+${sp.power})!`;
+    }
+  } else if (sp.target === `all_allies`) {
+    const heal = Math.floor(sp.power + hero.int * 1.0);
+    state.party.forEach((ally, idx) => {
+      if (ally.hp > 0) {
+        ally.hp = Math.min(ally.maxHp, ally.hp + heal);
+        const hPos = getHeroDrawPos(idx);
+        addBattlePopup(hPos.x, hPos.y - 6, `+${heal}`, `#4ade80`);
+      }
+    });
+    b.log = `${hero.name} sings ${sp.name}! Party recovers ${heal} HP!`;
+  }
+  renderOverlay();
+  done();
+  return;
+}
+
+if (act.type === `item`) {
+  const qty = state.inventory.consumables[act.itemId] || 0;
+  const item = CONSUMABLES[act.itemId];
+  const ally = state.party[act.targetIdx];
+  if (!item || qty <= 0 || !ally) {
+    b.log = `${hero.name} reached into an empty pouch!`;
+    renderOverlay();
+    done();
+    return;
+  }
+  state.inventory.consumables[act.itemId] = qty - 1;
+  AudioEngine.sfx(`heal`);
+  const hPos = getHeroDrawPos(act.targetIdx);
+  applyConsumable(item, ally);
+  addBattleBurst(hPos.x + 12, hPos.y + 12, `#4ade80`);
+  b.log = `${hero.name} used ${item.name} on ${ally.name}!`;
+  renderOverlay();
+  done();
+}
+}
+
+function applyConsumable(item, ally) {
+if (item.kind === `heal` && ally.hp > 0) {
+  ally.hp = Math.min(ally.maxHp, ally.hp + item.power);
+} else if (item.kind === `revive` && ally.hp <= 0) {
+  ally.hp = Math.max(1, Math.floor(ally.maxHp * item.power));
+} else if (item.kind === `mp`) {
+  ally.slots[0] = Math.min(ally.maxSlots[0], ally.slots[0] + 2);
+  ally.slots[1] = Math.min(ally.maxSlots[1], ally.slots[1] + 1);
+} else if (item.kind === `full`) {
+  ally.hp = ally.maxHp;
+  ally.slots = [...ally.maxSlots];
+}
+}
+
+function executeEnemyTurn(enemy, eIdx, done) {
+const b = state.battle;
+const living = state.party.map((h, i) => ({ h, i })).filter(x => x.h.hp > 0);
+if (living.length === 0) { done(); return; }
+
+// Boss AoE chance
+if (enemy.isBoss && Math.random() < 0.35) {
+  AudioEngine.sfx(`hit`);
+  living.forEach(({ h, i }) => {
+    const def = getHeroDef(h);
+    const raw = enemy.atk * 0.85;
+    const dmg = Math.max(3, Math.floor((raw - def * 0.35) * (h.guarding ? 0.5 : 1)));
+    h.hp = Math.max(0, h.hp - dmg);
+    const hp = getHeroDrawPos(i);
+    addBattlePopup(hp.x, hp.y - 6, `${dmg}`, `#ff5a5a`);
+  });
+  b.log = `${enemy.name} unleashes ${enemy.specialSkill} on all heroes!`;
+  renderOverlay();
+  done();
+  return;
+}
+
+const pick = living[Math.floor(Math.random() * living.length)];
+const hero = pick.h;
+const hPos = getHeroDrawPos(pick.i);
+const def = getHeroDef(hero);
+const raw = enemy.atk + Math.floor(Math.random() * 5);
+const dmg = Math.max(1, Math.floor((raw - def * 0.5) * (hero.guarding ? 0.5 : 1)));
+hero.hp = Math.max(0, hero.hp - dmg);
+
+AudioEngine.sfx(`hit`);
+addBattleBurst(hPos.x + 12, hPos.y + 12, `#ff5a5a`);
+addBattlePopup(hPos.x, hPos.y - 6, `${dmg}`, `#ff5a5a`);
+b.log = `${enemy.name} attacks ${hero.name} for ${dmg} DMG!`;
+renderOverlay();
+done();
+}
+
+function finishBattleWin() {
+const b = state.battle;
+let totalExp = 0;
+let totalGold = 0;
+b.enemies.forEach(e => { totalExp += e.exp; totalGold += e.gold; });
+state.gold += totalGold;
+
+const lvUps = [];
+state.party.forEach(h => {
+  if (h.hp <= 0) return;
+  h.exp += totalExp;
+  while (h.exp >= h.nextExp) {
+    h.exp -= h.nextExp;
+    h.level++;
+    h.nextExp = Math.floor(h.nextExp * 1.45);
+    const cls = HERO_CLASSES.find(c => c.id === h.classId);
+    if (cls) {
+      h.maxHp += cls.hpGain;
+      h.hp = Math.min(h.maxHp, h.hp + cls.hpGain);
+      h.str += cls.strGain;
+      h.agi += cls.agiGain;
+      h.int += cls.intGain;
+      if (h.level % 2 === 0 && cls.slotMax[0] > 0) {
+        h.maxSlots[0] = Math.min(cls.slotMax[0], h.maxSlots[0] + 1);
+        h.slots[0] = h.maxSlots[0];
+      }
+      if (h.level >= 2 && cls.slotMax[1] > 0) {
+        h.maxSlots[1] = Math.min(cls.slotMax[1], h.maxSlots[1] + 1);
+        h.slots[1] = h.maxSlots[1];
+      }
+      if (h.level >= 3 && cls.slotMax[2] > 0) {
+        h.maxSlots[2] = Math.min(cls.slotMax[2], h.maxSlots[2] + 1);
+        h.slots[2] = h.maxSlots[2];
+      }
+    }
+    lvUps.push(`${h.name} reached Lv.${h.level}!`);
+  }
+});
+
+if (b.isBoss) {
+  state.bossDefeated = true;
+}
+
+AudioEngine.stopTrack();
+AudioEngine.sfx(lvUps.length > 0 ? `levelup` : `victory`);
+b.phase = `win`;
+b.log = `Victory! +${totalExp} EXP, +${totalGold} Crowns. ${lvUps.join(` `)}`;
+updateTopHud();
+renderOverlay();
+}
+
+function finishBattleLose() {
+AudioEngine.stopTrack();
+AudioEngine.sfx(`cancel`);
+state.battle.phase = `lose`;
+state.battle.log = `The party has fallen in battle...`;
+renderOverlay();
+}
+
+function exitBattleAfterOutcome() {
+const b = state.battle;
+if (!b) return;
+if (b.phase === `win`) {
+   const wasBoss = b.isBoss;
+   state.battle = null;
+   if (wasBoss) {
+     state.mode = `victory`;
+     quickSaveGame();
+     AudioEngine.playTrack(`title`);
+   } else {
+     state.mode = `explore`;
+     AudioEngine.playTrack(state.mapId === `overworld` ? `overworld` : `dungeon`);
+   }
+   updateTopHud();
+   renderOverlay();
+} else if (b.phase === `lose`) {
+   // Respawn safely at Havenford Inn with half gold or full party revival
+   state.battle = null;
+   state.mapId = `town`;
+   state.px = 5;
+   state.py = 11;
+   healPartyFull();
+   state.mode = `explore`;
+   AudioEngine.playTrack(`town`);
+   showToast(`Rescued back to Havenford Inn.`);
+   updateTopHud();
+   renderOverlay();
+}
+}
+
+// ============================================================
+// UI OVERLAY RENDERER (BLUE-BORDERED NES WINDOWS)
+// ============================================================
+
+function hpColorClass(h) {
+if (h.hp <= 0) return `hp-low`;
+const r = h.hp / h.maxHp;
+if (r <= 0.25) return `hp-low`;
+if (r <= 0.55) return `hp-warn`;
+return `hp-good`;
+}
+
+function renderOverlay() {
+const root = document.getElementById(`rpg-overlay`);
+if (!root) return;
+
+if (state.mode === `explore`) {
+   root.className = `rpg-overlay`;
+   root.innerHTML = ``;
+   return;
+}
+
+if (state.mode === `title`) {
+   root.className = `rpg-overlay is-modal`;
+   root.innerHTML = `
+     <div class="rpg-win title-screen-card">
+       <div class="title-banner">
+        <h2>AETHELWARD<br>THE FOUR SIGILS</h2>
+        <p>AN 8-BIT SOVEREIGN ARCADE QUEST · 100% ORIGINAL IP</p>
+       </div>
+       <p class="rpg-sub" style="text-align:center;margin:0;">
+        Four travelers bearing tarnished Sigils gather at Havenford to breach the Sunken Citadel and reclaim the Aether Crown from Warlord Vaelgor.
+       </p>
+       <div class="title-actions">
+          ${state.hasSave ? `<button type="button" class="rpg-action-pill is-primary" onclick="continueSavedQuest()">▶ Continue Quest</button>` : ``}
+          <button type="button" class="rpg-action-pill ${state.hasSave ? `` : `is-primary`}" onclick="openPartyCreator()">${state.hasSave ? `New Party` : `▶ Create Party`}</button>
+        </div>
+      </div>
+    `;
+    return;
+}
+
+if (state.mode === `create`) {
+    root.className = `rpg-overlay is-modal`;
+    const cards = state.draftParty.map((slot, idx) => {
+      const cls = HERO_CLASSES[slot.classIdx];
+      return `
+        <div class="hero-slot-card ${state.createSlot === idx ? `is-selected` : ``}">
+          <div class="hero-slot-top">
+           <canvas class="hero-mini-canvas" id="draft-sprite-${idx}" width="32" height="32"></canvas>
+           <div style="flex:1;">
+            <label class="hero-field-label" for="hero-name-${idx}">HERO ${idx + 1} NAME</label>
+            <input id="hero-name-${idx}" class="rpg-input" maxlength="10" value="${slot.name}" oninput="updateDraftName(${idx}, this.value)">
+           </div>
+          </div>
+          <div class="class-cycle-row">
+           <button type="button" class="mini-arrow-btn" onclick="cycleDraftClass(${idx}, -1)" aria-label="Previous class">◀</button>
+           <span class="class-name-tag">${cls.name}</span>
+           <button type="button" class="mini-arrow-btn" onclick="cycleDraftClass(${idx}, 1)" aria-label="Next class">▶</button>
+          </div>
+          <div class="class-stat-line">HP:${cls.hp} STR:${cls.str} AGI:${cls.agi} INT:${cls.int}</div>
+        </div>
+      `;
+    }).join(``);
+
+    root.innerHTML = `
+      <div class="rpg-win title-screen-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <h2 class="rpg-win-title" style="margin:0;">ASSEMBLE YOUR 4 HEROES</h2>
+          <button type="button" class="rpg-action-pill" onclick="randomizeDraftParty()">Randomize</button>
+        </div>
+        <div class="party-grid">${cards}</div>
+        <div class="title-actions">
+          <button type="button" class="rpg-action-pill" onclick="applyPresetParty('balanced')">Balanced</button>
+          <button type="button" class="rpg-action-pill" onclick="applyPresetParty('arcane')">Arcane</button>
+          <button type="button" class="rpg-action-pill is-primary" onclick="startNewAdventure()">▶ Begin Adventure</button>
+        </div>
+      </div>
+    `;
+    // Paint mini sprites
+    state.draftParty.forEach((slot, idx) => {
+      const mc = document.getElementById(`draft-sprite-${idx}`);
+      if (mc) {
+        const mx = mc.getContext(`2d`);
+        mx.clearRect(0, 0, 32, 32);
+        const spr = getSpriteCanvas(HERO_CLASSES[slot.classIdx].id, 2);
+        mx.drawImage(spr, 0, 2);
+      }
+    });
+    return;
+}
+
+if (state.mode === `dialogue`) {
+    root.className = `rpg-overlay`;
+    const line = state.dialogueLines[state.dialogueIndex] || ``;
+    root.innerHTML = `
+      <div class="rpg-win dialogue-win" onclick="pressA()">
+        <div class="rpg-win-title">${state.dialogueSpeaker}</div>
+        <div>${line}</div>
+        <div class="dialogue-footer">
+          <span>${state.dialogueIndex + 1} / ${state.dialogueLines.length}</span>
+          <span>▶ PRESS A / TAP TO CONTINUE</span>
+        </div>
+      </div>
+    `;
+    return;
+}
+
+if (state.mode === `shop`) {
+   root.className = `rpg-overlay is-modal`;
+   const titles = { weapon: `IRONFORGE ARMORY`, armor: `BULWARK OUTFITTERS`, magic: `ARCANE APOTHECARY` };
+   const stock = getShopStock(state.shopKind);
+
+   if (state.shopMode === `pick_hero`) {
+     const entry = stock[state.shopCursor];
+     const rows = state.party.map((h, i) => {
+       const ok = canHeroUseEntry(h, entry);
+       return `
+        <li>
+          <button type="button" class="rpg-menu-btn ${ok ? `` : `is-disabled`} ${state.shopTargetHero === i ? `is-active` : ``}" onclick="confirmShopHero(${i})">
+           <span><span class="rpg-cursor">${state.shopTargetHero === i ? `▶` : ``}</span>${h.name} (${h.className})</span>
+           <span>${ok ? `COMPATIBLE` : `CANNOT USE`}</span>
+          </button>
+        </li>
+       `;
+     }).join(``);
+     root.innerHTML = `
+       <div class="rpg-win menu-modal-win">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="rpg-win-title" style="margin:0;">EQUIP / LEARN: ${entry.name} (${entry.price} CR)</span>
+          <button type="button" class="rpg-action-pill" onclick="cancelShopPick()">Back (B)</button>
+        </div>
+        <ul class="rpg-menu-list">${rows}</ul>
+       </div>
+     `;
+     return;
+   }
+
+   const listRows = stock.map((item, i) => {
+     const stat = item.atk ? `ATK+${item.atk}` : (item.def ? `DEF+${item.def}` : (item.tier ? `T${item.tier}` : `ITEM`));
+     return `
+       <li>
+        <button type="button" class="rpg-menu-btn ${state.shopCursor === i ? `is-active` : ``}" onclick="buyShopItem(${i})">
+          <span><span class="rpg-cursor">${state.shopCursor === i ? `▶` : ``}</span>${item.name} <span class="rpg-sub">[${stat}]</span></span>
+          <span style="color:var(--rpg-gold);">${item.price} CR</span>
+        </button>
+       </li>
+     `;
+   }).join(``);
+
+   root.innerHTML = `
+     <div class="rpg-win menu-modal-win">
+       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="rpg-win-title" style="margin:0;">${titles[state.shopKind]} · ${state.gold} CR</span>
+        <button type="button" class="rpg-action-pill" onclick="closeShop()">Leave (B)</button>
+       </div>
+       <div class="menu-pane">
+        <ul class="rpg-menu-list">${listRows}</ul>
+       </div>
+       <div class="rpg-sub">Select an item to purchase for your party.</div>
+     </div>
+   `;
+   return;
+}
+
+if (state.mode === `menu`) {
+   renderPartyMenuOverlay(root);
+   return;
+}
+
+if (state.mode === `battle` && state.battle) {
+   renderBattleOverlay(root);
+   return;
+}
+
+if (state.mode === `victory`) {
+   root.className = `rpg-overlay is-modal`;
+   const summary = state.party.map(h => `<div>${h.name} · Lv.${h.level} ${h.className} · HP ${h.hp}/${h.maxHp}</div>`).join(``);
+   root.innerHTML = `
+     <div class="rpg-win title-screen-card">
+       <div class="title-banner">
+        <h2>THE AETHER CROWN RESTORED!</h2>
+        <p>WARLORD VAELGOR HAS FALLEN · AETHELWARD IS FREE</p>
+       </div>
+       <div class="menu-pane" style="font-size:10px;line-height:1.7;">
+        <div style="color:var(--rpg-gold);margin-bottom:4px;">CHAMPIONS OF THE FOUR SIGILS</div>
+         ${summary}
+         <div style="margin-top:6px;color:var(--secondary);">Steps Taken: ${state.steps} · Treasury: ${state.gold} Crowns</div>
+        </div>
+        <div class="title-actions">
+         <button type="button" class="rpg-action-pill is-primary" onclick="continueFreeRoam()">Keep Exploring</button>
+         <button type="button" class="rpg-action-pill" onclick="openPartyCreator()">New Adventure</button>
+        </div>
+      </div>
+    `;
+    return;
+}
+
+if (state.mode === `atlas`) {
+    root.className = `rpg-overlay is-modal`;
+    root.innerHTML = `
+      <div class="rpg-win menu-modal-win">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+         <span class="rpg-win-title" style="margin:0;">ATLAS OF AETHELWARD</span>
+         <button type="button" class="rpg-action-pill" onclick="closeAtlas()">Close (B)</button>
+        </div>
+        <div style="display:flex;justify-content:center;padding:4px;">
+         <canvas id="atlas-canvas" width="256" height="184" style="image-rendering:pixelated;border:2px solid var(--rpg-border);max-width:100%;"></canvas>
+        </div>
+        <div class="rpg-sub" style="text-align:center;">Yellow Dot: Your Party · Cyan H: Havenford · Crimson D: Sunken Citadel</div>
+      </div>
+    `;
+    drawAtlasCanvas();
+}
+}
+
+function renderPartyMenuOverlay(root) {
+root.className = `rpg-overlay is-modal`;
+const tabs = [
+    { id: `status`, label: `STATUS` },
+    { id: `magic`, label: `MAGIC` },
+    { id: `item`, label: `ITEMS` },
+    { id: `equip`, label: `GEAR` },
+    { id: `order`, label: `ORDER` },
+    { id: `save`, label: `SAVE` }
+];
+const tabHtml = tabs.map(t => `
+    <li>
+      <button type="button" class="rpg-menu-btn ${state.menuTab === t.id ? `is-active` : ``}" onclick="setMenuTab('${t.id}')">
+        <span><span class="rpg-cursor">${state.menuTab === t.id ? `▶` : ``}</span>${t.label}</span>
+      </button>
+    </li>
+`).join(``);
+
+let rightHtml = ``;
+if (state.menuTab === `status`) {
+    rightHtml = state.party.map(h => {
+      const w = WEAPONS[h.weaponId];
+      const a = ARMORS[h.armorId];
+      return `
+        <div class="stat-card-mini">
+         <div style="color:var(--rpg-gold);">${h.name} — Lv.${h.level} ${h.className}</div>
+         <div>HP ${h.hp}/${h.maxHp} · EXP ${h.exp}/${h.nextExp}</div>
+         <div>ATK ${getHeroAtk(h)} · DEF ${getHeroDef(h)} · AGI ${h.agi} · INT ${h.int}</div>
+         <div class="rpg-sub">MP Slots: ${h.slots.join(`/`)} · ${w ? w.name : `-`} / ${a ? a.name : `-`}</div>
+        </div>
+      `;
+    }).join(``);
+} else if (state.menuTab === `item`) {
+    const entries = Object.entries(state.inventory.consumables).filter(([, q]) => q > 0);
+    if (entries.length === 0) {
+      rightHtml = `<div class="stat-card-mini">Your pack has no consumables. Visit the Arcane Apothecary in Havenford.</div>`;
+    } else if (state.menuStep === 1) {
+      const item = CONSUMABLES[state.menuSelectedId];
+      rightHtml = `<div class="rpg-sub" style="margin-bottom:6px;">Use ${item.name} on whom?</div>` +
+        state.party.map((h, i) => `
+         <button type="button" class="rpg-menu-btn" onclick="useMenuItemOnHero('${item.id}', ${i})">
+           <span>${h.name}</span><span class="${hpColorClass(h)}">${h.hp}/${h.maxHp}</span>
+         </button>
+        `).join(``);
+    } else {
+      rightHtml = entries.map(([id, qty]) => {
+        const it = CONSUMABLES[id];
+       return `
+         <button type="button" class="rpg-menu-btn" onclick="pickMenuItem('${id}')">
+          <span>${it.name}</span><span style="color:var(--rpg-gold);">x${qty}</span>
+         </button>
+       `;
+     }).join(``);
+   }
+} else if (state.menuTab === `magic`) {
+   const casters = state.party.map((h, i) => ({ h, i })).filter(x => x.h.spells.length > 0);
+   if (casters.length === 0) {
+     rightHtml = `<div class="stat-card-mini">No party members know spells.</div>`;
+   } else {
+     rightHtml = casters.map(({ h, i }) => {
+       const healSpells = h.spells.filter(sid => SPELLS[sid] && SPELLS[sid].kind === `heal`);
+       const btns = h.spells.map(sid => {
+         const sp = SPELLS[sid];
+         const canField = sp.kind === `heal` && h.slots[sp.tier - 1] > 0;
+         return `<button type="button" class="rpg-menu-btn ${canField ? `` : `is-disabled`}" onclick="castFieldSpell(${i}, '${sid}')">
+          <span>${sp.name} (T${sp.tier})</span>
+          <span>${h.slots[sp.tier - 1]}/${h.maxSlots[sp.tier - 1]}</span>
+         </button>`;
+       }).join(``);
+       return `<div class="stat-card-mini"><div style="color:var(--rpg-gold);">${h.name} (Slots ${h.slots.join(`/`)})</div>${btns}</div>`;
+     }).join(``);
+   }
+} else if (state.menuTab === `equip`) {
+   const bagItems = [
+     ...state.inventory.weapons.map((id, idx) => ({ kind: `weapon`, id, idx, data: WEAPONS[id] })),
+     ...state.inventory.armors.map((id, idx) => ({ kind: `armor`, id, idx, data: ARMORS[id] })),
+     ...state.inventory.shields.map((id, idx) => ({ kind: `shield`, id, idx, data: SHIELDS[id] }))
+   ].filter(x => x.data);
+
+   if (state.menuStep === 1 && state.menuSelectedBag) {
+     const sel = state.menuSelectedBag;
+     rightHtml = `<div class="rpg-sub" style="margin-bottom:6px;">Equip ${sel.data.name} to whom?</div>` +
+       state.party.map((h, i) => {
+         const cls = HERO_CLASSES.find(c => c.id === h.classId);
+         const ok = cls && (sel.kind === `weapon` ? cls.weaponTypes.includes(sel.data.type) : (sel.kind === `shield` ? cls.armorTypes.includes(`shield`) : cls.armorTypes.includes(sel.data.type)));
+         return `<button type="button" class="rpg-menu-btn ${ok ? `` : `is-disabled`}" onclick="equipBagToHero(${i})">
+          <span>${h.name} (${h.className})</span><span>${ok ? `EQUIP` : `NO`}</span>
+         </button>`;
+       }).join(``);
+   } else if (bagItems.length === 0) {
+     rightHtml = `<div class="stat-card-mini">Spare gear bag is empty. Find chests or shop in Havenford!</div>`;
+   } else {
+     rightHtml = bagItems.map((b, i) => `
+       <button type="button" class="rpg-menu-btn" onclick="pickBagGear(${i})">
+         <span>${b.data.name}</span>
+         <span class="rpg-sub">${b.data.atk ? `ATK+${b.data.atk}` : `DEF+${b.data.def}`}</span>
+       </button>
+     `).join(``);
+   }
+} else if (state.menuTab === `order`) {
+   rightHtml = `<div class="rpg-sub" style="margin-bottom:6px;">Tap a hero to move them to the front:</div>` +
+     state.party.map((h, i) => `
+       <button type="button" class="rpg-menu-btn" onclick="promoteHero(${i})">
+         <span>#${i + 1} ${h.name} (${h.className})</span>
+         <span style="color:var(--rpg-gold);">FRONT</span>
+       </button>
+     `).join(``);
+} else if (state.menuTab === `save`) {
+   rightHtml = `
+     <div class="stat-card-mini">
+       <p style="margin:0 0 8px 0;">Save your party, crowns, chest records, and current coordinates to Sovereign Arcade storage.</p>
+       <button type="button" class="rpg-action-pill is-primary" onclick="quickSaveGame()">▶ Save Quest Now</button>
+     </div>
+   `;
+}
+
+root.innerHTML = `
+   <div class="rpg-win menu-modal-win">
+     <div style="display:flex;justify-content:space-between;align-items:center;">
+       <span class="rpg-win-title" style="margin:0;">PARTY COMMAND · ${state.gold} CR</span>
+       <button type="button" class="rpg-action-pill" onclick="closeMenu()">Close (B)</button>
+     </div>
+     <div class="menu-split">
+       <div class="menu-pane"><ul class="rpg-menu-list">${tabHtml}</ul></div>
+     <div class="menu-pane">${rightHtml}</div>
+    </div>
+  </div>
+`;
+}
+
+function renderBattleOverlay(root) {
+root.className = `rpg-overlay`;
+const b = state.battle;
+const activeHero = b.activeHeroIdx >= 0 ? state.party[b.activeHeroIdx] : null;
+
+const partyRows = state.party.map((h, idx) => {
+  const isTurn = b.phase !== `resolving` && idx === b.activeHeroIdx;
+  const cls = h.hp <= 0 ? `is-ko` : (isTurn ? `is-turn` : ``);
+  return `
+    <div class="party-row ${cls}">
+     <span>${isTurn ? `▶` : ``}${h.name}</span>
+     <span class="${hpColorClass(h)}">${h.hp}/${h.maxHp}</span>
+     <span class="rpg-sub">${h.slots.join(`/`)}</span>
+    </div>
+  `;
+}).join(``);
+
+let cmdHtml = ``;
+if (b.phase === `win` || b.phase === `lose`) {
+  cmdHtml = `
+    <div class="rpg-win">
+     <button type="button" class="rpg-menu-btn is-active" onclick="exitBattleAfterOutcome()">
+       <span><span class="rpg-cursor">▶</span>${b.phase === `win` ? `CONTINUE QUEST` : `RETURN TO INN`}</span>
+     </button>
+    </div>
+  `;
+} else if (b.phase === `resolving`) {
+  cmdHtml = `<div class="rpg-win"><div class="rpg-sub">Resolving turn order...</div></div>`;
+} else if (b.phase === `command` && activeHero) {
+  const cmds = [
+    { id: `fight`, label: `FIGHT` },
+    { id: `magic`, label: `MAGIC` },
+    { id: `item`, label: `ITEM` },
+    { id: `guard`, label: `GUARD` },
+    { id: `flee`, label: `FLEE` }
+  ];
+  cmdHtml = `
+    <div class="rpg-win">
+     <ul class="rpg-menu-list">
+       ${cmds.map((c, i) => `
+        <li>
+          <button type="button" class="rpg-menu-btn ${b.cmdCursor === i ? `is-active` : ``}" onclick="chooseBattleCmd('${c.id}')">
+            <span><span class="rpg-cursor">${b.cmdCursor === i ? `▶` : ``}</span>${c.label}</span>
+          </button>
+        </li>
+       `).join(``)}
+     </ul>
+    </div>
+  `;
+} else if (b.phase === `target_enemy`) {
+  cmdHtml = `
+    <div class="rpg-win battle-submenu">
+     <div class="rpg-sub" style="margin-bottom:4px;">SELECT TARGET (B: BACK)</div>
+     <ul class="rpg-menu-list">
+       ${b.enemies.map((e, i) => e.hp > 0 ? `
+        <li>
+          <button type="button" class="rpg-menu-btn ${b.targetCursor === i ? `is-active` : ``}" onclick="confirmEnemyTarget(${i})">
+            <span><span class="rpg-cursor">${b.targetCursor === i ? `▶` : ``}</span>${e.name}</span>
+            <span class="rpg-sub">${e.hp}HP</span>
+          </button>
+        </li>
+       ` : ``).join(``)}
+     </ul>
+    </div>
+  `;
+} else if (b.phase === `target_ally`) {
+  cmdHtml = `
+    <div class="rpg-win battle-submenu">
+     <div class="rpg-sub" style="margin-bottom:4px;">SELECT HERO (B: BACK)</div>
+     <ul class="rpg-menu-list">
+       ${state.party.map((h, i) => `
+        <li>
+          <button type="button" class="rpg-menu-btn ${b.targetCursor === i ? `is-active` : ``}" onclick="confirmAllyTarget(${i})">
+            <span><span class="rpg-cursor">${b.targetCursor === i ? `▶` : ``}</span>${h.name}</span>
+            <span class="${hpColorClass(h)}">${h.hp}/${h.maxHp}</span>
+          </button>
+         </li>
+       `).join(``)}
+      </ul>
+    </div>
+   `;
+} else if (b.phase === `submenu_spell` && activeHero) {
+   const spells = activeHero.spells;
+   cmdHtml = `
+    <div class="rpg-win battle-submenu">
+      <div class="rpg-sub" style="margin-bottom:4px;">${activeHero.name} MAGIC (B: BACK)</div>
+      ${spells.length === 0 ? `<div class="rpg-sub">No spells learned.</div>` : `
+       <ul class="rpg-menu-list">
+         ${spells.map((sid, i) => {
+          const sp = SPELLS[sid];
+          const left = activeHero.slots[sp.tier - 1];
+          return `
+            <li>
+              <button type="button" class="rpg-menu-btn ${left <= 0 ? `is-disabled` : ``} ${b.subCursor === i ? `is-active` : ``}" onclick="chooseBattleSpell('${sid}')">
+               <span><span class="rpg-cursor">${b.subCursor === i ? `▶` : ``}</span>${sp.name}</span>
+               <span>T${sp.tier}:${left}</span>
+              </button>
+            </li>
+          `;
+         }).join(``)}
+       </ul>
+      `}
+    </div>
+   `;
+} else if (b.phase === `submenu_item`) {
+   const items = Object.entries(state.inventory.consumables).filter(([, q]) => q > 0);
+   cmdHtml = `
+    <div class="rpg-win battle-submenu">
+      <div class="rpg-sub" style="margin-bottom:4px;">ITEMS (B: BACK)</div>
+      ${items.length === 0 ? `<div class="rpg-sub">No items left.</div>` : `
+       <ul class="rpg-menu-list">
+         ${items.map(([id, q], i) => `
+          <li>
+            <button type="button" class="rpg-menu-btn ${b.subCursor === i ? `is-active` : ``}" onclick="chooseBattleItem('${id}')">
+              <span><span class="rpg-cursor">${b.subCursor === i ? `▶` : ``}</span>${CONSUMABLES[id].name}</span>
+              <span>x${q}</span>
+            </button>
+          </li>
+         `).join(``)}
+       </ul>
+      `}
+    </div>
+   `;
+}
+
+root.innerHTML = `
+   <div class="battle-hud">
+    <div class="rpg-win battle-log-bar">
+      <span>${b.log}</span>
+    </div>
+    <div class="battle-bottom-row">
+      <div class="battle-commands-wrap">${cmdHtml}</div>
+      <div class="rpg-win party-status-grid">${partyRows}</div>
+    </div>
+   </div>
+`;
+}
+
+// ============================================================
+// CANVAS RENDERING (OVERWORLD, TOWN, DUNGEON, SIDE-VIEW BATTLE)
+// ============================================================
+
+function drawWorldMap(ctx) {
+const grid = getCurrentMapGrid();
+const colsView = 24;
+const rowsView = 15;
+const camX = Math.max(0, Math.min(grid[0].length - colsView, state.px - Math.floor(colsView / 2)));
+const camY = Math.max(0, Math.min(grid.length - rowsView, state.py - Math.floor(rowsView / 2)));
+const waterPhase = Math.floor(state.animTick / 24) % 2;
+
+for (let vy = 0; vy < rowsView; vy++) {
+  for (let vx = 0; vx < colsView; vx++) {
+    const mx = camX + vx;
+    const my = camY + vy;
+    const sx = vx * TILE_SIZE;
+    const sy = vy * TILE_SIZE;
+    if (my >= grid.length || mx >= grid[0].length) continue;
+    const ch = grid[my][mx];
+    drawTile(ctx, state.mapId, ch, sx, sy, mx, my, waterPhase);
+  }
+}
+
+// Draw lead hero sprite
+const lead = state.party[0];
+if (lead) {
+  const px = (state.px - camX) * TILE_SIZE;
+  const py = (state.py - camY) * TILE_SIZE;
+  const spr = getSpriteCanvas(lead.classId, 1);
+  ctx.drawImage(spr, px, py);
+}
+}
+
+function drawTile(ctx, mapId, ch, sx, sy, mx, my, waterPhase) {
+// Base fill
+if (mapId === `overworld`) {
+  ctx.fillStyle = `#3a9d4a`;
+  ctx.fillRect(sx, sy, 16, 16);
+  if (ch === `.`) {
+    ctx.fillStyle = `#2d823b`;
+    ctx.fillRect(sx + 3, sy + 4, 2, 2);
+    ctx.fillRect(sx + 11, sy + 11, 2, 2);
+  } else if (ch === `T`) {
+    ctx.fillStyle = `#166534`;
+    ctx.fillRect(sx + 2, sy + 2, 12, 10);
+    ctx.fillStyle = `#22c55e`;
+    ctx.fillRect(sx + 4, sy + 3, 8, 5);
+    ctx.fillStyle = `#78350f`;
+    ctx.fillRect(sx + 7, sy + 12, 2, 4);
+  } else if (ch === `^`) {
+    ctx.fillStyle = `#57534e`;
+    ctx.fillRect(sx + 1, sy + 4, 14, 12);
+    ctx.fillStyle = `#a8a29e`;
+    ctx.fillRect(sx + 4, sy + 1, 8, 6);
+    ctx.fillStyle = `#f8fafc`;
+    ctx.fillRect(sx + 6, sy + 1, 4, 3);
+  } else if (ch === `~`) {
+    ctx.fillStyle = `#1d4ed8`;
+    ctx.fillRect(sx, sy, 16, 16);
+    ctx.fillStyle = `#60a5fa`;
+    ctx.fillRect(sx + (waterPhase ? 2 : 6), sy + 5, 5, 2);
+    ctx.fillRect(sx + (waterPhase ? 8 : 3), sy + 11, 5, 2);
+  } else if (ch === `=`) {
+    ctx.fillStyle = `#1d4ed8`;
+    ctx.fillRect(sx, sy, 16, 16);
+    ctx.fillStyle = `#b45309`;
+    ctx.fillRect(sx, sy + 2, 16, 12);
+    ctx.fillStyle = `#78350f`;
+    ctx.fillRect(sx, sy + 4, 16, 1);
+    ctx.fillRect(sx, sy + 11, 16, 1);
+  } else if (ch === `:`) {
+    ctx.fillStyle = `#d6b87c`;
+    ctx.fillRect(sx, sy, 16, 16);
+    ctx.fillStyle = `#b59458`;
+    ctx.fillRect(sx + 4, sy + 5, 2, 2);
+    ctx.fillRect(sx + 10, sy + 12, 2, 2);
+  } else if (ch === `H`) {
+    ctx.fillStyle = `#d6b87c`;
+    ctx.fillRect(sx, sy, 16, 16);
+    ctx.fillStyle = `#dc2626`;
+    ctx.fillRect(sx + 2, sy + 2, 12, 6);
+    ctx.fillStyle = `#f8fafc`;
+    ctx.fillRect(sx + 3, sy + 8, 10, 7);
+    ctx.fillStyle = `#78350f`;
+    ctx.fillRect(sx + 6, sy + 10, 4, 5);
+  } else if (ch === `D`) {
+    ctx.fillStyle = `#475569`;
+    ctx.fillRect(sx + 1, sy + 2, 14, 14);
+    ctx.fillStyle = `#09090b`;
+    ctx.fillRect(sx + 5, sy + 7, 6, 9);
+    ctx.fillStyle = `#ef4444`;
+    ctx.fillRect(sx + 3, sy + 3, 2, 2);
+    ctx.fillRect(sx + 11, sy + 3, 2, 2);
+  } else if (ch === `S`) {
+    ctx.fillStyle = `#38bdf8`;
+    ctx.fillRect(sx + 2, sy + 2, 12, 12);
+    ctx.fillStyle = `#e0f2fe`;
+    ctx.fillRect(sx + 5, sy + 5, 6, 6);
+  }
+  return;
+}
+
+if (mapId === `town`) {
+  ctx.fillStyle = ch === `,` ? `#3a9d4a` : `#94a3b8`;
+  ctx.fillRect(sx, sy, 16, 16);
+  if (ch === `.` || ch === `X`) {
+    ctx.fillStyle = `#64748b`;
+    ctx.fillRect(sx + 2, sy + 2, 5, 5);
+    ctx.fillRect(sx + 9, sy + 9, 5, 5);
+  } else if (ch === `#`) {
+    ctx.fillStyle = `#475569`;
+    ctx.fillRect(sx, sy, 16, 16);
+    ctx.fillStyle = `#1e293b`;
+    ctx.fillRect(sx, sy + 13, 16, 3);
+  } else if (ch === `F`) {
+    ctx.fillStyle = `#0284c7`;
+    ctx.fillRect(sx + 1, sy + 1, 14, 14);
+    ctx.fillStyle = `#7dd3fc`;
+    ctx.fillRect(sx + 4 + waterPhase * 2, sy + 5, 6, 4);
+  } else if ([`W`, `A`, `I`, `M`, `E`].includes(ch)) {
+    const colors = { W: `#ef4444`, A: `#3b82f6`, I: `#f59e0b`, M: `#a855f7`, E: `#10b981` };
+    ctx.fillStyle = colors[ch];
+    ctx.fillRect(sx + 2, sy + 2, 12, 12);
+    ctx.fillStyle = `#ffffff`;
+    ctx.font = `bold 9px monospace`;
+    ctx.fillText(ch, sx + 5, sy + 11);
+  }
+  return;
+}
+
+// Dungeon Floors B1, B2, B3
+const isSanctum = mapId === `b3`;
+ctx.fillStyle = isSanctum ? `#1e1024` : `#1e2436`;
+ctx.fillRect(sx, sy, 16, 16);
+
+if (ch === `#`) {
+  ctx.fillStyle = isSanctum ? `#581c87` : `#475569`;
+  ctx.fillRect(sx, sy, 16, 16);
+  ctx.fillStyle = isSanctum ? `#3b0764` : `#334155`;
+  ctx.fillRect(sx + 1, sy + 1, 14, 6);
+  ctx.fillRect(sx + 1, sy + 9, 14, 6);
+} else if (ch === `<` || ch === `>`) {
+  ctx.fillStyle = `#0f172a`;
+  ctx.fillRect(sx + 2, sy + 2, 12, 12);
+  ctx.fillStyle = ch === `>` ? `#facc15` : `#38bdf8`;
+  for (let s = 0; s < 4; s++) {
+    ctx.fillRect(sx + 3 + s * 2, sy + 3 + s * 3, 10 - s * 2, 2);
+  }
+} else if (ch === `C`) {
+  const key = Object.keys(CHEST_LOOT).find(k => CHEST_LOOT[k].map === mapId && CHEST_LOOT[k].x === mx && CHEST_LOOT[k].y === my);
+  const opened = key && state.openedChests.includes(key);
+  ctx.fillStyle = opened ? `#64748b` : `#d97706`;
+  ctx.fillRect(sx + 2, sy + 4, 12, 9);
+  ctx.fillStyle = opened ? `#1e293b` : `#fde047`;
+  ctx.fillRect(sx + 2, sy + 7, 12, 2);
+} else if (ch === `B`) {
+  if (!state.bossDefeated) {
+    const bossSpr = getSpriteCanvas(`vaelgor`, 1);
+    ctx.drawImage(bossSpr, sx - 1, sy);
+  } else {
+    ctx.fillStyle = `#facc15`;
+    ctx.fillRect(sx + 4, sy + 4, 8, 8);
+  }
+}
+}
+
+function drawBattleScene(ctx) {
+const b = state.battle;
+if (!b) return;
+
+// Classic NES dark battle ground + horizon band
+const skyColors = {
+  grass: `#102a52`,
+  forest: `#0c281c`,
+  dungeon: `#121424`,
+  sanctum: `#24081e`
+};
+const groundColors = {
+  grass: `#1f4e2a`,
+  forest: `#143620`,
+  dungeon: `#252a3d`,
+  sanctum: `#38122b`
+};
+
+ctx.fillStyle = skyColors[b.bgType] || `#102a52`;
+ctx.fillRect(0, 0, CANVAS_W, 88);
+ctx.fillStyle = groundColors[b.bgType] || `#1f4e2a`;
+ctx.fillRect(0, 88, CANVAS_W, CANVAS_H - 88);
+
+// Horizon silhouette
+ctx.fillStyle = `#090d16`;
+for (let x = 0; x < CANVAS_W; x += 32) {
+  ctx.fillRect(x + 4, 72, 16, 16);
+  ctx.fillRect(x + 10, 64, 8, 8);
+}
+
+// Draw Monsters on the LEFT
+b.enemies.forEach((e, idx) => {
+  if (e.hp <= 0) return;
+  if (e.flash > 0) {
+    e.flash--;
+    if (e.flash % 4 < 2) return;
+  }
+  const pos = getEnemyDrawPos(idx, b.enemies.length);
+  const scale = e.isBoss ? 2 : 2;
+  const spr = getSpriteCanvas(e.sprite, scale);
+  const bob = Math.sin(state.animTick * 0.08 + idx) > 0 ? 1 : 0;
+  ctx.drawImage(spr, pos.x, pos.y + bob);
+});
+
+// Draw 4 Heroes lined up vertically on the RIGHT
+state.party.forEach((h, idx) => {
+  const pos = getHeroDrawPos(idx);
+  const isCommanding = b.phase !== `resolving` && idx === b.activeHeroIdx;
+  const isActing = b.phase === `resolving` && idx === b.heroStep;
+  const stepForward = (isCommanding || isActing) ? -14 : 0;
+
+  if (h.hp <= 0) {
+    // Fallen hero silhouette
+    ctx.fillStyle = `#64748b`;
+    ctx.fillRect(pos.x, pos.y + 18, 22, 6);
+    return;
+  }
+
+  const spr = getSpriteCanvas(h.classId, 2);
+  // Flip heroes to face LEFT toward monsters
+  ctx.save();
+  ctx.translate(pos.x + stepForward + spr.width, pos.y);
+  ctx.scale(-1, 1);
+  const crouchY = h.hp < h.maxHp * 0.25 ? 4 : 0;
+  ctx.drawImage(spr, 0, crouchY);
+  ctx.restore();
+
+  // Active command pointer triangle
+  if (isCommanding) {
+    ctx.fillStyle = `#ffe04a`;
+    ctx.fillRect(pos.x + stepForward + 34, pos.y + 10, 5, 5);
+  }
+});
+
+// Particles
+b.fxParticles = b.fxParticles.filter(p => p.life > 0);
+b.fxParticles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life--;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(Math.round(p.x), Math.round(p.y), 3, 3);
+});
+
+// Damage / Heal popups
+b.popups = b.popups.filter(p => p.life > 0);
+b.popups.forEach(p => {
+    p.y -= 0.4;
+    p.life--;
+    ctx.fillStyle = `#000000`;
+    ctx.font = `bold 10px monospace`;
+    ctx.fillText(p.text, p.x + 1, p.y + 1);
+    ctx.fillStyle = p.color;
+    ctx.fillText(p.text, p.x, p.y);
+});
+}
+
+function drawAtlasCanvas() {
+const c = document.getElementById(`atlas-canvas`);
+if (!c) return;
+const cx = c.getContext(`2d`);
+const g = OVERWORLD_RAW;
+const tw = 8;
+for (let y = 0; y < g.length; y++) {
+    for (let x = 0; x < g[0].length; x++) {
+      const ch = g[y][x];
+      let col = `#3a9d4a`;
+      if (ch === `T`) col = `#166534`;
+      else if (ch === `^`) col = `#78716c`;
+      else if (ch === `~`) col = `#1d4ed8`;
+      else if (ch === `=`) col = `#b45309`;
+      else if (ch === `:`) col = `#d6b87c`;
+      else if (ch === `H`) col = `#00ffcc`;
+      else if (ch === `D`) col = `#ff2d78`;
+      else if (ch === `S`) col = `#7dd3fc`;
+      cx.fillStyle = col;
+      cx.fillRect(x * tw, y * tw, tw, tw);
+    }
+}
+if (state.mapId === `overworld`) {
+    cx.fillStyle = `#ffe04a`;
+    cx.fillRect(state.px * tw + 1, state.py * tw + 1, tw - 2, tw - 2);
+}
+}
+
+let animId = null;
+function mainLoop() {
+state.animTick++;
+const canvas = document.getElementById(`game-canvas`);
+if (canvas) {
+    const ctx = canvas.getContext(`2d`);
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+    if (state.mode === `battle`) {
+      drawBattleScene(ctx);
+    } else if (state.mode === `title` || state.mode === `create` || state.mode === `victory`) {
+      ctx.fillStyle = `#050509`;
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      // Starfield backdrop
+      for (let i = 0; i < 36; i++) {
+        const sx = (i * 53 + Math.floor(state.animTick * 0.15)) % CANVAS_W;
+        const sy = (i * 37) % CANVAS_H;
+        ctx.fillStyle = i % 3 === 0 ? `#7cc4e8` : `#475569`;
+        ctx.fillRect(sx, sy, 2, 2);
+      }
+    } else {
+      drawWorldMap(ctx);
+    }
+}
+animId = requestAnimationFrame(mainLoop);
+}
+
+// ============================================================
+// INTERACTIVE HANDLERS (HOISTED FUNCTIONS FOR ONCLICK)
+// ============================================================
+
+function toggleAudio() {
+AudioEngine.enabled = !AudioEngine.enabled;
+const btn = document.getElementById(`btn-audio`);
+if (btn) btn.textContent = AudioEngine.enabled ? `Audio: ON` : `Audio: OFF`;
+if (!AudioEngine.enabled) {
+  AudioEngine.stopTrack();
+} else {
+  AudioEngine.init();
+  if (state.mode === `battle`) AudioEngine.playTrack(state.battle && state.battle.isBoss ? `boss` : `battle`);
+  else if (state.mode === `explore`) AudioEngine.playTrack(state.mapId === `town` ? `town` : (state.mapId === `overworld` ? `overworld` : `dungeon`));
+  else AudioEngine.playTrack(`title`);
+}
+}
+
+function continueSavedQuest() {
+AudioEngine.init();
+AudioEngine.sfx(`confirm`);
+state.mode = `explore`;
+AudioEngine.playTrack(state.mapId === `town` ? `town` : (state.mapId === `overworld` ? `overworld` : `dungeon`));
+updateTopHud();
+renderOverlay();
+}
+
+function openPartyCreator() {
+AudioEngine.init();
+AudioEngine.sfx(`confirm`);
+state.mode = `create`;
+AudioEngine.playTrack(`title`);
+updateTopHud();
+renderOverlay();
+}
+
+function updateDraftName(idx, val) {
+if (state.draftParty[idx]) state.draftParty[idx].name = val;
+}
+
+function cycleDraftClass(idx, delta) {
+AudioEngine.sfx(`cursor`);
+const len = HERO_CLASSES.length;
+state.draftParty[idx].classIdx = (state.draftParty[idx].classIdx + delta + len) % len;
+state.createSlot = idx;
+renderOverlay();
+}
+
+function randomizeDraftParty() {
+AudioEngine.sfx(`magic`);
+const pool = [...RANDOM_NAMES].sort(() => Math.random() - 0.5);
+state.draftParty.forEach((slot, i) => {
+  slot.name = pool[i];
+  slot.classIdx = Math.floor(Math.random() * HERO_CLASSES.length);
+});
+renderOverlay();
+}
+
+function applyPresetParty(kind) {
+AudioEngine.sfx(`confirm`);
+if (kind === `balanced`) {
+  state.draftParty = [
+    { name: `Alden`, classIdx: 0 },
+    { name: `Kael`, classIdx: 2 },
+    { name: `Lyra`, classIdx: 3 },
+    { name: `Sera`, classIdx: 4 }
+  ];
+} else {
+  state.draftParty = [
+    { name: `Thrain`, classIdx: 1 },
+    { name: `Vesper`, classIdx: 5 },
+    { name: `Orin`, classIdx: 3 },
+    { name: `Rowan`, classIdx: 4 }
+  ];
+}
+renderOverlay();
+}
+
+function startNewAdventure() {
+AudioEngine.init();
+AudioEngine.sfx(`chest`);
+state.party = state.draftParty.map(d => makeHero(d.name, HERO_CLASSES[d.classIdx].id));
+state.gold = 250;
+state.steps = 0;
+state.mapId = `overworld`;
+state.px = 15;
+state.py = 16;
+state.facing = `down`;
+state.openedChests = [];
+state.bossDefeated = false;
+state.inventory = {
+  consumables: { herb_salve: 3, aether_vial: 1, revive_ash: 1 },
+  weapons: [],
+  armors: [],
+  shields: []
+};
+state.mode = `explore`;
+AudioEngine.playTrack(`overworld`);
+showToast(`Quest begun! Walk north to the river or south into Havenford Town.`);
+updateTopHud();
+renderOverlay();
+quickSaveGame();
+}
+
+function continueFreeRoam() {
+state.mode = `explore`;
+AudioEngine.playTrack(`dungeon`);
+updateTopHud();
+renderOverlay();
+}
+
+function closeShop() {
+AudioEngine.sfx(`cancel`);
+state.mode = `explore`;
+renderOverlay();
+}
+
+function cancelShopPick() {
+AudioEngine.sfx(`cancel`);
+state.shopMode = `buy`;
+renderOverlay();
+}
+
+function pressMenu() {
+AudioEngine.init();
+if (state.mode === `explore`) {
+  AudioEngine.sfx(`confirm`);
+  state.mode = `menu`;
+  state.menuTab = `status`;
+  state.menuStep = 0;
+  renderOverlay();
+} else if (state.mode === `menu`) {
+  closeMenu();
+}
+}
+
+function closeMenu() {
+AudioEngine.sfx(`cancel`);
+state.mode = `explore`;
+state.menuStep = 0;
+renderOverlay();
+}
+
+function setMenuTab(tab) {
+AudioEngine.sfx(`cursor`);
+state.menuTab = tab;
+state.menuStep = 0;
+renderOverlay();
+}
+
+function pickMenuItem(id) {
+AudioEngine.sfx(`confirm`);
+state.menuSelectedId = id;
+state.menuStep = 1;
+renderOverlay();
+}
+
+function useMenuItemOnHero(itemId, heroIdx) {
+const item = CONSUMABLES[itemId];
+const hero = state.party[heroIdx];
+if (!item || !hero || (state.inventory.consumables[itemId] || 0) <= 0) return;
+state.inventory.consumables[itemId]--;
+applyConsumable(item, hero);
+AudioEngine.sfx(`heal`);
+state.menuStep = 0;
+showToast(`Used ${item.name} on ${hero.name}.`);
+renderOverlay();
+}
+
+function castFieldSpell(heroIdx, spellId) {
+const hero = state.party[heroIdx];
+const sp = SPELLS[spellId];
+if (!hero || !sp || sp.kind !== `heal` || hero.slots[sp.tier - 1] <= 0) {
+   AudioEngine.sfx(`cancel`);
+   return;
+}
+hero.slots[sp.tier - 1]--;
+const heal = Math.floor(sp.power + hero.int * 1.2);
+state.party.forEach(ally => {
+   if (ally.hp > 0) ally.hp = Math.min(ally.maxHp, ally.hp + heal);
+});
+AudioEngine.sfx(`heal`);
+showToast(`${hero.name} cast ${sp.name} on wounded allies!`);
+renderOverlay();
+}
+
+function pickBagGear(idx) {
+const bagItems = [
+   ...state.inventory.weapons.map((id, bIdx) => ({ kind: `weapon`, id, bIdx, data: WEAPONS[id] })),
+   ...state.inventory.armors.map((id, bIdx) => ({ kind: `armor`, id, bIdx, data: ARMORS[id] })),
+   ...state.inventory.shields.map((id, bIdx) => ({ kind: `shield`, id, bIdx, data: SHIELDS[id] }))
+].filter(x => x.data);
+state.menuSelectedBag = bagItems[idx];
+state.menuStep = 1;
+AudioEngine.sfx(`cursor`);
+renderOverlay();
+}
+
+function equipBagToHero(heroIdx) {
+const sel = state.menuSelectedBag;
+const hero = state.party[heroIdx];
+if (!sel || !hero) return;
+const cls = HERO_CLASSES.find(c => c.id === hero.classId);
+const ok = cls && (sel.kind === `weapon` ? cls.weaponTypes.includes(sel.data.type) : (sel.kind === `shield` ? cls.armorTypes.includes(`shield`) : cls.armorTypes.includes(sel.data.type)));
+if (!ok) {
+   AudioEngine.sfx(`cancel`);
+   return;
+}
+if (sel.kind === `weapon`) {
+   state.inventory.weapons.splice(sel.bIdx, 1);
+   if (hero.weaponId) state.inventory.weapons.push(hero.weaponId);
+   hero.weaponId = sel.id;
+} else if (sel.kind === `armor`) {
+   state.inventory.armors.splice(sel.bIdx, 1);
+   if (hero.armorId) state.inventory.armors.push(hero.armorId);
+   hero.armorId = sel.id;
+} else if (sel.kind === `shield`) {
+   state.inventory.shields.splice(sel.bIdx, 1);
+   if (hero.shieldId && hero.shieldId !== `none`) state.inventory.shields.push(hero.shieldId);
+   hero.shieldId = sel.id;
+}
+AudioEngine.sfx(`confirm`);
+state.menuStep = 0;
+state.menuSelectedBag = null;
+showToast(`${hero.name} equipped ${sel.data.name}.`);
+renderOverlay();
+}
+
+function promoteHero(idx) {
+if (idx === 0) return;
+const moved = state.party.splice(idx, 1)[0];
+state.party.unshift(moved);
+AudioEngine.sfx(`confirm`);
+renderOverlay();
+}
+
+function toggleMinimap() {
+if (state.mode === `explore`) {
+   AudioEngine.sfx(`confirm`);
+   state.mode = `atlas`;
+   renderOverlay();
+} else if (state.mode === `atlas`) {
+   closeAtlas();
+}
+}
+
+function closeAtlas() {
+AudioEngine.sfx(`cancel`);
+state.mode = `explore`;
+renderOverlay();
+}
+
+// Battle Command Clicks
+function chooseBattleCmd(cmd) {
+const b = state.battle;
+if (!b) return;
+AudioEngine.sfx(`confirm`);
+if (cmd === `fight`) {
+   b.phase = `target_enemy`;
+   b.pendingType = `fight`;
+   b.targetCursor = Math.max(0, b.enemies.findIndex(e => e.hp > 0));
+   renderOverlay();
+} else if (cmd === `magic`) {
+   b.phase = `submenu_spell`;
+   b.subCursor = 0;
+   renderOverlay();
+} else if (cmd === `item`) {
+   b.phase = `submenu_item`;
+   b.subCursor = 0;
+   renderOverlay();
+} else if (cmd === `guard`) {
+   queueHeroAction({ type: `guard` });
+} else if (cmd === `flee`) {
+   queueHeroAction({ type: `flee` });
+}
+}
+
+function confirmEnemyTarget(idx) {
+const b = state.battle;
+if (!b || !b.enemies[idx] || b.enemies[idx].hp <= 0) return;
+AudioEngine.sfx(`confirm`);
+if (b.pendingType === `fight`) {
+   queueHeroAction({ type: `fight`, targetIdx: idx });
+} else if (b.pendingType === `spell`) {
+   queueHeroAction({ type: `spell`, spellId: b.pendingId, targetIdx: idx });
+}
+}
+
+function confirmAllyTarget(idx) {
+const b = state.battle;
+if (!b) return;
+AudioEngine.sfx(`confirm`);
+if (b.pendingType === `spell`) {
+   queueHeroAction({ type: `spell`, spellId: b.pendingId, targetIdx: idx });
+} else if (b.pendingType === `item`) {
+   queueHeroAction({ type: `item`, itemId: b.pendingId, targetIdx: idx });
+}
+}
+
+function chooseBattleSpell(spellId) {
+const b = state.battle;
+const hero = state.party[b.activeHeroIdx];
+const sp = SPELLS[spellId];
+if (!b || !hero || !sp) return;
+if (hero.slots[sp.tier - 1] <= 0) {
+   AudioEngine.sfx(`cancel`);
+   return;
+}
+AudioEngine.sfx(`confirm`);
+if (sp.target === `all_enemies` || sp.target === `all_allies`) {
+   queueHeroAction({ type: `spell`, spellId, targetIdx: 0 });
+} else if (sp.target === `enemy`) {
+   b.pendingType = `spell`;
+   b.pendingId = spellId;
+   b.phase = `target_enemy`;
+   b.targetCursor = Math.max(0, b.enemies.findIndex(e => e.hp > 0));
+   renderOverlay();
+} else {
+   b.pendingType = `spell`;
+   b.pendingId = spellId;
+   b.phase = `target_ally`;
+   b.targetCursor = 0;
+   renderOverlay();
+}
+}
+
+function chooseBattleItem(itemId) {
+const b = state.battle;
+if (!b) return;
+AudioEngine.sfx(`confirm`);
+b.pendingType = `item`;
+b.pendingId = itemId;
+b.phase = `target_ally`;
+b.targetCursor = 0;
+renderOverlay();
+}
+
+// Unified A / B / Direction Input Router (Keyboard + Mobile Touch Pad)
+function pressDir(dir) {
+AudioEngine.init();
+if (state.mode === `explore`) {
+   const vec = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir];
+   tryMove(vec[0], vec[1]);
+   return;
+}
+if (state.mode === `shop` && state.shopMode === `buy`) {
+   const stock = getShopStock(state.shopKind);
+   if (dir === `up`) state.shopCursor = (state.shopCursor - 1 + stock.length) % stock.length;
+   if (dir === `down`) state.shopCursor = (state.shopCursor + 1) % stock.length;
+   AudioEngine.sfx(`cursor`);
+   renderOverlay();
+   return;
+}
+if (state.mode === `shop` && state.shopMode === `pick_hero`) {
+   if (dir === `up`) state.shopTargetHero = (state.shopTargetHero + 3) % 4;
+   if (dir === `down`) state.shopTargetHero = (state.shopTargetHero + 1) % 4;
+   AudioEngine.sfx(`cursor`);
+   renderOverlay();
+   return;
+}
+if (state.mode === `battle` && state.battle) {
+   const b = state.battle;
+   if (b.phase === `command`) {
+     if (dir === `up`) b.cmdCursor = (b.cmdCursor + 4) % 5;
+     if (dir === `down`) b.cmdCursor = (b.cmdCursor + 1) % 5;
+     AudioEngine.sfx(`cursor`);
+     renderOverlay();
+   } else if (b.phase === `target_enemy`) {
+     const alive = b.enemies.map((e, i) => e.hp > 0 ? i : -1).filter(i => i >= 0);
+     if (alive.length > 0) {
+       const curPos = alive.indexOf(b.targetCursor);
+       const nextPos = dir === `up` ? (curPos - 1 + alive.length) % alive.length : (curPos + 1) % alive.length;
+       b.targetCursor = alive[nextPos];
+       AudioEngine.sfx(`cursor`);
+       renderOverlay();
+     }
+   } else if (b.phase === `target_ally`) {
+     if (dir === `up`) b.targetCursor = (b.targetCursor + 3) % 4;
+     if (dir === `down`) b.targetCursor = (b.targetCursor + 1) % 4;
+     AudioEngine.sfx(`cursor`);
+     renderOverlay();
+   } else if (b.phase === `submenu_spell`) {
+     const hero = state.party[b.activeHeroIdx];
+     if (hero && hero.spells.length > 0) {
+       if (dir === `up`) b.subCursor = (b.subCursor - 1 + hero.spells.length) % hero.spells.length;
+       if (dir === `down`) b.subCursor = (b.subCursor + 1) % hero.spells.length;
+       AudioEngine.sfx(`cursor`);
+       renderOverlay();
+     }
+   } else if (b.phase === `submenu_item`) {
+     const items = Object.entries(state.inventory.consumables).filter(([, q]) => q > 0);
+    if (items.length > 0) {
+      if (dir === `up`) b.subCursor = (b.subCursor - 1 + items.length) % items.length;
+      if (dir === `down`) b.subCursor = (b.subCursor + 1) % items.length;
+      AudioEngine.sfx(`cursor`);
+      renderOverlay();
+    }
+  }
+}
+}
+
+function pressA() {
+AudioEngine.init();
+if (state.mode === `title`) {
+  if (state.hasSave) continueSavedQuest();
+  else openPartyCreator();
+  return;
+}
+if (state.mode === `create`) {
+  startNewAdventure();
+  return;
+}
+if (state.mode === `explore`) {
+  interactFacing();
+  return;
+}
+if (state.mode === `dialogue`) {
+  AudioEngine.sfx(`confirm`);
+  state.dialogueIndex++;
+  if (state.dialogueIndex >= state.dialogueLines.length) {
+    state.mode = `explore`;
+  }
+  renderOverlay();
+  return;
+}
+if (state.mode === `shop`) {
+  if (state.shopMode === `buy`) buyShopItem(state.shopCursor);
+  else confirmShopHero(state.shopTargetHero);
+  return;
+}
+if (state.mode === `battle` && state.battle) {
+  const b = state.battle;
+  if (b.phase === `win` || b.phase === `lose`) {
+    exitBattleAfterOutcome();
+  } else if (b.phase === `command`) {
+    chooseBattleCmd([`fight`, `magic`, `item`, `guard`, `flee`][b.cmdCursor]);
+  } else if (b.phase === `target_enemy`) {
+    confirmEnemyTarget(b.targetCursor);
+  } else if (b.phase === `target_ally`) {
+    confirmAllyTarget(b.targetCursor);
+  } else if (b.phase === `submenu_spell`) {
+    const hero = state.party[b.activeHeroIdx];
+    if (hero && hero.spells[b.subCursor]) chooseBattleSpell(hero.spells[b.subCursor]);
+  } else if (b.phase === `submenu_item`) {
+    const items = Object.entries(state.inventory.consumables).filter(([, q]) => q > 0);
+    if (items[b.subCursor]) chooseBattleItem(items[b.subCursor][0]);
+  }
+}
+}
+
+function pressB() {
+AudioEngine.init();
+if (state.mode === `dialogue`) {
+  AudioEngine.sfx(`cancel`);
+  state.mode = `explore`;
+  renderOverlay();
+} else if (state.mode === `shop`) {
+  if (state.shopMode === `pick_hero`) cancelShopPick();
+  else closeShop();
+} else if (state.mode === `menu`) {
+  if (state.menuStep === 1) { state.menuStep = 0; renderOverlay(); }
+  else closeMenu();
+} else if (state.mode === `atlas`) {
+  closeAtlas();
+} else if (state.mode === `battle` && state.battle) {
+  const b = state.battle;
+  if ([`submenu_spell`, `submenu_item`, `target_enemy`, `target_ally`].includes(b.phase)) {
+    AudioEngine.sfx(`cancel`);
+    b.phase = `command`;
+      renderOverlay();
+    } else if (b.phase === `command`) {
+      const prev = findPrevLivingHero(b.activeHeroIdx);
+      if (prev >= 0) {
+        AudioEngine.sfx(`cancel`);
+        b.activeHeroIdx = prev;
+        b.queuedActions[prev] = null;
+        renderOverlay();
+      }
+    }
+}
+}
+
+// ============================================================
+// INPUT BINDINGS & BOOTSTRAP
+// ============================================================
+
+function setupInputs() {
+document.addEventListener(`keydown`, e => {
+    if (e.target && [`INPUT`, `TEXTAREA`, `SELECT`].includes(e.target.tagName)) return;
+    const k = e.key.toLowerCase();
+    if ([`arrowup`, `w`].includes(k)) { e.preventDefault(); pressDir(`up`); }
+    else if ([`arrowdown`, `s`].includes(k)) { e.preventDefault(); pressDir(`down`); }
+    else if ([`arrowleft`, `a`].includes(k)) { e.preventDefault(); pressDir(`left`); }
+    else if ([`arrowright`, `d`].includes(k)) { e.preventDefault(); pressDir(`right`); }
+    else if ([`z`, `enter`, ` `].includes(k)) { e.preventDefault(); pressA(); }
+    else if ([`x`, `escape`, `backspace`].includes(k)) { e.preventDefault(); pressB(); }
+    else if (k === `m`) { e.preventDefault(); pressMenu(); }
+});
+
+// D-Pad hold-to-walk touch/mouse repeat
+let holdTimer = null;
+document.querySelectorAll(`.dpad-btn`).forEach(btn => {
+    const dir = btn.getAttribute(`data-dir`);
+    if (!dir) return;
+    const startHold = ev => {
+      ev.preventDefault();
+      btn.classList.add(`is-pressed`);
+      pressDir(dir);
+      clearInterval(holdTimer);
+      holdTimer = setInterval(() => pressDir(dir), 170);
+    };
+    const endHold = () => {
+      btn.classList.remove(`is-pressed`);
+      clearInterval(holdTimer);
+      holdTimer = null;
+    };
+    btn.addEventListener(`pointerdown`, startHold);
+    btn.addEventListener(`pointerup`, endHold);
+    btn.addEventListener(`pointerleave`, endHold);
+    btn.addEventListener(`pointercancel`, endHold);
+});
+}
+
+async function initApp() {
+setupInputs();
+try {
+    if (window.notebookAppApi && window.notebookAppApi.getAppState) {
+      const saved = await window.notebookAppApi.getAppState();
+      if (restoreSavePayload(saved)) {
+        state.hasSave = true;
+      }
+    }
+} catch (err) {
+    // Fresh quest if no saved state
+}
+
+updateTopHud();
+renderOverlay();
+cancelAnimationFrame(animId);
+animId = requestAnimationFrame(mainLoop);
+
+if (window.notebookAppApi && window.notebookAppApi.notifyAppReady) {
+    window.notebookAppApi.notifyAppReady();
+}
+}
+
+window.addEventListener(`DOMContentLoaded`, initApp);
+</script>
+<script src="../backend/sovereign-arcade-bus.js"></script>
+<script src="../backend/sovereign-gamepad.js"></script>
+<script src="../backend/sovereign-wiring.js"></script>
+</body>
+</html>

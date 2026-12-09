@@ -1,0 +1,3226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="neon_noir">
+<title>Ring Out!! — The Sovereign Arcade</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@100;200;300;400;500;600;700;800 &family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+
+    /* Page and surfaces: Neon Noir hierarchy */
+    --background: #0a0a12;
+    --surface-container-low: #111118;
+    --surface-container: #141422;
+    --surface-container-high: #1e1e30;
+
+    /* Text */
+    --on-surface: #e8e0f0;
+    --on-surface-variant: #a098b0;
+
+    /* Lines */
+    --outline: #5a5068;
+    --outline-variant: #302840;
+
+    /* Neon accents */
+    --primary: #ff2d78;
+    --on-primary: #1a0010;
+    --primary-container: #b3004e;
+    --on-primary-container: #ffe0ec;
+    --secondary: #00ffcc;
+    --tertiary: #ffe04a;
+    --error: #ff4444;
+    --on-error: #1a0000;
+
+    /* Semantic */
+    --positive: #00ffcc;
+    --warning: #ffe04a;
+    --focus: #ff2d78;
+
+    /* Data series */
+    --data-1: #ff2d78;
+    --data-2: #00ffcc;
+    --data-3: #ffe04a;
+    --data-4: #b388ff;
+    --data-context: #6e6680;
+
+    /* Fonts */
+    --font-headline: 'Sora', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-label: 'Space Mono', monospace;
+
+    /* Shape */
+    --rounded: 0.125rem;
+    --rounded-lg: 0.25rem;
+    --rounded-full: 0.75rem;
+
+    /* Style effects */
+    --glow-text: 0 0 8px currentColor;
+    --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+    --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+    --glow-tertiary: 0 0 14px color-mix(in srgb, var(--tertiary) 40%, transparent);
+    --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+    --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+    --cyan-border: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent);
+      --cyan-border-lit: 1px solid color-mix(in srgb, var(--secondary) 55%, transparent);
+      --tertiary-border: 1px solid color-mix(in srgb, var(--tertiary) 55%, transparent);
+      --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+      --cyan-inset: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+      --scanlines: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      background-image: var(--scanlines);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    header { position: static !important; }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--glow-primary);
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Masthead */
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .masthead-title-block {
+   display: flex;
+   flex-direction: column;
+   gap: var(--space-xs);
+  }
+
+  .kicker {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--secondary);
+    text-shadow: var(--glow-text);
+    margin: 0;
+  }
+
+  .main-title {
+   font-family: var(--font-headline);
+   font-size: var(--display-size);
+   font-weight: 800;
+   letter-spacing: -0.025em;
+   line-height: 1.05;
+   margin: 0;
+   color: var(--on-surface);
+  }
+
+  .main-title .title-accent {
+   color: var(--primary);
+   text-shadow: var(--glow-text);
+  }
+
+  .subtitle {
+    margin: 0;
+    color: var(--on-surface-variant);
+    font-size: var(--body-size);
+    max-width: 65ch;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  /* Neon Noir Buttons */
+  .btn-neon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 44px;
+    padding: var(--space-xs) var(--space-md);
+    background: var(--surface-container);
+    color: var(--primary);
+    border: var(--neon-border-lit);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    transition: box-shadow var(--dur-micro) var(--ease-out),
+             border-color var(--dur-micro) var(--ease-out),
+             background-color var(--dur-micro) var(--ease-out),
+             transform var(--dur-micro) var(--ease-out);
+  }
+
+  .btn-neon:hover:not(:disabled) {
+    border-color: var(--primary);
+    box-shadow: var(--glow-primary);
+    text-shadow: var(--glow-text);
+  }
+
+  .btn-neon:active:not(:disabled),
+  .btn-neon.is-pressed {
+    transform: translateY(1px);
+   background: var(--surface-container-high);
+   border-color: var(--primary);
+   box-shadow: var(--glow-primary);
+  }
+
+  .btn-neon.is-cyan {
+    color: var(--secondary);
+    border: var(--cyan-border-lit);
+  }
+  .btn-neon.is-cyan:hover:not(:disabled),
+  .btn-neon.is-cyan.is-pressed {
+    border-color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+    text-shadow: var(--glow-text);
+  }
+
+  .btn-neon.is-yellow {
+    color: var(--tertiary);
+    border: var(--tertiary-border);
+  }
+  .btn-neon.is-yellow:hover:not(:disabled),
+  .btn-neon.is-yellow.is-pressed {
+    border-color: var(--tertiary);
+    box-shadow: var(--glow-tertiary);
+    text-shadow: var(--glow-text);
+  }
+
+  .btn-neon.is-muted {
+    color: var(--on-surface-variant);
+    border: 1px solid var(--outline);
+  }
+  .btn-neon.is-muted:hover:not(:disabled) {
+    color: var(--on-surface);
+    border-color: var(--on-surface-variant);
+    box-shadow: none;
+    text-shadow: none;
+  }
+
+  .btn-neon.is-active-toggle {
+    background: var(--surface-container-high);
+    border-color: var(--secondary);
+    color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+
+  .btn-neon:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none;
+    text-shadow: none;
+  }
+
+  /* Main Asymmetric Arcade Grid */
+  .arena-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  .neon-panel {
+    background: var(--surface-container);
+    border: var(--neon-border);
+    box-shadow: var(--neon-inset);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-lg);
+  }
+
+  .neon-panel.is-cyan {
+    border: var(--cyan-border);
+    box-shadow: var(--cyan-inset);
+  }
+
+  /* Opponent Circuit Selector */
+  .circuit-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+  }
+
+  .fighter-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+    min-height: 44px;
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: border-color var(--dur-micro) var(--ease-out),
+             background-color var(--dur-micro) var(--ease-out),
+             box-shadow var(--dur-micro) var(--ease-out);
+  }
+
+  .fighter-tab:hover:not(:disabled) {
+    border-color: var(--outline);
+    background: var(--surface-container-high);
+  }
+
+  .fighter-tab.is-selected {
+    background: var(--surface-container-high);
+    border-color: var(--primary);
+    box-shadow: var(--glow-primary);
+  }
+
+  .fighter-tab:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .fighter-tab-rank {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--secondary);
+  }
+
+  .fighter-tab-name {
+    font-family: var(--font-headline);
+    font-size: var(--body-size);
+    font-weight: 700;
+    color: var(--on-surface);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+  }
+
+  .fighter-tab-status {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--on-surface-variant);
+  }
+  .fighter-tab-status.is-cleared {
+    color: var(--positive);
+  }
+
+  /* Ring HUD Bar */
+  .ring-hud {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: var(--space-md);
+    align-items: center;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    margin-bottom: var(--space-sm);
+  }
+
+  .hud-fighter-block {
+    display: flex;
+     flex-direction: column;
+     gap: var(--space-xs);
+   }
+
+   .hud-fighter-block.is-right {
+     align-items: flex-end;
+     text-align: right;
+   }
+
+   .hud-name-row {
+     display: flex;
+     align-items: center;
+     gap: var(--space-sm);
+     font-family: var(--font-label);
+     font-size: var(--label-size);
+     text-transform: uppercase;
+     letter-spacing: 0.06em;
+   }
+
+   .hp-track {
+     width: 100%;
+     height: 12px;
+     background: var(--background);
+     border: 1px solid var(--outline);
+     border-radius: var(--rounded);
+     overflow: hidden;
+     position: relative;
+   }
+
+   .hp-fill {
+     height: 100%;
+     width: 100%;
+     background: var(--secondary);
+     transition: width var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var( --ease-out);
+   }
+
+   .hp-fill.is-enemy {
+     background: var(--primary);
+   }
+
+   .hp-fill.is-low {
+     background: var(--error);
+   }
+
+   .hud-sub-row {
+     display: flex;
+     flex-wrap: wrap;
+     align-items: center;
+     gap: var(--space-sm);
+     font-family: var(--font-label);
+     font-size: var(--label-size);
+     color: var(--on-surface-variant);
+   }
+
+   .stamina-pips {
+     display: inline-flex;
+     align-items: center;
+     gap: 3px;
+   }
+
+   .stamina-pip {
+     width: 8px;
+     height: 10px;
+     border-radius: var(--rounded);
+     background: var(--outline-variant);
+     border: 1px solid var(--outline);
+   }
+
+   .stamina-pip.is-on {
+     background: var(--tertiary);
+     border-color: var(--tertiary);
+   }
+
+   .stamina-pip.is-tired {
+     background: var(--error);
+     border-color: var(--error);
+   }
+
+  .star-pips {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--tertiary);
+  }
+
+  .hud-clock-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-xs) var(--space-md);
+    background: var(--surface-container);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    min-width: 96px;
+  }
+
+  .hud-round {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .hud-clock {
+    font-family: var(--font-headline);
+    font-size: var(--headline-size);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--on-surface);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-score {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--secondary);
+  }
+
+  /* Canvas Stage */
+  .ring-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    min-height: 240px;
+    background: var(--background);
+    border: 1px solid var(--outline);
+    border-radius: var(--rounded);
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+  }
+
+  #ring-canvas {
+   display: block;
+   width: 100%;
+   height: 100%;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+  }
+
+  .ring-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: var(--space-lg);
+    gap: var(--space-md);
+    background: color-mix(in srgb, var(--background) 82%, transparent);
+    backdrop-filter: blur(2px);
+  }
+
+  .ring-overlay.is-hidden {
+   display: none;
+  }
+
+  .overlay-kicker {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--tertiary);
+    text-shadow: var(--glow-text);
+    margin: 0;
+  }
+
+  .overlay-title {
+    font-family: var(--font-headline);
+    font-size: var(--headline-size);
+    font-weight: 800;
+    margin: 0;
+    color: var(--on-surface);
+  }
+
+  .overlay-copy {
+    margin: 0;
+    max-width: 46ch;
+    color: var(--on-surface-variant);
+    font-size: var(--body-size);
+  }
+
+  .overlay-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-sm);
+  }
+
+  /* Arcade Touch & Keyboard Controls Deck */
+  .control-deck {
+    margin-top: var(--space-md);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--space-md);
+    align-items: stretch;
+  }
+
+  .pad-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+  }
+
+  .pad-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .defense-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+
+  .defense-stack {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: var(--space-sm);
+  }
+
+  .offense-grid {
+    display: grid;
+   grid-template-columns: repeat(2, minmax(0, 1fr));
+   gap: var(--space-sm);
+  }
+
+  .arcade-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 52px;
+    padding: var(--space-sm);
+    background: var(--surface-container);
+    border: 1px solid var(--outline);
+    border-radius: var(--rounded);
+    color: var(--on-surface);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    transition: border-color var(--dur-micro) var(--ease-out),
+             box-shadow var(--dur-micro) var(--ease-out),
+             background-color var(--dur-micro) var(--ease-out),
+             transform var(--dur-micro) var(--ease-out);
+  }
+
+  .arcade-btn .key-hint {
+    font-size: var(--label-size);
+    color: var(--on-surface-variant);
+    font-weight: 400;
+  }
+
+  .arcade-btn.is-defense {
+    border-color: color-mix(in srgb, var(--secondary) 45%, transparent);
+    color: var(--secondary);
+  }
+
+  .arcade-btn.is-defense:hover,
+  .arcade-btn.is-defense.is-pressed {
+    border-color: var(--secondary);
+    background: var(--surface-container-high);
+    box-shadow: var(--glow-secondary);
+    transform: translateY(1px);
+  }
+
+  .arcade-btn.is-offense {
+    border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+    color: var(--primary);
+  }
+
+  .arcade-btn.is-offense:hover,
+  .arcade-btn.is-offense.is-pressed {
+    border-color: var(--primary);
+    background: var(--surface-container-high);
+    box-shadow: var(--glow-primary);
+    transform: translateY(1px);
+  }
+
+  .arcade-btn.is-star {
+    grid-column: 1 / -1;
+    min-height: 48px;
+    border-color: color-mix(in srgb, var(--tertiary) 55%, transparent);
+    color: var(--tertiary);
+  }
+
+  .arcade-btn.is-star.is-ready {
+    background: var(--surface-container-high);
+    border-color: var(--tertiary);
+    box-shadow: var(--glow-tertiary);
+    text-shadow: var(--glow-text);
+  }
+
+  .arcade-btn.is-star:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+   box-shadow: none;
+   text-shadow: none;
+  }
+
+  /* Cornerman Intel Sidebar */
+  .intel-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .section-heading {
+    font-family: var(--font-headline);
+    font-size: var(--headline-size);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0 0 var(--space-sm) 0;
+    color: var(--on-surface);
+  }
+
+  .scout-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--outline-variant);
+  }
+
+  .badge-neon {
+    display: inline-block;
+    padding: 2px var(--space-sm);
+    border-radius: var(--rounded);
+    border: 1px solid var(--tertiary);
+    color: var(--tertiary);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .badge-neon.is-cyan {
+    border-color: var(--secondary);
+    color: var(--secondary);
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+  }
+
+  .stat-tile {
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+  }
+
+  .stat-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+  }
+
+  .stat-value {
+    font-family: var(--font-headline);
+    font-size: var(--subhead-size);
+    font-weight: 700;
+    color: var(--on-surface);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-value.is-pink {
+   color: var(--primary);
+   text-shadow: var(--glow-text);
+  }
+
+  .stat-value.is-cyan {
+    color: var(--secondary);
+    text-shadow: var(--glow-text);
+  }
+
+  .tell-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .tell-item {
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container-low);
+    border-left: 2px solid var(--secondary);
+    border-radius: var(--rounded);
+    font-size: var(--body-size);
+    color: var(--on-surface);
+  }
+
+  .tell-item strong {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--secondary);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .controls-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--body-size);
+  }
+
+  .controls-table th,
+  .controls-table td {
+    padding: var(--space-xs) var(--space-sm);
+    border-bottom: 1px solid var(--outline-variant);
+    text-align: left;
+  }
+
+  .controls-table th {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+  }
+
+  .kbd-pill {
+    display: inline-block;
+    padding: 1px 6px;
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--on-surface);
+  }
+
+  .ledger-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-xs) 0;
+    border-bottom: 1px solid var(--outline-variant);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+  }
+
+  .status-banner {
+    min-height: 1.5em;
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--secondary);
+    margin-top: var(--space-xs);
+  }
+
+  .footer-note {
+    border-top: 1px solid var(--outline-variant);
+    padding-top: var(--space-md);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--on-surface-variant);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+
+  /* Container & Mobile Responsiveness */
+  @media (max-width: 960px) {
+    .arena-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .page-grid {
+      padding: var(--space-sm);
+      gap: var(--space-md);
+    }
+    .neon-panel {
+      padding: var(--space-md);
+    }
+    .circuit-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ring-hud {
+      grid-template-columns: 1fr;
+      gap: var(--space-sm);
+    }
+    .hud-fighter-block.is-right {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .hud-clock-box {
+      flex-direction: row;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .control-deck {
+      grid-template-columns: 1fr;
+    }
+    .arcade-btn {
+      min-height: 54px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="page-grid">
+  <header class="masthead">
+    <div class="masthead-title-block">
+      <p class="kicker">The Sovereign Arcade // Telegram Mini App</p>
+      <h1 class="main-title"><span class="title-accent">Ring Out!!</span> Circuit</h1>
+      <p class="subtitle">Original 8-bit pattern boxing: read visual and audio tells, slip swi ngs for clean counters, manage stamina, and unleash Star Uppercuts.</p>
+    </div>
+    <div class="toolbar">
+      <button type="button" id="btn-sfx" class="btn-neon is-active-toggle" onclick="toggleSfx( )">SFX: ON</button>
+     <button type="button" id="btn-bgm" class="btn-neon is-cyan" onclick="toggleBgm()">8-BitTheme: OFF</button>
+     <button type="button" id="btn-unlock-all" class="btn-neon is-yellow" onclick="togglePracticeUnlock()">Free Spar: OFF</button>
+     <button type="button" id="btn-reset-career" class="btn-neon is-muted" onclick="handleResetCareer(this)">Reset Record</button>
+    </div>
+   </header>
+
+   <div class="arena-layout">
+    <!-- Primary Column: Ring & Controls -->
+    <section class="neon-panel" aria-label="Boxing Ring Arena">
+     <div class="circuit-strip" id="circuit-strip">
+      <!-- Populated by JS -->
+     </div>
+
+     <!-- Ring HUD -->
+     <div class="ring-hud">
+      <div class="hud-fighter-block">
+        <div class="hud-name-row">
+         <span>Kid Lumex</span>
+         <span id="hud-player-kd" class="badge-neon is-cyan">KD 0/3</span>
+        </div>
+        <div class="hp-track" aria-label="Player Health">
+         <div class="hp-fill" id="hud-player-hp"></div>
+        </div>
+        <div class="hud-sub-row">
+         <span>STAM</span>
+         <span class="stamina-pips" id="hud-stamina-pips" aria-label="Stamina"></span>
+         <span class="star-pips" id="hud-star-pips" aria-label="Counter Stars">★ 0/3</span>
+        </div>
+      </div>
+
+      <div class="hud-clock-box">
+        <span class="hud-round" id="hud-round">RND 1</span>
+        <span class="hud-clock" id="hud-clock">1:30</span>
+        <span class="hud-score" id="hud-score">00000</span>
+      </div>
+
+      <div class="hud-fighter-block is-right">
+        <div class="hud-name-row">
+         <span id="hud-enemy-kd" class="badge-neon">KD 0/3</span>
+         <span id="hud-enemy-name">Gus Holloway</span>
+        </div>
+        <div class="hp-track" aria-label="Opponent Health">
+         <div class="hp-fill is-enemy" id="hud-enemy-hp"></div>
+        </div>
+        <div class="hud-sub-row">
+         <span id="hud-enemy-guard">GUARD: HIGH</span>
+         <span id="hud-combo-badge">STREAK 0×</span>
+        </div>
+      </div>
+     </div>
+
+     <!-- 8-Bit Canvas Stage -->
+     <div class="ring-stage" id="ring-stage">
+      <canvas id="ring-canvas" width="320" height="240"></canvas>
+      <div class="ring-overlay" id="ring-overlay">
+        <p class="overlay-kicker" id="overlay-kicker">Bout 1 // Minor Circuit</p>
+        <h2 class="overlay-title" id="overlay-title">"Glass-Jaw" Gus Holloway</h2>
+        <p class="overlay-copy" id="overlay-copy">Watch his gold eye-flash and shoulder pull . Dodge left or right, counter his jaw, and earn Stars for a rising uppercut.</p>
+        <div class="overlay-actions" id="overlay-actions">
+         <button type="button" class="btn-neon" id="btn-start-bout" onclick="startBout()">R ing the Bell</button>
+         <button type="button" class="btn-neon is-cyan" id="btn-pause-toggle" onclick="togglePause()" style="display:none;">Resume Bout</button>
+        </div>
+      </div>
+     </div>
+
+     <!-- Responsive Mobile Touch + Keyboard Pad -->
+     <div class="control-deck" aria-label="Arcade Controls">
+      <div class="pad-group">
+        <div class="pad-label">
+         <span>Defense &amp; Footwork</span>
+         <span>Touch / Keys</span>
+        </div>
+       <div class="defense-grid">
+        <button type="button" class="arcade-btn is-defense" id="ctrl-dodge-l" data-action= "dodgeL">
+         <span>← Dodge</span>
+         <span class="key-hint">A / ←</span>
+        </button>
+        <div class="defense-stack">
+         <button type="button" class="arcade-btn is-defense" id="ctrl-block" data-action= "block">
+           <span>Block</span>
+           <span class="key-hint">Space</span>
+         </button>
+         <button type="button" class="arcade-btn is-defense" id="ctrl-duck" data-action=" duck">
+           <span>↓ Duck</span>
+           <span class="key-hint">S / ↓</span>
+         </button>
+        </div>
+        <button type="button" class="arcade-btn is-defense" id="ctrl-dodge-r" data-action= "dodgeR">
+         <span>Dodge →</span>
+         <span class="key-hint">D / →</span>
+        </button>
+       </div>
+      </div>
+
+      <div class="pad-group">
+       <div class="pad-label">
+        <span>Punches &amp; Star Counter</span>
+        <span>4-Way + ★</span>
+       </div>
+       <div class="offense-grid">
+        <button type="button" class="arcade-btn is-offense" id="ctrl-jab-l" data-action="headL">
+         <span>L Head</span>
+         <span class="key-hint">Q / U</span>
+        </button>
+        <button type="button" class="arcade-btn is-offense" id="ctrl-jab-r" data-action="headR">
+         <span>R Head</span>
+         <span class="key-hint">E / O</span>
+        </button>
+        <button type="button" class="arcade-btn is-offense" id="ctrl-body-l" data-action=" bodyL">
+         <span>L Body</span>
+         <span class="key-hint">Z / J</span>
+        </button>
+        <button type="button" class="arcade-btn is-offense" id="ctrl-body-r" data-action=" bodyR">
+         <span>R Body</span>
+         <span class="key-hint">C / L</span>
+        </button>
+        <button type="button" class="arcade-btn is-star" id="ctrl-star" data-action="star" disabled>
+         <span>★ Star Uppercut (0 Stars)</span>
+         <span class="key-hint">F / K / Enter</span>
+        </button>
+       </div>
+      </div>
+    </div>
+   </section>
+
+   <!-- Secondary Column: Cornerman Intel & Scorecard -->
+   <aside class="intel-column" aria-label="Cornerman Intel and Career Stats">
+    <section class="neon-panel is-cyan">
+      <div class="scout-header">
+       <div>
+        <p class="kicker">Cornerman Intel</p>
+        <h2 class="section-heading" id="intel-name">"Glass-Jaw" Gus Holloway</h2>
+       </div>
+       <span class="badge-neon" id="intel-tier">Minor Circuit</span>
+      </div>
+
+      <div class="stat-grid">
+       <div class="stat-tile">
+        <div class="stat-label">Pro Record</div>
+        <div class="stat-value is-cyan" id="intel-record">1-8 (1 KO)</div>
+       </div>
+       <div class="stat-tile">
+        <div class="stat-label">Best Clear</div>
+        <div class="stat-value is-pink" id="intel-best">Not Cleared</div>
+       </div>
+     </div>
+
+     <ul class="tell-list" id="intel-tells">
+       <!-- Populated by JS -->
+     </ul>
+   </section>
+
+   <section class="neon-panel">
+     <p class="kicker">Sovereign Scorecard</p>
+     <h2 class="section-heading">Career Ledger</h2>
+     <div class="stat-grid">
+       <div class="stat-tile">
+        <div class="stat-label">High Score</div>
+        <div class="stat-value is-pink" id="career-highscore">0</div>
+       </div>
+       <div class="stat-tile">
+        <div class="stat-label">Total Knockouts</div>
+        <div class="stat-value is-cyan" id="career-kos">0</div>
+       </div>
+       <div class="stat-tile">
+        <div class="stat-label">Clean Dodges</div>
+        <div class="stat-value" id="career-dodges">0</div>
+       </div>
+       <div class="stat-tile">
+        <div class="stat-label">Stars Landed</div>
+        <div class="stat-value" id="career-stars">0</div>
+       </div>
+     </div>
+     <div class="status-banner" id="status-banner">Ready in the Sovereign Corner.</div>
+   </section>
+
+   <section class="neon-panel is-cyan">
+     <p class="kicker">Ring Manual</p>
+     <h2 class="section-heading">Controls &amp; Swipes</h2>
+     <table class="controls-table">
+       <thead>
+        <tr>
+          <th>Move</th>
+          <th>Keyboard</th>
+          <th>Ring Swipe</th>
+        </tr>
+       </thead>
+       <tbody>
+        <tr>
+          <td>Dodge L / R</td>
+          <td><span class="kbd-pill">A</span> <span class="kbd-pill">D</span> / <span class="kbd-pill">←</span> <span class="kbd-pill">→</span></td>
+          <td>Swipe L / R</td>
+        </tr>
+        <tr>
+          <td>Duck / Block</td>
+          <td><span class="kbd-pill">S</span> <span class="kbd-pill">↓</span> / <span class="kbd-pill">Space</span></td>
+          <td>Swipe Down</td>
+        </tr>
+        <tr>
+          <td>Head Jabs</td>
+          <td><span class="kbd-pill">Q</span> <span class="kbd-pill">E</span> or <span class="kbd-pill">↑</span>+<span class="kbd-pill">J</span>/<span class="kbd-pill">L</span></td>
+          <td>Tap Upper Ring</td>
+        </tr>
+        <tr>
+          <td>Body Blows</td>
+          <td><span class="kbd-pill">Z</span> <span class="kbd-pill">C</span> or <span class="kbd-pill">J</span> <span class="kbd-pill">L</span></td>
+          <td>Tap Lower Ring</td>
+        </tr>
+        <tr>
+          <td>Star Uppercut</td>
+          <td><span class="kbd-pill">F</span> / <span class="kbd-pill">K</span> / <span class="kbd-pill">Enter</span></td>
+          <td>Swipe Up / ★ Btn</td>
+        </tr>
+       </tbody>
+     </table>
+   </section>
+     </aside>
+   </div>
+
+   <footer class="footer-note">
+     <span>Ring Out!! — 100% Original Pixel-Art &amp; Synthesized Web Audio for The Sovereign Arcade</span>
+     <span id="client-mode-badge">Mode: Web / Touch Ready</span>
+   </footer>
+</main>
+
+<api-shim></api-shim>
+<script>
+   (function () {
+     'use strict';
+
+     /* =========================================================
+       1. ORIGINAL OPPONENTS ROSTER (4 ESCALATING FIGHTERS)
+       ========================================================= */
+     const OPPONENTS = [
+       {
+        id: 'gus',
+        name: `Gus Holloway`,
+        moniker: `"Glass-Jaw" Gus`,
+        tier: `Bout 1 • Minor Circuit`,
+        shortRank: `BOUT 1`,
+        record: `1-8 (1 KO)`,
+        weight: `145 lbs`,
+        maxHp: 100,
+        defaultGuard: `high`,
+        speedMult: 1.0,
+        damageMult: 0.9,
+        palette: {
+          skin: `#f0b88a`,
+          skinShade: `#c4825a`,
+          hair: `#4a2c1d`,
+          trim: `#00ffcc`,
+          trunks: `#1d5c48`,
+          glove: `#ff2d78`,
+          gloveHi: `#ff7eb0`
+        },
+        introCopy: `Watch his gold eye-flash and wide right-hook windup. Slip left or right, then counter his exposed jaw to earn Stars.`,
+        tells: [
+          { title: `Dockyard Hook (High)`, text: `Flashes gold eyes and pulls his right glove far back (0.78s tell). Dodge Left or Duck, then punish his jaw.` },
+          { title: `Cocky Taunt`, text: `Drops both gloves to grin at the crowd. Jab him mid-taunt for an instant ★ Star!` },
+          { title: `Guard Habit`, text: `Holds a loose High Guard. Land Body Blows to drop his hands, then swing upstairs.` }
+        ],
+        moves: [
+          { type: `taunt`, duration: 1.05, weight: 22 },
+          { type: `rightHook`, windup: 0.78, active: 0.14, recover: 0.88, damage: 16, guardBreak: false, height: `high`, dir: `right`, weight: 48 },
+          { type: `leftJab`, windup: 0.62, active: 0.12, recover: 0.72, damage: 11, guardBreak : false, height: `high`, dir: `left`, weight: 30 }
+        ]
+       },
+       {
+        id: 'pete',
+        name: `Pete Kowalski`,
+        moniker: `"Piston" Pete`,
+        tier: `Bout 2 • Minor Circuit`,
+        shortRank: `BOUT 2`,
+        record: `12-4 (8 KO)`,
+        weight: `178 lbs`,
+        maxHp: 130,
+        defaultGuard: `high`,
+        speedMult: 1.15,
+        damageMult: 1.05,
+        palette: {
+          skin: `#e8ad86`,
+          skinShade: `#b57452`,
+          hair: `#242430`,
+          trim: `#ffe04a`,
+          trunks: `#24346b`,
+          glove: `#00c4a7`,
+          gloveHi: `#6effe8`
+        },
+       introCopy: `A disciplined steel-mill slugger who swaps High and Low guards and throws brisk 1-2 jab-cross combos.`,
+       tells: [
+         { title: `Piston 1-2 Combo`, text: `Left shoulder twitches first, then a quick Left- Right two-piece. Dodge twice in rhythm before countering.` },
+         { title: `Guard Switch`, text: `Starts with a tight High Guard that blocks head shots—crack his ribs with Body Blows until he flinches low.` },
+         { title: `Overhead Anvil`, text: `Raises both gloves with a red flash (0.64s). Cannot be blocked—dodge left or right!` }
+       ],
+       moves: [
+         { type: `leftJab`, windup: 0.56, active: 0.12, recover: 0.65, damage: 12, guardBreak : false, height: `high`, dir: `left`, weight: 30 },
+         { type: `combo12`, windup: 0.58, gap: 0.34, active: 0.11, recover: 0.85, damage: 12, guardBreak: false, height: `high`, dir: `left`, weight: 38 },
+         { type: `overheadSmash`, windup: 0.66, active: 0.14, recover: 0.82, damage: 22, guardBreak: true, height: `overhead`, dir: `center`, weight: 22 },
+         { type: `taunt`, duration: 0.85, weight: 10 }
+       ]
+      },
+      {
+       id: 'mateo',
+       name: `Mateo Cruz`,
+       moniker: `"El Relámpago"`,
+       tier: `Bout 3 • Major Circuit`,
+       shortRank: `BOUT 3`,
+       record: `21-2 (15 KO)`,
+       weight: `162 lbs`,
+       maxHp: 155,
+       defaultGuard: `low`,
+       speedMult: 1.32,
+       damageMult: 1.15,
+       palette: {
+         skin: `#d69364`,
+         skinShade: `#9c5f38`,
+         hair: `#ff2d78`,
+         trim: `#ffe04a`,
+         trunks: `#8f113e`,
+         glove: `#ffe04a`,
+         gloveHi: `#fff3a8`
+       },
+       introCopy: `Lightning-fast masked contender. Reads patterns, favors a Low Guard, and unleashes spinning uppercuts.`,
+       tells: [
+         { title: `Lightning Uppercut`, text: `Crouches deep with a cyan flash (0.50s) before rising. Ducking won't save you—dodge Left or Right!` },
+         { title: `Tornado Flurry`, text: `Spins once (0.62s windup) then fires Left, Right, Left! Stay calm, slip all three, and earn a huge counter window.` },
+         { title: `Low Mask Guard`, text: `Protects his torso by default—tag him upstairs with Head Jabs when his gloves dip low.` }
+       ],
+       moves: [
+         { type: `rightHook`, windup: 0.50, active: 0.11, recover: 0.64, damage: 15, guardBreak: false, height: `high`, dir: `right`, weight: 28 },
+         { type: `lightningUpper`, windup: 0.52, active: 0.13, recover: 0.78, damage: 24, guardBreak: true, height: `overhead`, dir: `center`, weight: 32 },
+         { type: `flurry3`, windup: 0.62, gap: 0.30, active: 0.11, recover: 0.92, damage: 11, guardBreak: false, height: `high`, dir: `left`, weight: 30 },
+         { type: `taunt`, duration: 0.72, weight: 10 }
+       ]
+      },
+      {
+       id: 'viktor',
+       name: `Viktor Vane`,
+       moniker: `"Ironclad" Sovereign Champ`,
+       tier: `Title Bout • World Crown`,
+       shortRank: `CHAMP`,
+       record: `34-0 (31 KO)`,
+       weight: `235 lbs`,
+       maxHp: 190,
+       defaultGuard: `high`,
+       speedMult: 1.45,
+       damageMult: 1.3,
+       palette: {
+         skin: `#deb59c`,
+         skinShade: `#a87a62`,
+         hair: `#161622`,
+         trim: `#ff2d78`,
+         trunks: `#141422`,
+         glove: `#b388ff`,
+         gloveHi: `#e2d1ff`
+       },
+       introCopy: `The undefeated Sovereign Heavyweight Champion. Massive guard-breaking hooks and a Phase-2 Thunder Rush after his first knockdown.`,
+       tells: [
+         { title: `Sovereign Crusher`, text: `Glows crimson and pulls back (0.56s). Shakes the whole ring and shatters blocks—must be dodged!` },
+         { title: `Instant Blink Jab`, text: `Short 0.44s eye-wink into a sharp straight jab. Listen for the high audio ping.` },
+         { title: `Thunder Rush (Phase 2)`, text: `After 1 knockdown, chains 3 heavy hooks in rapid sequence. Clean-dodging all 3 opens him for a Star Counter!` }
+       ],
+       moves: [
+         { type: `leftJab`, windup: 0.46, active: 0.10, recover: 0.58, damage: 16, guardBreak : false, height: `high`, dir: `left`, weight: 28 },
+         { type: `overheadSmash`, windup: 0.56, active: 0.13, recover: 0.74, damage: 28, guardBreak: true, height: `overhead`, dir: `center`, weight: 34 },
+         { type: `flurry3`, windup: 0.58, gap: 0.28, active: 0.11, recover: 0.88, damage: 14, guardBreak: false, height: `high`, dir: `right`, weight: 30 },
+         { type: `taunt`, duration: 0.62, weight: 8 }
+       ]
+      }
+    ];
+
+    /* =========================================================
+       2. 8-BIT WEB AUDIO SYNTHESIZER (ZERO EXTERNAL ASSETS)
+       ========================================================= */
+    const AudioEngine = {
+      ctx: null,
+      sfxEnabled: true,
+      bgmEnabled: false,
+      bgmTimer: null,
+      bgmStep: 0,
+
+      ensureCtx: function () {
+       if (!this.ctx) {
+         const AC = window.AudioContext || window.webkitAudioContext;
+         if (AC) {
+           this.ctx = new AC();
+         }
+       }
+       if (this.ctx && this.ctx.state === 'suspended') {
+         this.ctx.resume().catch(function () {});
+       }
+       return this.ctx;
+      },
+
+      playTone: function (freq, duration, type, volume, slideTo) {
+       if (!this.sfxEnabled) return;
+       const ctx = this.ensureCtx();
+       if (!ctx) return;
+       const now = ctx.currentTime;
+       const osc = ctx.createOscillator();
+       const gain = ctx.createGain();
+       osc.type = type || 'square';
+       osc.frequency.setValueAtTime(freq, now);
+       if (slideTo) {
+         osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
+       }
+       gain.gain.setValueAtTime(volume || 0.12, now);
+       gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+       osc.connect(gain);
+       gain.connect(ctx.destination);
+       osc.start(now);
+       osc.stop(now + duration + 0.01);
+      },
+
+      playNoise: function (duration, filterFreq, volume) {
+       if (!this.sfxEnabled) return;
+       const ctx = this.ensureCtx();
+       if (!ctx) return;
+       const sampleCount = Math.floor(ctx.sampleRate * duration);
+       const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+       const data = buffer.getChannelData(0);
+       for (let i = 0; i < sampleCount; i++) {
+         data[i] = Math.random() * 2 - 1;
+       }
+       const src = ctx.createBufferSource();
+   src.buffer = buffer;
+   const filter = ctx.createBiquadFilter();
+   filter.type = 'bandpass';
+   filter.frequency.value = filterFreq || 900;
+   const gain = ctx.createGain();
+   const now = ctx.currentTime;
+   gain.gain.setValueAtTime(volume || 0.14, now);
+   gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+   src.connect(filter);
+   filter.connect(gain);
+   gain.connect(ctx.destination);
+   src.start(now);
+  },
+
+  bell: function (count) {
+   const hits = count || 1;
+   for (let i = 0; i < hits; i++) {
+     setTimeout(() => {
+      this.playTone(1046, 0.38, 'triangle', 0.18, 1020);
+      this.playTone(1568, 0.32, 'square', 0.07, 1540);
+     }, i * 210);
+   }
+  },
+
+  tell: function (isHeavy) {
+   if (isHeavy) {
+     this.playTone(520, 0.08, 'square', 0.11, 980);
+     setTimeout(() => this.playTone(980, 0.09, 'square', 0.11, 1320), 60);
+   } else {
+     this.playTone(680, 0.09, 'square', 0.09, 1180);
+   }
+  },
+
+  whoosh: function () {
+   this.playNoise(0.09, 1400, 0.10);
+  },
+
+  hitHead: function () {
+   this.playNoise(0.11, 650, 0.18);
+   this.playTone(220, 0.11, 'square', 0.15, 70);
+  },
+
+  hitBody: function () {
+   this.playNoise(0.10, 320, 0.18);
+   this.playTone(140, 0.13, 'triangle', 0.22, 48);
+  },
+
+  blocked: function () {
+   this.playTone(190, 0.06, 'square', 0.08, 110);
+  },
+
+  dodgeClean: function () {
+   this.playTone(523, 0.06, 'square', 0.09, 784);
+  },
+
+  starEarned: function () {
+   this.playTone(587, 0.07, 'square', 0.11);
+   setTimeout(() => this.playTone(880, 0.07, 'square', 0.11), 65);
+   setTimeout(() => this.playTone(1174, 0.12, 'square', 0.12), 130);
+  },
+
+  starPunch: function () {
+   this.playNoise(0.24, 900, 0.24);
+   this.playTone(180, 0.26, 'sawtooth', 0.18, 820);
+   setTimeout(() => this.playTone(320, 0.18, 'square', 0.16, 65), 110);
+  },
+
+  playerHurt: function () {
+   this.playNoise(0.16, 420, 0.22);
+   this.playTone(150, 0.18, 'sawtooth', 0.18, 45);
+  },
+
+  knockdown: function () {
+   this.playTone(740, 0.45, 'square', 0.14, 110);
+   setTimeout(() => this.playNoise(0.25, 220, 0.25), 360);
+  },
+
+  countTick: function () {
+   this.playTone(440, 0.08, 'square', 0.09);
+      },
+
+      victory: function () {
+        const notes = [ 523, 659, 784, 1046 ];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, 0.16, 'square', 0.12), idx * 110);
+        });
+      },
+
+      startBgm: function () {
+        this.stopBgm();
+        if (!this.bgmEnabled) return;
+        this.ensureCtx();
+        const bassSeq = [ 110, 110, 130, 146, 110, 110, 164, 146 ];
+        const leadSeq = [ 440, 0, 523, 587, 659, 0, 587, 523 ];
+        this.bgmTimer = setInterval(() => {
+          if (!this.bgmEnabled || !this.ctx || this.ctx.state !== 'running') return;
+          const i = this.bgmStep % bassSeq.length;
+          const bass = bassSeq[i];
+          const lead = leadSeq[i];
+          const now = this.ctx.currentTime;
+
+          const oscB = this.ctx.createOscillator();
+          const gB = this.ctx.createGain();
+          oscB.type = 'triangle';
+          oscB.frequency.setValueAtTime(bass, now);
+          gB.gain.setValueAtTime(0.06, now);
+          gB.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          oscB.connect(gB);
+          gB.connect(this.ctx.destination);
+          oscB.start(now);
+          oscB.stop(now + 0.17);
+
+          if (lead > 0) {
+            const oscL = this.ctx.createOscillator();
+            const gL = this.ctx.createGain();
+            oscL.type = 'square';
+            oscL.frequency.setValueAtTime(lead, now);
+            gL.gain.setValueAtTime(0.025, now);
+            gL.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            oscL.connect(gL);
+            gL.connect(this.ctx.destination);
+            oscL.start(now);
+            oscL.stop(now + 0.13);
+          }
+          this.bgmStep++;
+        }, 190);
+      },
+
+      stopBgm: function () {
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+      }
+    };
+
+    /* =========================================================
+       3. GAME & CAREER STATE
+       ========================================================= */
+    const DEFAULT_CAREER = {
+      unlockedIndex: 0,
+      freeSpar: false,
+      sfxEnabled: true,
+      bgmEnabled: false,
+      highScore: 0,
+      totalKos: 0,
+      cleanDodges: 0,
+      starsLanded: 0,
+      cleared: {}
+    };
+
+    let career = JSON.parse(JSON.stringify(DEFAULT_CAREER));
+    let selectedOppIndex = 0;
+
+    const game = {
+      mode: 'ready', // ready | intro | fighting | knockdown | betweenRounds | paused | victory | defeat
+      round: 1,
+   maxRounds: 3,
+   roundTime: 90,
+   score: 0,
+   streak: 0,
+   shakeTimer: 0,
+   shakeMag: 0,
+   flashColor: null,
+   flashTimer: 0,
+   crowdExcited: 0,
+   callouts: [],
+   particles: [],
+
+   player: {
+    hp: 100,
+    maxHp: 100,
+    stamina: 10,
+    maxStamina: 10,
+    stars: 0,
+    maxStars: 3,
+    knockdowns: 0,
+    tired: false,
+    tiredTimer: 0,
+    state: 'idle', // idle | dodgeL | dodgeR | duck | block | punch | hit | down
+    stateTimer: 0,
+    actionDuration: 0,
+    punchHand: 'left',
+    punchHeight: 'high',
+    punchIsStar: false,
+    punchHitChecked: false,
+    blockingHeld: false,
+    getupProgress: 0
+   },
+
+   enemy: {
+    hp: 100,
+    maxHp: 100,
+    guard: 'high',
+    knockdowns: 0,
+    totalKnockdowns: 0,
+    state: 'idle', // idle | windup | strike | recover | exposed | hit | stunned | down
+    stateTimer: 0,
+    idleWait: 1.1,
+    currentMove: null,
+    comboHitsLeft: 0,
+    hitDir: 0,
+    hitHeight: 'high',
+    hitFlash: 0,
+    guardSwitchTimer: 2.2
+   },
+
+   kdTarget: 'enemy', // 'enemy' | 'player'
+   kdCount: 0,
+   kdTimer: 0,
+   kdEnemyGetupAt: 5,
+   boutElapsed: 0
+  };
+
+  /* =========================================================
+     4. PERSISTENCE VIA NOTEBOOK APP API SHIM
+     ========================================================= */
+  async function loadCareerState() {
+    try {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+       const saved = await window.notebookAppApi.getAppState();
+       if (saved && typeof saved === 'object') {
+         career = Object.assign({}, DEFAULT_CAREER, saved);
+         if (!career.cleared || typeof career.cleared !== 'object') {
+           career.cleared = {};
+         }
+       }
+     }
+   } catch (err) {
+     // Non-fatal fallback to defaults
+   }
+   AudioEngine.sfxEnabled = !!career.sfxEnabled;
+   AudioEngine.bgmEnabled = !!career.bgmEnabled;
+   if (selectedOppIndex > career.unlockedIndex && !career.freeSpar) {
+     selectedOppIndex = career.unlockedIndex;
+   }
+   syncHeaderButtons();
+   renderCircuitStrip();
+   renderIntelPanel();
+   renderCareerPanel();
+   loadBoutPreview(selectedOppIndex);
+  }
+
+  async function saveCareerState() {
+   try {
+     if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+      await window.notebookAppApi.setAppState(career);
+    }
+   } catch (err) {
+    // Ignore sandbox write errors gracefully
+   }
+  }
+
+  /* =========================================================
+     5. UI HELPERS & RENDERING
+     ========================================================= */
+  function setStatusBanner(msg) {
+    const el = document.getElementById('status-banner');
+    if (el) el.textContent = msg;
+  }
+
+  function syncHeaderButtons() {
+   const sfxBtn = document.getElementById('btn-sfx');
+   if (sfxBtn) {
+     sfxBtn.textContent = AudioEngine.sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+     sfxBtn.classList.toggle('is-active-toggle', AudioEngine.sfxEnabled);
+   }
+   const bgmBtn = document.getElementById('btn-bgm');
+   if (bgmBtn) {
+     bgmBtn.textContent = AudioEngine.bgmEnabled ? '8-Bit Theme: ON' : '8-Bit Theme: OFF';
+     bgmBtn.classList.toggle('is-active-toggle', AudioEngine.bgmEnabled);
+   }
+   const sparBtn = document.getElementById('btn-unlock-all');
+   if (sparBtn) {
+     sparBtn.textContent = career.freeSpar ? 'Free Spar: ON' : 'Free Spar: OFF';
+     sparBtn.classList.toggle('is-active-toggle', career.freeSpar);
+   }
+  }
+
+  function renderCircuitStrip() {
+   const container = document.getElementById('circuit-strip');
+   if (!container) return;
+   container.innerHTML = '';
+   OPPONENTS.forEach((opp, idx) => {
+     const unlocked = career.freeSpar || idx <= career.unlockedIndex;
+     const clearInfo = career.cleared[opp.id];
+     const btn = document.createElement('button');
+     btn.type = 'button';
+     btn.className = 'fighter-tab' + (idx === selectedOppIndex ? ' is-selected' : '');
+     btn.disabled = !unlocked;
+     btn.onclick = function () { selectOpponent(idx); };
+
+    const rank = document.createElement('span');
+    rank.className = 'fighter-tab-rank';
+    rank.textContent = opp.shortRank;
+
+    const name = document.createElement('span');
+    name.className = 'fighter-tab-name';
+    name.textContent = opp.name;
+
+    const status = document.createElement('span');
+    status.className = 'fighter-tab-status' + (clearInfo ? ' is-cleared' : '');
+    if (!unlocked) {
+      status.textContent = 'LOCKED';
+    } else if (clearInfo) {
+      status.textContent = `KO R${clearInfo.round} • ${clearInfo.bestTime}s`;
+    } else {
+      status.textContent = 'CHALLENGER';
+    }
+
+    btn.appendChild(rank);
+    btn.appendChild(name);
+    btn.appendChild(status);
+      container.appendChild(btn);
+    });
+   }
+
+   function renderIntelPanel() {
+    const opp = OPPONENTS[selectedOppIndex];
+    const nameEl = document.getElementById('intel-name');
+    const tierEl = document.getElementById('intel-tier');
+    const recEl = document.getElementById('intel-record');
+    const bestEl = document.getElementById('intel-best');
+    const tellsEl = document.getElementById('intel-tells');
+
+    if (nameEl) nameEl.textContent = opp.moniker;
+    if (tierEl) tierEl.textContent = opp.tier;
+    if (recEl) recEl.textContent = opp.record;
+    const clearInfo = career.cleared[opp.id];
+    if (bestEl) {
+      bestEl.textContent = clearInfo ? `KO R${clearInfo.round} (${clearInfo.bestTime}s)` : ` Not Cleared`;
+    }
+    if (tellsEl) {
+      tellsEl.innerHTML = '';
+      opp.tells.forEach((t) => {
+        const li = document.createElement('li');
+        li.className = 'tell-item';
+        const strong = document.createElement('strong');
+        strong.textContent = t.title;
+        const span = document.createElement('span');
+        span.textContent = t.text;
+        li.appendChild(strong);
+        li.appendChild(span);
+        tellsEl.appendChild(li);
+      });
+    }
+   }
+
+   function renderCareerPanel() {
+    const hs = document.getElementById('career-highscore');
+    const kos = document.getElementById('career-kos');
+    const dodges = document.getElementById('career-dodges');
+    const stars = document.getElementById('career-stars');
+    if (hs) hs.textContent = String(career.highScore);
+    if (kos) kos.textContent = String(career.totalKos);
+    if (dodges) dodges.textContent = String(career.cleanDodges);
+    if (stars) stars.textContent = String(career.starsLanded);
+   }
+
+   function updateHud() {
+    const opp = OPPONENTS[selectedOppIndex];
+    const pHpEl = document.getElementById('hud-player-hp');
+    const eHpEl = document.getElementById('hud-enemy-hp');
+    if (pHpEl) {
+      const pct = Math.max(0, (game.player.hp / game.player.maxHp) * 100);
+      pHpEl.style.width = `${pct}%`;
+      pHpEl.classList.toggle('is-low', pct <= 25);
+    }
+    if (eHpEl) {
+      const epct = Math.max(0, (game.enemy.hp / game.enemy.maxHp) * 100);
+      eHpEl.style.width = `${epct}%`;
+      eHpEl.classList.toggle('is-low', epct <= 25);
+    }
+
+    const pKd = document.getElementById('hud-player-kd');
+    const eKd = document.getElementById('hud-enemy-kd');
+    if (pKd) pKd.textContent = `KD ${game.player.knockdowns}/3`;
+    if (eKd) eKd.textContent = `KD ${game.enemy.knockdowns}/3`;
+
+    const eName = document.getElementById('hud-enemy-name');
+    if (eName) eName.textContent = opp.name;
+
+    const guardEl = document.getElementById('hud-enemy-guard');
+    if (guardEl) {
+      if (game.enemy.state === 'exposed' || game.enemy.state === 'stunned') {
+        guardEl.textContent = `OPEN!`;
+      } else {
+        guardEl.textContent = `GUARD: ${game.enemy.guard.toUpperCase()}`;
+      }
+    }
+
+     const streakEl = document.getElementById('hud-combo-badge');
+     if (streakEl) streakEl.textContent = `STREAK ${game.streak}×`;
+
+     const stamEl = document.getElementById('hud-stamina-pips');
+     if (stamEl) {
+       stamEl.innerHTML = '';
+       for (let i = 0; i < game.player.maxStamina; i++) {
+         const pip = document.createElement('span');
+         pip.className = 'stamina-pip';
+         if (game.player.tired) {
+           if (i < 2) pip.classList.add('is-tired');
+         } else if (i < game.player.stamina) {
+           pip.classList.add('is-on');
+         }
+         stamEl.appendChild(pip);
+       }
+     }
+
+     const starEl = document.getElementById('hud-star-pips');
+     if (starEl) {
+       const starsTxt = '★'.repeat(game.player.stars) + '☆'.repeat(game.player.maxStars - game.player.stars);
+       starEl.textContent = `${starsTxt} (${game.player.stars}/${game.player.maxStars})`;
+     }
+
+     const starBtn = document.getElementById('ctrl-star');
+     if (starBtn) {
+       const ready = game.player.stars > 0 && game.mode === 'fighting';
+       starBtn.disabled = game.player.stars <= 0;
+       starBtn.classList.toggle('is-ready', ready);
+       const span = starBtn.querySelector('span');
+       if (span) {
+         span.textContent = game.player.stars > 0
+           ? `★ UNLEASH STAR UPPERCUT (${game.player.stars})`
+           : `★ Star Uppercut (0 Stars)`;
+       }
+     }
+
+     const rndEl = document.getElementById('hud-round');
+     const clkEl = document.getElementById('hud-clock');
+     const scrEl = document.getElementById('hud-score');
+     if (rndEl) rndEl.textContent = `RND ${game.round}`;
+     if (clkEl) {
+       const sec = Math.max(0, Math.ceil(game.roundTime));
+       const m = Math.floor(sec / 60);
+       const s = sec % 60;
+       clkEl.textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
+     }
+     if (scrEl) scrEl.textContent = String(game.score).padStart(5, '0');
+   }
+
+   function showOverlay(kicker, title, copy, primaryLabel, showResume) {
+     const ov = document.getElementById('ring-overlay');
+     const kEl = document.getElementById('overlay-kicker');
+     const tEl = document.getElementById('overlay-title');
+     const cEl = document.getElementById('overlay-copy');
+     const startBtn = document.getElementById('btn-start-bout');
+     const resumeBtn = document.getElementById('btn-pause-toggle');
+
+     if (kEl) kEl.textContent = kicker;
+     if (tEl) tEl.textContent = title;
+     if (cEl) cEl.textContent = copy;
+     if (startBtn) startBtn.textContent = primaryLabel || 'Ring the Bell';
+     if (resumeBtn) resumeBtn.style.display = showResume ? 'inline-flex' : 'none';
+     if (ov) ov.classList.remove('is-hidden');
+   }
+
+   function hideOverlay() {
+     const ov = document.getElementById('ring-overlay');
+     if (ov) ov.classList.add('is-hidden');
+   }
+
+   /* =========================================================
+      6. BOUT LIFECYCLE & GLOBAL BUTTON HANDLERS (HOISTED)
+      ========================================================= */
+   function loadBoutPreview(idx) {
+     selectedOppIndex = idx;
+     const opp = OPPONENTS[idx];
+     game.mode = 'ready';
+     game.round = 1;
+     game.roundTime = 90;
+     game.score = 0;
+     game.streak = 0;
+     game.boutElapsed = 0;
+     game.callouts = [];
+     game.particles = [];
+
+     game.player.hp = 100;
+     game.player.maxHp = 100;
+     game.player.stamina = 10;
+     game.player.stars = 0;
+     game.player.knockdowns = 0;
+     game.player.tired = false;
+     game.player.state = 'idle';
+     game.player.stateTimer = 0;
+     game.player.blockingHeld = false;
+
+     game.enemy.hp = opp.maxHp;
+     game.enemy.maxHp = opp.maxHp;
+     game.enemy.guard = opp.defaultGuard;
+     game.enemy.knockdowns = 0;
+     game.enemy.totalKnockdowns = 0;
+     game.enemy.state = 'idle';
+     game.enemy.stateTimer = 0;
+     game.enemy.idleWait = 1.0;
+     game.enemy.hitFlash = 0;
+
+     renderCircuitStrip();
+     renderIntelPanel();
+     updateHud();
+     showOverlay(opp.tier, opp.moniker, opp.introCopy, `Ring the Bell`, false);
+    }
+
+    function selectOpponent(idx) {
+     if (idx < 0 || idx >= OPPONENTS.length) return;
+     const unlocked = career.freeSpar || idx <= career.unlockedIndex;
+     if (!unlocked) return;
+     loadBoutPreview(idx);
+     setStatusBanner(`Selected ${OPPONENTS[idx].name} — read Cornerman Intel before the bell. `);
+    }
+
+    function startBout() {
+     AudioEngine.ensureCtx();
+     loadBoutPreview(selectedOppIndex);
+     game.mode = 'fighting';
+     hideOverlay();
+     AudioEngine.bell(2);
+     if (AudioEngine.bgmEnabled) AudioEngine.startBgm();
+     addCallout(`ROUND 1 — FIGHT!`, 160, 58, `#00ffcc`, 1.1);
+     setStatusBanner(`Bout live against ${OPPONENTS[selectedOppIndex].name}!`);
+     updateHud();
+    }
+
+    function togglePause() {
+     if (game.mode === 'fighting') {
+       game.mode = 'paused';
+       showOverlay(`Bout Paused`, `Corner Timeout`, `Catch your breath. Ready to step back in to the center of the ring?`, `Restart Bout`, true);
+     } else if (game.mode === 'paused') {
+       game.mode = 'fighting';
+       hideOverlay();
+     }
+    }
+
+    function toggleSfx() {
+     AudioEngine.sfxEnabled = !AudioEngine.sfxEnabled;
+     career.sfxEnabled = AudioEngine.sfxEnabled;
+     if (AudioEngine.sfxEnabled) {
+       AudioEngine.ensureCtx();
+       AudioEngine.dodgeClean();
+     }
+     syncHeaderButtons();
+     saveCareerState();
+    }
+
+    function toggleBgm() {
+     AudioEngine.bgmEnabled = !AudioEngine.bgmEnabled;
+       career.bgmEnabled = AudioEngine.bgmEnabled;
+       if (AudioEngine.bgmEnabled) {
+         AudioEngine.startBgm();
+       } else {
+         AudioEngine.stopBgm();
+       }
+       syncHeaderButtons();
+       saveCareerState();
+     }
+
+     function togglePracticeUnlock() {
+       career.freeSpar = !career.freeSpar;
+       syncHeaderButtons();
+       renderCircuitStrip();
+       saveCareerState();
+       setStatusBanner(career.freeSpar ? `Free Sparring enabled: all 4 circuit boxers unlocked. ` : `Circuit lock restored: defeat fighters in order.`);
+     }
+
+     function handleResetCareer(btn) {
+       if (!btn) return;
+       if (btn.dataset.armed !== 'true') {
+         btn.dataset.armed = 'true';
+         btn.textContent = `Confirm Reset?`;
+         setTimeout(() => {
+           if (btn.dataset.armed === 'true') {
+             btn.dataset.armed = 'false';
+             btn.textContent = `Reset Record`;
+           }
+         }, 3500);
+         return;
+       }
+       btn.dataset.armed = 'false';
+       btn.textContent = `Reset Record`;
+       career = JSON.parse(JSON.stringify(DEFAULT_CAREER));
+       selectedOppIndex = 0;
+       syncHeaderButtons();
+       renderCareerPanel();
+       loadBoutPreview(0);
+       saveCareerState();
+       setStatusBanner(`Career record wiped clean. Back to Bout 1!`);
+     }
+
+     /* Expose global handlers for inline onclick attributes */
+     window.selectOpponent = selectOpponent;
+     window.startBout = startBout;
+     window.togglePause = togglePause;
+     window.toggleSfx = toggleSfx;
+     window.toggleBgm = toggleBgm;
+     window.togglePracticeUnlock = togglePracticeUnlock;
+     window.handleResetCareer = handleResetCareer;
+
+     /* =========================================================
+        7. COMBAT MECHANICS & PATTERN AI
+        ========================================================= */
+     function addCallout(text, x, y, color, life) {
+       game.callouts.push({
+         text: text,
+         x: x,
+         y: y,
+         color: color || `#ffe04a`,
+         life: life || 0.75,
+         maxLife: life || 0.75
+       });
+     }
+
+     function spawnSparks(x, y, color, count) {
+       const n = count || 10;
+       for (let i = 0; i < n; i++) {
+         const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+         const spd = 40 + Math.random() * 95;
+         game.particles.push({
+           x: x,
+           y: y,
+           vx: Math.cos(ang) * spd,
+           vy: Math.sin(ang) * spd - 20,
+           color: color,
+           size: Math.random() > 0.5 ? 3 : 2,
+           life: 0.28 + Math.random() * 0.18
+    });
+   }
+  }
+
+  function triggerShake(mag, dur) {
+   game.shakeMag = mag;
+   game.shakeTimer = dur;
+  }
+
+  function triggerFlash(color, dur) {
+   game.flashColor = color;
+   game.flashTimer = dur;
+  }
+
+  function pickNextEnemyMove(opp) {
+   const moves = opp.moves;
+   let totalW = 0;
+   for (let i = 0; i < moves.length; i++) totalW += moves[i].weight;
+   let r = Math.random() * totalW;
+   for (let i = 0; i < moves.length; i++) {
+     r -= moves[i].weight;
+     if (r <= 0) return moves[i];
+   }
+   return moves[ 0 ];
+  }
+
+  function startEnemyAttack(move) {
+   const opp = OPPONENTS[selectedOppIndex];
+   const e = game.enemy;
+   e.currentMove = move;
+   if (move.type === 'taunt') {
+     e.state = 'taunt';
+     e.stateTimer = move.duration;
+     e.guard = 'open';
+     addCallout(`HAHA!`, 192, 62, `#ffe04a`, 0.55);
+     return;
+   }
+   const phase2Speed = e.totalKnockdowns >= 1 ? 0.90 : 1.0;
+   e.state = 'windup';
+   e.stateTimer = move.windup * phase2Speed;
+   e.comboHitsLeft = move.type === 'combo12' ? 2 : (move.type === 'flurry3' ? 3 : 1);
+   AudioEngine.tell(!!move.guardBreak);
+  }
+
+  function performPlayerAction(action) {
+   if (game.mode === 'knockdown') {
+     if (game.kdTarget === 'player') {
+       game.player.getupProgress += 12;
+       AudioEngine.countTick();
+     }
+     return;
+   }
+   if (game.mode === 'betweenRounds') return;
+   if (game.mode !== 'fighting') return;
+
+   const p = game.player;
+
+   if (action === 'block') {
+     if (p.state === 'idle' || p.state === 'block') {
+       p.state = 'block';
+       p.blockingHeld = true;
+     }
+     return;
+   }
+
+   // Cannot cancel active hit/down/dodge/punch mid-swing
+   if (p.state !== 'idle' && p.state !== 'block') return;
+
+   if (action === 'dodgeL' || action === 'dodgeR') {
+     p.blockingHeld = false;
+     p.state = action;
+     p.stateTimer = 0.34;
+     p.actionDuration = 0.34;
+     AudioEngine.whoosh();
+     return;
+   }
+
+   if (action === 'duck') {
+     p.blockingHeld = false;
+    p.state = 'duck';
+    p.stateTimer = 0.30;
+    p.actionDuration = 0.30;
+    AudioEngine.whoosh();
+    return;
+   }
+
+   // Offensive actions
+   if (action === 'star') {
+     if (p.stars <= 0) return;
+     p.stars -= 1;
+     p.blockingHeld = false;
+     p.state = 'punch';
+     p.punchHand = 'right';
+     p.punchHeight = 'star';
+     p.punchIsStar = true;
+     p.punchHitChecked = false;
+     p.stateTimer = 0.38;
+     p.actionDuration = 0.38;
+     AudioEngine.starPunch();
+     updateHud();
+     return;
+   }
+
+   // Regular Jabs & Body Blows
+   p.blockingHeld = false;
+   p.state = 'punch';
+   p.punchIsStar = false;
+   p.punchHitChecked = false;
+   p.punchHand = (action === 'headL' || action === 'bodyL') ? 'left' : 'right';
+   p.punchHeight = (action === 'headL' || action === 'headR') ? 'high' : 'low';
+   const dur = p.tired ? 0.34 : 0.21;
+   p.stateTimer = dur;
+   p.actionDuration = dur;
+   AudioEngine.whoosh();
+  }
+
+  function releaseBlock() {
+   game.player.blockingHeld = false;
+   if (game.player.state === 'block') {
+     game.player.state = 'idle';
+   }
+  }
+
+  function resolvePlayerPunchImpact() {
+   const p = game.player;
+   const e = game.enemy;
+   const opp = OPPONENTS[selectedOppIndex];
+   const impactX = 160 + (p.punchHand === 'left' ? -12 : 12);
+   const impactY = p.punchHeight === 'low' ? 128 : 82;
+
+   // Star Uppercut always breaks guard!
+   if (p.punchIsStar) {
+     const dmg = 34;
+     e.hp = Math.max(0, e.hp - dmg);
+     e.hitFlash = 0.22;
+     e.hitDir = 0;
+     e.hitHeight = 'star';
+     e.state = 'stunned';
+     e.stateTimer = 1.15;
+     e.comboHitsLeft = 0;
+     game.score += 500;
+     game.streak += 1;
+     career.starsLanded += 1;
+     game.crowdExcited = 1.4;
+     triggerShake(6, 0.24);
+     triggerFlash(`#ffe04a`, 0.14);
+     spawnSparks(160, 82, `#ffe04a`, 18);
+     addCallout(`★ STAR SMASH! -${dmg}`, 160, 52, `#ffe04a`, 0.85);
+     if (e.hp <= 0) triggerEnemyKnockdown();
+     updateHud();
+     return;
+   }
+
+   // Counter during enemy Taunt -> Instant Star!
+   if (e.state === 'taunt') {
+     const dmg = p.tired ? 4 : 16;
+     e.hp = Math.max(0, e.hp - dmg);
+     e.hitFlash = 0.16;
+      e.hitDir = p.punchHand === 'left' ? 1 : -1;
+      e.hitHeight = p.punchHeight;
+      e.state = 'hit';
+      e.stateTimer = 0.42;
+      if (p.stars < p.maxStars) {
+        p.stars += 1;
+        AudioEngine.starEarned();
+        addCallout(`★ TAUNT COUNTER!`, 160, 50, `#ffe04a`, 0.85);
+      } else {
+        addCallout(`COUNTER!`, 160, 50, `#00ffcc`, 0.7);
+      }
+      game.score += 220;
+      game.streak += 1;
+      AudioEngine.hitHead();
+      triggerShake(3, 0.12);
+      spawnSparks(impactX, impactY, `#ffe04a`, 12);
+      if (e.hp <= 0) triggerEnemyKnockdown();
+      updateHud();
+      return;
+    }
+
+    // Counter during enemy Windup (just before swing) or Exposed/Stunned
+    const isExposed = (e.state === 'exposed' || e.state === 'stunned' || e.state === 'hit');
+    const isCounterWindup = (e.state === 'windup' && e.stateTimer < 0.24);
+
+    if (isExposed || isCounterWindup) {
+      let dmg = p.tired ? 3 : (p.punchHeight === 'low' ? 9 : 12);
+      if (isCounterWindup && e.state === 'windup') {
+        dmg += 5;
+        e.comboHitsLeft = 0;
+        if (p.stars < p.maxStars) {
+          p.stars += 1;
+          AudioEngine.starEarned();
+          addCallout(`★ COUNTER STAR!`, 160, 48, `#ffe04a`, 0.85);
+        } else {
+          addCallout(`COUNTER!`, 160, 48, `#00ffcc`, 0.65);
+        }
+      } else if (e.state === 'exposed') {
+        dmg += 3;
+        game.streak += 1;
+        if (game.streak > 0 && game.streak % 4 === 0 && p.stars < p.maxStars) {
+          p.stars += 1;
+          AudioEngine.starEarned();
+          addCallout(`★ COMBO STAR!`, 160, 48, `#ffe04a`, 0.85);
+        }
+      }
+      e.hp = Math.max(0, e.hp - dmg);
+      e.hitFlash = 0.14;
+      e.hitDir = p.punchHand === 'left' ? 1 : -1;
+      e.hitHeight = p.punchHeight;
+      if (e.state !== 'stunned') {
+        e.state = 'hit';
+        e.stateTimer = Math.max(0.28, e.stateTimer * 0.7);
+      }
+      game.score += 80 + game.streak * 15;
+      if (p.punchHeight === 'low') AudioEngine.hitBody(); else AudioEngine.hitHead();
+      triggerShake(2.5, 0.09);
+      spawnSparks(impactX, impactY, `#00ffcc`, 9);
+      if (e.hp <= 0) triggerEnemyKnockdown();
+      updateHud();
+      return;
+    }
+
+    // Check Enemy Guard when neutral/idle
+    const blockedByGuard = (e.guard === p.punchHeight);
+    if (blockedByGuard) {
+      AudioEngine.blocked();
+      p.stamina = Math.max(0, p.stamina - 1);
+      game.streak = 0;
+      spawnSparks(impactX, impactY, `#a098b0`, 5);
+      addCallout(p.punchHeight === 'high' ? `BLOCKED! GO BODY` : `BLOCKED! GO HEAD`, 160, 62 , `#a098b0`, 0.6);
+      if (p.stamina <= 0 && !p.tired) {
+        p.tired = true;
+        p.tiredTimer = 2.6;
+        addCallout(`WINDED! DODGE TO RECOVER`, 160, 148, `#ff4444`, 1.0);
+      }
+      updateHud();
+      return;
+   }
+
+   // Clean unblocked body or head hit during neutral!
+   const dmg = p.tired ? 2 : (p.punchHeight === 'low' ? 7 : 9);
+   e.hp = Math.max(0, e.hp - dmg);
+   e.hitFlash = 0.11;
+   e.hitDir = p.punchHand === 'left' ? 1 : -1;
+   e.hitHeight = p.punchHeight;
+   // Body blows drop a high guard!
+   if (p.punchHeight === 'low' && e.guard === 'high') {
+     e.guard = 'low';
+     e.guardSwitchTimer = 1.6;
+     addCallout(`GUARD DROPPED!`, 160, 56, `#00ffcc`, 0.65);
+   } else if (p.punchHeight === 'high' && e.guard === 'low') {
+     e.guard = 'high';
+     e.guardSwitchTimer = 1.6;
+   }
+   e.state = 'hit';
+   e.stateTimer = 0.24;
+   game.score += 55;
+   game.streak += 1;
+   if (p.punchHeight === 'low') AudioEngine.hitBody(); else AudioEngine.hitHead();
+   triggerShake(2, 0.08);
+   spawnSparks(impactX, impactY, `#ff2d78`, 7);
+   if (e.hp <= 0) triggerEnemyKnockdown();
+   updateHud();
+  }
+
+  function resolveEnemyStrikeImpact() {
+   const p = game.player;
+   const e = game.enemy;
+   const move = e.currentMove;
+   if (!move) return;
+
+   let dodged = false;
+   if (move.height === 'overhead') {
+     // Overhead/Uppercut requires left or right dodge!
+     dodged = (p.state === 'dodgeL' || p.state === 'dodgeR');
+   } else {
+     // Side hooks/jabs can be dodged left, right, or ducked!
+     dodged = (p.state === 'dodgeL' || p.state === 'dodgeR' || p.state === 'duck');
+   }
+
+   if (dodged) {
+     AudioEngine.dodgeClean();
+     career.cleanDodges += 1;
+     p.stamina = Math.min(p.maxStamina, p.stamina + 2);
+     if (p.tired && p.stamina >= 4) {
+       p.tired = false;
+     }
+     game.score += 60;
+     addCallout(`CLEAN SLIP!`, 160, 152, `#00ffcc`, 0.55);
+
+    // If combo has more hits left, advance quickly; otherwise expose opponent!
+    if (e.comboHitsLeft > 1) {
+      e.comboHitsLeft -= 1;
+      e.state = 'windup';
+      e.stateTimer = move.gap || 0.30;
+      AudioEngine.tell(false);
+    } else {
+      e.state = 'exposed';
+      e.stateTimer = move.recover || 0.80;
+      e.guard = 'open';
+    }
+    updateHud();
+    return;
+   }
+
+   // Check Block
+   if (p.state === 'block' && !move.guardBreak) {
+     const chip = Math.max(2, Math.round(move.damage * 0.2));
+     p.hp = Math.max(0, p.hp - chip);
+     p.stamina = Math.max(0, p.stamina - 1);
+     AudioEngine.blocked();
+     triggerShake(2, 0.08);
+     spawnSparks(160, 170, `#00ffcc`, 6);
+     addCallout(`BLOCKED (-${chip})`, 160, 156, `#a098b0`, 0.5);
+     if (p.stamina <= 0 && !p.tired) {
+       p.tired = true;
+         p.tiredTimer = 2.4;
+       }
+       if (e.comboHitsLeft > 1) {
+         e.comboHitsLeft -= 1;
+         e.state = 'windup';
+         e.stateTimer = move.gap || 0.32;
+       } else {
+         e.state = 'recover';
+         e.stateTimer = 0.45;
+       }
+       if (p.hp <= 0) triggerPlayerKnockdown();
+       updateHud();
+       return;
+     }
+
+     // Direct Hit on Kid Lumex!
+     const dmg = move.damage;
+     p.hp = Math.max(0, p.hp - dmg);
+     p.stamina = Math.max(0, p.stamina - 3);
+     p.stars = Math.max(0, p.stars - 1);
+     p.state = 'hit';
+     p.stateTimer = 0.32;
+     p.blockingHeld = false;
+     game.streak = 0;
+     AudioEngine.playerHurt();
+     triggerShake(5.5, 0.2);
+     triggerFlash(`#ff4444`, 0.16);
+     spawnSparks(160, 175, `#ff4444`, 12);
+     addCallout(move.guardBreak ? `GUARD CRUSH! -${dmg}` : `OUCH! -${dmg}`, 160, 148, `#ff4444`, 0.75);
+
+     if (p.stamina <= 0 && !p.tired) {
+       p.tired = true;
+       p.tiredTimer = 2.8;
+     }
+
+     if (e.comboHitsLeft > 1) {
+       e.comboHitsLeft -= 1;
+       e.state = 'windup';
+       e.stateTimer = (move.gap || 0.32) + 0.12;
+     } else {
+       e.state = 'recover';
+       e.stateTimer = 0.42;
+     }
+
+     if (p.hp <= 0) triggerPlayerKnockdown();
+     updateHud();
+    }
+
+    function triggerEnemyKnockdown() {
+     const e = game.enemy;
+     e.knockdowns += 1;
+     e.totalKnockdowns += 1;
+     e.state = 'down';
+     e.comboHitsLeft = 0;
+     game.mode = 'knockdown';
+     game.kdTarget = 'enemy';
+     game.kdCount = 0;
+     game.kdTimer = 0.75;
+     game.kdEnemyGetupAt = (e.knockdowns >= 3) ? 11 : (e.totalKnockdowns === 1 ? 4 + Math.floor(Math.random() * 3) : 6 + Math.floor(Math.random() * 3));
+     game.crowdExcited = 2.0;
+     AudioEngine.knockdown();
+     triggerShake(7, 0.35);
+     addCallout(`DOWN!!`, 160, 74, `#ffe04a`, 1.4);
+     updateHud();
+    }
+
+    function triggerPlayerKnockdown() {
+     const p = game.player;
+     p.knockdowns += 1;
+     p.state = 'down';
+     p.getupProgress = 0;
+     game.mode = 'knockdown';
+     game.kdTarget = 'player';
+     game.kdCount = 0;
+     game.kdTimer = 0.80;
+     AudioEngine.knockdown();
+     triggerShake(7, 0.35);
+     addCallout(`MASH TO GET UP!`, 160, 140, `#ff4444`, 1.6);
+     updateHud();
+    }
+
+    function finishBoutVictory(reason) {
+     const opp = OPPONENTS[selectedOppIndex];
+     game.mode = 'victory';
+     try { if (window.SovereignBus && SovereignBus.reportScore) SovereignBus.reportScore('Ring-Out Boxing', Math.round(Number(game.score) || 0)); } catch (e) {}
+     AudioEngine.stopBgm();
+     AudioEngine.bell(3);
+     AudioEngine.victory();
+
+     const timeBonus = Math.round(game.roundTime * 15) + (3 - game.round) * 600;
+     game.score += 1000 + timeBonus;
+
+     career.totalKos += 1;
+     if (game.score > career.highScore) career.highScore = game.score;
+     if (selectedOppIndex === career.unlockedIndex && career.unlockedIndex < OPPONENTS.length - 1) {
+       career.unlockedIndex += 1;
+     }
+     const elapsed = Math.round(game.boutElapsed);
+     const prev = career.cleared[opp.id];
+     if (!prev || game.round < prev.round || (game.round === prev.round && elapsed < prev.bestTime)) {
+       career.cleared[opp.id] = { round: game.round, bestTime: elapsed };
+     }
+
+     saveCareerState();
+     renderCircuitStrip();
+     renderIntelPanel();
+     renderCareerPanel();
+     updateHud();
+
+     const hasNext = selectedOppIndex < OPPONENTS.length - 1;
+     showOverlay(
+       `${reason} • Round ${game.round}`,
+       `Victory Over ${opp.name}!`,
+       `Final Score: ${game.score} pts. ${hasNext ? `Next challenger unlocked in the Sovereign Circuit!` : `You are the undisputed Sovereign Arcade Champion!`}`,
+       hasNext ? `Fight Next Challenger` : `Defend the Crown`,
+       false
+     );
+
+     const startBtn = document.getElementById('btn-start-bout');
+     if (startBtn) {
+       startBtn.onclick = function () {
+         if (hasNext) selectOpponent(selectedOppIndex + 1);
+         startBout();
+       };
+     }
+     setStatusBanner(`${reason}! Defeated ${opp.name} with ${game.score} pts.`);
+    }
+
+    function finishBoutDefeat(reason) {
+     const opp = OPPONENTS[selectedOppIndex];
+     game.mode = 'defeat';
+     AudioEngine.stopBgm();
+     AudioEngine.bell(3);
+
+     if (game.score > career.highScore) career.highScore = game.score;
+     saveCareerState();
+     renderCareerPanel();
+     updateHud();
+
+     showOverlay(
+       `${reason} • Round ${game.round}`,
+       `Down for the Count`,
+       `${opp.moniker} took this round. Study the Cornerman Intel tells and step right back in!`,
+       `Rematch ${opp.name}`,
+       false
+     );
+     const startBtn = document.getElementById('btn-start-bout');
+     if (startBtn) {
+       startBtn.onclick = function () { startBout(); };
+     }
+     setStatusBanner(`${reason} against ${opp.name}. Tap Rematch when ready.`);
+    }
+
+    /* =========================================================
+       8. MAIN 60HZ SIMULATION STEP
+       ========================================================= */
+    function stepSimulation(dt) {
+      if (game.shakeTimer > 0) game.shakeTimer = Math.max(0, game.shakeTimer - dt);
+      if (game.flashTimer > 0) game.flashTimer = Math.max(0, game.flashTimer - dt);
+      if (game.crowdExcited > 0) game.crowdExcited = Math.max(0, game.crowdExcited - dt);
+      if (game.enemy.hitFlash > 0) game.enemy.hitFlash = Math.max(0, game.enemy.hitFlash - dt) ;
+
+      // Update particles & floating callouts
+      for (let i = game.particles.length - 1; i >= 0; i--) {
+        const pt = game.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 220 * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) game.particles.splice(i, 1);
+      }
+      for (let i = game.callouts.length - 1; i >= 0; i--) {
+        const c = game.callouts[i];
+        c.y -= 18 * dt;
+        c.life -= dt;
+        if (c.life <= 0) game.callouts.splice(i, 1);
+      }
+
+      if (game.mode === 'knockdown') {
+        game.kdTimer -= dt;
+        if (game.kdTarget === 'player' && game.player.getupProgress >= 100 && game.player.knockdowns < 3) {
+          game.mode = 'fighting';
+          game.player.state = 'idle';
+          game.player.hp = Math.round(game.player.maxHp * 0.55);
+          game.player.stamina = game.player.maxStamina;
+          game.player.tired = false;
+          addCallout(`BACK ON YOUR FEET!`, 160, 140, `#00ffcc`, 0.9);
+          updateHud();
+          return;
+        }
+        if (game.kdTimer <= 0) {
+          game.kdCount += 1;
+          game.kdTimer = 0.78;
+          AudioEngine.countTick();
+
+          if (game.kdTarget === 'enemy') {
+            if (game.enemy.knockdowns >= 3 && game.kdCount >= 3) {
+              finishBoutVictory(`TKO! 3 Knockdowns`);
+              return;
+            }
+            if (game.kdCount >= game.kdEnemyGetupAt && game.enemy.knockdowns < 3) {
+              if (game.kdEnemyGetupAt > 10) {
+                finishBoutVictory(`KNOCKOUT!`);
+                return;
+              }
+              game.mode = 'fighting';
+              game.enemy.state = 'idle';
+              game.enemy.hp = Math.round(game.enemy.maxHp * (game.enemy.knockdowns === 1 ? 0.65 : 0.45));
+              game.enemy.idleWait = 0.7;
+              addCallout(`HE'S BACK UP!`, 160, 62, `#ff2d78`, 0.9);
+              updateHud();
+              return;
+            }
+            if (game.kdCount >= 10) {
+              finishBoutVictory(`KNOCKOUT!`);
+              return;
+            }
+          } else {
+            if (game.player.knockdowns >= 3 && game.kdCount >= 3) {
+              finishBoutDefeat(`TKO (3 Knockdowns)`);
+              return;
+            }
+            if (game.kdCount >= 10) {
+              finishBoutDefeat(`KNOCKOUT`);
+              return;
+            }
+          }
+        }
+        return;
+   }
+
+   if (game.mode !== 'fighting') return;
+
+   const opp = OPPONENTS[selectedOppIndex];
+   const p = game.player;
+   const e = game.enemy;
+
+   game.boutElapsed += dt;
+   game.roundTime -= dt;
+   if (game.roundTime <= 0) {
+     game.roundTime = 0;
+     if (game.round < game.maxRounds) {
+       game.round += 1;
+       game.roundTime = 90;
+       p.knockdowns = 0;
+       e.knockdowns = 0;
+       p.hp = Math.min(p.maxHp, p.hp + 25);
+       e.hp = Math.min(e.maxHp, e.hp + 20);
+       p.stamina = p.maxStamina;
+       p.tired = false;
+       e.state = 'idle';
+       e.idleWait = 1.0;
+       AudioEngine.bell(2);
+       addCallout(`ROUND ${game.round}!`, 160, 70, `#00ffcc`, 1.1);
+       updateHud();
+     } else {
+       // Decision after 3 rounds based on HP% + score
+       if (p.hp / p.maxHp >= e.hp / e.maxHp) {
+         finishBoutVictory(`Split Decision Win`);
+       } else {
+         finishBoutDefeat(`Decision Loss`);
+       }
+       return;
+     }
+   }
+
+   // Player state machine
+   if (p.tired) {
+     p.tiredTimer -= dt;
+     if (p.tiredTimer <= 0) {
+       p.tired = false;
+       p.stamina = 6;
+       addCallout(`SECOND WIND!`, 160, 152, `#00ffcc`, 0.65);
+       updateHud();
+     }
+   }
+
+   if (p.state === 'punch') {
+     p.stateTimer -= dt;
+     if (!p.punchHitChecked && p.stateTimer <= p.actionDuration * 0.55) {
+       p.punchHitChecked = true;
+       resolvePlayerPunchImpact();
+     }
+     if (p.stateTimer <= 0) {
+       p.state = p.blockingHeld ? 'block' : 'idle';
+     }
+   } else if (p.state === 'dodgeL' || p.state === 'dodgeR' || p.state === 'duck' || p.state === 'hit') {
+     p.stateTimer -= dt;
+     if (p.stateTimer <= 0) {
+       p.state = p.blockingHeld ? 'block' : 'idle';
+     }
+   }
+
+   // Enemy state machine
+   if (e.state === 'idle') {
+     e.guardSwitchTimer -= dt;
+     if (e.guardSwitchTimer <= 0) {
+       e.guard = (e.guard === 'high') ? 'low' : 'high';
+       e.guardSwitchTimer = 1.6 + Math.random() * 1.4;
+       updateHud();
+     }
+     e.idleWait -= dt;
+     if (e.idleWait <= 0) {
+       startEnemyAttack(pickNextEnemyMove(opp));
+     }
+   } else if (e.state === 'taunt') {
+     e.stateTimer -= dt;
+       if (e.stateTimer <= 0) {
+         e.state = 'idle';
+         e.guard = opp.defaultGuard;
+         e.idleWait = 0.45;
+         updateHud();
+       }
+     } else if (e.state === 'windup') {
+       e.stateTimer -= dt;
+       if (e.stateTimer <= 0) {
+         e.state = 'strike';
+         e.stateTimer = (e.currentMove && e.currentMove.active) || 0.12;
+         AudioEngine.whoosh();
+         resolveEnemyStrikeImpact();
+       }
+     } else if (e.state === 'strike' || e.state === 'recover' || e.state === 'exposed' || e.state === 'hit' || e.state === 'stunned') {
+       e.stateTimer -= dt;
+       if (e.stateTimer <= 0) {
+         e.state = 'idle';
+         e.guard = opp.defaultGuard;
+         e.idleWait = Math.max(0.35, 1.15 / opp.speedMult) + Math.random() * 0.45;
+         updateHud();
+       }
+     }
+
+     // Keep clock updated smoothly
+     const clkEl = document.getElementById('hud-clock');
+     if (clkEl) {
+       const sec = Math.max(0, Math.ceil(game.roundTime));
+       const m = Math.floor(sec / 60);
+       const s = sec % 60;
+       clkEl.textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
+     }
+   }
+
+   /* =========================================================
+      9. 8-BIT PIXEL ART CANVAS RENDERER (320x240)
+      ========================================================= */
+   const canvas = document.getElementById('ring-canvas');
+   const ctx = canvas ? canvas.getContext('2d') : null;
+   if (ctx) ctx.imageSmoothingEnabled = false;
+
+   function pxRect(x, y, w, h, color) {
+     ctx.fillStyle = color;
+     ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+   }
+
+   function drawRingBackground(t) {
+     // Dark arena sky
+     pxRect(0, 0, 320, 240, `#090912`);
+
+     // Overhead spotlight beams
+     ctx.save();
+     ctx.globalAlpha = 0.10;
+     ctx.fillStyle = `#00ffcc`;
+     ctx.beginPath();
+     ctx.moveTo(55, 0);
+     ctx.lineTo(130, 125);
+     ctx.lineTo(25, 125);
+     ctx.closePath();
+     ctx.fill();
+
+     ctx.fillStyle = `#ff2d78`;
+     ctx.beginPath();
+     ctx.moveTo(265, 0);
+     ctx.lineTo(295, 125);
+     ctx.lineTo(190, 125);
+     ctx.closePath();
+     ctx.fill();
+     ctx.restore();
+
+     // Crowd silhouettes (animate up/down on excitement)
+     const bounceAmp = game.crowdExcited > 0 ? 4 : 1;
+     for (let row = 0; row < 2; row++) {
+       const baseY = 58 + row * 16;
+       for (let i = 0; i < 20; i++) {
+         const cx = i * 16 + (row * 6);
+         const hop = Math.round(Math.sin(t * (game.crowdExcited > 0 ? 18 : 3.5) + i * 1.3) * bounceAmp);
+        const shade = row === 0 ? `#151526` : `#1c1c32`;
+        pxRect(cx + 2, baseY - 10 + hop, 8, 8, shade);
+        pxRect(cx, baseY - 2 + hop, 12, 12, shade);
+        if (game.crowdExcited > 0 && (i + row) % 3 === 0) {
+          pxRect(cx - 2, baseY - 12 + hop, 3, 9, `#2a2a46`);
+          pxRect(cx + 11, baseY - 12 + hop, 3, 9, `#2a2a46`);
+        }
+      }
+    }
+
+    // Far ring banner
+    pxRect(0, 82, 320, 16, `#141422`);
+    pxRect(0, 82, 320, 1, `#302840`);
+    ctx.fillStyle = `#00ffcc`;
+    ctx.font = `bold 8px monospace`;
+    ctx.textAlign = `center`;
+    ctx.fillText(`THE SOVEREIGN ARCADE ★ CHAMPIONSHIP CIRCUIT`, 160, 93);
+
+    // Ring Mat with perspective apron
+    pxRect(0, 118, 320, 122, `#1a1b30`);
+    pxRect(0, 118, 320, 4, `#2c2e52`);
+    // Mat grid perspective lines
+    ctx.strokeStyle = `#252645`;
+    ctx.lineWidth = 1;
+    for (let gx = -2; gx <= 2; gx++) {
+      ctx.beginPath();
+      ctx.moveTo(160 + gx * 48, 122);
+      ctx.lineTo(160 + gx * 95, 240);
+      ctx.stroke();
+    }
+
+    // Corner posts & Ring Ropes (3 levels)
+    pxRect(8, 72, 10, 56, `#ff2d78`);
+    pxRect(302, 72, 10, 56, `#00ffcc`);
+    const ropeColors = [`#ff2d78`, `#e8e0f0`, `#00ffcc`];
+    for (let r = 0; r < 3; r++) {
+      pxRect(18, 82 + r * 14, 284, 3, ropeColors[r]);
+    }
+  }
+
+  function drawOpponent(t) {
+    const opp = OPPONENTS[selectedOppIndex];
+    const pal = opp.palette;
+    const e = game.enemy;
+    const p = game.player;
+
+    if (e.state === 'down') {
+      // Fallen pixel boxer on the mat
+      const cx = 160;
+      const cy = 136;
+      pxRect(cx - 26, cy, 52, 16, pal.trunks);
+      pxRect(cx - 32, cy - 4, 18, 16, pal.skin);
+      pxRect(cx - 34, cy - 6, 16, 5, pal.hair);
+      pxRect(cx + 12, cy - 6, 14, 12, pal.glove);
+      pxRect(cx - 8, cy + 10, 14, 12, pal.glove);
+      return;
+    }
+
+    // Base center position & animations
+    let ox = 160 + Math.round(Math.sin(t * 4.2) * 3);
+    let oy = 112 + Math.round(Math.abs(Math.sin(t * 8.4)) * 2);
+
+    if (e.state === 'hit') {
+      ox += e.hitDir * 10;
+      oy += e.hitHeight === 'low' ? 7 : -3;
+    } else if (e.state === 'stunned') {
+      ox += Math.round(Math.sin(t * 16) * 6);
+    } else if (e.state === 'windup') {
+      ox += e.currentMove && e.currentMove.dir === 'right' ? 8 : (e.currentMove && e.currentMove.dir === 'left' ? -8 : 0);
+      oy += 4;
+    } else if (e.state === 'strike') {
+      oy += 10;
+    }
+
+    const isHeavyOpp = opp.id === 'viktor';
+    const torsoW = isHeavyOpp ? 48 : 38;
+    const torsoX = ox - torsoW / 2;
+
+  // Legs / Boots
+  pxRect(ox - 16, oy + 26, 12, 18, pal.skinShade);
+  pxRect(ox + 4, oy + 26, 12, 18, pal.skinShade);
+  pxRect(ox - 18, oy + 40, 14, 8, pal.trim);
+  pxRect(ox + 4, oy + 40, 14, 8, pal.trim);
+
+  // Trunks & Belt
+  pxRect(torsoX + 2, oy + 8, torsoW - 4, 20, pal.trunks);
+  pxRect(torsoX + 2, oy + 8, torsoW - 4, 5, pal.trim);
+
+  // Torso
+  const skinCol = e.hitFlash > 0 ? `#ffffff` : pal.skin;
+  const shadeCol = e.hitFlash > 0 ? `#ffe0ec` : pal.skinShade;
+  pxRect(torsoX, oy - 24, torsoW, 32, skinCol);
+  pxRect(torsoX + 4, oy - 14, torsoW - 8, 4, shadeCol); // pecs line
+  pxRect(ox - 1, oy - 14, 2, 18, shadeCol);
+
+  // Head
+  const headX = ox - 12 + (e.state === 'hit' && e.hitHeight !== 'low' ? e.hitDir * 5 : 0);
+  const headY = oy - 50 + (e.state === 'hit' && e.hitHeight === 'low' ? 6 : 0);
+  pxRect(headX, headY, 24, 24, skinCol);
+
+  // Hair / Mask styling per opponent
+  if (opp.id === 'mateo') {
+    // Luchador mask accents
+    pxRect(headX, headY, 24, 12, pal.hair);
+    pxRect(headX + 8, headY + 12, 8, 4, pal.trim);
+  } else {
+    pxRect(headX, headY - 3, 24, 8, pal.hair);
+    if (opp.id === 'gus') {
+      // Headband + handlebar mustache
+      pxRect(headX - 1, headY + 3, 26, 4, pal.trim);
+      pxRect(headX + 4, headY + 16, 16, 4, pal.hair);
+    }
+  }
+
+  // Eyes & Expression
+  if (e.state === 'hit' || e.state === 'stunned') {
+    // Wincing X eyes
+    pxRect(headX + 5, headY + 9, 4, 3, `#141422`);
+    pxRect(headX + 15, headY + 9, 4, 3, `#141422`);
+    pxRect(headX + 8, headY + 18, 8, 4, `#141422`);
+  } else {
+    pxRect(headX + 5, headY + 9, 4, 4, `#141422`);
+    pxRect(headX + 15, headY + 9, 4, 4, `#141422`);
+    pxRect(headX + 6, headY + 10, 2, 2, `#ffffff`);
+    pxRect(headX + 16, headY + 10, 2, 2, `#ffffff`);
+    pxRect(headX + 8, headY + 18, 8, 2, `#141422`);
+  }
+
+  // Circling stars when stunned
+  if (e.state === 'stunned') {
+    for (let s = 0; s < 3; s++) {
+      const sx = ox + Math.round(Math.cos(t * 9 + s * 2.1) * 18);
+      const sy = headY - 8 + Math.round(Math.sin(t * 9 + s * 2.1) * 4);
+      pxRect(sx - 2, sy - 2, 4, 4, `#ffe04a`);
+    }
+  }
+
+  // Telegraph Eye Glint!
+  if (e.state === 'windup') {
+    const isBreak = e.currentMove && e.currentMove.guardBreak;
+    const glintColor = isBreak ? `#ff2d78` : `#ffe04a`;
+    const pulse = Math.floor(t * 24) % 2 === 0;
+    if (pulse) {
+      pxRect(ox - 1, headY + 2, 2, 16, glintColor);
+      pxRect(ox - 8, headY + 9, 16, 2, glintColor);
+    }
+  }
+
+  // Left & Right Arms / Gloves positioning
+  let lGloveX = ox - 28;
+  let lGloveY = oy - 22;
+  let rGloveX = ox + 12;
+  let rGloveY = oy - 22;
+
+  if (e.guard === 'low') {
+    lGloveY = oy - 4;
+    rGloveY = oy - 4;
+    }
+    if (e.state === 'taunt') {
+      lGloveX = ox - 36; lGloveY = oy + 6;
+      rGloveX = ox + 20; rGloveY = oy + 6;
+    } else if (e.state === 'exposed' || e.state === 'stunned') {
+      lGloveX = ox - 34; lGloveY = oy + 2;
+      rGloveX = ox + 18; rGloveY = oy + 2;
+    } else if (e.state === 'windup' && e.currentMove) {
+      if (e.currentMove.dir === 'right') {
+        rGloveX = ox + 24; rGloveY = oy - 30;
+      } else if (e.currentMove.dir === 'left') {
+        lGloveX = ox - 40; lGloveY = oy - 30;
+      } else {
+        lGloveX = ox - 24; lGloveY = oy - 38;
+        rGloveX = ox + 8; rGloveY = oy - 38;
+      }
+    } else if (e.state === 'strike' && e.currentMove) {
+      if (e.currentMove.dir === 'right') {
+        rGloveX = ox - 8; rGloveY = oy + 14;
+        pxRect(rGloveX - 4, rGloveY - 4, 24, 24, pal.glove);
+        pxRect(rGloveX, rGloveY, 12, 10, pal.gloveHi);
+      } else if (e.currentMove.dir === 'left') {
+        lGloveX = ox - 12; lGloveY = oy + 14;
+        pxRect(lGloveX - 4, lGloveY - 4, 24, 24, pal.glove);
+        pxRect(lGloveX, lGloveY, 12, 10, pal.gloveHi);
+      } else {
+        pxRect(ox - 14, oy + 10, 28, 28, pal.glove);
+        pxRect(ox - 8, oy + 14, 16, 12, pal.gloveHi);
+      }
+      return;
+    }
+
+    // Draw Opponent Gloves
+    const glowWarn = e.state === 'windup' ? (e.currentMove && e.currentMove.guardBreak ? `#ff2d78` : `#ffe04a`) : null;
+    if (glowWarn && e.currentMove && e.currentMove.dir === 'left') {
+      pxRect(lGloveX - 2, lGloveY - 2, 20, 20, glowWarn);
+    }
+    if (glowWarn && e.currentMove && e.currentMove.dir === 'right') {
+      pxRect(rGloveX - 2, rGloveY - 2, 20, 20, glowWarn);
+    }
+    if (glowWarn && e.currentMove && e.currentMove.dir === 'center') {
+      pxRect(lGloveX - 2, lGloveY - 2, 20, 20, glowWarn);
+      pxRect(rGloveX - 2, rGloveY - 2, 20, 20, glowWarn);
+    }
+
+    pxRect(lGloveX, lGloveY, 16, 16, pal.glove);
+    pxRect(lGloveX + 3, lGloveY + 3, 6, 5, pal.gloveHi);
+
+    pxRect(rGloveX, rGloveY, 16, 16, pal.glove);
+    pxRect(rGloveX + 3, rGloveY + 3, 6, 5, pal.gloveHi);
+   }
+
+   function drawPlayer(t) {
+    const p = game.player;
+    if (p.state === 'down') return;
+
+    let px = 160;
+    let py = 188 + Math.round(Math.sin(t * 5) * 2);
+
+    if (p.state === 'dodgeL') {
+      px -= 44;
+      py += 6;
+    } else if (p.state === 'dodgeR') {
+      px += 44;
+      py += 6;
+    } else if (p.state === 'duck') {
+      py += 26;
+    } else if (p.state === 'hit') {
+      px += (Math.floor(t * 30) % 2 === 0 ? -6 : 6);
+      py += 8;
+    }
+
+    const bodyColor = p.tired ? `#6e6680` : (p.state === 'hit' ? `#ff4444` : `#00ffcc`);
+    const shadeColor = p.tired ? `#464054` : `#008c73`;
+    const hairColor = `#1e1e30`;
+    const skinColor = p.tired ? `#9a8ea8` : `#d9a078`;
+
+    // Kid Lumex Compact Back-Shoulder Silhouette (unobstructed view of opponent!)
+   ctx.save();
+   ctx.globalAlpha = 0.92;
+
+   // Shoulders & Back
+   pxRect(px - 22, py + 12, 44, 38, skinColor);
+   pxRect(px - 24, py + 14, 48, 8, shadeColor); // shoulder neon trim
+   pxRect(px - 18, py + 24, 36, 26, `#141422`);
+   pxRect(px - 12, py + 28, 24, 3, bodyColor);
+
+   // Head from behind
+   pxRect(px - 11, py - 10, 22, 22, skinColor);
+   pxRect(px - 12, py - 12, 24, 14, hairColor);
+   pxRect(px - 12, py - 2, 24, 4, `#ff2d78`); // Pink headband
+
+   // Player Gloves
+   let lGx = px - 34;
+   let lGy = py + 2;
+   let rGx = px + 18;
+   let rGy = py + 2;
+
+   if (p.state === 'block') {
+     lGx = px - 18; lGy = py - 8;
+     rGx = px + 2; rGy = py - 8;
+   } else if (p.state === 'punch') {
+     const prog = 1 - (p.stateTimer / Math.max(0.01, p.actionDuration));
+     const ext = Math.sin(Math.min(1, prog) * Math.PI);
+     if (p.punchIsStar) {
+       // Rising golden Star Uppercut!
+       rGx = px - 4;
+       rGy = Math.round(py - 8 - ext * 92);
+       pxRect(rGx - 3, rGy - 3, 22, 22, `#ffe04a`);
+       pxRect(rGx, rGy, 16, 16, `#ff2d78`);
+       ctx.restore();
+       return;
+     }
+     const targetY = p.punchHeight === 'low' ? 124 : 80;
+     if (p.punchHand === 'left') {
+       lGx = Math.round((px - 34) + (150 - (px - 34)) * ext);
+       lGy = Math.round((py + 2) + (targetY - (py + 2)) * ext);
+     } else {
+       rGx = Math.round((px + 18) + (156 - (px + 18)) * ext);
+       rGy = Math.round((py + 2) + (targetY - (py + 2)) * ext);
+     }
+   }
+
+   pxRect(lGx, lGy, 16, 16, `#ff2d78`);
+   pxRect(lGx + 3, lGy + 3, 6, 5, `#ff8cb8`);
+
+   pxRect(rGx, rGy, 16, 16, `#ff2d78`);
+   pxRect(rGx + 3, rGy + 3, 6, 5, `#ff8cb8`);
+
+   ctx.restore();
+  }
+
+  function drawRefereeAndEffects(t) {
+   // Particles
+   for (let i = 0; i < game.particles.length; i++) {
+     const pt = game.particles[i];
+     pxRect(pt.x, pt.y, pt.size, pt.size, pt.color);
+   }
+
+   // Knockdown Referee & 10-Count Overlay
+   if (game.mode === 'knockdown') {
+     // Ref Vic sprite sliding in on left
+     const rx = 68;
+     const ry = 104;
+     pxRect(rx, ry, 16, 22, `#e8e0f0`);
+     pxRect(rx + 4, ry, 2, 22, `#141422`);
+     pxRect(rx + 10, ry, 2, 22, `#141422`);
+     pxRect(rx + 2, ry - 14, 12, 14, `#e8ad86`);
+     pxRect(rx + 2, ry - 16, 12, 5, `#302840`);
+     // Raised arm counting
+     const armUp = Math.floor(t * 6) % 2 === 0 ? -12 : -4;
+     pxRect(rx + 16, ry + armUp, 6, 12, `#e8e0f0`);
+
+    ctx.fillStyle = `#ffe04a`;
+    ctx.font = `bold 24px monospace`;
+    ctx.textAlign = `center`;
+    ctx.fillText(String(game.kdCount || 1), 160, 48);
+
+    if (game.kdTarget === 'player') {
+      // Getup meter bar
+      pxRect(90, 198, 140, 12, `#141422`);
+      pxRect(92, 200, Math.min(136, (game.player.getupProgress / 100) * 136), 8, `#00ffcc` );
+     ctx.fillStyle = `#00ffcc`;
+     ctx.font = `bold 9px monospace`;
+     ctx.fillText(`TAP ANY BUTTON TO RISE!`, 160, 192);
+    }
+   }
+
+   // Floating Callouts
+   for (let i = 0; i < game.callouts.length; i++) {
+     const c = game.callouts[i];
+     ctx.save();
+     ctx.globalAlpha = Math.max(0, Math.min(1, c.life / c.maxLife));
+     ctx.font = `bold 10px monospace`;
+     ctx.textAlign = `center`;
+     ctx.fillStyle = `#0a0a12`;
+     ctx.fillText(c.text, c.x + 1, c.y + 1);
+     ctx.fillStyle = c.color;
+     ctx.fillText(c.text, c.x, c.y);
+     ctx.restore();
+   }
+
+   // Screen Flash
+   if (game.flashTimer > 0 && game.flashColor) {
+     ctx.save();
+     ctx.globalAlpha = Math.min(0.35, game.flashTimer * 2.2);
+     ctx.fillStyle = game.flashColor;
+     ctx.fillRect(0, 0, 320, 240);
+     ctx.restore();
+   }
+  }
+
+  function renderCanvas(nowSec) {
+   if (!ctx) return;
+   ctx.save();
+   if (game.shakeTimer > 0) {
+     const sx = (Math.random() - 0.5) * game.shakeMag * 2;
+     const sy = (Math.random() - 0.5) * game.shakeMag * 2;
+     ctx.translate(sx, sy);
+   }
+   drawRingBackground(nowSec);
+   drawOpponent(nowSec);
+   drawPlayer(nowSec);
+   drawRefereeAndEffects(nowSec);
+   ctx.restore();
+  }
+
+  /* =========================================================
+     10. INPUT BINDINGS: KEYBOARD + TOUCH DECK + CANVAS SWIPES
+     ========================================================= */
+  function setButtonPressed(id, pressed) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('is-pressed', pressed);
+  }
+
+  const ACTION_BTN_MAP = {
+   dodgeL: 'ctrl-dodge-l',
+   dodgeR: 'ctrl-dodge-r',
+   duck: 'ctrl-duck',
+   block: 'ctrl-block',
+   headL: 'ctrl-jab-l',
+   headR: 'ctrl-jab-r',
+   bodyL: 'ctrl-body-l',
+   bodyR: 'ctrl-body-r',
+   star: 'ctrl-star'
+  };
+
+  function wireTouchDeck() {
+   const buttons = document.querySelectorAll('.arcade-btn[data-action]');
+   buttons.forEach((btn) => {
+    const action = btn.dataset.action;
+    btn.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      btn.classList.add('is-pressed');
+      performPlayerAction(action);
+       });
+       const endFn = () => {
+         btn.classList.remove('is-pressed');
+         if (action === 'block') releaseBlock();
+       };
+       btn.addEventListener('pointerup', endFn);
+       btn.addEventListener('pointercancel', endFn);
+       btn.addEventListener('pointerleave', endFn);
+      });
+     }
+
+     function wireCanvasGestures() {
+      const stage = document.getElementById('ring-stage');
+      if (!stage) return;
+      let startX = 0;
+      let startY = 0;
+      let startTime = 0;
+      let tracking = false;
+
+      stage.addEventListener('pointerdown', (ev) => {
+       if (game.mode !== 'fighting' && game.mode !== 'knockdown') return;
+       if (ev.target && ev.target.closest('.ring-overlay')) return;
+       tracking = true;
+       startX = ev.clientX;
+       startY = ev.clientY;
+       startTime = performance.now();
+      });
+
+      stage.addEventListener('pointerup', (ev) => {
+       if (!tracking) return;
+       tracking = false;
+       const dx = ev.clientX - startX;
+       const dy = ev.clientY - startY;
+       const dist = Math.hypot(dx, dy);
+
+       if (dist > 28) {
+         if (Math.abs(dx) > Math.abs(dy)) {
+           performPlayerAction(dx < 0 ? 'dodgeL' : 'dodgeR');
+         } else if (dy > 0) {
+           performPlayerAction('duck');
+         } else {
+           performPlayerAction('star');
+         }
+       } else {
+         const rect = stage.getBoundingClientRect();
+         const relX = (ev.clientX - rect.left) / Math.max(1, rect.width);
+         const relY = (ev.clientY - rect.top) / Math.max(1, rect.height);
+         if (relY < 0.52) {
+           performPlayerAction(relX < 0.5 ? 'headL' : 'headR');
+         } else {
+           performPlayerAction(relX < 0.5 ? 'bodyL' : 'bodyR');
+         }
+       }
+      });
+
+      stage.addEventListener('pointercancel', () => { tracking = false; });
+     }
+
+     const heldKeys = new Set();
+     window.addEventListener('keydown', (ev) => {
+      if (ev.repeat) return;
+      const code = ev.code;
+      heldKeys.add(code);
+
+      if (code === 'Escape' || code === 'KeyP') {
+        togglePause();
+        return;
+      }
+
+      if (game.mode !== 'fighting' && game.mode !== 'knockdown') return;
+
+      let action = null;
+      const upHeld = heldKeys.has('ArrowUp') || heldKeys.has('KeyW');
+
+      if (code === 'ArrowLeft' || code === 'KeyA') action = 'dodgeL';
+      else if (code === 'ArrowRight' || code === 'KeyD') action = 'dodgeR';
+      else if (code === 'ArrowDown' || code === 'KeyS') action = 'duck';
+      else if (code === 'Space' || code === 'ShiftLeft' || code === 'ShiftRight') action = 'block';
+       else if (code === 'KeyQ' || code === 'KeyU') action = 'headL';
+       else if (code === 'KeyE' || code === 'KeyO') action = 'headR';
+       else if (code === 'KeyZ' || code === 'KeyJ') action = upHeld ? 'headL' : 'bodyL';
+       else if (code === 'KeyC' || code === 'KeyL') action = upHeld ? 'headR' : 'bodyR';
+       else if (code === 'KeyF' || code === 'KeyK' || code === 'Enter') action = 'star';
+
+       if (action) {
+         ev.preventDefault();
+         const btnId = ACTION_BTN_MAP[action];
+         if (btnId) setButtonPressed(btnId, true);
+         performPlayerAction(action);
+       }
+    });
+
+    window.addEventListener('keyup', (ev) => {
+       const code = ev.code;
+       heldKeys.delete(code);
+       if (code === 'Space' || code === 'ShiftLeft' || code === 'ShiftRight') {
+         releaseBlock();
+         setButtonPressed('ctrl-block', false);
+       }
+       if (code === 'ArrowLeft' || code === 'KeyA') setButtonPressed('ctrl-dodge-l', false);
+       if (code === 'ArrowRight' || code === 'KeyD') setButtonPressed('ctrl-dodge-r', false);
+       if (code === 'ArrowDown' || code === 'KeyS') setButtonPressed('ctrl-duck', false);
+       if (code === 'KeyQ' || code === 'KeyU') setButtonPressed('ctrl-jab-l', false);
+       if (code === 'KeyE' || code === 'KeyO') setButtonPressed('ctrl-jab-r', false);
+       if (code === 'KeyZ' || code === 'KeyJ') { setButtonPressed('ctrl-body-l', false); setButtonPressed('ctrl-jab-l', false); }
+       if (code === 'KeyC' || code === 'KeyL') { setButtonPressed('ctrl-body-r', false); setButtonPressed('ctrl-jab-r', false); }
+       if (code === 'KeyF' || code === 'KeyK' || code === 'Enter') setButtonPressed('ctrl-star' , false);
+    });
+
+    /* =========================================================
+        11. SINGLE ANIMATION LOOP & INITIALIZATION
+        ========================================================= */
+    let lastTime = performance.now();
+    let animFrameId = 0;
+
+    function mainLoop(now) {
+       const dt = Math.min(0.05, (now - lastTime) / 1000);
+       lastTime = now;
+       stepSimulation(dt);
+       renderCanvas(now / 1000);
+       animFrameId = requestAnimationFrame(mainLoop);
+    }
+
+    async function init() {
+       wireTouchDeck();
+       wireCanvasGestures();
+
+       const modeEl = document.getElementById('client-mode-badge');
+       if (modeEl && window.notebookAppApi) {
+         modeEl.textContent = window.notebookAppApi.clientType === 'notebooklm-mobile'
+           ? `Mode: Mobile Touch Ready`
+           : `Mode: Desktop + Touch Ready`;
+       }
+
+       await loadCareerState();
+
+       cancelAnimationFrame(animFrameId);
+       lastTime = performance.now();
+       animFrameId = requestAnimationFrame(mainLoop);
+
+       if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+         window.notebookAppApi.notifyAppReady();
+       }
+    }
+
+    init();
+   })();
+</script>
+<script src="../backend/sovereign-arcade-bus.js"></script>
+<script src="../backend/sovereign-gamepad.js"></script>
+<script src="../backend/sovereign-wiring.js"></script>
+</body>
+</html>

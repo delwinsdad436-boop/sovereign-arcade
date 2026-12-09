@@ -1,0 +1,3003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="neon_noir">
+<title>EDGEBREAKER — Sovereign Blades 1v1 Weapon Duel</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@100;200;300;400;500;600;700;800&family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap " rel="stylesheet">
+<style>
+:root {
+color-scheme: dark;
+
+/* 1. Neon Noir palette & tokens */
+--background: #0a0a12;
+--surface-container-low: #111118;
+--surface-container: #141422;
+--surface-container-high: #1e1e30;
+
+--on-surface: #e8e0f0;
+--on-surface-variant: #a098b0;
+
+--outline: #5a5068;
+--outline-variant: #302840;
+
+--primary: #ff2d78;
+--on-primary: #1a0010;
+--primary-container: #b3004e;
+--on-primary-container: #ffe0ec;
+--secondary: #00ffcc;
+--on-secondary: #001f19;
+--tertiary: #ffe04a;
+--on-tertiary: #1f1a00;
+--error: #ff4444;
+--on-error: #1a0000;
+
+--data-1: #ff2d78;
+--data-2: #00ffcc;
+--data-3: #ffe04a;
+--data-4: #b388ff;
+--data-context: #6e6680;
+
+--font-headline: 'Sora', sans-serif;
+--font-body: 'Inter', sans-serif;
+--font-label: 'Space Mono', monospace;
+
+--rounded: 0.125rem;
+--rounded-lg: 0.25rem;
+--rounded-full: 0.75rem;
+
+--glow-text: 0 0 8px currentColor;
+--glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+--glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+--glow-tertiary: 0 0 16px color-mix(in srgb, var(--tertiary) 35%, transparent);
+--neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+--neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 50%, transparent);
+--cyan-border: 1px solid color-mix(in srgb, var(--secondary) 32%, transparent);
+--cyan-border-lit: 1px solid color-mix(in srgb, var(--secondary) 58%, transparent);
+--yellow-border: 1px solid color-mix(in srgb, var(--tertiary) 45%, transparent);
+--neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+--cyan-inset: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+--glow-line: drop-shadow(0 0 4px currentColor);
+--scanlines: repeating-linear-gradient(
+to bottom,
+transparent 0 3px,
+color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px
+);
+
+/* 3. Shared Foundation tokens */
+--positive: #00ffcc;
+--warning: #ffe04a;
+--focus: #ff2d78;
+
+/* Tighter Focused Tool type scale */
+--display-size: clamp(1.65rem, 1.3rem + 1.1vw, 2.25rem);
+--headline-size: clamp(1.15rem, 1rem + 0.5vw, 1.45rem);
+--subhead-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+--body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+--label-size: 0.75rem;
+
+/* Spacing scale (4pt base) */
+--space-xs: 0.25rem;
+--space-sm: 0.5rem;
+--space-md: 1rem;
+--space-lg: 1.5rem;
+--space-xl: 2.5rem;
+--space-2xl: 4rem;
+
+/* Motion */
+--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+--dur-micro: 120ms;
+--dur-short: 220ms;
+--dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+overflow-x: clip;
+margin: 0;
+padding: 0;
+background-color: var(--background);
+background-image: var(--scanlines);
+color: var(--on-surface);
+font-family: var(--font-body);
+font-size: var(--body-size);
+line-height: 1.55;
+-webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+button, input, select, textarea { font-family: inherit; }
+
+/* Focus rings */
+:focus-visible {
+outline: 2px solid var(--focus);
+outline-offset: 2px;
+}
+
+.page-shell {
+max-width: 1360px;
+margin: 0 auto;
+padding: var(--space-md) var(--space-lg) var(--space-xl);
+display: grid;
+gap: var(--space-md);
+}
+.page-shell * { min-width: 0; }
+
+/* Top Arcade Header */
+.arcade-header {
+display: flex;
+flex-wrap: wrap;
+align-items: flex-end;
+justify-content: space-between;
+gap: var(--space-md);
+padding-bottom: var(--space-md);
+border-bottom: 1px solid var(--outline-variant);
+}
+
+.title-block {
+display: grid;
+gap: var(--space-xs);
+}
+
+.kicker {
+font-family: var(--font-label);
+font-size: var(--label-size);
+text-transform: uppercase;
+letter-spacing: 0.1em;
+color: var(--secondary);
+text-shadow: var(--glow-text);
+margin: 0;
+}
+
+.main-title {
+font-family: var(--font-headline);
+font-size: var(--display-size);
+font-weight: 800;
+letter-spacing: -0.025em;
+line-height: 1.08;
+margin: 0;
+color: var(--on-surface);
+}
+
+.subtitle {
+margin: 0;
+color: var(--on-surface-variant);
+font-size: var(--body-size);
+max-width: 64ch;
+}
+
+/* Sovereign Ledger & Status Strip */
+.sovereign-strip {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: var(--space-sm);
+}
+
+.hud-pill {
+background: var(--surface-container);
+border: 1px solid var(--outline-variant);
+border-radius: var(--rounded);
+padding: var(--space-xs) var(--space-sm);
+display: inline-flex;
+align-items: center;
+gap: var(--space-sm);
+min-height: 44px;
+}
+
+.hud-pill.is-pink { border: var(--neon-border); box-shadow: var(--neon-inset); }
+.hud-pill.is-cyan { border: var(--cyan-border); box-shadow: var(--cyan-inset); }
+
+.hud-label {
+font-family: var(--font-label);
+font-size: var(--label-size);
+text-transform: uppercase;
+letter-spacing: 0.08em;
+color: var(--on-surface-variant);
+}
+
+.hud-value {
+font-family: var(--font-label);
+font-size: 0.9375rem;
+font-weight: 700;
+color: var(--on-surface);
+}
+.hud-value.pink { color: var(--primary); text-shadow: var(--glow-text); }
+.hud-value.cyan { color: var(--secondary); text-shadow: var(--glow-text); }
+.hud-value.yellow { color: var(--tertiary); }
+
+/* Main Asymmetric Workspace Grid */
+.arena-workspace {
+display: grid;
+grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+gap: var(--space-lg);
+align-items: start;
+}
+
+/* Neon Panels */
+.neon-panel {
+background: var(--surface-container);
+border: var(--neon-border);
+box-shadow: var(--neon-inset);
+border-radius: var(--rounded-lg);
+padding: var(--space-md);
+display: grid;
+gap: var(--space-md);
+}
+
+.neon-panel.is-cyan {
+border: var(--cyan-border);
+box-shadow: var(--cyan-inset);
+}
+
+.neon-panel.is-neutral {
+border: 1px solid var(--outline-variant);
+box-shadow: none;
+}
+
+.panel-head {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: var(--space-sm);
+padding-bottom: var(--space-xs);
+border-bottom: 1px solid var(--outline-variant);
+}
+
+.panel-title {
+font-family: var(--font-headline);
+font-size: var(--headline-size);
+font-weight: 700;
+letter-spacing: -0.01em;
+margin: 0;
+color: var(--on-surface);
+}
+
+/* Mode & Match Controls Bar */
+.mode-toolbar {
+display: flex;
+flex-wrap: wrap;
+align-items: end;
+justify-content: space-between;
+gap: var(--space-sm);
+}
+
+.btn-group {
+display: flex;
+flex-wrap: wrap;
+gap: var(--space-sm);
+}
+
+.btn-neon {
+background: var(--surface-container-low);
+color: var(--on-surface);
+border: 1px solid var(--outline);
+border-radius: var(--rounded);
+padding: var(--space-sm) var(--space-md);
+min-height: 44px;
+font-family: var(--font-label);
+font-size: var(--label-size);
+font-weight: 700;
+text-transform: uppercase;
+letter-spacing: 0.08em;
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: var(--space-xs);
+transition: border-color var(--dur-short) var(--ease-out),
+box-shadow var(--dur-short) var(--ease-out),
+color var(--dur-short) var(--ease-out),
+background-color var(--dur-short) var(--ease-out);
+}
+
+.btn-neon:hover:not(:disabled) {
+border-color: var(--primary);
+color: var(--primary);
+box-shadow: var(--glow-primary);
+}
+
+.btn-neon:active:not(:disabled) {
+transform: translateY(1px);
+background: var(--surface-container-high);
+}
+
+.btn-neon:disabled {
+opacity: 0.45;
+cursor: not-allowed;
+}
+
+.btn-neon.is-primary {
+color: var(--primary);
+border: var(--neon-border-lit);
+}
+
+.btn-neon.is-secondary {
+color: var(--secondary);
+border: var(--cyan-border-lit);
+}
+.btn-neon.is-secondary:hover:not(:disabled) {
+border-color: var(--secondary);
+color: var(--secondary);
+box-shadow: var(--glow-secondary);
+}
+
+.btn-neon.is-active {
+background: var(--surface-container-high);
+border-color: var(--primary);
+color: var(--primary);
+box-shadow: var(--glow-primary);
+text-shadow: var(--glow-text);
+}
+
+.btn-neon.is-secondary.is-active {
+border-color: var(--secondary);
+color: var(--secondary);
+box-shadow: var(--glow-secondary);
+text-shadow: var(--glow-text);
+}
+
+.btn-neon.is-warning {
+color: var(--tertiary);
+border: var(--yellow-border);
+}
+.btn-neon.is-warning:hover:not(:disabled) {
+border-color: var(--tertiary);
+color: var(--tertiary);
+box-shadow: var(--glow-tertiary);
+}
+
+/* Form Inputs & Labels */
+.field-group {
+display: grid;
+gap: var(--space-xs);
+}
+
+.field-label {
+font-family: var(--font-label);
+font-size: var(--label-size);
+text-transform: uppercase;
+letter-spacing: 0.08em;
+color: var(--on-surface-variant);
+}
+
+.field-control {
+background: var(--surface-container-low);
+color: var(--on-surface);
+border: 1px solid var(--outline-variant);
+border-bottom: 2px solid var(--secondary);
+border-radius: var(--rounded);
+padding: var(--space-sm) var(--space-md);
+min-height: 44px;
+font-family: var(--font-label);
+font-size: 0.875rem;
+transition: border-color var(--dur-short) var(--ease-out),
+box-shadow var(--dur-short) var(--ease-out);
+}
+
+select.field-control {
+padding-right: 2rem;
+}
+
+.field-control:focus {
+outline: none;
+border-bottom-color: var(--primary);
+box-shadow: var(--glow-primary);
+}
+
+/* Duel HUD Above Canvas */
+.combat-hud {
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+gap: var(--space-md);
+align-items: center;
+background: var(--surface-container-low);
+border: 1px solid var(--outline-variant);
+border-radius: var(--rounded);
+padding: var(--space-sm) var(--space-md);
+}
+
+.fighter-hud {
+display: grid;
+gap: var(--space-xs);
+}
+
+.fighter-hud.is-p2 {
+text-align: right;
+}
+
+.fighter-hud-top {
+display: flex;
+align-items: baseline;
+justify-content: space-between;
+gap: var(--space-sm);
+}
+.fighter-hud.is-p2 .fighter-hud-top {
+flex-direction: row-reverse;
+}
+
+.fighter-name {
+font-family: var(--font-headline);
+font-size: 1rem;
+font-weight: 700;
+color: var(--on-surface);
+}
+
+.fighter-weapon-tag {
+font-family: var(--font-label);
+font-size: var(--label-size);
+text-transform: uppercase;
+letter-spacing: 0.06em;
+color: var(--on-surface-variant);
+}
+
+.bar-track {
+position: relative;
+height: 14px;
+background: var(--background);
+border: 1px solid var(--outline);
+border-radius: var(--rounded);
+overflow: hidden;
+}
+
+.bar-fill {
+height: 100%;
+transition: width 80ms linear;
+}
+.bar-fill.p1-hp { background: var(--primary); }
+.bar-fill.p2-hp { background: var(--secondary); margin-left: auto; }
+.bar-fill.guard-fill { background: var(--tertiary); height: 100%; }
+
+.bar-track.is-guard {
+height: 7px;
+border-color: var(--outline-variant);
+}
+
+.hud-meta-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: var(--space-xs);
+}
+.fighter-hud.is-p2 .hud-meta-row {
+flex-direction: row-reverse;
+}
+
+.round-pips {
+display: inline-flex;
+gap: var(--space-xs);
+align-items: center;
+}
+
+.round-pip {
+width: 12px;
+height: 12px;
+border: 1px solid var(--outline);
+border-radius: var(--rounded);
+background: var(--background);
+}
+.round-pip.won-p1 {
+background: var(--primary);
+border-color: var(--primary);
+box-shadow: var(--glow-primary);
+}
+.round-pip.won-p2 {
+background: var(--secondary);
+border-color: var(--secondary);
+box-shadow: var(--glow-secondary);
+}
+
+.timer-box {
+display: grid;
+justify-items: center;
+gap: var(--space-xs);
+padding: var(--space-xs) var(--space-md);
+border: 1px solid var(--outline);
+background: var(--background);
+border-radius: var(--rounded);
+min-width: 82px;
+}
+
+.timer-round {
+font-family: var(--font-label);
+font-size: 0.75rem;
+color: var(--on-surface-variant);
+text-transform: uppercase;
+letter-spacing: 0.08em;
+}
+
+.timer-val {
+font-family: var(--font-headline);
+font-size: 1.5rem;
+font-weight: 800;
+line-height: 1;
+color: var(--tertiary);
+}
+
+/* Canvas Arena Stage */
+.canvas-stage-wrap {
+position: relative;
+width: 100%;
+min-height: 360px;
+aspect-ratio: 16 / 9;
+background: var(--background);
+border: 1px solid var(--outline);
+border-radius: var(--rounded);
+overflow: hidden;
+}
+
+#arena-canvas {
+display: block;
+width: 100%;
+height: 100%;
+}
+
+/* Spacing & Frame Telemetry Bar beneath Canvas */
+.telemetry-strip {
+display: grid;
+grid-template-columns: repeat(4, minmax(0, 1fr));
+gap: var(--space-sm);
+}
+
+.telemetry-tile {
+background: var(--surface-container-low);
+border: 1px solid var(--outline-variant);
+border-radius: var(--rounded);
+padding: var(--space-sm);
+display: grid;
+gap: var(--space-xs);
+}
+
+.telemetry-tile .hud-label { font-size: 0.75rem; }
+.telemetry-tile .hud-value { font-size: 0.875rem; }
+
+/* Touch / On-Screen Arcade Controls (for Mobile / Quick Testing) */
+.touch-deck {
+display: grid;
+grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+gap: var(--space-md);
+padding-top: var(--space-xs);
+border-top: 1px solid var(--outline-variant);
+}
+
+.dpad-grid {
+display: grid;
+grid-template-columns: repeat(3, minmax(44px, 56px));
+gap: var(--space-sm);
+justify-content: start;
+}
+
+.action-pad-grid {
+display: grid;
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: var(--space-sm);
+align-content: center;
+}
+
+.pad-btn {
+min-height: 44px;
+min-width: 44px;
+background: var(--surface-container-low);
+color: var(--on-surface);
+border: 1px solid var(--outline);
+border-radius: var(--rounded);
+font-family: var(--font-label);
+font-size: 0.75rem;
+font-weight: 700;
+text-transform: uppercase;
+cursor: pointer;
+user-select: none;
+touch-action: none;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: var(--space-xs);
+transition: background-color var(--dur-micro) var(--ease-out),
+border-color var(--dur-micro) var(--ease-out);
+}
+.pad-btn.is-empty { visibility: hidden; pointer-events: none; }
+.pad-btn.is-pressed, .pad-btn:active {
+background: var(--surface-container-high);
+border-color: var(--secondary);
+color: var(--secondary);
+}
+.pad-btn.is-pink { border: var(--neon-border-lit); color: var(--primary); }
+.pad-btn.is-cyan { border: var(--cyan-border-lit); color: var(--secondary); }
+.pad-btn.is-yellow { border: var(--yellow-border); color: var(--tertiary); }
+
+/* Right Column Tactical Rail */
+.tactical-rail {
+display: grid;
+gap: var(--space-md);
+}
+
+/* Fighter Roster Cards */
+.roster-grid {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: var(--space-sm);
+}
+
+.fighter-card {
+background: var(--surface-container-low);
+border: 1px solid var(--outline-variant);
+border-radius: var(--rounded);
+padding: var(--space-sm);
+display: grid;
+gap: var(--space-xs);
+text-align: left;
+cursor: pointer;
+min-height: 44px;
+color: var(--on-surface);
+transition: border-color var(--dur-short) var(--ease-out),
+background-color var(--dur-short) var(--ease-out),
+box-shadow var(--dur-short) var(--ease-out);
+}
+
+.fighter-card:hover {
+border-color: var(--outline);
+background: var(--surface-container-high);
+}
+
+.fighter-card.selected-p1 {
+border-color: var(--primary);
+box-shadow: var(--glow-primary);
+background: var(--surface-container-high);
+}
+
+.fighter-card.selected-p2 {
+border-color: var(--secondary);
+box-shadow: var(--glow-secondary);
+background: var(--surface-container-high);
+}
+
+.fighter-card.selected-both {
+border-color: var(--tertiary);
+box-shadow: var(--glow-tertiary);
+background: var(--surface-container-high);
+}
+
+.fc-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: var(--space-xs);
+}
+
+.fc-name {
+font-family: var(--font-headline);
+font-size: 0.9375rem;
+font-weight: 700;
+}
+
+.fc-badge {
+font-family: var(--font-label);
+font-size: 0.75rem;
+text-transform: uppercase;
+padding: 1px 5px;
+border-radius: var(--rounded);
+border: 1px solid var(--outline);
+color: var(--on-surface-variant);
+}
+.fc-badge.p1 { border-color: var(--primary); color: var(--primary); }
+.fc-badge.p2 { border-color: var(--secondary); color: var(--secondary); }
+
+.fc-weapon {
+font-family: var(--font-label);
+font-size: 0.75rem;
+color: var(--secondary);
+}
+
+.fc-stats {
+font-family: var(--font-label);
+font-size: 0.75rem;
+color: var(--on-surface-variant);
+}
+
+/* Online Room / Netplay Row */
+.row-align-end {
+display: flex;
+flex-wrap: wrap;
+gap: var(--space-sm);
+align-items: end;
+}
+.row-align-end > .field-group { flex: 1 1 140px; }
+
+.status-banner {
+background: var(--surface-container-low);
+border-left: 3px solid var(--secondary);
+padding: var(--space-sm) var(--space-md);
+font-family: var(--font-label);
+font-size: 0.75rem;
+color: var(--on-surface);
+border-radius: var(--rounded);
+}
+.status-banner.is-warn { border-left-color: var(--tertiary); }
+.status-banner.is-err { border-left-color: var(--error); }
+
+/* Lower Reference Grid: Combat Mechanics + Controls + Ledger */
+.lower-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+gap: var(--space-lg);
+}
+
+.frame-table {
+width: 100%;
+border-collapse: collapse;
+font-family: var(--font-label);
+font-size: 0.75rem;
+}
+
+.frame-table th {
+text-align: left;
+color: var(--on-surface-variant);
+text-transform: uppercase;
+letter-spacing: 0.06em;
+padding: var(--space-xs) var(--space-sm);
+border-bottom: 1px solid var(--outline);
+}
+
+.frame-table td {
+padding: var(--space-xs) var(--space-sm);
+border-bottom: 1px solid var(--outline-variant);
+color: var(--on-surface);
+}
+
+.frame-table tbody tr:nth-child(even) {
+background: var(--surface-container-low);
+}
+
+.event-log {
+max-height: 170px;
+overflow-y: auto;
+background: var(--surface-container-low);
+border: 1px solid var(--outline-variant);
+border-radius: var(--rounded);
+padding: var(--space-sm);
+display: grid;
+gap: var(--space-xs);
+font-family: var(--font-label);
+font-size: 0.75rem;
+}
+
+.log-entry {
+color: var(--on-surface-variant);
+border-bottom: 1px solid var(--outline-variant);
+padding-bottom: 3px;
+}
+.log-entry.pink { color: var(--primary); }
+.log-entry.cyan { color: var(--secondary); }
+.log-entry.yellow { color: var(--tertiary); }
+
+.kbd {
+display: inline-block;
+padding: var(--space-xs) var(--space-sm);
+border: 1px solid var(--outline);
+border-radius: var(--rounded);
+background: var(--background);
+font-family: var(--font-label);
+font-size: 0.75rem;
+color: var(--on-surface);
+}
+
+.rules-list {
+margin: 0;
+padding-left: var(--space-md);
+display: grid;
+gap: var(--space-xs);
+color: var(--on-surface-variant);
+font-size: 0.9375rem;
+}
+.rules-list strong { color: var(--on-surface); }
+
+.footer-note {
+padding-top: var(--space-md);
+border-top: 1px solid var(--outline-variant);
+display: flex;
+flex-wrap: wrap;
+justify-content: space-between;
+gap: var(--space-md);
+font-family: var(--font-label);
+font-size: var(--label-size);
+color: var(--on-surface-variant);
+}
+
+/* Responsive adjustments */
+@media (max-width: 980px) {
+.arena-workspace {
+grid-template-columns: 1fr;
+}
+}
+
+@media (max-width: 640px) {
+.page-shell {
+padding: var(--space-sm);
+gap: var(--space-sm);
+}
+.combat-hud {
+grid-template-columns: 1fr;
+gap: var(--space-sm);
+}
+.timer-box {
+order: -1;
+width: 100%;
+grid-auto-flow: column;
+justify-content: space-between;
+}
+.telemetry-strip {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.touch-deck {
+grid-template-columns: 1fr;
+}
+.canvas-stage-wrap {
+min-height: 260px;
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+*, *::before, *::after {
+animation-duration: 0.01ms !important;
+transition-duration: 0.01ms !important;
+scroll-behavior: auto !important;
+}
+}
+</style>
+</head>
+<body>
+
+<main class="page-shell">
+<header class="arcade-header">
+<div class="title-block">
+<p class="kicker">The Sovereign Arcade · Weapon Duel &amp; Ring-Out Arena</p>
+<h1 class="main-title">EDGEBREAKER: SOVEREIGN BLADES</h1>
+<p class="subtitle">Original-IP 1v1 2.5D weapon duel inspired by classic 3D arena fighters—master 8-way sidestepping, Guard Impact parries, weapon-tip spacing, and sudden-death Ring-Out edges.</p>
+</div>
+
+<div class="sovereign-strip" aria-label="Sovereign Arcade Status">
+<div class="hud-pill is-pink">
+<span class="hud-label">Chips</span>
+<span class="hud-value pink" id="ledger-chips">1,000</span>
+</div>
+<div class="hud-pill is-cyan">
+<span class="hud-label">Wins / KO / RO</span>
+<span class="hud-value cyan" id="ledger-record">0W · 0 RO</span>
+</div>
+<div class="hud-pill">
+<span class="hud-label">Gamepad</span>
+<span class="hud-value" id="gamepad-badge">Scanning</span>
+</div>
+<div class="hud-pill">
+<span class="hud-label">Relay</span>
+<span class="hud-value" id="relay-badge">Local</span>
+</div>
+</div>
+</header>
+
+<section class="arena-workspace" aria-label="Combat Stage and Tactical Controls">
+<!-- Left / Primary Arena Stage -->
+<div class="neon-panel">
+<div class="mode-toolbar">
+<div class="btn-group" role="group" aria-label="Game Mode">
+<button type="button" class="btn-neon is-primary is-active" id="mode-solo-btn" onclick="setGameMode('solo')">Solo vs AI</button>
+<button type="button" class="btn-neon is-secondary" id="mode-local-btn" onclick="setGameMode('local')">2P Local</button>
+<button type="button" class="btn-neon is-secondary" id="mode-online-btn" onclick="setGameMode('online')">2P Online</button>
+</div>
+
+<div class="btn-group">
+<button type="button" class="btn-neon is-warning" id="btn-start-match" onclick="startMatch()">Start Match</button>
+<button type="button" class="btn-neon" id="btn-hitbox-toggle" onclick="toggleHitboxes()">Boxes: Off</button>
+<button type="button" class="btn-neon" id="btn-audio-toggle" onclick="toggleAudio()">SFX: On</button>
+</div>
+</div>
+
+<!-- Dual Fighter HUD -->
+<div class="combat-hud" aria-label="Match Health and Guard Meters">
+<div class="fighter-hud is-p1">
+<div class="fighter-hud-top">
+<span class="fighter-name" id="hud-p1-name">Kaelen Vance</span>
+<span class="fighter-weapon-tag" id="hud-p1-weapon">Arc-Halberd</span>
+</div>
+<div class="bar-track" aria-label="Player 1 Health">
+<div class="bar-fill p1-hp" id="hud-p1-hp" style="width: 100%;"></div>
+</div>
+<div class="bar-track is-guard" aria-label="Player 1 Guard Meter">
+<div class="bar-fill guard-fill" id="hud-p1-guard" style="width: 100%;"></div>
+</div>
+<div class="hud-meta-row">
+<div class="round-pips" id="hud-p1-pips" aria-label="Player 1 Rounds Won">
+<span class="round-pip"></span>
+<span class="round-pip"></span>
+</div>
+<span class="hud-label" id="hud-p1-status">Ready</span>
+</div>
+</div>
+
+<div class="timer-box">
+<span class="timer-round" id="hud-round-label">Round 1</span>
+<span class="timer-val" id="hud-timer">60</span>
+</div>
+
+<div class="fighter-hud is-p2">
+<div class="fighter-hud-top">
+<span class="fighter-name" id="hud-p2-name">Sera Thorne</span>
+<span class="fighter-weapon-tag" id="hud-p2-weapon">Volt-Sais</span>
+</div>
+<div class="bar-track" aria-label="Player 2 Health">
+<div class="bar-fill p2-hp" id="hud-p2-hp" style="width: 100%;"></div>
+</div>
+<div class="bar-track is-guard" aria-label="Player 2 Guard Meter">
+<div class="bar-fill guard-fill" id="hud-p2-guard" style="width: 100%; margin-left: auto;"></div>
+</div>
+<div class="hud-meta-row">
+<div class="round-pips" id="hud-p2-pips" aria-label="Player 2 Rounds Won">
+<span class="round-pip"></span>
+<span class="round-pip"></span>
+</div>
+<span class="hud-label" id="hud-p2-status">Ready</span>
+</div>
+</div>
+</div>
+
+<!-- 2.5D Arena Canvas -->
+<div class="canvas-stage-wrap">
+<canvas id="arena-canvas" width="960" height="540" aria-label="2.5D Weapon Duel Arena"></canvas>
+</div>
+
+<!-- Live Spacing & Frame Telemetry -->
+<div class="telemetry-strip" aria-label="Live Combat Telemetry">
+<div class="telemetry-tile">
+<span class="hud-label">Duel Spacing</span>
+<span class="hud-value cyan" id="tel-spacing">220 u · Neutral</span>
+</div>
+<div class="telemetry-tile">
+<span class="hud-label">Edge Danger</span>
+<span class="hud-value yellow" id="tel-edge">Safe Center</span>
+</div>
+<div class="telemetry-tile">
+<span class="hud-label">Last Exchange</span>
+<span class="hud-value pink" id="tel-exchange">Awaiting Clash</span>
+</div>
+<div class="telemetry-tile">
+<span class="hud-label">Score / Stakes</span>
+<span class="hud-value" id="tel-score">0 pts · Free Play</span>
+</div>
+</div>
+
+<!-- Touch / Mouse On-Screen Arcade Deck (P1 Controls) -->
+<div class="touch-deck" aria-label="On-Screen P1 Arcade Controls">
+<div class="dpad-grid" aria-label="8-Way Footwork Pad">
+<button type="button" class="pad-btn" data-vkey="up-left">NW</button>
+<button type="button" class="pad-btn" data-vkey="up">Step Up</button>
+<button type="button" class="pad-btn" data-vkey="up-right">NE</button>
+<button type="button" class="pad-btn" data-vkey="left">Back</button>
+<button type="button" class="pad-btn is-empty" tabindex="-1" aria-hidden="true">·</button>
+<button type="button" class="pad-btn" data-vkey="right">Fwd</button>
+<button type="button" class="pad-btn" data-vkey="down-left">SW</button>
+<button type="button" class="pad-btn" data-vkey="down">Step Dn</button>
+<button type="button" class="pad-btn" data-vkey="down-right">SE</button>
+</div>
+<div class="action-pad-grid" aria-label="Weapon Actions">
+<button type="button" class="pad-btn is-pink" data-vaction="H"><span>Horiz [J]</span><span class="hud-label">Catches Step</span></button>
+<button type="button" class="pad-btn is-pink" data-vaction="V"><span>Vert [K]</span><span class="hud-label">Long Reach</span></button>
+<button type="button" class="pad-btn is-yellow" data-vaction="B"><span>Break [U]</span><span class="hud-label">Ring-Out</span></button>
+<button type="button" class="pad-btn is-cyan" data-vaction="G" data-hold="true"><span>Guard [L]</span><span class="hud-label">Hold Block</span></button>
+<button type="button" class="pad-btn is-cyan" data-vaction="GI"><span>Impact [I]</span><span class="hud-label">Parry Repel</span></button>
+<button type="button" class="pad-btn" onclick="startMatch()"><span>Rematch</span><span class="hud-label">Reset Round</span></button>
+</div>
+</div>
+</div>
+
+<!-- Right / Tactical Setup, Fighter Select, Online Relay & Gamepad -->
+<aside class="tactical-rail" aria-label="Match Configuration and Roster">
+<!-- Fighter Roster -->
+<div class="neon-panel is-cyan">
+<div class="panel-head">
+<h2 class="panel-title">Blade Roster</h2>
+<div class="btn-group">
+<button type="button" class="btn-neon is-primary is-active" id="pick-slot-p1" onclick="setSelectSlot(1)">Assign P1</button>
+<button type="button" class="btn-neon is-secondary" id="pick-slot-p2" onclick="setSelectSlot(2)">Assign P2</button>
+</div>
+</div>
+<div class="roster-grid" id="roster-grid"></div>
+<div class="row-align-end">
+<div class="field-group">
+<label class="field-label" for="ai-difficulty">AI Intelligence</label>
+<select class="field-control" id="ai-difficulty" onchange="onSettingsChanged()">
+<option value="apprentice">Apprentice (Readable)</option>
+<option value="duelist" selected>Duelist (Sidesteps &amp; Parries)</option>
+<option value="grandmaster">Grandmaster (Edge Hunter)</option>
+</select>
+</div>
+<div class="field-group">
+<label class="field-label" for="chip-stake">Arcade Chip Stake</label>
+<select class="field-control" id="chip-stake" onchange="onSettingsChanged()">
+<option value="0" selected>0 Chips (Free Practice)</option>
+<option value="50">50 Chips (2x Payout)</option>
+<option value="100">100 Chips (2x Payout)</option>
+<option value="250">250 Chips (High Stakes)</option>
+</select>
+</div>
+</div>
+</div>
+
+<!-- Online Room Relay (/arcade/ws + BroadcastChannel) -->
+<div class="neon-panel is-neutral" id="online-panel">
+<div class="panel-head">
+<h2 class="panel-title">2P Online Relay</h2>
+<span class="fc-badge" id="online-mode-pill">Standby</span>
+</div>
+<div class="row-align-end">
+<div class="field-group">
+<label class="field-label" for="room-code-input">Room Code</label>
+<input class="field-control" id="room-code-input" type="text" maxlength="12" value="BLADE-742" autocomplete="off">
+</div>
+<div class="field-group">
+<label class="field-label" for="room-role-select">Seat Role</label>
+<select class="field-control" id="room-role-select">
+<option value="1">Host (Player 1)</option>
+<option value="2">Guest (Player 2)</option>
+</select>
+</div>
+</div>
+<div class="btn-group">
+<button type="button" class="btn-neon is-secondary" id="btn-connect-room" onclick="connectOnlineRoom()">Connect /arcade/ws</button>
+<button type="button" class="btn-neon" onclick="generateRoomCode()">New Code</button>
+<button type="button" class="btn-neon" id="btn-disconnect-room" onclick="disconnectOnlineRoom()" disabled>Leave</button>
+</div>
+<div class="status-banner" id="net-status-banner">
+Attempts WebSocket <code>/arcade/ws</code> first, automatically falling back to cross-tab <code>BroadcastChannel</code> so two open tabs can duel immediately.
+</div>
+</div>
+
+<!-- Sovereign Gamepad Bridge & Sovereign Bus Log -->
+<div class="neon-panel is-neutral">
+<div class="panel-head">
+<h2 class="panel-title">Controller &amp; Bus</h2>
+<button type="button" class="btn-neon" id="btn-reset-ledger" onclick="handleResetLedger(this)">Reset Ledger</button>
+</div>
+<div class="status-banner" id="gamepad-status-detail">
+Press any button on an OS-paired Bluetooth or USB controller (Xbox, PlayStation, Switch, 8BitDo, or generic pad) to bind automatically.
+</div>
+<div class="event-log" id="bus-event-log" aria-label="Sovereign Arcade Bus Ledger Feed"></div>
+</div>
+</aside>
+</section>
+
+<!-- Combat Rules, Weapon Triangle & Controls Reference -->
+<section class="lower-grid" aria-label="Combat Guide and Frame Reference">
+<div class="neon-panel is-neutral">
+<div class="panel-head">
+<h2 class="panel-title">Weapon Triangle &amp; Edge Rules</h2>
+</div>
+<ul class="rules-list">
+<li><strong>8-Way Sidestepping:</strong> Move freely in depth (Up/Down) and range (Left/Right). Vertical strikes (<span class="kbd">K</span>) strike in a narrow line—sidestep out of the way to force a whiff!</li>
+<li><strong>Horizontal Tracking:</strong> Horizontal sweeps (<span class="kbd">J</span>) arc widely across depth to catch sidestepping opponents.</li>
+<li><strong>Guard Impact Parry:</strong> Tap <span class="kbd">I</span> (or press Forward + Guard) right as an enemy blade lands. A successful parry repels the attacker back into a 34-frame stagger with a glowing <strong>PUNISH WINDOW</strong>.</li>
+<li><strong>Break Attack &amp; Ring-Out:</strong> Heavy Break strikes (<span class="kbd">U</span>) shatter guards and launch foes toward the hazard rim. Crossing the glowing platform edge triggers an instant <strong>RING OUT</strong> round win!</li>
+</ul>
+</div>
+
+<div class="neon-panel is-neutral">
+<div class="panel-head">
+<h2 class="panel-title">Keyboard &amp; Controller Map</h2>
+</div>
+<table class="frame-table">
+<thead>
+<tr>
+<th>Action</th>
+<th>P1 Keys</th>
+<th>P2 Keys</th>
+<th>Gamepad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8-Way Footwork</td>
+<td><span class="kbd">W A S D</span></td>
+<td><span class="kbd">Arrow Keys</span></td>
+<td>Left Stick / D-Pad</td>
+</tr>
+<tr>
+<td>Horizontal Slash</td>
+<td><span class="kbd">J</span></td>
+<td><span class="kbd">,</span> / <span class="kbd">Num 1</span></td>
+<td>West Face (X / Square)</td>
+</tr>
+<tr>
+<td>Vertical Cleave</td>
+<td><span class="kbd">K</span></td>
+<td><span class="kbd">.</span> / <span class="kbd">Num 2</span></td>
+<td>North Face (Y / Triangle)</td>
+</tr>
+<tr>
+<td>Break Thrust</td>
+<td><span class="kbd">U</span></td>
+<td><span class="kbd">;</span> / <span class="kbd">Num 4</span></td>
+<td>East Face (B / Circle)</td>
+</tr>
+<tr>
+<td>Guard (Hold)</td>
+<td><span class="kbd">L</span> / <span class="kbd">Space</span></td>
+<td><span class="kbd">/</span> / <span class="kbd">Num 3</span></td>
+<td>South Face (A) or RT</td>
+</tr>
+<tr>
+<td>Guard Impact Parry</td>
+<td><span class="kbd">I</span> (or Fwd+Guard)</td>
+<td><span class="kbd">'</span> / <span class="kbd">Num 5</span></td>
+<td>RB / LB Bumper</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<footer class="footer-note">
+<span>The Sovereign Arcade · Embedded <code>sovereign-arcade-bus.js</code> &amp; <code>sovereign-gamepad.js</code> · 100% Free-Play Arcade Chips</span>
+<span>Mechanical inspiration: Soulcalibur (8-Way Run, Guard Impact, Ring-Out) &amp; Virtua Fighter (3-Button clarity &amp; edge discipline)</span>
+</footer>
+</main>
+
+<api-shim></api-shim>
+<script>
+// ============================================================================
+// 1. SOVEREIGN ARCADE BUS + NOTEBOOK SHIM PERSISTENCE
+// ============================================================================
+const PERSISTED_STATE = {
+chips: 1000,
+wins: 0,
+losses: 0,
+ringOuts: 0,
+guardImpacts: 0,
+bestScore: 0,
+p1Id: `kaelen`,
+p2Id: `sera`,
+difficulty: `duelist`,
+stake: 0,
+audioEnabled: true,
+showHitboxes: false
+};
+
+const busChannel = (typeof BroadcastChannel !== 'undefined')
+? new BroadcastChannel(`sovereign-arcade-bus`)
+: null;
+
+const SovereignBus = {
+gameName: `EDGEBREAKER: Sovereign Blades`,
+init(name) {
+this.gameName = name || this.gameName;
+this.emit(`ANNOUNCE`, { game: this.gameName, status: `online` });
+},
+getBalance() {
+return PERSISTED_STATE.chips;
+},
+handleInbound(packet) {
+if (!packet || packet.source === `sovereign-arcade-game`) return;
+if (packet.type === `BALANCE` && packet.payload && typeof packet.payload.chips === `number`) {
+PERSISTED_STATE.chips = Math.max(0, packet.payload.chips);
+updateLedgerUI();
+saveAppStateSafe();
+appendBusLog(`BALANCE`, { reason: `Synced ${PERSISTED_STATE.chips} chips from Hub` });
+} else if (packet.type === `RULING` || packet.type === `INVITE`) {
+appendBusLog(packet.type, packet.payload || {});
+}
+},
+emit(type, payload) {
+const packet = {
+source: `sovereign-arcade-game`,
+game: this.gameName,
+type,
+payload,
+timestamp: Date.now()
+};
+try {
+if (window.parent && window.parent !== window) {
+window.parent.postMessage(packet, `*`);
+}
+} catch (_) {}
+try {
+if (busChannel) busChannel.postMessage(packet);
+} catch (_) {}
+appendBusLog(type, payload);
+},
+reportScore(game, score, meta = {}) {
+if (score > PERSISTED_STATE.bestScore) {
+PERSISTED_STATE.bestScore = score;
+}
+this.emit(`SCORE`, { game, score, bestScore: PERSISTED_STATE.bestScore, ...meta });
+saveAppStateSafe();
+},
+reportResult(game, wager, payout, note) {
+const net = payout - wager;
+PERSISTED_STATE.chips = Math.max(0, PERSISTED_STATE.chips + net);
+// House rule (2026-12-08 wiring): no auto-refills. The faucet is the
+// daily +250 — claim it with /bonus in the bot. Results still settle here.
+this.emit(`RESULT`, { game, wager, payout, net, balance: PERSISTED_STATE.chips, note });
+updateLedgerUI();
+saveAppStateSafe();
+}
+};
+window.SovereignBus = SovereignBus;
+
+if (busChannel) {
+busChannel.onmessage = (ev) => SovereignBus.handleInbound(ev.data);
+}
+window.addEventListener(`message`, (ev) => SovereignBus.handleInbound(ev.data));
+
+function appendBusLog(type, payload) {
+const el = document.getElementById(`bus-event-log`);
+if (!el) return;
+const row = document.createElement(`div`);
+let cls = `log-entry`;
+if (type === `RESULT` || type === `BALANCE`) cls += ` pink`;
+else if (type === `GUARD_IMPACT` || type === `ANNOUNCE`) cls += ` cyan`;
+else if (type === `RING_OUT`) cls += ` yellow`;
+row.className = cls;
+const summary = payload.note || payload.reason || (payload.score !== undefined ? `Score ${payload.score}` : JSON.stringify(payload));
+row.textContent = `[${type}] ${summary}`;
+el.prepend(row);
+while (el.children.length > 24) {
+el.removeChild(el.lastChild);
+}
+}
+
+async function saveAppStateSafe() {
+if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+try {
+await window.notebookAppApi.setAppState({ ...PERSISTED_STATE });
+} catch (_) {}
+}
+
+function updateLedgerUI() {
+const chipsEl = document.getElementById(`ledger-chips`);
+const recEl = document.getElementById(`ledger-record`);
+if (chipsEl) chipsEl.textContent = PERSISTED_STATE.chips.toLocaleString();
+if (recEl) recEl.textContent = `${PERSISTED_STATE.wins}W · ${PERSISTED_STATE.ringOuts} RO`;
+}
+
+// ============================================================================
+// 2. SOVEREIGN GAMEPAD BRIDGE (Standard + Generic Bluetooth/USB Pads)
+// ============================================================================
+const SovereignGamepad = {
+deadzone: 0.24,
+prevButtons: [{}, {}],
+connectedIds: [],
+pollAll() {
+const badge = document.getElementById(`gamepad-badge`);
+const detail = document.getElementById(`gamepad-status-detail`);
+if (!navigator.getGamepads) {
+if (badge) badge.textContent = `N/A`;
+return [null, null];
+}
+const rawPads = navigator.getGamepads();
+const activePads = [];
+for (let i = 0; i < rawPads.length; i++) {
+if (rawPads[i] && rawPads[i].connected) activePads.push(rawPads[i]);
+}
+if (activePads.length === 0) {
+if (badge) {
+badge.textContent = `None`;
+badge.className = `hud-value`;
+}
+return [null, null];
+}
+if (badge) {
+badge.textContent = `${activePads.length} Pad${activePads.length > 1 ? `s` : ``}`;
+badge.className = `hud-value cyan`;
+}
+const sig = activePads.map(p => `${p.index}:${p.id.slice(0, 18)}(${p.mapping || `raw`})`).join(` | `);
+if (detail && sig !== this.lastSig) {
+this.lastSig = sig;
+detail.textContent = `Active Controller: ${sig} · Deadzone ${this.deadzone}`;
+}
+return [this.extractInput(activePads[0], 0), activePads[1] ? this.extractInput(activePads[1], 1) : null];
+},
+extractInput(pad, slot) {
+const prev = this.prevButtons[slot] || {};
+const pressed = idx => Boolean(pad.buttons[idx] && (pad.buttons[idx].pressed || pad.buttons[idx].value > 0.5));
+const justPressed = idx => pressed(idx) && !prev[idx];
+
+let ax = pad.axes[0] || 0;
+let az = pad.axes[1] || 0;
+if (Math.abs(ax) < this.deadzone) ax = 0;
+if (Math.abs(az) < this.deadzone) az = 0;
+
+// D-pad (12:Up, 13:Down, 14:Left, 15:Right) in standard mapping
+if (pressed(14)) ax = -1;
+if (pressed(15)) ax = 1;
+if (pressed(12)) az = -1;
+if (pressed(13)) az = 1;
+
+// Standard face buttons: 0=A(South/Guard), 1=B(East/Break), 2=X(West/Horiz), 3=Y(North/Vert), 4/5=LB/RB(Parry), 7=RT(Guard)
+const out = {
+mx: Math.max(-1, Math.min(1, ax)),
+mz: Math.max(-1, Math.min(1, az)),
+H: justPressed(2),
+V: justPressed(3),
+B: justPressed(1),
+G: pressed(0) || pressed(7),
+GI: justPressed(4) || justPressed(5)
+};
+
+const nextPrev = {};
+for (let i = 0; i < pad.buttons.length; i++) {
+nextPrev[i] = pressed(i);
+}
+this.prevButtons[slot] = nextPrev;
+return out;
+}
+};
+window.SovereignGamepad = SovereignGamepad;
+
+window.addEventListener(`gamepadconnected`, () => SovereignGamepad.pollAll());
+window.addEventListener(`gamepaddisconnected`, () => {
+const detail = document.getElementById(`gamepad-status-detail`);
+if (detail) detail.textContent = `Controller disconnected. Press any button on a Bluetooth or USB gamepad to rebind.`;
+SovereignGamepad.pollAll();
+});
+
+// ============================================================================
+// 3. PROCEDURAL WEB AUDIO SYNTHESIZER (Zero External Audio Dependencies)
+// ============================================================================
+const AudioFX = {
+ctx: null,
+ensure() {
+if (!PERSISTED_STATE.audioEnabled) return null;
+if (!this.ctx) {
+const AC = window.AudioContext || window.webkitAudioContext;
+if (AC) this.ctx = new AC();
+}
+if (this.ctx && this.ctx.state === `suspended`) {
+this.ctx.resume().catch(() => {});
+}
+return this.ctx;
+},
+playTone(freq, endFreq, dur, type = `sawtooth`, gainVal = 0.12) {
+const ctx = this.ensure();
+if (!ctx) return;
+const now = ctx.currentTime;
+const osc = ctx.createOscillator();
+const gain = ctx.createGain();
+osc.type = type;
+osc.frequency.setValueAtTime(freq, now);
+osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+gain.gain.setValueAtTime(gainVal, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+osc.connect(gain);
+gain.connect(ctx.destination);
+osc.start(now);
+osc.stop(now + dur);
+},
+swing(heavy = false) {
+this.playTone(heavy ? 240 : 420, heavy ? 80 : 140, heavy ? 0.16 : 0.10, `triangle`, 0.09);
+},
+hit(heavy = false) {
+this.playTone(heavy ? 180 : 280, 45, heavy ? 0.22 : 0.13, `sawtooth`, heavy ? 0.18 : 0.13);
+},
+block() {
+this.playTone(620, 220, 0.09, `square`, 0.08);
+},
+guardImpact() {
+this.playTone(880, 1320, 0.28, `sine`, 0.16);
+this.playTone(1320, 660, 0.34, `triangle`, 0.12);
+},
+ringOut() {
+this.playTone(520, 55, 0.55, `sawtooth`, 0.18);
+},
+roundStart() {
+this.playTone(330, 660, 0.18, `triangle`, 0.11);
+}
+};
+
+// ============================================================================
+// 4. ORIGINAL-IP FIGHTER ROSTER & WEAPON FRAME DATA
+// ============================================================================
+const FIGHTERS = {
+kaelen: {
+id: `kaelen`,
+name: `Kaelen Vance`,
+title: `Azure Halberdier`,
+weapon: `Arc-Halberd`,
+reach: 124,
+speed: 3.7,
+weight: 1.05,
+accentToken: `--secondary`,
+bladeType: `halberd`,
+moves: {
+H: { name: `Crescent Halberd`, startup: 11, active: 5, recovery: 14, dmg: 14, push: 52, guardDmg: 16, zHalf: 72, reachMult: 0.96, breakGuard: false },
+V: { name: `Skyline Cleave`, startup: 14, active: 5, recovery: 17, dmg: 19, push: 44, guardDmg: 22, zHalf: 30, reachMult: 1.05, breakGuard: false },
+B: { name: `Spearhead Surge`, startup: 19, active: 6, recovery: 21, dmg: 22, push: 96, guardDmg: 48, zHalf: 36, reachMult: 1.08, breakGuard: true }
+}
+},
+sera: {
+id: `sera`,
+name: `Sera Thorne`,
+title: `Volt-Sai Duelist`,
+weapon: `Twin Volt-Sais`,
+reach: 84,
+speed: 4.9,
+weight: 0.90,
+accentToken: `--primary`,
+bladeType: `sai`,
+moves: {
+H: { name: `Cross Fang`, startup: 7, active: 4, recovery: 10, dmg: 10, push: 36, guardDmg: 12, zHalf: 64, reachMult: 0.95, breakGuard: false },
+V: { name: `Lightning Lunge`, startup: 9, active: 5, recovery: 12, dmg: 14, push: 42, guardDmg: 16, zHalf: 28, reachMult: 1.06, breakGuard: false },
+B: { name: `Pulse Thrust`, startup: 14, active: 5, recovery: 17, dmg: 18, push: 84, guardDmg: 42, zHalf: 34, reachMult: 1.02, breakGuard: true }
+}
+},
+bram: {
+id: `bram`,
+name: `Bram Ironhide`,
+title: `Clockwork Titan`,
+weapon: `Aether-Maul`,
+reach: 106,
+speed: 2.9,
+weight: 1.28,
+accentToken: `--tertiary`,
+bladeType: `maul`,
+moves: {
+H: { name: `Tectonic Arc`, startup: 15, active: 6, recovery: 19, dmg: 18, push: 82, guardDmg: 26, zHalf: 78, reachMult: 0.98, breakGuard: false },
+V: { name: `Anvil Drop`, startup: 18, active: 6, recovery: 21, dmg: 25, push: 62, guardDmg: 34, zHalf: 32, reachMult: 1.04, breakGuard: false },
+B: { name: `Crucible Breaker`, startup: 22, active: 7, recovery: 24, dmg: 27, push: 128, guardDmg: 68, zHalf: 40, reachMult: 1.06, breakGuard: true }
+}
+},
+lyra: {
+id: `lyra`,
+name: `Lyra Solis`,
+title: `Sun-Ribbon Blade`,
+weapon: `Solar Naginata`,
+reach: 114,
+speed: 4.2,
+weight: 0.96,
+accentToken: `--data-4`,
+bladeType: `glaive`,
+moves: {
+H: { name: `Solar Ribbon`, startup: 9, active: 5, recovery: 12, dmg: 13, push: 50, guardDmg: 15, zHalf: 74, reachMult: 1.00, breakGuard: false },
+V: { name: `Sunbeam Tipper`, startup: 11, active: 5, recovery: 14, dmg: 17, push: 56, guardDmg: 20, zHalf: 28, reachMult: 1.08, breakGuard: false },
+B: { name: `Gale Repulsor`, startup: 16, active: 6, recovery: 19, dmg: 20, push: 104, guardDmg: 46, zHalf: 38, reachMult: 1.04, breakGuard: true }
+}
+}
+};
+
+// ============================================================================
+// 5. ONLINE ROOM RELAY (/arcade/ws + BroadcastChannel Fallback)
+// ============================================================================
+const NetRelay = {
+ws: null,
+bc: null,
+mode: `offline`, // 'offline' | 'ws' | 'bc'
+roomCode: `BLADE-742`,
+seat: 1, // 1=Host, 2=Guest
+remoteInput: { mx: 0, mz: 0, H: false, V: false, B: false, G: false, GI: false },
+remoteSeq: 0,
+connectedPeers: 0,
+
+connect(roomCode, seat) {
+this.disconnect(false);
+this.roomCode = (roomCode || `BLADE-742`).trim().toUpperCase();
+this.seat = seat;
+this.connectedPeers = 0;
+
+// 1. Always bind BroadcastChannel cross-tab relay immediately as zero-config fallback
+if (typeof BroadcastChannel !== 'undefined') {
+this.bc = new BroadcastChannel(`sovereign-edgebreaker-${this.roomCode}`);
+this.bc.onmessage = (ev) => this.handleMessage(ev.data, `bc`);
+this.mode = `bc`;
+this.sendHello();
+}
+
+// 2. Attempt WebSocket /arcade/ws relay if running on HTTP/HTTPS host
+const proto = (location.protocol === `https:`) ? `wss:` : `ws:`;
+const canTryWs = location.host && (location.protocol === `http:` || location.protocol === `https:`);
+if (canTryWs) {
+try {
+const wsUrl = `${proto}//${location.host}/arcade/ws?room=${encodeURIComponent(this.roomCode)}&seat=${this.seat}`;
+const sock = new WebSocket(wsUrl);
+this.ws = sock;
+sock.onopen = () => {
+this.mode = `ws`;
+this.sendHello();
+updateRelayUI(`WS LIVE · ${this.roomCode}`, `WebSocket /arcade/ws connected to room ${this.roomCode} as Seat P${this.seat}.`, false);
+};
+sock.onmessage = (ev) => {
+try {
+const msg = JSON.parse(ev.data);
+this.handleMessage(msg, `ws`);
+} catch (_) {}
+};
+sock.onerror = () => {
+if (this.mode !== `ws`) {
+updateRelayUI(`TAB-LINK · ${this.roomCode}`, `/arcade/ws server unreachable here—using cross-tab BroadcastChannel for room ${this.roomCode}. Open this page in a second tab and join as P${this.seat === 1 ? 2 : 1}!`, true);
+}
+};
+sock.onclose = () => {
+if (this.ws === sock) {
+this.ws = null;
+if (this.bc) {
+this.mode = `bc`;
+updateRelayUI(`TAB-LINK · ${this.roomCode}`, `WebSocket closed; active on BroadcastChannel for room ${this.roomCode}.`, true);
+}
+}
+};
+} catch (_) {
+updateRelayUI(`TAB-LINK · ${this.roomCode}`, `Using cross-tab BroadcastChannel for room ${this.roomCode}. Open a second tab as P${this.seat === 1 ? 2 : 1} to duel!`, true);
+}
+} else {
+updateRelayUI(`TAB-LINK · ${this.roomCode}`, `Sandbox preview detected—active on cross-tab BroadcastChannel (${this.roomCode}). Open another tab as P${this.seat === 1 ? 2 : 1} to duel!`, true);
+}
+},
+
+disconnect(updateUI = true) {
+if (this.ws) {
+try { this.ws.close(); } catch (_) {}
+this.ws = null;
+}
+if (this.bc) {
+try { this.bc.close(); } catch (_) {}
+this.bc = null;
+}
+this.mode = `offline`;
+this.connectedPeers = 0;
+if (updateUI) {
+updateRelayUI(`Standby`, `Disconnected from online relay.`, false);
+}
+},
+
+send(msg) {
+const packet = { ...msg, room: this.roomCode, fromSeat: this.seat };
+if (this.ws && this.ws.readyState === 1) {
+try { this.ws.send(JSON.stringify(packet)); } catch (_) {}
+} else if (this.bc) {
+try { this.bc.postMessage(packet); } catch (_) {}
+}
+},
+
+sendHello() {
+this.send({ type: `HELLO`, fighter: this.seat === 1 ? PERSISTED_STATE.p1Id : PERSISTED_STATE.p2Id });
+},
+
+sendInput(inputObj) {
+if (this.mode === `offline`) return;
+this.send({ type: `INPUT`, input: inputObj });
+},
+
+sendStateSync(snapshot) {
+if (this.mode === `offline` || this.seat !== 1) return;
+this.send({ type: `SYNC`, snapshot });
+},
+
+handleMessage(msg, via) {
+if (!msg || msg.fromSeat === this.seat) return;
+if (msg.type === `HELLO`) {
+this.connectedPeers = 1;
+if (msg.fighter && FIGHTERS[msg.fighter]) {
+if (this.seat === 1) PERSISTED_STATE.p2Id = msg.fighter;
+else PERSISTED_STATE.p1Id = msg.fighter;
+renderRosterCards();
+}
+this.send({ type: `HELLO_ACK`, fighter: this.seat === 1 ? PERSISTED_STATE.p1Id : PERSISTED_STATE.p2Id });
+updateRelayUI(`${via === `ws` ? `WS` : `TAB`} PAIRED`, `Opponent joined room ${this.roomCode}! Press Start Match to begin.`, false);
+} else if (msg.type === `HELLO_ACK`) {
+this.connectedPeers = 1;
+updateRelayUI(`${via === `ws` ? `WS` : `TAB`} PAIRED`, `Linked with Host in room ${this.roomCode}!`, false);
+} else if (msg.type === `INPUT` && msg.input) {
+this.remoteInput = {
+mx: msg.input.mx || 0,
+mz: msg.input.mz || 0,
+H: this.remoteInput.H || Boolean(msg.input.H),
+V: this.remoteInput.V || Boolean(msg.input.V),
+B: this.remoteInput.B || Boolean(msg.input.B),
+G: Boolean(msg.input.G),
+GI: this.remoteInput.GI || Boolean(msg.input.GI)
+};
+} else if (msg.type === `SYNC` && msg.snapshot && this.seat === 2) {
+applyHostSnapshot(msg.snapshot);
+} else if (msg.type === `START_MATCH`) {
+if (matchState.mode === `online`) startMatch(true);
+}
+}
+};
+
+function updateRelayUI(pillText, bannerText, isWarn) {
+const pill = document.getElementById(`online-mode-pill`);
+const badge = document.getElementById(`relay-badge`);
+const banner = document.getElementById(`net-status-banner`);
+const btnConn = document.getElementById(`btn-connect-room`);
+const btnDisc = document.getElementById(`btn-disconnect-room`);
+if (pill) pill.textContent = pillText;
+if (badge) {
+badge.textContent = pillText;
+badge.className = `hud-value ${NetRelay.mode === `offline` ? `` : `cyan`}`;
+}
+if (banner) {
+banner.textContent = bannerText;
+banner.className = `status-banner${isWarn ? ` is-warn` : ``}`;
+}
+if (btnConn) btnConn.disabled = NetRelay.mode !== `offline`;
+if (btnDisc) btnDisc.disabled = NetRelay.mode === `offline`;
+}
+
+// ============================================================================
+// 6. CORE 60 FPS WEAPON DUEL & RING-OUT ENGINE
+// ============================================================================
+const ARENA = {
+halfW: 325,
+halfD: 155,
+cornerChamfer: 68, // Octagonal beveled corners for authentic Ring-Out geometry
+edgeWarnDist: 56
+};
+
+function isInsideArena(x, z) {
+const ax = Math.abs(x);
+const az = Math.abs(z);
+if (ax > ARENA.halfW || az > ARENA.halfD) return false;
+// Chamfered corner check: normalized diagonal cut
+const dx = Math.max(0, ax - (ARENA.halfW - ARENA.cornerChamfer));
+const dz = Math.max(0, az - (ARENA.halfD - ARENA.cornerChamfer));
+return (dx / ARENA.cornerChamfer + dz / ARENA.cornerChamfer) <= 1.05;
+}
+
+function edgeProximity(x, z) {
+const distX = ARENA.halfW - Math.abs(x);
+const distZ = ARENA.halfD - Math.abs(z);
+return Math.min(distX, distZ);
+}
+
+const matchState = {
+mode: `solo`, // 'solo' | 'local' | 'online'
+selectSlot: 1,
+phase: `intro`, // 'intro' | 'fight' | 'round_over' | 'match_over'
+round: 1,
+timerFrames: 60 * 60,
+hitstop: 0,
+bannerText: `READY`,
+bannerSub: `8-Way Run · Guard Impact · Ring-Out`,
+bannerTimer: 70,
+score: 0,
+lastExchange: `Awaiting Clash`,
+particles: [],
+slashArcs: [],
+callouts: [],
+p1: null,
+p2: null
+};
+
+function createFighterState(slot, fighterId, startX) {
+const def = FIGHTERS[fighterId] || FIGHTERS.kaelen;
+return {
+slot,
+def,
+x: startX,
+y: 0,
+z: 0,
+vx: 0,
+vy: 0,
+vz: 0,
+facing: slot === 1 ? 1 : -1,
+hp: 100,
+maxHp: 100,
+guard: 100,
+maxGuard: 100,
+roundsWon: 0,
+state: `idle`, // 'idle' | 'move' | 'attack' | 'guard' | 'gi_active' | 'gi_whiff' | 'hitstun' | 'stagger' | 'guard_crush' | 'ring_out' | 'ko'
+stateFrames: 0,
+activeMove: null,
+moveHitRegistered: false,
+punishWindow: 0, // frames remaining where target is open to bonus Punish!
+flashTimer: 0,
+rotAngle: 0,
+aiCooldown: 0,
+aiStrafeDir: 1
+};
+}
+
+// Keyboard + Virtual Touch State
+const keysDown = {};
+const keysJustPressed = {};
+const virtualPad = { mx: 0, mz: 0, H: false, V: false, B: false, G: false, GI: false };
+
+window.addEventListener(`keydown`, (e) => {
+const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : ``;
+if (tag === `input` || tag === `select` || tag === `textarea`) return;
+const code = e.code;
+if ([`Space`, `ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`].includes(code)) {
+e.preventDefault();
+}
+if (!keysDown[code]) keysJustPressed[code] = true;
+keysDown[code] = true;
+});
+
+window.addEventListener(`keyup`, (e) => {
+keysDown[e.code] = false;
+});
+
+function readLocalInputs(gp1, gp2) {
+// P1 Keyboard
+let p1mx = (keysDown[`KeyD`] ? 1 : 0) - (keysDown[`KeyA`] ? 1 : 0);
+let p1mz = (keysDown[`KeyS`] ? 1 : 0) - (keysDown[`KeyW`] ? 1 : 0);
+const p1G = Boolean(keysDown[`KeyL`] || keysDown[`Space`] || virtualPad.G || (gp1 && gp1.G));
+const p1Fwd = matchState.p1 ? matchState.p1.facing : 1;
+const p1GI = Boolean(
+keysJustPressed[`KeyI`] ||
+virtualPad.GI ||
+(gp1 && gp1.GI) ||
+((keysJustPressed[`KeyL`] || keysJustPressed[`Space`]) && p1mx === p1Fwd)
+);
+const p1Input = {
+mx: p1mx || virtualPad.mx || (gp1 ? gp1.mx : 0),
+mz: p1mz || virtualPad.mz || (gp1 ? gp1.mz : 0),
+H: Boolean(keysJustPressed[`KeyJ`] || virtualPad.H || (gp1 && gp1.H)),
+V: Boolean(keysJustPressed[`KeyK`] || virtualPad.V || (gp1 && gp1.V)),
+B: Boolean(keysJustPressed[`KeyU`] || virtualPad.B || (gp1 && gp1.B)),
+G: p1G,
+GI: p1GI
+};
+
+// P2 Keyboard
+let p2mx = (keysDown[`ArrowRight`] ? 1 : 0) - (keysDown[`ArrowLeft`] ? 1 : 0);
+let p2mz = (keysDown[`ArrowDown`] ? 1 : 0) - (keysDown[`ArrowUp`] ? 1 : 0);
+const p2G = Boolean(keysDown[`Slash`] || keysDown[`Numpad3`] || (gp2 && gp2.G));
+const p2Fwd = matchState.p2 ? matchState.p2.facing : -1;
+const p2GI = Boolean(
+keysJustPressed[`Quote`] ||
+keysJustPressed[`Numpad5`] ||
+(gp2 && gp2.GI) ||
+((keysJustPressed[`Slash`] || keysJustPressed[`Numpad3`]) && p2mx === p2Fwd)
+);
+const p2Input = {
+mx: p2mx || (gp2 ? gp2.mx : 0),
+mz: p2mz || (gp2 ? gp2.mz : 0),
+H: Boolean(keysJustPressed[`Comma`] || keysJustPressed[`Numpad1`] || (gp2 && gp2.H)),
+V: Boolean(keysJustPressed[`Period`] || keysJustPressed[`Numpad2`] || (gp2 && gp2.V)),
+B: Boolean(keysJustPressed[`Semicolon`] || keysJustPressed[`Numpad4`] || (gp2 && gp2.B)),
+G: p2G,
+GI: p2GI
+};
+
+// Clear one-frame pulses
+for (const k in keysJustPressed) delete keysJustPressed[k];
+virtualPad.H = false;
+virtualPad.V = false;
+virtualPad.B = false;
+virtualPad.GI = false;
+
+return { p1Input, p2Input };
+}
+
+function computeAIInput(ai, foe) {
+const input = { mx: 0, mz: 0, H: false, V: false, B: false, G: false, GI: false };
+if (matchState.phase !== `fight`) return input;
+
+const diff = PERSISTED_STATE.difficulty;
+const reactChance = diff === `grandmaster` ? 0.65 : diff === `duelist` ? 0.36 : 0.14;
+const dx = foe.x - ai.x;
+const dz = foe.z - ai.z;
+const dist = Math.hypot(dx, dz);
+const optRange = ai.def.reach * 0.85;
+
+// Edge safety: pull back toward center if near rim
+if (edgeProximity(ai.x, ai.z) < 52) {
+input.mx = ai.x > 0 ? -1 : 1;
+input.mz = ai.z > 0 ? -0.7 : 0.7;
+if (dist < foe.def.reach * 1.1 && foe.state === `attack`) input.G = true;
+return input;
+}
+
+// Defensive reaction to incoming attack
+if (foe.state === `attack` && dist < foe.def.reach + 36) {
+if (foe.activeMove === foe.def.moves.V && Math.random() < reactChance * 0.85) {
+// Sidestep vertical strike!
+input.mz = ai.z > 0 ? -1 : 1;
+return input;
+}
+if (foe.stateFrames >= 3 && foe.stateFrames <= 9 && Math.random() < reactChance * 0.45) {
+input.GI = true;
+return input;
+}
+if (!foe.activeMove.breakGuard && Math.random() < reactChance + 0.25) {
+input.G = true;
+return input;
+}
+}
+
+// Punish staggered foe immediately
+if ((foe.state === `stagger` || foe.state === `guard_crush` || foe.punishWindow > 0) && dist < ai.def.reach * 1.05) {
+input.B = edgeProximity(foe.x, foe.z) < 110 || Math.random() < 0.5;
+if (!input.B) input.V = true;
+return input;
+}
+
+// Spacing & footwork
+if (ai.aiCooldown > 0) ai.aiCooldown--;
+if (dist > optRange + 18) {
+input.mx = dx > 0 ? 1 : -1;
+input.mz = Math.abs(dz) > 22 ? (dz > 0 ? 0.7 : -0.7) : 0;
+} else if (dist < optRange * 0.55) {
+input.mx = dx > 0 ? -0.7 : 0.7;
+if (ai.aiCooldown === 0) {
+input.H = Math.random() < 0.5;
+input.B = !input.H && Math.random() < 0.4;
+ai.aiCooldown = diff === `grandmaster` ? 18 : 30;
+}
+} else {
+// Optimal weapon tip spacing
+if (Math.random() < 0.03) ai.aiStrafeDir *= -1;
+input.mz = Math.abs(dz) > 36 ? (dz > 0 ? 0.8 : -0.8) : ai.aiStrafeDir * 0.55;
+if (ai.aiCooldown === 0) {
+const r = Math.random();
+if (r < 0.40) input.H = true;
+else if (r < 0.76) input.V = true;
+else input.B = true;
+ai.aiCooldown = diff === `grandmaster` ? 20 : diff === `duelist` ? 30 : 48;
+}
+}
+return input;
+}
+
+function updateFighter(f, foe, input) {
+if (f.flashTimer > 0) f.flashTimer--;
+if (f.punishWindow > 0) f.punishWindow--;
+
+// Passive Guard Meter regen when not blocking or stunned
+if (f.state === `idle` || f.state === `move`) {
+f.guard = Math.min(f.maxGuard, f.guard + 0.16);
+}
+
+// Ring-Out falling physics
+if (f.state === `ring_out`) {
+f.x += f.vx;
+f.z += f.vz;
+f.y += f.vy;
+f.vy -= 0.75; // gravity
+f.rotAngle += 0.18;
+f.stateFrames++;
+return;
+}
+
+if (f.state === `ko`) {
+f.vx *= 0.86;
+f.vz *= 0.86;
+f.x += f.vx;
+f.z += f.vz;
+f.stateFrames++;
+return;
+}
+
+// Apply friction to knockback
+f.vx *= 0.82;
+f.vz *= 0.82;
+f.x += f.vx;
+f.z += f.vz;
+
+// Always face opponent when neutral
+if (f.state === `idle` || f.state === `move` || f.state === `guard`) {
+f.facing = foe.x >= f.x ? 1 : -1;
+}
+
+// State machine progression
+if (f.state === `attack`) {
+f.stateFrames++;
+const m = f.activeMove;
+const total = m.startup + m.active + m.recovery;
+
+// Slight forward step on lunge attacks
+if (f.stateFrames <= m.startup && f.stateFrames % 2 === 0) {
+f.x += f.facing * (m === f.def.moves.V ? 2.4 : 1.3);
+}
+
+// Active hitbox window
+if (!f.moveHitRegistered && f.stateFrames >= m.startup && f.stateFrames < m.startup + m.active) {
+resolveStrikeHit(f, foe, m);
+}
+
+if (f.stateFrames >= total) {
+f.state = `idle`;
+f.activeMove = null;
+f.stateFrames = 0;
+}
+} else if (f.state === `gi_active`) {
+f.stateFrames++;
+if (f.stateFrames >= 14) {
+f.state = `gi_whiff`;
+f.stateFrames = 0;
+}
+} else if (f.state === `gi_whiff`) {
+f.stateFrames++;
+if (f.stateFrames >= 16) {
+f.state = `idle`;
+f.stateFrames = 0;
+}
+} else if (f.state === `hitstun`) {
+f.stateFrames++;
+if (f.stateFrames >= 15) {
+f.state = `idle`;
+f.stateFrames = 0;
+}
+} else if (f.state === `stagger`) {
+f.stateFrames++;
+if (f.stateFrames >= 30) {
+f.state = `idle`;
+f.stateFrames = 0;
+}
+} else if (f.state === `guard_crush`) {
+f.stateFrames++;
+if (f.stateFrames >= 34) {
+f.state = `idle`;
+f.guard = 50;
+f.stateFrames = 0;
+}
+} else if (matchState.phase === `fight`) {
+// Neutral / Guard / Attack Triggers
+if (input.GI) {
+f.state = `gi_active`;
+f.stateFrames = 0;
+AudioFX.swing(false);
+} else if (input.B || input.V || input.H) {
+const key = input.B ? `B` : input.V ? `V` : `H`;
+f.state = `attack`;
+f.activeMove = f.def.moves[key];
+f.stateFrames = 0;
+f.moveHitRegistered = false;
+AudioFX.swing(key === `B`);
+spawnSlashArc(f, key);
+} else if (input.G) {
+f.state = `guard`;
+f.stateFrames++;
+} else {
+const mag = Math.hypot(input.mx, input.mz);
+if (mag > 0.1) {
+const nx = input.mx / Math.max(1, mag);
+const nz = input.mz / Math.max(1, mag);
+f.x += nx * f.def.speed;
+f.z += nz * (f.def.speed * 0.85);
+f.state = `move`;
+} else {
+f.state = `idle`;
+}
+}
+}
+
+// Soft body separation so fighters don't overlap on the exact same pixel
+const dx = f.x - foe.x;
+const dz = f.z - foe.z;
+const dist = Math.hypot(dx, dz);
+if (dist < 38 && dist > 0.01 && foe.state !== `ring_out`) {
+const push = (38 - dist) * 0.45;
+f.x += (dx / dist) * push;
+f.z += (dz / dist) * push;
+}
+
+// Check Ring-Out Boundary!
+if (matchState.phase === `fight` && !isInsideArena(f.x, f.z)) {
+triggerRingOut(f, foe);
+}
+}
+
+function resolveStrikeHit(atk, def, move) {
+const dx = def.x - atk.x;
+const dz = Math.abs(def.z - atk.z);
+const inFront = dx * atk.facing >= -16;
+const maxReach = atk.def.reach * move.reachMult;
+const dist = Math.hypot(dx, def.z - atk.z);
+
+if (!inFront || dist > maxReach) return;
+
+// Vertical strikes miss sidestepping foes!
+if (dz > move.zHalf) {
+if (move === atk.def.moves.V && !atk.moveHitRegistered && Math.abs(dx) < maxReach) {
+atk.moveHitRegistered = true;
+spawnCallout(def.x, def.z, `SIDESTEP EVADE!`, `--secondary`);
+matchState.lastExchange = `${def.def.name} sidestepped ${move.name}`;
+if (def.slot === 1) matchState.score += 120;
+}
+return;
+}
+
+atk.moveHitRegistered = true;
+
+// 1. Check Guard Impact Parry!
+if (def.state === `gi_active`) {
+AudioFX.guardImpact();
+matchState.hitstop = 10;
+atk.state = `stagger`;
+atk.stateFrames = 0;
+atk.punishWindow = 34;
+atk.vx = -atk.facing * 12.5; // Repel attacker backward!
+def.state = `idle`;
+def.stateFrames = 0;
+def.guard = Math.min(def.maxGuard, def.guard + 20);
+
+spawnSparks(def.x + def.facing * 26, def.z, `--secondary`, 18);
+spawnCallout(def.x, def.z, `GUARD IMPACT! PUNISH!`, `--secondary`);
+matchState.lastExchange = `${def.def.name} Guard Impacted ${atk.def.name}!`;
+if (def.slot === 1) {
+PERSISTED_STATE.guardImpacts++;
+matchState.score += 350;
+SovereignBus.emit(`GUARD_IMPACT`, { note: `${def.def.name} parried ${move.name}` });
+}
+return;
+}
+
+// 2. Check Guard Block (unless Break Attack!)
+if (def.state === `guard`) {
+if (move.breakGuard) {
+def.guard = Math.max(0, def.guard - move.guardDmg);
+def.state = `guard_crush`;
+def.stateFrames = 0;
+def.punishWindow = 34;
+def.hp = Math.max(0, def.hp - Math.round(move.dmg * 0.55));
+def.vx = atk.facing * ((move.push / 6.5) / def.def.weight);
+AudioFX.hit(true);
+matchState.hitstop = 7;
+spawnSparks(def.x, def.z, `--tertiary`, 16);
+spawnCallout(def.x, def.z, `GUARD CRUSH!`, `--tertiary`);
+matchState.lastExchange = `${atk.def.name} shattered ${def.def.name}'s guard!`;
+} else {
+def.guard = Math.max(0, def.guard - move.guardDmg);
+def.hp = Math.max(1, def.hp - 2);
+def.vx = atk.facing * ((move.push / 12) / def.def.weight);
+AudioFX.block();
+matchState.hitstop = 3;
+spawnSparks(def.x - def.facing * 18, def.z, `--tertiary`, 7);
+matchState.lastExchange = `${def.def.name} blocked ${move.name}`;
+if (def.guard <= 0) {
+def.state = `guard_crush`;
+def.stateFrames = 0;
+spawnCallout(def.x, def.z, `GUARD BREAK!`, `--error`);
+}
+return;
+}
+} else {
+// 3. Clean Hit! Check Sweet-Spot Tipper & Counter/Punish multipliers
+const isTipper = dist >= maxReach * 0.68;
+const isPunish = def.punishWindow > 0 || def.state === `stagger` || def.state === `gi_whiff` || def.state === `guard_crush`;
+let mult = 1.0;
+if (isTipper) mult += 0.20;
+if (isPunish) mult += 0.35;
+
+const finalDmg = Math.round(move.dmg * mult);
+const pushForce = ((move.push * mult) / 6.2) / def.def.weight;
+
+def.hp = Math.max(0, def.hp - finalDmg);
+def.state = `hitstun`;
+def.stateFrames = 0;
+def.flashTimer = 8;
+def.vx = atk.facing * pushForce;
+def.vz = (def.z - atk.z) * 0.08;
+
+AudioFX.hit(move.breakGuard || isPunish);
+matchState.hitstop = move.breakGuard ? 7 : 4;
+spawnSparks(def.x, def.z, isPunish ? `--tertiary` : `--primary`, isPunish ? 16 : 11);
+
+const tag = isPunish ? `PUNISH! -${finalDmg}` : isTipper ? `TIPPER! -${finalDmg}` : `-${finalDmg} HP`;
+spawnCallout(def.x, def.z, tag, isPunish ? `--tertiary` : `--primary`);
+matchState.lastExchange = `${atk.def.name} landed ${move.name} (${finalDmg} dmg)`;
+
+if (atk.slot === 1) {
+matchState.score += finalDmg * (isPunish ? 18 : 10);
+}
+}
+
+// Check HP KO
+if (def.hp <= 0) {
+triggerKO(def, atk);
+}
+}
+
+function triggerRingOut(loser, winner) {
+if (matchState.phase !== `fight`) return;
+loser.state = `ring_out`;
+loser.stateFrames = 0;
+loser.vy = 7.5;
+loser.vx = loser.x > ARENA.halfW - 20 ? 4.2 : loser.x < -ARENA.halfW + 20 ? -4.2 : loser.vx * 1.4;
+loser.vz = loser.z > ARENA.halfD - 20 ? 3.5 : loser.z < -ARENA.halfD + 20 ? -3.5 : loser.vz * 1.4;
+AudioFX.ringOut();
+spawnSparks(loser.x, loser.z, `--tertiary`, 26);
+spawnCallout(loser.x, loser.z, `RING OUT!`, `--tertiary`);
+
+matchState.lastExchange = `${winner.def.name} scored an instant RING OUT!`;
+if (winner.slot === 1) {
+PERSISTED_STATE.ringOuts++;
+matchState.score += 800;
+SovereignBus.emit(`RING_OUT`, { note: `${winner.def.name} knocked ${loser.def.name} off the arena!` });
+}
+endRound(winner, `RING OUT!`);
+}
+
+function triggerKO(loser, winner) {
+if (matchState.phase !== `fight`) return;
+loser.state = `ko`;
+loser.stateFrames = 0;
+AudioFX.hit(true);
+matchState.lastExchange = `${winner.def.name} defeated ${loser.def.name} by K.O.!`;
+if (winner.slot === 1) {
+matchState.score += 500;
+}
+endRound(winner, `K.O.!`);
+}
+
+function endRound(winner, reasonText) {
+matchState.phase = `round_over`;
+if (winner) {
+winner.roundsWon++;
+matchState.bannerText = reasonText;
+matchState.bannerSub = `${winner.def.name} takes Round ${matchState.round}`;
+} else {
+matchState.bannerText = `TIME OVER`;
+matchState.bannerSub = `Draw Round`;
+}
+matchState.bannerTimer = 110;
+updateHudDOM();
+
+const p1Won = matchState.p1.roundsWon >= 2;
+const p2Won = matchState.p2.roundsWon >= 2;
+
+if (p1Won || p2Won) {
+matchState.phase = `match_over`;
+const champ = p1Won ? matchState.p1 : matchState.p2;
+matchState.bannerText = `${champ.def.name.toUpperCase()} WINS`;
+matchState.bannerSub = `Match Complete · Final Score ${matchState.score.toLocaleString()}`;
+matchState.bannerTimer = 9999;
+
+const stake = Number(PERSISTED_STATE.stake || 0);
+if (p1Won) {
+PERSISTED_STATE.wins++;
+SovereignBus.reportScore(`EDGEBREAKER`, matchState.score, { rounds: `2-${matchState.p2.roundsWon}` });
+if (stake > 0) {
+SovereignBus.reportResult(`EDGEBREAKER`, stake, stake * 2, `Victory vs ${matchState.p2.def.name} (+${stake} net chips)`);
+} else {
+saveAppStateSafe();
+}
+} else {
+PERSISTED_STATE.losses++;
+if (stake > 0) {
+SovereignBus.reportResult(`EDGEBREAKER`, stake, 0, `Defeat vs ${matchState.p2.def.name} (-${stake} chips)`);
+} else {
+saveAppStateSafe();
+}
+}
+updateLedgerUI();
+}
+}
+
+function resetForNextRound() {
+const r1 = matchState.p1 ? matchState.p1.roundsWon : 0;
+const r2 = matchState.p2 ? matchState.p2.roundsWon : 0;
+matchState.p1 = createFighterState(1, PERSISTED_STATE.p1Id, -130);
+matchState.p2 = createFighterState(2, PERSISTED_STATE.p2Id, 130);
+matchState.p1.roundsWon = r1;
+matchState.p2.roundsWon = r2;
+matchState.timerFrames = 60 * 60;
+matchState.phase = `intro`;
+matchState.bannerText = `ROUND ${matchState.round}`;
+matchState.bannerSub = `Swords Ready`;
+matchState.bannerTimer = 55;
+AudioFX.roundStart();
+updateHudDOM();
+}
+
+function startMatch(fromRemote = false) {
+matchState.round = 1;
+matchState.score = 0;
+matchState.particles = [];
+matchState.slashArcs = [];
+matchState.callouts = [];
+matchState.p1 = createFighterState(1, PERSISTED_STATE.p1Id, -130);
+matchState.p2 = createFighterState(2, PERSISTED_STATE.p2Id, 130);
+matchState.timerFrames = 60 * 60;
+matchState.phase = `intro`;
+matchState.bannerText = `ROUND 1`;
+matchState.bannerSub = `8-Way Run · Guard Impact · Ring-Out`;
+matchState.bannerTimer = 60;
+matchState.lastExchange = `Match Started`;
+AudioFX.roundStart();
+updateHudDOM();
+if (!fromRemote && matchState.mode === `online` && NetRelay.mode !== `offline`) {
+NetRelay.send({ type: `START_MATCH` });
+}
+}
+
+function applyHostSnapshot(snap) {
+if (!snap || !matchState.p1 || !matchState.p2) return;
+matchState.phase = snap.phase;
+matchState.round = snap.round;
+matchState.timerFrames = snap.timerFrames;
+matchState.bannerText = snap.bannerText;
+matchState.bannerSub = snap.bannerSub;
+matchState.bannerTimer = snap.bannerTimer;
+if (snap.lastExchange) matchState.lastExchange = snap.lastExchange;
+if (typeof snap.score === `number`) matchState.score = snap.score;
+const copyF = (target, src) => {
+const prevState = target.state;
+target.x = src.x; target.y = src.y; target.z = src.z;
+target.hp = src.hp; target.guard = src.guard;
+target.facing = src.facing; target.state = src.state;
+target.stateFrames = src.stateFrames; target.roundsWon = src.roundsWon;
+target.punishWindow = src.punishWindow || 0;
+if (prevState !== src.state) {
+if (src.state === `attack`) spawnSlashArc(target, `H`);
+else if (src.state === `hitstun`) spawnSparks(target.x, target.z, `--primary`, 10);
+else if (src.state === `stagger`) spawnSparks(target.x, target.z, `--secondary`, 14);
+else if (src.state === `ring_out`) spawnSparks(target.x, target.z, `--tertiary`, 20);
+}
+};
+copyF(matchState.p1, snap.p1);
+copyF(matchState.p2, snap.p2);
+}
+
+// Visual FX helpers
+function spawnSparks(x, z, colorToken, count) {
+for (let i = 0; i < count; i++) {
+const ang = Math.random() * Math.PI * 2;
+const spd = 2 + Math.random() * 5.5;
+matchState.particles.push({
+x, y: 42 + Math.random() * 24, z,
+vx: Math.cos(ang) * spd,
+vy: 1.5 + Math.random() * 4,
+vz: Math.sin(ang) * spd * 0.6,
+life: 16 + Math.floor(Math.random() * 12),
+maxLife: 28,
+colorToken
+});
+}
+}
+
+function spawnSlashArc(f, key) {
+matchState.slashArcs.push({
+x: f.x,
+z: f.z,
+facing: f.facing,
+reach: f.def.reach,
+key,
+colorToken: f.def.accentToken,
+life: 16,
+maxLife: 16
+});
+}
+
+function spawnCallout(x, z, text, colorToken) {
+matchState.callouts.push({
+x, y: 92, z,
+text,
+colorToken,
+life: 44,
+maxLife: 44
+});
+}
+
+// ============================================================================
+// 7. 2.5D ARENA RENDERER (HTML5 Canvas using CSS Custom Property Tokens)
+// ============================================================================
+const THEME_CACHE = {};
+function getThemeColor(token) {
+if (!THEME_CACHE[token]) {
+THEME_CACHE[token] = getComputedStyle(document.documentElement).getPropertyValue(token).trim() || `#e8e0f0`;
+}
+return THEME_CACHE[token];
+}
+
+function projectPoint(x, y, z, w, h) {
+const cx = w * 0.5;
+const cy = h * 0.60;
+const scale = 1 + z * 0.0014;
+return {
+sx: cx + x * scale * (w / 920),
+sy: cy + (z * 0.66 - y) * scale * (h / 520),
+scale: scale * (w / 920)
+};
+}
+
+function renderArena() {
+const canvas = document.getElementById(`arena-canvas`);
+if (!canvas) return;
+const ctx = canvas.getContext(`2d`);
+const w = canvas.width;
+const h = canvas.height;
+
+const bg = getThemeColor(`--background`);
+const surfLow = getThemeColor(`--surface-container-low`);
+const surfHigh = getThemeColor(`--surface-container-high`);
+const outline = getThemeColor(`--outline`);
+const outlineVar = getThemeColor(`--outline-variant`);
+const pink = getThemeColor(`--primary`);
+const cyan = getThemeColor(`--secondary`);
+const yellow = getThemeColor(`--tertiary`);
+const textCol = getThemeColor(`--on-surface`);
+const textMuted = getThemeColor(`--on-surface-variant`);
+
+// Clear abyss background
+ctx.fillStyle = bg;
+ctx.fillRect(0, 0, w, h);
+
+// Subtle horizon grid in the abyss
+ctx.strokeStyle = outlineVar;
+ctx.lineWidth = 1;
+ctx.globalAlpha = 0.35;
+for (let gx = -500; gx <= 500; gx += 100) {
+const pA = projectPoint(gx, -140, -260, w, h);
+const pB = projectPoint(gx, -140, 260, w, h);
+ctx.beginPath();
+ctx.moveTo(pA.sx, pA.sy);
+ctx.lineTo(pB.sx, pB.sy);
+ctx.stroke();
+}
+ctx.globalAlpha = 1;
+
+// Octagonal Arena Platform Vertices
+const hw = ARENA.halfW;
+const hd = ARENA.halfD;
+const ch = ARENA.cornerChamfer;
+const poly = [
+[-hw + ch, -hd],
+[hw - ch, -hd],
+[hw, -hd + ch],
+[hw, hd - ch],
+[hw - ch, hd],
+[-hw + ch, hd],
+[-hw, hd - ch],
+[-hw, -hd + ch]
+];
+
+// Platform 3D Extruded Slab Side
+ctx.fillStyle = surfLow;
+ctx.beginPath();
+poly.forEach(([px, pz], idx) => {
+const p = projectPoint(px, -22, pz, w, h);
+if (idx === 0) ctx.moveTo(p.sx, p.sy);
+else ctx.lineTo(p.sx, p.sy);
+});
+ctx.closePath();
+ctx.fill();
+
+// Platform Top Deck
+ctx.fillStyle = surfHigh;
+ctx.beginPath();
+poly.forEach(([px, pz], idx) => {
+const p = projectPoint(px, 0, pz, w, h);
+if (idx === 0) ctx.moveTo(p.sx, p.sy);
+else ctx.lineTo(p.sx, p.sy);
+});
+ctx.closePath();
+ctx.fill();
+
+// Deck Grid Lines
+ctx.strokeStyle = outlineVar;
+ctx.lineWidth = 1;
+for (let gx = -240; gx <= 240; gx += 80) {
+const p1 = projectPoint(gx, 0, -hd + 14, w, h);
+const p2 = projectPoint(gx, 0, hd - 14, w, h);
+ctx.beginPath();
+ctx.moveTo(p1.sx, p1.sy);
+ctx.lineTo(p2.sx, p2.sy);
+ctx.stroke();
+}
+for (let gz = -100; gz <= 100; gz += 50) {
+const p1 = projectPoint(-hw + 20, 0, gz, w, h);
+const p2 = projectPoint(hw - 20, 0, gz, w, h);
+ctx.beginPath();
+ctx.moveTo(p1.sx, p1.sy);
+ctx.lineTo(p2.sx, p2.sy);
+ctx.stroke();
+}
+
+// Ring-Out Hazard Edge Glow
+const p1NearEdge = edgeProximity(matchState.p1.x, matchState.p1.z) < ARENA.edgeWarnDist;
+const p2NearEdge = edgeProximity(matchState.p2.x, matchState.p2.z) < ARENA.edgeWarnDist;
+ctx.strokeStyle = (p1NearEdge || p2NearEdge) ? yellow : cyan;
+ctx.lineWidth = (p1NearEdge || p2NearEdge) ? 3.5 : 2;
+ctx.beginPath();
+poly.forEach(([px, pz], idx) => {
+const p = projectPoint(px, 0, pz, w, h);
+if (idx === 0) ctx.moveTo(p.sx, p.sy);
+else ctx.lineTo(p.sx, p.sy);
+});
+ctx.closePath();
+ctx.stroke();
+
+// Depth-sort Fighters (draw further Z first)
+const sorted = [matchState.p1, matchState.p2].sort((a, b) => a.z - b.z);
+sorted.forEach(f => drawFighter(ctx, f, w, h, { pink, cyan, yellow, textCol, textMuted, outline }));
+
+// Weapon Slash Arcs
+matchState.slashArcs.forEach(arc => {
+const alpha = arc.life / arc.maxLife;
+const p = projectPoint(arc.x + arc.facing * (arc.reach * 0.45), 42, arc.z, w, h);
+ctx.save();
+ctx.globalAlpha = alpha * 0.8;
+ctx.strokeStyle = getThemeColor(arc.colorToken);
+ctx.lineWidth = arc.key === `B` ? 6 : 4;
+ctx.beginPath();
+if (arc.key === `V`) {
+ctx.moveTo(p.sx - arc.facing * 20, p.sy - 55);
+ctx.quadraticCurveTo(p.sx + arc.facing * 45, p.sy - 20, p.sx + arc.facing * (arc.reach * 0.55), p.sy + 20);
+} else {
+ctx.ellipse(p.sx, p.sy, arc.reach * 0.52 * p.scale, 22 * p.scale, 0, arc.facing > 0 ? -0.9 : Math.PI - 0.9, arc.facing > 0 ? 0.9 : Math.PI + 0.9);
+}
+ctx.stroke();
+ctx.restore();
+});
+
+// Hit Sparks
+matchState.particles.forEach(pt => {
+const p = projectPoint(pt.x, pt.y, pt.z, w, h);
+ctx.save();
+ctx.globalAlpha = pt.life / pt.maxLife;
+ctx.fillStyle = getThemeColor(pt.colorToken);
+ctx.fillRect(p.sx - 3, p.sy - 3, 6, 6);
+ctx.restore();
+});
+
+// Callouts (GUARD IMPACT! / RING OUT! / SIDESTEP EVADE!)
+ctx.font = `700 14px "Space Mono", monospace`;
+ctx.textAlign = `center`;
+matchState.callouts.forEach(c => {
+const p = projectPoint(c.x, c.y + (c.maxLife - c.life) * 0.55, c.z, w, h);
+ctx.save();
+ctx.globalAlpha = Math.min(1, (c.life / c.maxLife) * 1.4);
+ctx.fillStyle = getThemeColor(c.colorToken);
+ctx.fillText(c.text, p.sx, p.sy);
+ctx.restore();
+});
+
+// Center Round / Victory Banner Overlay
+if (matchState.bannerTimer > 0) {
+ctx.save();
+ctx.fillStyle = bg;
+ctx.globalAlpha = 0.78;
+ctx.fillRect(w * 0.18, h * 0.36, w * 0.64, h * 0.24);
+ctx.globalAlpha = 1;
+ctx.strokeStyle = matchState.bannerText.includes(`RING OUT`) ? yellow : pink;
+ctx.lineWidth = 2;
+ctx.strokeRect(w * 0.18, h * 0.36, w * 0.64, h * 0.24);
+
+ctx.fillStyle = matchState.bannerText.includes(`RING OUT`) ? yellow : textCol;
+ctx.font = `800 34px "Sora", sans-serif`;
+ctx.textAlign = `center`;
+ctx.fillText(matchState.bannerText, w * 0.5, h * 0.47);
+
+ctx.fillStyle = cyan;
+ctx.font = `700 14px "Space Mono", monospace`;
+ctx.fillText(matchState.bannerSub, w * 0.5, h * 0.545);
+ctx.restore();
+}
+}
+
+function drawFighter(ctx, f, w, h, pal) {
+const col = getThemeColor(f.def.accentToken);
+const slotCol = f.slot === 1 ? pal.pink : pal.cyan;
+const foot = projectPoint(f.x, f.y, f.z, w, h);
+const s = foot.scale;
+
+// Ground shadow (only while above/on deck)
+if (f.y >= -15) {
+const sh = projectPoint(f.x, 0, f.z, w, h);
+ctx.save();
+ctx.fillStyle = pal.outline;
+ctx.globalAlpha = 0.35;
+ctx.beginPath();
+ctx.ellipse(sh.sx, sh.sy, 24 * sh.scale, 9 * sh.scale, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.restore();
+}
+
+// Optional Training Hitbox / Reach Rings
+if (PERSISTED_STATE.showHitboxes) {
+const sh = projectPoint(f.x, 0, f.z, w, h);
+ctx.save();
+ctx.strokeStyle = slotCol;
+ctx.setLineDash([4, 4]);
+ctx.lineWidth = 1.2;
+ctx.beginPath();
+ctx.ellipse(sh.sx, sh.sy, f.def.reach * sh.scale, f.def.reach * 0.42 * sh.scale, 0, 0, Math.PI * 2);
+ctx.stroke();
+ctx.restore();
+}
+
+ctx.save();
+ctx.translate(foot.sx, foot.sy);
+if (f.state === `ring_out` || f.state === `ko`) {
+ctx.rotate(f.state === `ring_out` ? f.rotAngle : f.facing * -1.35);
+}
+
+const bodyCol = f.flashTimer > 0 ? pal.textCol : slotCol;
+const isStagger = f.state === `stagger` || f.state === `guard_crush`;
+const lean = isStagger ? -f.facing * 10 * s : (f.state === `attack` ? f.facing * 12 * s : 0);
+
+// Legs
+ctx.strokeStyle = bodyCol;
+ctx.lineWidth = 4.5 * s;
+ctx.lineCap = `round`;
+const stride = f.state === `move` ? Math.sin(Date.now() * 0.015) * 9 * s : 0;
+ctx.beginPath();
+ctx.moveTo(-8 * s + stride, 0);
+ctx.lineTo(-2 * s + lean * 0.4, -26 * s);
+ctx.moveTo(10 * s - stride, 0);
+ctx.lineTo(4 * s + lean * 0.4, -26 * s);
+ctx.stroke();
+
+// Torso Armor
+ctx.fillStyle = f.flashTimer > 0 ? pal.yellow : pal.textCol;
+ctx.strokeStyle = bodyCol;
+ctx.lineWidth = 2.5 * s;
+ctx.beginPath();
+ctx.moveTo(-11 * s + lean * 0.5, -26 * s);
+ctx.lineTo(-14 * s + lean, -54 * s);
+ctx.lineTo(14 * s + lean, -54 * s);
+ctx.lineTo(11 * s + lean * 0.5, -26 * s);
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+
+// Head / Visor
+ctx.fillStyle = pal.textCol;
+ctx.beginPath();
+ctx.arc(lean, -64 * s, 9 * s, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = slotCol;
+ctx.fillRect(lean + (f.facing > 0 ? 1 : -8) * s, -66 * s, 8 * s, 3.5 * s);
+
+// Weapon Geometry & Pose
+let wAngle = f.facing > 0 ? -0.45 : Math.PI + 0.45;
+if (f.state === `attack` && f.activeMove) {
+const p = f.stateFrames / (f.activeMove.startup + f.activeMove.active + f.activeMove.recovery);
+if (p < 0.32) wAngle = f.facing > 0 ? -1.75 : Math.PI + 1.75; // Windup
+else if (p < 0.65) wAngle = f.facing > 0 ? 0.15 : Math.PI - 0.15; // Strike Extended
+else wAngle = f.facing > 0 ? 0.65 : Math.PI - 0.65; // Follow-through
+} else if (f.state === `guard`) {
+wAngle = f.facing > 0 ? -1.2 : Math.PI + 1.2;
+}
+
+const handX = lean + f.facing * 10 * s;
+const handY = -44 * s;
+const wLen = f.def.reach * 0.68 * s;
+const tipX = handX + Math.cos(wAngle) * wLen;
+const tipY = handY + Math.sin(wAngle) * wLen;
+
+ctx.strokeStyle = col;
+ctx.lineWidth = f.def.bladeType === `maul` ? 5 * s : 3.5 * s;
+ctx.beginPath();
+ctx.moveTo(handX, handY);
+ctx.lineTo(tipX, tipY);
+ctx.stroke();
+
+// Weapon Head (Halberd / Maul / Glaive / Sai)
+ctx.fillStyle = col;
+ctx.strokeStyle = col;
+if (f.def.bladeType === `maul`) {
+ctx.save();
+ctx.translate(tipX, tipY);
+ctx.rotate(wAngle);
+ctx.fillRect(-6 * s, -12 * s, 14 * s, 24 * s);
+ctx.restore();
+} else if (f.def.bladeType === `halberd`) {
+ctx.beginPath();
+ctx.arc(tipX, tipY, 8 * s, 0, Math.PI * 2);
+ctx.fill();
+} else if (f.def.bladeType === `glaive`) {
+ctx.save();
+ctx.translate(tipX, tipY);
+ctx.rotate(wAngle);
+ctx.beginPath();
+ctx.moveTo(-4 * s, -3 * s);
+ctx.quadraticCurveTo(14 * s, -9 * s, 18 * s, 0);
+ctx.quadraticCurveTo(10 * s, 5 * s, -4 * s, 3 * s);
+ctx.closePath();
+ctx.fill();
+ctx.restore();
+} else if (f.def.bladeType === `sai`) {
+// Pronged Volt-Sai guard + off-hand sai
+ctx.save();
+ctx.translate(handX + Math.cos(wAngle) * (wLen * 0.35), handY + Math.sin(wAngle) * (wLen * 0.35));
+ctx.rotate(wAngle);
+ctx.lineWidth = 2.5 * s;
+ctx.beginPath();
+ctx.moveTo(-3 * s, -8 * s);
+ctx.lineTo(5 * s, -5 * s);
+ctx.moveTo(-3 * s, 8 * s);
+ctx.lineTo(5 * s, 5 * s);
+ctx.stroke();
+ctx.restore();
+// Off-hand secondary sai
+const offX = lean - f.facing * 12 * s;
+const offY = -42 * s;
+ctx.lineWidth = 2.5 * s;
+ctx.beginPath();
+ctx.moveTo(offX, offY);
+ctx.lineTo(offX + f.facing * 20 * s, offY + 6 * s);
+ctx.stroke();
+}
+
+// Punish Window indicator ring
+if (f.punishWindow > 0) {
+ctx.strokeStyle = pal.tertiary;
+ctx.setLineDash([4, 4]);
+ctx.lineWidth = 2 * s;
+ctx.beginPath();
+ctx.arc(lean, -42 * s, 34 * s, 0, Math.PI * 2);
+ctx.stroke();
+ctx.setLineDash([]);
+}
+
+// Guard Shield / Guard Impact Parry Ring
+if (f.state === `guard`) {
+ctx.strokeStyle = pal.yellow;
+ctx.lineWidth = 2.5 * s;
+ctx.beginPath();
+ctx.arc(lean + f.facing * 18 * s, -42 * s, 24 * s, f.facing > 0 ? -1.1 : Math.PI - 1.1, f.facing > 0 ? 1.1 : Math.PI + 1.1);
+ctx.stroke();
+} else if (f.state === `gi_active`) {
+ctx.strokeStyle = pal.cyan;
+ctx.lineWidth = 3.5 * s;
+ctx.beginPath();
+ctx.arc(lean, -42 * s, 32 * s, 0, Math.PI * 2);
+ctx.stroke();
+}
+
+// Player Tag Above Head
+ctx.fillStyle = slotCol;
+ctx.font = `700 11px "Space Mono", monospace`;
+ctx.textAlign = `center`;
+ctx.fillText(`P${f.slot}`, lean, -80 * s);
+
+ctx.restore();
+}
+
+// ============================================================================
+// 8. HUD & UI CONTROLS
+// ============================================================================
+function updateHudDOM() {
+const p1 = matchState.p1;
+const p2 = matchState.p2;
+if (!p1 || !p2) return;
+
+const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+const setWidth = (id, pct) => { const el = document.getElementById(id); if (el) el.style.width = `${Math.max(0, Math.min(100, pct))}%`; };
+
+setText(`hud-p1-name`, p1.def.name);
+setText(`hud-p1-weapon`, p1.def.weapon);
+setWidth(`hud-p1-hp`, (p1.hp / p1.maxHp) * 100);
+setWidth(`hud-p1-guard`, (p1.guard / p1.maxGuard) * 100);
+setText(`hud-p1-status`, p1.state.toUpperCase());
+
+setText(`hud-p2-name`, p2.def.name);
+setText(`hud-p2-weapon`, p2.def.weapon);
+setWidth(`hud-p2-hp`, (p2.hp / p2.maxHp) * 100);
+setWidth(`hud-p2-guard`, (p2.guard / p2.maxGuard) * 100);
+setText(`hud-p2-status`, p2.state.toUpperCase());
+
+setText(`hud-round-label`, `Round ${matchState.round}`);
+setText(`hud-timer`, Math.ceil(matchState.timerFrames / 60));
+
+const updatePips = (id, won, cls) => {
+const el = document.getElementById(id);
+if (!el) return;
+Array.from(el.children).forEach((pip, idx) => {
+pip.className = `round-pip${idx < won ? ` ${cls}` : ``}`;
+});
+};
+updatePips(`hud-p1-pips`, p1.roundsWon, `won-p1`);
+updatePips(`hud-p2-pips`, p2.roundsWon, `won-p2`);
+
+// Telemetry strip
+const dist = Math.round(Math.hypot(p2.x - p1.x, p2.z - p1.z));
+const inTip = dist <= p1.def.reach && dist >= p1.def.reach * 0.68;
+setText(`tel-spacing`, `${dist} u · ${inTip ? `P1 Tip Sweet-Spot` : dist <= p1.def.reach ? `Close Range` : `Neutral`}`);
+
+const e1 = Math.round(edgeProximity(p1.x, p1.z));
+const e2 = Math.round(edgeProximity(p2.x, p2.z));
+const minE = Math.min(e1, e2);
+setText(`tel-edge`, minE < ARENA.edgeWarnDist ? `RING-OUT DANGER (${minE}u)` : `Safe (${minE}u rim)`);
+setText(`tel-exchange`, matchState.lastExchange);
+const stake = Number(PERSISTED_STATE.stake || 0);
+setText(`tel-score`, `${matchState.score.toLocaleString()} pts · ${stake > 0 ? `${stake} Chip Stake` : `Free Play`}`);
+}
+
+function renderRosterCards() {
+const grid = document.getElementById(`roster-grid`);
+if (!grid) return;
+grid.innerHTML = ``;
+Object.values(FIGHTERS).forEach(f => {
+const isP1 = PERSISTED_STATE.p1Id === f.id;
+const isP2 = PERSISTED_STATE.p2Id === f.id;
+const btn = document.createElement(`button`);
+btn.type = `button`;
+btn.className = `fighter-card${isP1 && isP2 ? ` selected-both` : isP1 ? ` selected-p1` : isP2 ? ` selected-p2` : ``}`;
+btn.onclick = () => selectFighter(f.id);
+
+const badge = isP1 && isP2 ? `P1+P2` : isP1 ? `P1` : isP2 ? `P2` : `Select`;
+const badgeCls = isP1 ? ` p1` : isP2 ? ` p2` : ``;
+btn.innerHTML = `
+<div class="fc-header">
+<span class="fc-name">${f.name}</span>
+<span class="fc-badge${badgeCls}">${badge}</span>
+</div>
+<span class="fc-weapon">${f.weapon}</span>
+<span class="fc-stats">Reach ${f.reach}u · Spd ${f.speed.toFixed(1)} · Wt ${f.weight.toFixed(2)}</span>
+`;
+grid.appendChild(btn);
+});
+}
+
+function selectFighter(fighterId) {
+if (matchState.selectSlot === 1) {
+PERSISTED_STATE.p1Id = fighterId;
+} else {
+PERSISTED_STATE.p2Id = fighterId;
+}
+renderRosterCards();
+saveAppStateSafe();
+if (matchState.mode === `online` && NetRelay.mode !== `offline`) {
+NetRelay.sendHello();
+}
+startMatch();
+}
+
+function setSelectSlot(slot) {
+matchState.selectSlot = slot;
+const b1 = document.getElementById(`pick-slot-p1`);
+const b2 = document.getElementById(`pick-slot-p2`);
+if (b1) b1.classList.toggle(`is-active`, slot === 1);
+if (b2) b2.classList.toggle(`is-active`, slot === 2);
+}
+
+function setGameMode(mode) {
+matchState.mode = mode;
+[`solo`, `local`, `online`].forEach(m => {
+const btn = document.getElementById(`mode-${m}-btn`);
+if (btn) btn.classList.toggle(`is-active`, m === mode);
+});
+startMatch();
+}
+
+function toggleHitboxes() {
+PERSISTED_STATE.showHitboxes = !PERSISTED_STATE.showHitboxes;
+const btn = document.getElementById(`btn-hitbox-toggle`);
+if (btn) btn.textContent = `Boxes: ${PERSISTED_STATE.showHitboxes ? `On` : `Off`}`;
+saveAppStateSafe();
+}
+
+function toggleAudio() {
+PERSISTED_STATE.audioEnabled = !PERSISTED_STATE.audioEnabled;
+const btn = document.getElementById(`btn-audio-toggle`);
+if (btn) btn.textContent = `SFX: ${PERSISTED_STATE.audioEnabled ? `On` : `Off`}`;
+saveAppStateSafe();
+}
+
+function onSettingsChanged() {
+const diffEl = document.getElementById(`ai-difficulty`);
+const stakeEl = document.getElementById(`chip-stake`);
+if (diffEl) PERSISTED_STATE.difficulty = diffEl.value;
+if (stakeEl) PERSISTED_STATE.stake = Number(stakeEl.value || 0);
+updateHudDOM();
+saveAppStateSafe();
+}
+
+function generateRoomCode() {
+const input = document.getElementById(`room-code-input`);
+if (!input) return;
+const num = Math.floor(100 + Math.random() * 900);
+input.value = `BLADE-${num}`;
+}
+
+function connectOnlineRoom() {
+const codeEl = document.getElementById(`room-code-input`);
+const roleEl = document.getElementById(`room-role-select`);
+const code = codeEl ? codeEl.value : `BLADE-742`;
+const seat = roleEl ? Number(roleEl.value) : 1;
+setGameMode(`online`);
+NetRelay.connect(code, seat);
+}
+
+function disconnectOnlineRoom() {
+NetRelay.disconnect(true);
+}
+
+function handleResetLedger(btn) {
+if (btn.dataset.armed !== `true`) {
+btn.dataset.armed = `true`;
+btn.textContent = `Click Again to Reset`;
+setTimeout(() => {
+if (btn.dataset.armed === `true`) {
+btn.dataset.armed = `false`;
+btn.textContent = `Reset Ledger`;
+}
+}, 3500);
+return;
+}
+btn.dataset.armed = `false`;
+btn.textContent = `Reset Ledger`;
+PERSISTED_STATE.chips = 1000;
+PERSISTED_STATE.wins = 0;
+PERSISTED_STATE.losses = 0;
+PERSISTED_STATE.ringOuts = 0;
+PERSISTED_STATE.guardImpacts = 0;
+PERSISTED_STATE.bestScore = 0;
+updateLedgerUI();
+saveAppStateSafe();
+SovereignBus.emit(`BALANCE`, { chips: 1000, reason: `Ledger reset to +1,000 welcome bonus` });
+}
+
+function setupTouchControls() {
+const dpadMap = {
+'up-left': [-1, -1], 'up': [0, -1], 'up-right': [1, -1],
+'left': [-1, 0], 'right': [1, 0],
+'down-left': [-1, 1], 'down': [0, 1], 'down-right': [1, 1]
+};
+document.querySelectorAll(`[data-vkey]`).forEach(btn => {
+const dir = dpadMap[btn.dataset.vkey];
+if (!dir) return;
+const press = (e) => { e.preventDefault(); virtualPad.mx = dir[0]; virtualPad.mz = dir[1]; btn.classList.add(`is-pressed`); };
+const release = () => { virtualPad.mx = 0; virtualPad.mz = 0; btn.classList.remove(`is-pressed`); };
+btn.addEventListener(`pointerdown`, press);
+btn.addEventListener(`pointerup`, release);
+btn.addEventListener(`pointerleave`, release);
+btn.addEventListener(`pointercancel`, release);
+});
+
+document.querySelectorAll(`[data-vaction]`).forEach(btn => {
+const act = btn.dataset.vaction;
+const isHold = btn.dataset.hold === `true`;
+const press = (e) => {
+e.preventDefault();
+virtualPad[act] = true;
+btn.classList.add(`is-pressed`);
+};
+const release = () => {
+if (isHold) virtualPad[act] = false;
+btn.classList.remove(`is-pressed`);
+};
+btn.addEventListener(`pointerdown`, press);
+btn.addEventListener(`pointerup`, release);
+btn.addEventListener(`pointerleave`, release);
+btn.addEventListener(`pointercancel`, release);
+});
+}
+
+// ============================================================================
+// 9. FIXED 60 HZ MAIN GAME LOOP
+// ============================================================================
+let lastTime = 0;
+let accumulator = 0;
+const STEP = 1000 / 60;
+let syncTickCounter = 0;
+let rafId = null;
+
+function stepSimulation() {
+const [gp1, gp2] = SovereignGamepad.pollAll();
+const { p1Input, p2Input } = readLocalInputs(gp1, gp2);
+
+if (matchState.hitstop > 0) {
+matchState.hitstop--;
+} else {
+if (matchState.bannerTimer > 0 && matchState.phase !== `match_over`) {
+matchState.bannerTimer--;
+if (matchState.bannerTimer === 0) {
+if (matchState.phase === `intro`) {
+matchState.phase = `fight`;
+} else if (matchState.phase === `round_over`) {
+matchState.round++;
+resetForNextRound();
+}
+}
+}
+
+if (matchState.phase === `fight`) {
+if (matchState.timerFrames > 0) {
+matchState.timerFrames--;
+} else {
+const w = matchState.p1.hp > matchState.p2.hp ? matchState.p1 : matchState.p2.hp > matchState.p1.hp ? matchState.p2 : null;
+endRound(w, `TIME OVER`);
+}
+}
+
+let finalP1 = p1Input;
+let finalP2 = p2Input;
+
+if (matchState.mode === `solo`) {
+finalP2 = computeAIInput(matchState.p2, matchState.p1);
+} else if (matchState.mode === `online`) {
+if (NetRelay.seat === 1) {
+finalP2 = { ...NetRelay.remoteInput };
+NetRelay.remoteInput.H = false;
+NetRelay.remoteInput.V = false;
+NetRelay.remoteInput.B = false;
+NetRelay.remoteInput.GI = false;
+} else {
+NetRelay.sendInput(p1Input);
+}
+}
+
+// Host simulates physics in solo/local/online-seat-1
+if (matchState.mode !== `online` || NetRelay.seat === 1 || NetRelay.mode === `offline`) {
+updateFighter(matchState.p1, matchState.p2, finalP1);
+updateFighter(matchState.p2, matchState.p1, finalP2);
+if (matchState.mode === `online` && NetRelay.seat === 1 && (++syncTickCounter % 3 === 0)) {
+NetRelay.sendStateSync({
+phase: matchState.phase,
+round: matchState.round,
+timerFrames: matchState.timerFrames,
+bannerText: matchState.bannerText,
+bannerSub: matchState.bannerSub,
+bannerTimer: matchState.bannerTimer,
+lastExchange: matchState.lastExchange,
+score: matchState.score,
+p1: { x: matchState.p1.x, y: matchState.p1.y, z: matchState.p1.z, hp: matchState.p1.hp, guard: matchState.p1.guard, facing: matchState.p1.facing, state: matchState.p1.state, stateFrames: matchState.p1.stateFrames, roundsWon: matchState.p1.roundsWon, punishWindow: matchState.p1.punishWindow },
+p2: { x: matchState.p2.x, y: matchState.p2.y, z: matchState.p2.z, hp: matchState.p2.hp, guard: matchState.p2.guard, facing: matchState.p2.facing, state: matchState.p2.state, stateFrames: matchState.p2.stateFrames, roundsWon: matchState.p2.roundsWon, punishWindow: matchState.p2.punishWindow }
+});
+}
+}
+}
+
+// Update visual FX
+matchState.particles = matchState.particles.filter(pt => {
+pt.x += pt.vx; pt.y += pt.vy; pt.z += pt.vz;
+pt.vy -= 0.25;
+pt.life--;
+return pt.life > 0;
+});
+matchState.slashArcs = matchState.slashArcs.filter(a => --a.life > 0);
+matchState.callouts = matchState.callouts.filter(c => --c.life > 0);
+}
+
+function gameLoop(now) {
+if (!lastTime) lastTime = now;
+const dt = Math.min(80, now - lastTime);
+lastTime = now;
+accumulator += dt;
+while (accumulator >= STEP) {
+stepSimulation();
+accumulator -= STEP;
+}
+renderArena();
+updateHudDOM();
+rafId = requestAnimationFrame(gameLoop);
+}
+
+// ============================================================================
+// 10. INITIALIZATION & STATE RESTORE
+// ============================================================================
+async function initApp() {
+if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+try {
+const saved = await window.notebookAppApi.getAppState();
+if (saved && typeof saved === `object`) {
+Object.assign(PERSISTED_STATE, saved);
+}
+} catch (_) {}
+}
+
+const diffEl = document.getElementById(`ai-difficulty`);
+const stakeEl = document.getElementById(`chip-stake`);
+const boxBtn = document.getElementById(`btn-hitbox-toggle`);
+const sfxBtn = document.getElementById(`btn-audio-toggle`);
+if (diffEl) diffEl.value = PERSISTED_STATE.difficulty || `duelist`;
+if (stakeEl) stakeEl.value = String(PERSISTED_STATE.stake || 0);
+if (boxBtn) boxBtn.textContent = `Boxes: ${PERSISTED_STATE.showHitboxes ? `On` : `Off`}`;
+if (sfxBtn) sfxBtn.textContent = `SFX: ${PERSISTED_STATE.audioEnabled ? `On` : `Off`}`;
+
+setupTouchControls();
+renderRosterCards();
+updateLedgerUI();
+SovereignBus.init(`EDGEBREAKER: Sovereign Blades`);
+startMatch();
+
+if (rafId) cancelAnimationFrame(rafId);
+rafId = requestAnimationFrame(gameLoop);
+
+if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+window.notebookAppApi.notifyAppReady();
+}
+}
+
+initApp();
+</script>
+<script src="../backend/sovereign-wiring.js"></script>
+</body>
+</html>

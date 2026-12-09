@@ -1,0 +1,3289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="canopy">
+<title>The Sovereign Hearth — D&amp;D Hangout &amp; Homestead</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Literata:ital,opsz ,wght@0,7..72,400..700;1,7..72,400..600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<style>
+ :root {
+   color-scheme: light;
+
+   /* 1. Canopy style tokens */
+   --background: #faf6ef;
+   --surface-container-low: #f0eae0;
+   --surface-container: #e8e0d2;
+   --surface-container-high: #ddd3c2;
+
+   --on-surface: #2a302b;
+   --on-surface-variant: #4a524b;
+
+   --outline: #737872;
+   --outline-variant: #cbc5b8;
+
+   --primary: #366948;
+   --on-primary: #ffffff;
+   --primary-container: #d8efe0;
+   --on-primary-container: #1f4d30;
+   --secondary: #5c635c;
+   --tertiary: #8f5822;
+   --tertiary-container: #f2d4a7;
+   --on-tertiary-container: #6e3f0c;
+   --error: #b83230;
+   --on-error: #ffffff;
+
+   --data-1: #366948;
+   --data-2: #8f5822;
+   --data-3: #a85438;
+   --data-4: #4b6b78;
+   --data-context: #b5b0a3;
+
+   --font-headline: 'Literata', serif;
+   --font-body: 'Nunito Sans', sans-serif;
+   --font-label: 'Geist Mono', monospace;
+
+   --rounded: 0.625rem;
+   --rounded-lg: 1rem;
+   --rounded-full: 9999px;
+
+   --shadow-soft: 0 4px 20px rgb(42 48 43 / 0.06);
+   --shadow-soft-hover: 0 8px 28px rgb(42 48 43 / 0.09);
+   --border-soft: 1px solid rgb(203 197 184 / 0.65);
+   --focus-glow: 0 0 0 4px rgb(54 105 72 / 0.18);
+
+   /* 2. Semantic & domain tokens */
+   --positive: #2d6a45;
+   --positive-bg: #d8efe0;
+   --warning: #995817;
+   --warning-bg: #f6e0bc;
+   --focus: #366948;
+
+   /* SVG art & dice palette tokens */
+   --art-wood: #8b5a3c;
+   --art-wood-light: #b8825a;
+   --art-stone: #9a9488;
+   --art-stone-dark: #6b665d;
+   --art-ember: #d46934;
+   --art-gold: #d9a13b;
+   --art-sky: #7ba3b5;
+   --art-moss: #5c8a66;
+   --art-berry: #a84852;
+   --art-fur-fox: #c96838;
+   --art-fur-cream: #f4ead8;
+   --art-shell: #5e7d5a;
+
+   /* Avatar skin & hair tokens */
+   --skin-ivory: #f4d3b8;
+   --skin-amber: #d9a173;
+   --skin-chestnut: #9c6443;
+   --skin-espresso: #613c27;
+   --skin-scale: #6d916b;
+   --skin-terracotta: #b8563c;
+   --hair-chestnut: #663d28;
+   --hair-obsidian: #282c2a;
+   --hair-ochre: #c98c2e;
+   --hair-canopy: #366948;
+   --hair-silver: #b9c2bd;
+   --hair-rust: #a84a2a;
+
+   /* 3. Type scale (Focused Tool) */
+   --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+   --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+   --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+   --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+   --label-size: 0.75rem;
+
+  /* 4. Spacing scale */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+   /* 5. Motion */
+   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+   --dur-micro: 120ms;
+   --dur-short: 220ms;
+   --dur-long: 420ms;
+  }
+
+  /* Base reset */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    overflow-x: clip;
+    margin: 0;
+    padding: 0;
+    background-color: var(--background);
+    color: var(--on-surface);
+    font-family: var(--font-body);
+    font-size: var(--body-size);
+    line-height: 1.62;
+  }
+  header { position: static !important; }
+
+  button, input, select, textarea {
+   font-family: inherit;
+   font-size: inherit;
+   color: inherit;
+  }
+
+  h1, h2, h3, h4, p { margin: 0; }
+
+  .page-grid {
+    display: grid;
+    gap: var(--space-lg);
+    padding: var(--space-lg);
+    max-width: 1240px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+  .page-grid * { min-width: 0; }
+
+  /* Focus rings */
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    box-shadow: var(--focus-glow);
+  }
+
+  /* Typography helpers */
+  .kicker {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--tertiary);
+  }
+  .mono-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--secondary);
+  }
+  .page-title {
+    font-family: var(--font-headline);
+    font-weight: 600;
+    font-size: var(--display-size);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    color: var(--on-surface);
+  }
+  .section-title {
+    font-family: var(--font-headline);
+    font-weight: 600;
+    font-size: var(--headline-size);
+    line-height: 1.2;
+    color: var(--on-surface);
+  }
+  .sub-title {
+    font-family: var(--font-headline);
+    font-weight: 600;
+    font-size: var(--subhead-size);
+    line-height: 1.25;
+    color: var(--on-surface);
+  }
+  .hero-figure {
+    font-family: var(--font-headline);
+    font-weight: 600;
+    font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+    font-variant-numeric: lining-nums tabular-nums;
+    line-height: 1.1;
+  }
+
+  /* Header & Almanac Strip */
+  .site-header {
+    display: grid;
+    gap: var(--space-md);
+    padding-bottom: var(--space-md);
+    border-bottom: var(--border-soft);
+  }
+  .header-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--space-md);
+  }
+  .header-subtitle {
+    color: var(--on-surface-variant);
+    max-width: 64ch;
+    margin-top: var(--space-xs);
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: center;
+  }
+
+  /* Canopy Almanac / Brain Loop Strip */
+  .season-strip {
+    background: var(--surface-container-low);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-sm) var(--space-md);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+  }
+  .season-cells {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    align-items: center;
+  }
+  .season-cell {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    min-width: 44px;
+    height: 28px;
+    padding: 0 var(--space-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--rounded);
+    background: var(--surface-container-high);
+    color: var(--on-surface-variant);
+    font-weight: 600;
+  }
+  .season-cell.is-prep {
+    background: var(--tertiary-container);
+    color: var(--on-tertiary-container);
+  }
+  .season-cell.is-peak {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  /* KPI / Shared Ledger Bar */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: var(--space-md);
+  }
+  .card {
+    background: var(--surface-container-low);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-lg);
+    border: 0;
+  }
+  .card-compact {
+    background: var(--surface-container-low);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-md);
+    border: 0;
+  }
+  .card.is-leaf-highlight,
+  .card-compact.is-leaf-highlight {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+  .card.is-interactive {
+    box-shadow: var(--shadow-soft);
+    transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+  }
+  .card.is-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-soft-hover);
+  }
+
+  .kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xs);
+  }
+  .kpi-caption {
+    font-size: 0.85rem;
+    color: var(--tertiary);
+    margin-top: var(--space-xs);
+  }
+  .is-leaf-highlight .kpi-caption,
+  .is-leaf-highlight .mono-label {
+    color: var(--on-primary-container);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+     min-height: 44px;
+     padding: var(--space-sm) var(--space-md);
+     border-radius: var(--rounded);
+     border: 0;
+     font-weight: 700;
+     font-size: 0.9rem;
+     cursor: pointer;
+     transition: background-color var(--dur-micro) var(--ease-in-out), transform var(--dur-micro) var(--ease-out);
+     text-decoration: none;
+   }
+   .btn:active:not(:disabled) { transform: scale(0.98); }
+   .btn:disabled {
+     opacity: 0.55;
+     cursor: not-allowed;
+   }
+   .btn-primary {
+     background-color: var(--primary);
+     color: var(--on-primary);
+   }
+   .btn-primary:hover:not(:disabled) {
+     background-color: var(--on-primary-container);
+   }
+   .btn-secondary {
+     background-color: var(--surface-container);
+     color: var(--on-surface);
+   }
+   .btn-secondary:hover:not(:disabled) {
+     background-color: var(--surface-container-high);
+   }
+   .btn-ochre {
+     background-color: var(--tertiary-container);
+     color: var(--on-tertiary-container);
+   }
+   .btn-ochre:hover:not(:disabled) {
+     background-color: var(--surface-container-high);
+  }
+  .btn-danger {
+    background-color: var(--error);
+    color: var(--on-error);
+  }
+  .btn-sm {
+    min-height: 36px;
+    padding: var(--space-xs) var(--space-sm);
+    font-size: 0.82rem;
+  }
+
+  /* Badges & Pills */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: 3px var(--space-sm);
+    border-radius: var(--rounded-full);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 600;
+  }
+  .badge-leaf {
+    background-color: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+  .badge-ochre {
+    background-color: var(--tertiary-container);
+    color: var(--on-tertiary-container);
+  }
+  .badge-loam {
+    background-color: var(--surface-container-high);
+    color: var(--on-surface-variant);
+  }
+
+  /* Wing Navigation Bar */
+   .wing-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+    background: var(--surface-container-low);
+    border-radius: var(--rounded-lg);
+   }
+   .wing-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 44px;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--rounded);
+    border: 0;
+    background: transparent;
+    color: var(--on-surface-variant);
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+   }
+   .wing-tab:hover {
+    background: var(--surface-container);
+    color: var(--on-surface);
+   }
+   .wing-tab[aria-selected="true"] {
+    background: var(--primary);
+    color: var(--on-primary);
+   }
+
+   .wing-panel {
+    display: none;
+    gap: var(--space-lg);
+  }
+  .wing-panel.is-active {
+   display: grid;
+   animation: fadeUp var(--dur-short) var(--ease-out);
+  }
+  @keyframes fadeUp {
+   from { opacity: 0; transform: translateY(6px); }
+   to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Asymmetric 2-Column Workspace Grids */
+  .split-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: start;
+  }
+  .split-preview {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+    gap: var(--space-lg);
+    align-items: start;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: var(--space-md);
+  }
+
+  /* Forms & Inputs */
+  .field-group {
+    display: grid;
+    gap: var(--space-xs);
+  }
+  .field-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--on-surface-variant);
+  }
+  .input-control,
+  .select-control,
+  .textarea-control {
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--rounded);
+    border: var(--border-soft);
+    background-color: var(--background);
+    color: var(--on-surface);
+    font-family: var(--font-body);
+  }
+  .select-control {
+    padding-right: var(--space-xl);
+  }
+  .textarea-control {
+    min-height: 88px;
+    resize: vertical;
+  }
+  .input-row {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: flex-end;
+  }
+  .input-row > .field-group {
+    flex: 1;
+  }
+
+  /* Inline status banner */
+  .status-toast {
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--rounded);
+    background-color: var(--primary-container);
+    color: var(--on-primary-container);
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+  .status-toast.is-warn {
+    background-color: var(--warning-bg);
+    color: var(--on-tertiary-container);
+  }
+  .status-toast.is-error {
+    background-color: var(--error);
+    color: var(--on-error);
+  }
+
+  /* Hangout / Chat Table */
+  .friend-list {
+    display: grid;
+    gap: var(--space-sm);
+  }
+  .friend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--background);
+    border-radius: var(--rounded);
+    border: var(--border-soft);
+  }
+  .friend-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+  .friend-avatar-dot {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--rounded-full);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-family: var(--font-label);
+    background: var(--tertiary-container);
+    color: var(--on-tertiary-container);
+    flex-shrink: 0;
+  }
+  .chat-feed {
+    display: grid;
+    gap: var(--space-sm);
+    max-height: 340px;
+    overflow-y: auto;
+    padding: var(--space-md);
+    background: var(--background);
+    border-radius: var(--rounded);
+    border: var(--border-soft);
+  }
+  .chat-msg {
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--rounded);
+    background: var(--surface-container-low);
+  }
+  .chat-msg.is-manager {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+  .chat-msg-head {
+     display: flex;
+     justify-content: space-between;
+     gap: var(--space-sm);
+     font-size: 0.8rem;
+     margin-bottom: 2px;
+   }
+
+   /* Dice Tray */
+   .dice-tray {
+     display: flex;
+     flex-wrap: wrap;
+     gap: var(--space-sm);
+     margin-top: var(--space-sm);
+   }
+   .die-btn {
+     min-width: 56px;
+     min-height: 44px;
+     padding: var(--space-xs) var(--space-sm);
+     border-radius: var(--rounded);
+     border: var(--border-soft);
+     background: var(--background);
+     font-family: var(--font-label);
+     font-weight: 600;
+     cursor: pointer;
+     display: inline-flex;
+     flex-direction: column;
+     align-items: center;
+     justify-content: center;
+     transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-in-out);
+   }
+   .die-btn:hover {
+     background: var(--tertiary-container);
+     color: var(--on-tertiary-container);
+     transform: translateY(-2px);
+   }
+  .dice-result-box {
+    margin-top: var(--space-md);
+    padding: var(--space-md);
+    border-radius: var(--rounded);
+    background: var(--background);
+    border: var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+  }
+  .dice-roll-num {
+    font-family: var(--font-headline);
+    font-size: 2.1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary);
+  }
+  .dice-tray.dice-theme-brass .die-btn {
+    background: var(--tertiary-container);
+    color: var(--on-tertiary-container);
+  }
+  .dice-tray.dice-theme-moss .die-btn {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+  .dice-tray.dice-theme-starlight .die-btn {
+    background: var(--data-4);
+    color: var(--on-primary);
+  }
+
+  /* Progress Bars */
+  .meter-track {
+    width: 100%;
+    height: 10px;
+    border-radius: var(--rounded-full);
+   background: var(--surface-container-high);
+   overflow: hidden;
+  }
+  .meter-fill {
+   height: 100%;
+   border-radius: var(--rounded-full);
+   background: var(--primary);
+   transition: width var(--dur-short) var(--ease-out);
+  }
+  .meter-fill.is-ochre { background: var(--tertiary); }
+  .meter-fill.is-clay { background: var(--data-3); }
+
+  /* SVG Stage Wells */
+  .svg-stage {
+    width: 100%;
+    min-height: 260px;
+    background: var(--background);
+    border-radius: var(--rounded-lg);
+    border: var(--border-soft);
+    display: grid;
+    place-items: center;
+    padding: var(--space-md);
+  }
+
+  /* Homestead Plots */
+  .plot-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+  .plot-slot {
+    min-height: 92px;
+    padding: var(--space-sm);
+    border-radius: var(--rounded);
+    background: var(--background);
+    border: var(--border-soft);
+     display: flex;
+     flex-direction: column;
+     align-items: center;
+     justify-content: center;
+     text-align: center;
+     gap: var(--space-xs);
+     cursor: pointer;
+     transition: background-color var(--dur-micro) var(--ease-in-out), box-shadow var(--dur-micro) var(--ease-out);
+   }
+   .plot-slot:hover {
+     background: var(--surface-container);
+   }
+   .plot-slot.is-selected {
+     box-shadow: 0 0 0 2px var(--primary);
+     background: var(--primary-container);
+     color: var(--on-primary-container);
+   }
+
+   /* Tables */
+   .table-wrap {
+     overflow-x: auto;
+   }
+   table {
+     width: 100%;
+     border-collapse: collapse;
+     font-size: 0.9rem;
+   }
+   th {
+     text-align: left;
+     font-family: var(--font-label);
+     font-size: var(--label-size);
+     text-transform: uppercase;
+     letter-spacing: 0.06em;
+     color: var(--secondary);
+     padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container-low);
+    border-bottom: var(--border-soft);
+  }
+  td {
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: var(--border-soft);
+    vertical-align: top;
+  }
+  .num-pos { color: var(--positive); font-weight: 700; font-family: var(--font-label); }
+  .num-neg { color: var(--tertiary); font-weight: 700; font-family: var(--font-label); }
+  .num-tab { font-family: var(--font-label); font-variant-numeric: tabular-nums; }
+
+  /* Ability Scores Grid */
+  .stat-box-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    gap: var(--space-sm);
+  }
+  .stat-box {
+    background: var(--background);
+    border: var(--border-soft);
+    border-radius: var(--rounded);
+    padding: var(--space-sm);
+    text-align: center;
+    display: grid;
+    gap: 2px;
+  }
+  .stat-score {
+    font-family: var(--font-headline);
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  .stat-mod {
+    font-family: var(--font-label);
+    font-size: 0.8rem;
+    color: var(--primary);
+   font-weight: 600;
+  }
+
+  /* Footer */
+  .site-footer {
+    border-top: var(--border-soft);
+    padding-top: var(--space-lg);
+    margin-top: var(--space-md);
+    display: grid;
+    gap: var(--space-sm);
+    color: var(--on-surface-variant);
+    font-size: 0.84rem;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 860px) {
+    .split-main,
+    .split-preview {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .page-grid {
+      padding: var(--space-sm);
+      gap: var(--space-md);
+    }
+    .plot-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .input-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+     animation-duration: 0.01ms !important;
+     transition-duration: 0.01ms !important;
+     scroll-behavior: auto !important;
+    }
+   }
+</style>
+</head>
+<body>
+<main class="page-grid">
+   <!-- HEADER -->
+   <header class="site-header">
+    <div class="header-top">
+     <div>
+       <span class="kicker">The Sovereign Arcade · D&amp;D Development Branch</span>
+       <h1 class="page-title">The Sovereign Hearth</h1>
+       <p class="header-subtitle">
+         A 100% free-to-play, scam-free social hangout, homestead, and SRD 5.1/5.2.1 adventure studio. No real-money charges, no paywalls, and every chip or standing milestone settles cleanly in the shared peer ledger.
+       </p>
+     </div>
+     <div class="header-actions">
+       <button type="button" class="btn btn-secondary btn-sm" onclick="exportAllData()">
+         <i data-lucide="download" aria-hidden="true"></i> Export Save
+       </button>
+       <button type="button" class="btn btn-secondary btn-sm" id="reset-save-btn" onclick="handleResetSave(this)">
+         <i data-lucide="rotate-ccw" aria-hidden="true"></i> Reset Progress
+       </button>
+     </div>
+    </div>
+
+    <!-- Canopy Almanac / Peer Brain Loop Strip -->
+    <div class="season-strip" aria-label="Sovereign Arcade peer loop and active branches">
+     <div class="mono-label">Self-Closing Peer Loop · No Opposition Rule Active</div>
+      <div class="season-cells">
+       <span class="season-cell" title="Manager Brain">MGR</span>
+       <span class="season-cell" title="Slots Brain">SLT</span>
+       <span class="season-cell" title="Blackjack Brain">BLK</span>
+       <span class="season-cell" title="Poker Brain">PKR</span>
+       <span class="season-cell is-peak" title="D&amp;D Adventure Wing (Active)">D&amp;D</span>
+       <span class="season-cell is-prep" id="strip-phase-badge">FREE-PLAY</span>
+      </div>
+    </div>
+
+    <!-- Inline Feedback Banner -->
+    <div id="global-toast" class="status-toast" role="status" aria-live="polite">
+      <span id="global-toast-text">Welcome to The Sovereign Hearth! Your welcome bonus of 1,000 free-play chips is ready in the ledger.</span>
+      <span class="badge badge-leaf" id="toast-ledger-tag">LEDGER SYNCED</span>
+    </div>
+   </header>
+
+   <!-- SHARED LEDGER & STANDING KPI BAR -->
+   <section class="kpi-grid" aria-label="Shared ledger and player standing overview">
+    <div class="card-compact is-leaf-highlight">
+      <div class="kpi-top">
+       <span class="mono-label">Free-Play Chips</span>
+       <span class="badge badge-ochre">ZERO PAYWALL</span>
+      </div>
+      <div class="hero-figure" id="kpi-chips">1,000</div>
+      <div class="kpi-caption">Shared arcade balance · backed by the ledger</div>
+      <div style="display:flex; gap:var(--space-xs); margin-top:var(--space-sm); flex-wrap:wrap;">
+       <button type="button" class="btn btn-primary btn-sm" id="btn-daily-bonus" onclick="claimDailyBonus()">
+        <i data-lucide="sparkles" aria-hidden="true"></i> Daily Refill (+250)
+       </button>
+       <button type="button" class="btn btn-ochre btn-sm" onclick="inviteFriendBonus()">
+        <i data-lucide="user-plus" aria-hidden="true"></i> Invite (+250)
+       </button>
+      </div>
+   </div>
+
+   <div class="card-compact">
+    <div class="kpi-top">
+     <span class="mono-label">Player Standing</span>
+     <span class="badge badge-leaf" id="kpi-standing-tier">Neighbor</span>
+    </div>
+    <div class="hero-figure" id="kpi-standing">640</div>
+    <div class="kpi-caption" id="kpi-credit-note">0%-interest Guild Tab limit: 250 chips</div>
+    <div class="meter-track" style="margin-top:var(--space-sm);" aria-hidden="true">
+     <div class="meter-fill" id="kpi-standing-bar" style="width: 62%;"></div>
+    </div>
+   </div>
+
+   <div class="card-compact">
+    <div class="kpi-top">
+     <span class="mono-label">Homestead &amp; Companions</span>
+     <span class="badge badge-loam" id="kpi-house-style-badge">Cottage</span>
+    </div>
+    <div class="hero-figure" id="kpi-comfort">25 Comfort</div>
+    <div class="kpi-caption" id="kpi-pet-summary">1 companion cared for · +25 daily rest bonus</div>
+   </div>
+
+   <div class="card-compact">
+    <div class="kpi-top">
+     <span class="mono-label">Adventurer &amp; Ruleset</span>
+     <span class="badge badge-ochre" id="kpi-ruleset-badge">SRD 5.2.1</span>
+    </div>
+    <div class="hero-figure" id="kpi-avatar-summary">Rowan</div>
+    <div class="kpi-caption" id="kpi-avatar-sub">Level 1 Human Ranger · AC 14 · HP 12</div>
+   </div>
+  </section>
+
+  <!-- 6-WING NAVIGATION -->
+  <nav class="wing-nav" role="tablist" aria-label="Sovereign Hearth Wings">
+   <button type="button" class="wing-tab" role="tab" aria-selected="true" id="tab-hangout" onclick="switchWing('hangout')">
+     <i data-lucide="flame" aria-hidden="true"></i> Tavern Hangout
+    </button>
+    <button type="button" class="wing-tab" role="tab" aria-selected="false" id="tab-avatar" onclick="switchWing('avatar')">
+     <i data-lucide="shield" aria-hidden="true"></i> Avatar &amp; SRD Sheet
+    </button>
+    <button type="button" class="wing-tab" role="tab" aria-selected="false" id="tab-pets" onclick="switchWing('pets')">
+     <i data-lucide="heart-handshake" aria-hidden="true"></i> Pet Sanctuary
+    </button>
+    <button type="button" class="wing-tab" role="tab" aria-selected="false" id="tab-homestead" onclick="switchWing('homestead')">
+     <i data-lucide="home" aria-hidden="true"></i> Homestead Builder
+    </button>
+    <button type="button" class="wing-tab" role="tab" aria-selected="false" id="tab-store" onclick="switchWing('store')">
+     <i data-lucide="shopping-bag" aria-hidden="true"></i> Dice &amp; Craft Store
+    </button>
+    <button type="button" class="wing-tab" role="tab" aria-selected="false" id="tab-adventures" onclick="switchWing('adventures')">
+     <i data-lucide="compass" aria-hidden="true"></i> Adventures &amp; Ledger
+    </button>
+   </nav>
+
+   <!-- WING 1: TAVERN HANGOUT -->
+   <section id="wing-hangout" class="wing-panel is-active" role="tabpanel" aria-labelledby="tab-hangout">
+    <div class="split-main">
+     <!-- Left: Social Table Feed & Wholesome Interactions -->
+     <div class="card">
+       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:var(--space-sm); flex-wrap:wrap; margin-bottom:var(--space-md);">
+        <div>
+         <span class="kicker">Hearthside Table · Scam-Free &amp; Peer-Moderated</span>
+         <h2 class="section-title">Social Hangout &amp; Table Chat</h2>
+        </div>
+        <span class="badge badge-leaf">Conduct Verified</span>
+      </div>
+
+      <!-- Wholesome Quick Actions -->
+      <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-bottom:var(--space-md);">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="sendTableEmote('tea')">PourHerbal Tea (+8 Standing)</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="sendTableEmote('cheer')">CheerFriend&apos;s Roll (+6 Standing)</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="sendTableEmote('meal')">ShareHearth Loaf (+10 Standing)</button>
+        <button type="button" class="btn btn-ochre btn-sm" onclick="sendTableEmote('quest')">Call for Co-op Party</button>
+      </div>
+
+      <!-- Table Chat Log -->
+      <div id="table-chat-feed" class="chat-feed" aria-live="polite"></div>
+
+      <!-- Post Message -->
+      <form class="input-row" style="margin-top:var(--space-md);" onsubmit="postChatMessage(event)">
+        <div class="field-group">
+         <label class="field-label" for="chat-input">Say something to the table</label>
+         <input type="text" id="chat-input" class="input-control" maxlength="160" placeholder="Greet the party, share a homestead tip, or ready up for a quest…">
+        </div>
+        <button type="submit" class="btn btn-primary">Send Note</button>
+      </form>
+     </div>
+
+     <!-- Right: Friends at the Table + Polyhedral Dice Tray -->
+     <div style="display:grid; gap:var(--space-lg);">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-sm);">
+         <div>
+          <span class="kicker">Friends &amp; Regulars</span>
+          <h3 class="sub-title">Around the Hearth</h3>
+         </div>
+         <span class="mono-label" id="friends-count-label">4 Present</span>
+        </div>
+        <div id="friend-list" class="friend-list"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+         <div>
+          <span class="kicker">Equipped: <span id="equipped-dice-name">Canopy Birch Set</span></span>
+          <h3 class="sub-title">Fairness Dice Tray</h3>
+         </div>
+         <span class="badge badge-loam">Logged</span>
+        </div>
+
+        <div class="input-row" style="margin-top:var(--space-sm);">
+         <div class="field-group">
+          <label class="field-label" for="dice-mod">Modifier</label>
+          <input type="number" id="dice-mod" class="input-control" value="2" min="-5" max="15">
+         </div>
+         <div class="field-group">
+          <label class="field-label" for="dice-mode">Roll Mode</label>
+          <select id="dice-mode" class="select-control">
+           <option value="normal">Normal</option>
+           <option value="adv">Advantage (2d20 high)</option>
+           <option value="dis">Disadvantage (2d20 low)</option>
+          </select>
+         </div>
+        </div>
+
+        <div class="dice-tray" aria-label="Polyhedral dice">
+         <button type="button" class="die-btn" onclick="rollDie(4)">d4</button>
+         <button type="button" class="die-btn" onclick="rollDie(6)">d6</button>
+         <button type="button" class="die-btn" onclick="rollDie(8)">d8</button>
+          <button type="button" class="die-btn" onclick="rollDie(10)">d10</button>
+          <button type="button" class="die-btn" onclick="rollDie(12)">d12</button>
+          <button type="button" class="die-btn" onclick="rollDie(20)">d20</button>
+          <button type="button" class="die-btn" onclick="rollDie(100)">d100</button>
+        </div>
+
+        <div class="dice-result-box" id="dice-result-box">
+          <div>
+           <div class="mono-label" id="dice-result-meta">Ready to roll</div>
+           <div id="dice-result-detail" style="font-size:0.88rem; color:var(--on-surface-variant);">Pick any die above — every roll records cleanly in the dice log.</div>
+          </div>
+          <div class="dice-roll-num" id="dice-result-total">—</div>
+        </div>
+      </div>
+     </div>
+    </div>
+  </section>
+
+  <!-- WING 2: AVATAR & SRD CHARACTER SHEET -->
+  <section id="wing-avatar" class="wing-panel" role="tabpanel" aria-labelledby="tab-avatar">
+    <div class="split-preview">
+     <!-- Left: Live SVG Avatar Portrait & Equipped Gear -->
+     <div class="card">
+      <span class="kicker">Live Character Portrait</span>
+      <h2 class="section-title" id="avatar-display-title">Rowan of the Hearth</h2>
+      <p class="mono-label" id="avatar-display-sub" style="margin-top:2px;">Human · Ranger · Level 1</p>
+
+      <div class="svg-stage" style="margin-top:var(--space-md);" id="avatar-svg-stage"></div>
+
+      <div class="stat-box-grid" style="margin-top:var(--space-md);" id="srd-stats-grid"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:var(--space-md); gap:var(--space-sm); flex-wrap:wrap;">
+        <span class="badge badge-leaf" id="avatar-ac-hp">AC 14 · HP 12 · Prof +2</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="exportCharacterSheet()">
+         <i data-lucide="file-text" aria-hidden="true"></i> Export SRD Sheet
+        </button>
+      </div>
+     </div>
+
+     <!-- Right: Customization & SRD 5.1/5.2.1 Builder -->
+     <div class="card">
+      <span class="kicker">CC-BY-4.0 SRD 5.1 &amp; 5.2.1 Compatible</span>
+      <h2 class="section-title">Customize Avatar &amp; Build</h2>
+      <p style="color:var(--on-surface-variant); margin-top:var(--space-xs); margin-bottom:var(--space-md);">
+        All species and classes come strictly from the Creative Commons SRD 5.1 and 5.2.1 rulesets. Unlocked craft outfits from the store appear automatically below.
+      </p>
+
+      <div class="card-grid">
+        <div class="field-group">
+         <label class="field-label" for="av-name">Adventurer Name</label>
+         <input type="text" id="av-name" class="input-control" maxlength="28" oninput="updateAvatarField('name', this.value)">
+        </div>
+        <div class="field-group">
+         <label class="field-label" for="av-ruleset">Ruleset Edition</label>
+         <select id="av-ruleset" class="select-control" onchange="updateAvatarField('ruleset', this.value)">
+           <option value="SRD 5.2.1 (2024)">SRD 5.2.1 (2024)</option>
+           <option value="SRD 5.1 (2014)">SRD 5.1 (2014)</option>
+         </select>
+        </div>
+        <div class="field-group">
+         <label class="field-label" for="av-species">SRD Species</label>
+         <select id="av-species" class="select-control" onchange="updateAvatarField('species', this.value)">
+           <option value="Human">Human (+1 all / Versatile)</option>
+           <option value="Dwarf">Dwarf (+2 CON · Sturdy)</option>
+           <option value="Elf">Elf (+2 DEX · Keen Senses)</option>
+          <option value="Halfling">Halfling (+2 DEX · Lucky)</option>
+          <option value="Gnome">Gnome (+2 INT · Tinkerer)</option>
+          <option value="Dragonborn">Dragonborn (+2 STR · Breath)</option>
+          <option value="Tiefling">Tiefling (+2 CHA · Hearthflame)</option>
+          <option value="Orc">Orc (+2 STR · Adrenaline)</option>
+         </select>
+        </div>
+        <div class="field-group">
+         <label class="field-label" for="av-class">SRD Class</label>
+         <select id="av-class" class="select-control" onchange="updateAvatarField('charClass', this.value)">
+          <option value="Ranger">Ranger (d10 · Nature Scout)</option>
+          <option value="Fighter">Fighter (d10 · Second Wind)</option>
+          <option value="Wizard">Wizard (d6 · Spellbook)</option>
+          <option value="Cleric">Cleric (d8 · Preserve Life)</option>
+          <option value="Rogue">Rogue (d8 · Sneak Attack)</option>
+          <option value="Bard">Bard (d8 · Inspiration)</option>
+          <option value="Druid">Druid (d8 · Wild Shape)</option>
+          <option value="Paladin">Paladin (d10 · Oath)</option>
+          <option value="Barbarian">Barbarian (d12 · Rage)</option>
+          <option value="Monk">Monk (d8 · Unarmored)</option>
+          <option value="Sorcerer">Sorcerer (d6 · Innate Magic)</option>
+          <option value="Warlock">Warlock (d8 · Eldritch Pact)</option>
+         </select>
+        </div>
+        <div class="field-group">
+         <label class="field-label" for="av-skin">Skin / Scale Tone</label>
+         <select id="av-skin" class="select-control" onchange="updateAvatarField('skin', this.value)">
+          <option value="warm-ivory">Warm Ivory</option>
+          <option value="amber-tan">Sunlit Amber</option>
+          <option value="chestnut">Rich Chestnut</option>
+          <option value="espresso">Deep Umber</option>
+          <option value="sage-scale">Forest Scale (Dragonborn/Orc)</option>
+          <option value="terracotta">Terracotta Crimson</option>
+         </select>
+        </div>
+        <div class="field-group">
+         <label class="field-label" for="av-hair">Hair / Crest Style</label>
+         <select id="av-hair" class="select-control" onchange="updateAvatarField('hairStyle', this.value)">
+          <option value="tousled">Tousled Traveler</option>
+          <option value="braids">Braided Crown</option>
+          <option value="cropped">Neat Cropped</option>
+          <option value="hood">Ranger Hood</option>
+          <option value="wizard-hat">Pointed Scholar Hat</option>
+         </select>
+        </div>
+        <div class="field-group">
+         <label class="field-label" for="av-hair-color">Hair / Cloak Accent</label>
+         <select id="av-hair-color" class="select-control" onchange="updateAvatarField('hairColor', this.value)">
+          <option value="chestnut">Chestnut Brown</option>
+          <option value="obsidian">Charcoal Black</option>
+          <option value="ochre">Harvest Gold</option>
+          <option value="canopy">Moss Green</option>
+          <option value="silver">Moonlight Silver</option>
+          <option value="rust">Terracotta Copper</option>
+         </select>
+        </div>
+        <div class="field-group">
+         <label class="field-label" for="av-outfit">Outfit &amp; Gear</label>
+         <select id="av-outfit" class="select-control" onchange="updateAvatarField('outfit', this.value)"></select>
+        </div>
+      </div>
+
+      <div style="margin-top:var(--space-lg); padding-top:var(--space-md); border-top:var(--border-soft); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+        <div>
+         <span class="mono-label">SRD Standard Array Applied: 15, 14, 13, 12, 10, 8</span>
+         <div style="font-size:0.86rem; color:var(--on-surface-variant);">Rotate array priority to match your class automatically.</div>
+       </div>
+       <button type="button" class="btn btn-ochre btn-sm" onclick="optimizeArrayForClass()">Auto-FitClass Stats</button>
+      </div>
+     </div>
+   </div>
+  </section>
+
+  <!-- WING 3: PET SANCTUARY -->
+  <section id="wing-pets" class="wing-panel" role="tabpanel" aria-labelledby="tab-pets">
+   <div class="split-preview">
+     <!-- Left: Active Companion Interactive Stage -->
+     <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+       <div>
+         <span class="kicker">Active Companion</span>
+         <h2 class="section-title" id="pet-active-name">Pip (Bramble Fox)</h2>
+       </div>
+       <span class="badge badge-leaf" id="pet-bond-badge">Bond Lv. 2</span>
+      </div>
+
+      <div class="svg-stage" style="margin-top:var(--space-md);" id="pet-svg-stage"></div>
+
+      <div style="display:grid; gap:var(--space-sm); margin-top:var(--space-md);">
+       <div>
+         <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+          <span class="mono-label">Satiety</span>
+          <span class="num-tab" id="pet-stat-hunger">82%</span>
+         </div>
+         <div class="meter-track"><div class="meter-fill is-ochre" id="pet-bar-hunger" style="width:82%;"></div></div>
+       </div>
+       <div>
+         <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+         <span class="mono-label">Happiness</span>
+         <span class="num-tab" id="pet-stat-happy">88%</span>
+        </div>
+        <div class="meter-track"><div class="meter-fill" id="pet-bar-happy" style="width:88%;"></div></div>
+      </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+         <span class="mono-label">Energy</span>
+         <span class="num-tab" id="pet-stat-energy">76%</span>
+        </div>
+        <div class="meter-track"><div class="meter-fill is-clay" id="pet-bar-energy" style="width:76%;"></div></div>
+      </div>
+     </div>
+
+     <!-- Care Controls -->
+     <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); margin-top:var(--space-md);">
+      <button type="button" class="btn btn-primary btn-sm" onclick="careForPet('feed')">
+        <i data-lucide="apple" aria-hidden="true"></i> Feed (<span id="treat-count-label">3</span> Treats)
+      </button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="careForPet('brush')">
+        <i data-lucide="sparkles" aria-hidden="true"></i> Groom &amp; Brush
+      </button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="careForPet('play')">
+        <i data-lucide="smile" aria-hidden="true"></i> Play Fetch
+      </button>
+      <button type="button" class="btn btn-ochre btn-sm" onclick="careForPet('rest')">
+        <i data-lucide="moon" aria-hidden="true"></i> Nap by Hearth
+      </button>
+     </div>
+
+     <form class="input-row" style="margin-top:var(--space-md);" onsubmit="renameActivePet(event)">
+      <div class="field-group">
+        <label class="field-label" for="pet-rename-input">Rename Companion</label>
+        <input type="text" id="pet-rename-input" class="input-control" maxlength="22" placeholder="Enter companion name…">
+       </div>
+       <button type="submit" class="btn btn-secondary">Update Name</button>
+      </form>
+    </div>
+
+    <!-- Right: Adopted Roster & Adoption Shelter -->
+    <div style="display:grid; gap:var(--space-lg);">
+      <div class="card">
+       <span class="kicker">Your Sanctuary Roster</span>
+       <h3 class="sub-title" style="margin-bottom:var(--space-sm);">Adopted Companions</h3>
+       <div id="adopted-pets-grid" class="card-grid"></div>
+      </div>
+
+      <div class="card">
+       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+        <div>
+          <span class="kicker">Wholesome Adoption Shelter</span>
+          <h3 class="sub-title">Adopt a New Companion (Free-Play Chips)</h3>
+        </div>
+        <span class="badge badge-ochre">No Upkeep Traps</span>
+       </div>
+       <div id="adoption-catalog-grid" class="card-grid"></div>
+      </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- WING 4: HOMESTEAD BUILDER -->
+  <section id="wing-homestead" class="wing-panel" role="tabpanel" aria-labelledby="tab-homestead">
+   <div class="split-main">
+    <!-- Left: Interactive SVG Homestead View & 6-Plot Layout -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+       <div>
+        <span class="kicker">Interactive Homestead Canvas</span>
+        <h2 class="section-title" id="homestead-title">Meadowsweet Cottage</h2>
+       </div>
+       <span class="badge badge-leaf" id="homestead-bonus-badge">+25 Daily Rest Chips</span>
+      </div>
+
+      <div class="svg-stage" id="homestead-svg-stage" style="min-height:240px; margin-bottom:var(--space-md);"></div>
+
+      <div class="mono-label" style="margin-bottom:var(--space-xs);">Click any Homestead Plot to place or swap owned furnishings</div>
+      <div id="homestead-plot-grid" class="plot-grid"></div>
+    </div>
+
+    <!-- Right: House Style & Owned Craft Inventory -->
+    <div style="display:grid; gap:var(--space-lg);">
+      <div class="card">
+       <span class="kicker">Homestead Architecture</span>
+       <h3 class="sub-title" style="margin-bottom:var(--space-sm);">Customize Dwelling</h3>
+       <div class="field-group" style="margin-bottom:var(--space-sm);">
+        <label class="field-label" for="house-name-input">Homestead Name</label>
+        <input type="text" id="house-name-input" class="input-control" maxlength="32" oninput="updateHomesteadName(this.value)">
+       </div>
+       <div class="field-group">
+        <label class="field-label" for="house-style-select">Dwelling Style</label>
+        <select id="house-style-select" class="select-control" onchange="updateHomesteadStyle(this.value)">
+         <option value="cottage">Timber Hearth Cottage (Included)</option>
+         <option value="treehouse">Canopy Oak Treehouse (Included)</option>
+         <option value="courtyard">Sunlit Stone Courtyard (Included)</option>
+         <option value="mill">Riverside Lantern Mill (Included)</option>
+        </select>
+       </div>
+      </div>
+
+      <div class="card">
+       <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+         <div>
+          <span class="kicker">Owned Crafts &amp; Furnishings</span>
+          <h3 class="sub-title">Place in Selected Plot: <span id="selected-plot-label">Plot1</span></h3>
+         </div>
+         <button type="button" class="btn btn-secondary btn-sm" onclick="clearSelectedPlot()">ClearPlot</button>
+       </div>
+       <div id="homestead-inventory-list" class="friend-list"></div>
+      </div>
+     </div>
+   </div>
+  </section>
+
+  <!-- WING 5: DIGITAL D&D DICE & CRAFT STORE -->
+  <section id="wing-store" class="wing-panel" role="tabpanel" aria-labelledby="tab-store">
+   <div class="card">
+     <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:var(--space-md); margin-bottom:var(--space-md);">
+      <div>
+       <span class="kicker">100% Free-Play Digital Store · Zero Real Money</span>
+       <h2 class="section-title">Digital Dice, Crafts &amp; Homestead Goods</h2>
+       <p style="color:var(--on-surface-variant); max-width:65ch; margin-top:var(--space-xs);">
+         Every item here uses free-play chips earned at the table, from pet care, or on adventures. High Player Standing also unlocks a <strong>0%-interest Guild Tab</strong> if you are short on chips—repaid automatically as you play, with zero fees.
+       </p>
+      </div>
+      <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap;">
+       <button type="button" class="btn btn-primary btn-sm" id="filter-all" onclick="filterStore('all')">All Goods</button>
+       <button type="button" class="btn btn-secondary btn-sm" id="filter-dice" onclick="filterStore('dice')">Dice Sets</button>
+       <button type="button" class="btn btn-secondary btn-sm" id="filter-craft" onclick="filterStore('craft')">Homestead Crafts</button>
+       <button type="button" class="btn btn-secondary btn-sm" id="filter-garb" onclick="filterStore('garb')">Avatar Garb</button>
+       <button type="button" class="btn btn-secondary btn-sm" id="filter-treat" onclick="filterStore('treat')">Pet Pantry</button>
+      </div>
+    </div>
+
+    <!-- Guild Tab / Standing Status Strip -->
+    <div class="season-strip" style="margin-bottom:var(--space-lg);">
+      <div>
+       <strong id="guild-tab-summary">Guild Craft Tab Balance: 0 / 250 chips</strong>
+       <span style="color:var(--on-surface-variant); font-size:0.88rem; margin-left:var(--space-sm);" id="guild-tab-hint">Standing 640 unlocks 250 chips of 0%-interest craft credit.</span>
+      </div>
+      <button type="button" class="btn btn-ochre btn-sm" id="btn-settle-tab" onclick="settleGuildTab()" disabled>Settle Tab</button>
+    </div>
+
+    <div id="store-grid" class="card-grid"></div>
+   </div>
+  </section>
+
+  <!-- WING 6: ADVENTURES, CAMPAIGN SETUP & LEDGER -->
+  <section id="wing-adventures" class="wing-panel" role="tabpanel" aria-labelledby="tab-adventures">
+   <div class="split-main">
+    <!-- Left: Ready-to-Play SRD Adventures + Custom Campaign Runner -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+       <div>
+         <span class="kicker">CC-BY-4.0 SRD 5.1/5.2.1 &amp; Original Modules</span>
+         <h2 class="section-title">Adventure Wing &amp; Campaign Studio</h2>
+        </div>
+        <div style="display:flex; gap:var(--space-xs);">
+         <button type="button" class="btn btn-primary btn-sm" id="adv-mode-play" onclick="switchAdventureSubmode('play')">Ready-to-Play</button>
+         <button type="button" class="btn btn-secondary btn-sm" id="adv-mode-build" onclick="switchAdventureSubmode('build')">Campaign / Dungeon Setup</button>
+        </div>
+       </div>
+
+       <!-- Ready-to-Play View -->
+       <div id="adv-play-pane">
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-bottom:var(--space-md);" id="adventure-selector-row"></div>
+        <div id="active-adventure-stage" style="background:var(--background); border:var(--border-soft); border-radius:var(--rounded-lg); padding:var(--space-lg);"></div>
+       </div>
+
+       <!-- Custom Campaign & Dungeon Setup Studio -->
+       <div id="adv-build-pane" style="display:none;">
+        <p style="color:var(--on-surface-variant); margin-bottom:var(--space-md);">
+         Assemble an original campaign or dungeon using strictly legal SRD 5.1/5.2.1 monsters, traps, and skill DCs—then launch it immediately as a playable encounter.
+        </p>
+        <div class="card-grid" style="margin-bottom:var(--space-md);">
+         <div class="field-group">
+           <label class="field-label" for="custom-camp-title">Original Campaign Title</label>
+           <input type="text" id="custom-camp-title" class="input-control" value="The Mossglen Watchtower">
+         </div>
+         <div class="field-group">
+           <label class="field-label" for="custom-camp-setting">Original Setting</label>
+           <select id="custom-camp-setting" class="select-control">
+            <option value="Whispering Canopy Woods">Whispering Canopy Woods</option>
+            <option value="Sunken Limestone Vaults">Sunken Limestone Vaults</option>
+            <option value="Amberport Lantern Pier">Amberport Lantern Pier</option>
+            <option value="Frostpeak Observatory">Frostpeak Observatory</option>
+          </select>
+         </div>
+         <div class="field-group">
+          <label class="field-label" for="custom-room-monster">SRD-Legal Encounter</label>
+          <select id="custom-room-monster" class="select-control">
+           <option value="Goblin Scout (CR 1/4 · AC 15 · HP 7)">Goblin Scout (CR 1/4 · AC 15 · HP 7)</option>
+           <option value="Orc Raider (CR 1/2 · AC 13 · HP 15)">Orc Raider (CR 1/2 · AC 13 · HP 15)</option>
+           <option value="Shadow (CR 1/2 · AC 12 · HP 16)">Shadow (CR 1/2 · AC 12 · HP 16)</option>
+           <option value="Giant Lizard (CR 1/4 · AC 12 · HP 19)">Giant Lizard (CR 1/4 · AC 12 · HP 19)</option>
+           <option value="Fire Elemental (CR 5 · AC 13 · HP 102)">Fire Elemental (CR 5 · AC 13 · HP 102)</option>
+          </select>
+         </div>
+         <div class="field-group">
+          <label class="field-label" for="custom-room-trap">SRD Trap / Skill Challenge</label>
+          <select id="custom-room-trap" class="select-control">
+           <option value="Poison Darts Pressure Plate (DC 15 Investigation)">Poison Darts Pressure Plate (DC 15 Investigation)</option>
+           <option value="Webbed Archway (DC 12 Athletics or Fire)">Webbed Archway (DC 12 Athletics or Fire)</option>
+           <option value="Rusted Lockbox (DC 13 Sleight of Hand)">Rusted Lockbox (DC 13 Sleight of Hand)</option>
+           <option value="Warded Lantern Seal (DC 14 Arcana)">Warded Lantern Seal (DC 14 Arcana)</option>
+          </select>
+         </div>
+       </div>
+
+       <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+         <button type="button" class="btn btn-primary btn-sm" onclick="addCustomRoom()">Add Room to Dungeon</button>
+         <button type="button" class="btn btn-ochre btn-sm" onclick="launchCustomAdventure()">PlaytestCustom Dungeon</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="exportCustomCampaign()">ExportMarkdown</button>
+       </div>
+
+       <div id="custom-rooms-list" class="friend-list"></div>
+      </div>
+    </div>
+
+    <!-- Right: The Shared Sovereign Ledger -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+       <div>
+        <span class="kicker">Append-Only Audit Trail</span>
+        <h3 class="sub-title">The Sovereign Ledger</h3>
+       </div>
+       <span class="badge badge-leaf" id="ledger-count-badge">1 Entry</span>
+      </div>
+      <p style="font-size:0.86rem; color:var(--on-surface-variant); margin-bottom:var(--space-md);">
+       Every welcome bonus, craft purchase, Guild Tab settlement, and quest reward is recorded once in the shared memory.
+      </p>
+      <div class="table-wrap" style="max-height:420px; overflow-y:auto;">
+       <table>
+        <thead>
+         <tr>
+           <th>Entry</th>
+           <th>Action</th>
+           <th>Chips</th>
+           <th>Balance</th>
+         </tr>
+        </thead>
+        <tbody id="ledger-table-body"></tbody>
+       </table>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- FOOTER & LEGAL ATTRIBUTION -->
+  <footer class="site-footer">
+    <div>
+      <strong>Sovereign Arcade Fair-Play Promise:</strong> 100% free-to-play, zero paywalls, zero real-money charges, and zero loot boxes. Player Standing and Free-Play Chips exist solely for digital crafts, cosmetics, and social status at the hearth.
+    </div>
+    <div>
+      <strong>CC-BY-4.0 SRD Attribution:</strong> This work includes material taken from the System Reference Document 5.1 (&ldquo;SRD 5.1&rdquo;) and System Reference Document 5.2.1 (&ldquo;SRD 5.2.1&rdquo;) by Wizards of the Coast LLC and available at dnd.wizards.com/resources/systems-reference-document and dndbeyond.com/srd. Both SRD 5.1 and SRD 5.2.1 are licensed under the Creative Commons Attribution 4.0 International License available at creativecommons.org/licenses/by/4.0/legalcode.
+    </div>
+    <div>
+      <strong>Unofficial Fan Content Notice:</strong> The Sovereign Hearth is unofficial Fan Content permitted under the Fan Content Policy and CC-BY-4.0 SRD licenses. Not approved or endorsed by Wizards of the Coast. Non-SRD settings, creatures, and stories (including the Hearth, Meadowsweet Homesteads, Mossglen, and Bramble companions) are original Sovereign Arcade creations. Open data ecosystems referenced: Open5e (open5e.com), 5e-2024-SRD (github.com/sycarion/5e-2024-SRD), and dnd5eapi.co.
+    </div>
+  </footer>
+</main>
+
+<api-shim></api-shim>
+<script>
+  /* =====================================================================
+     SOVEREIGN HEARTH — DATA & STATE
+     All strings use backtick template literals to prevent quote breaks.
+     ===================================================================== */
+
+  const STORE_ITEMS = [
+    {
+   id: `dice-birch`,
+   category: `dice`,
+   name: `Canopy Birch Set`,
+   cost: 0,
+   minStanding: 300,
+   desc: `Warm carved birch polyhedrals with forest-green numerals. Included for every newcomer.`,
+   effect: `Equips Canopy Birch dice styling`
+  },
+  {
+   id: `dice-brass`,
+   category: `dice`,
+   name: `Sunlit Brass Polyhedrals`,
+   cost: 180,
+   minStanding: 580,
+   desc: `Balanced digital brass dice with crisp etched numerals and warm amber gleam.`,
+   effect: `Equips Sunlit Brass dice styling`
+  },
+  {
+   id: `dice-moss`,
+   category: `dice`,
+   name: `Fern & Dewdrop Resin Set`,
+   cost: 240,
+   minStanding: 620,
+   desc: `Translucent moss-green polyhedrals suspended with tiny morning dew flecks.`,
+   effect: `Equips Fern Resin dice styling`
+  },
+  {
+   id: `dice-starlight`,
+   category: `dice`,
+   name: `Observatory Slate d20 Set`,
+   cost: 340,
+   minStanding: 680,
+   desc: `Deep slate-blue dice inlaid with celestial gold pips for high-standing explorers.`,
+   effect: `Equips Observatory Slate dice styling`
+  },
+  {
+   id: `craft-hearth`,
+   category: `craft`,
+   name: `Fieldstone Hearth`,
+   cost: 0,
+   minStanding: 300,
+   desc: `A warm crackling stone hearth for brewing tea and resting companions.`,
+   comfort: 15,
+   effect: `+15 Homestead Comfort when placed`
+  },
+  {
+   id: `craft-garden`,
+   category: `craft`,
+   name: `Raised Herb & Berry Bed`,
+   cost: 140,
+   minStanding: 550,
+   desc: `Cedar raised bed growing mint, rosemary, and companion-friendly berries.`,
+   comfort: 18,
+   effect: `+18 Homestead Comfort when placed`
+  },
+  {
+   id: `craft-alchemy`,
+   category: `craft`,
+   name: `Oak Herbalist Workbench`,
+   cost: 220,
+   minStanding: 600,
+   desc: `Sturdy craft bench stocked with mortar, pestle, and glass phials (SRD Herbalism Kit).`,
+   comfort: 22,
+   effect: `+22 Homestead Comfort when placed`
+  },
+  {
+   id: `craft-bookshelf`,
+   category: `craft`,
+   name: `Lorekeeper Bookshelf`,
+   cost: 260,
+   minStanding: 640,
+   desc: `Tall walnut shelves filled with SRD spell folios, trail maps, and party journals.`,
+   comfort: 25,
+   effect: `+25 Homestead Comfort when placed`
+  },
+  {
+   id: `craft-petnook`,
+   category: `craft`,
+   name: `Woven Pet Nook & Cushion`,
+   cost: 190,
+   minStanding: 580,
+   desc: `Plush patchwork rug and willow basket where adopted companions love to nap.`,
+   comfort: 20,
+   effect: `+20 Homestead Comfort when placed`
+  },
+  {
+   id: `craft-teatable`,
+   category: `craft`,
+   name: `Lantern Guest Tea Table`,
+   cost: 280,
+   minStanding: 660,
+   desc: `A round oak table with brass lanterns built for welcoming visiting party friends.`,
+   comfort: 28,
+   effect: `+28 Homestead Comfort when placed`
+  },
+  {
+   id: `garb-traveler`,
+   category: `garb`,
+   name: `Traveler Tunic`,
+   cost: 0,
+   minStanding: 300,
+   desc: `Breathable linen tunic and woven belt. Standard issue at the Sovereign Hearth.`,
+   effect: `Equips Traveler Tunic on Avatar`
+  },
+  {
+   id: `garb-cloak`,
+   category: `garb`,
+   name: `Emerald Cloak of Protection`,
+    cost: 210,
+    minStanding: 620,
+    desc: `Inspired by the SRD Wondrous Item: forest-green mantle trimmed in harvest gold.`,
+    effect: `Equips Cloak of Protection look (+1 cosmetic flair)`
+   },
+   {
+    id: `garb-scholar`,
+    category: `garb`,
+    name: `Lorekeeper Scholar Robes`,
+    cost: 230,
+    minStanding: 620,
+    desc: `Deep indigo-moss robes paired with a brass scroll case and ink satchel.`,
+    effect: `Equips Scholar Robes on Avatar`
+   },
+   {
+    id: `garb-ringmail`,
+    category: `garb`,
+    name: `Polished Ring Mail Hauberk`,
+    cost: 250,
+    minStanding: 640,
+    desc: `Classic SRD heavy armor weave reinforced with brass rings over soft leather.`,
+    effect: `Equips Ring Mail on Avatar`
+   },
+   {
+    id: `treat-pouch`,
+    category: `treat`,
+    name: `Bundle of 5 Berry Biscuits`,
+    cost: 60,
+    minStanding: 300,
+    desc: `Wholesome honey-oat biscuits baked fresh at the tavern. Restores +25 Satiety per treat.`,
+    effect: `Adds +5 Pet Treats to your pantry`
+   },
+   {
+    id: `treat-feast`,
+    category: `treat`,
+    name: `Sanctuary Treat Crate (12x)`,
+     cost: 120,
+     minStanding: 580,
+     desc: `A full cedar crate of orchard biscuits and roasted acorns for multi-pet households.`,
+     effect: `Adds +12 Pet Treats to your pantry`
+    }
+  ];
+
+  const PET_CATALOG = [
+   {
+    speciesId: `fox`,
+    speciesName: `Bramble Fox`,
+    defaultName: `Pip`,
+    cost: 0,
+    personality: `Curious, gentle, and fond of warm hearth rugs.`,
+    bonus: `+4% Happiness on Brush`
+   },
+   {
+    speciesId: `tortoise`,
+    speciesName: `Mossback Tortoise`,
+    defaultName: `Pebble`,
+    cost: 150,
+    personality: `Steady herb-garden guardian who carries tiny clover sprouts.`,
+    bonus: `Slow hunger decay`
+   },
+   {
+    speciesId: `owl`,
+    speciesName: `Lantern Owlet`,
+    defaultName: `Vesper`,
+    cost: 220,
+    personality: `Quiet SRD-inspired Owl familiar with warm amber eyes.`,
+    bonus: `+5 Standing on Care`
+   },
+   {
+    speciesId: `drake`,
+    speciesName: `Teacup Emberling`,
+    defaultName: `Cinder`,
+      cost: 320,
+      personality: `Original pint-sized hearth sprite that warms teapots without scorching wood.`,
+      bonus: `+20 Homestead Warmth`
+     }
+   ];
+
+   const READY_ADVENTURES = [
+     {
+      id: `adv-mill`,
+      title: `The Whispering Mill & the Lost Seed Vault`,
+      tag: `SRD 5.2.1 · Cozy Mystery`,
+      summary: `The village watermill stopped turning overnight. Help the miller inspect the sluice gate, navigate a harmless SRD Web trap, and recover the autumn seed vault.`,
+      nodes: [
+        {
+          id: `start`,
+          title: `Arrival at the Millpond`,
+          text: `Mist drifts over the old stone watermill. Miller Bren waves from the porch: "Something jammed the wheel at dawn, and the seed chest inside the cellar is locked behind an old dwarven latch. No fighting needed if we are clever!"`,
+          choices: [
+            { label: `Inspect the waterwheel lock (Investigation DC 11)`, stat: `INT`, dc: 11, successNext: `wheel-clear`, failNext: `wheel-mud` },
+            { label: `Calm the startled Giant Badger near the sluice (Wisdom/Animal DC 10)`, stat: `WIS`, dc: 10, successNext: `badger-friend`, failNext: `wheel-mud` }
+          ]
+        },
+        {
+          id: `wheel-clear`,
+          title: `Clean Latch Release`,
+          text: `You spot a cedar driftwood wedge caught behind the iron cog and ease it free with a steady pull. The waterwheel groans happily back into motion! Inside the cellar, a dusty passage holds a rusted seed vault.`,
+          choices: [
+            { label: `Open the vault with Thieves' Tools / Dexterity (DC 12)`, stat: `DEX`, dc: 12, successNext: `vault-win`, failNext: `vault-jam` }
+          ]
+        },
+        {
+          id: `badger-friend`,
+          title: `An Unexpected Helper`,
+          text: `Offering a honey biscuit from your pack, you coax the Giant Badger away from the sluice. Grateful, it nudges aside a loose flagstone revealing a dry side-tunnel straight into the seed cellar!`,
+          choices: [
+            { label: `Lift the heavy stone vault lid (Strength DC 11)`, stat: `STR`, dc: 11, successNext: `vault-win`, failNext: `vault-jam` }
+          ]
+        },
+        {
+          id: `wheel-mud`,
+          title: `Splash in the Millrace`,
+          text: `Your boots sink into cool river clay as you work the timber lever free. A bit muddy, you still clear the wheel and reach the cellar door, where thick cobwebs (like an SRD Web spell) bar the seed chest.`,
+          choices: [
+            { label: `Carefully clear the webbing and unlatch the chest (Dexterity DC 11)`, stat: `DEX`, dc: 11, successNext: `vault-win`, failNext: `vault-safe` }
+          ]
+        },
+        {
+          id: `vault-win`,
+          title: `Seed Vault Restored!`,
+          text: `The brass clasps click open—every heirloom wheat and clover pouch is bone dry! Miller Bren cheers and insists on rewarding your party from the village commons.`,
+          rewardChips: 180,
+          rewardStanding: 18,
+          isEnd: true
+        },
+        {
+          id: `vault-jam`,
+          title: `A Careful Bypass`,
+          text: `The lock resists at first, so you take your time oiling the hinges with lantern oil and easing the lid open safely. The seeds are saved, and Bren thanks you warmly.`,
+         rewardChips: 120,
+         rewardStanding: 12,
+         isEnd: true
+       },
+       {
+         id: `vault-safe`,
+         title: `Safe Return`,
+         text: `Rather than risk tearing the heirloom seed sacks, you summon Miller Bren with a spare key. Together you carry the chest into the sunlight.`,
+         rewardChips: 100,
+         rewardStanding: 10,
+         isEnd: true
+       }
+     ]
+    },
+    {
+     id: `adv-library`,
+     title: `Lanterns of the Sunken Library`,
+     tag: `SRD 5.1 · Dungeon Delve`,
+     summary: `Explore a forgotten riverside archive protected by an SRD Poison Darts mechanical trap and a restless Shadow guarding an open-access folio.`,
+     nodes: [
+       {
+         id: `start`,
+         title: `The Mossy Stairwell`,
+         text: `Stone steps descend beneath an ancient oak into a dry, vaulted reading room. Along the tiled corridor, tiny holes line the bas-relief wall—an SRD Poison Darts pressure plate!`,
+         choices: [
+           { label: `Spot the mortar variations (Investigation DC 14)`, stat: `INT`, dc: 14, successNext: `trap-disarmed`, failNext: `trap-graze` },
+           { label: `Light a sunburst lantern and leap past the tiles (Athletics DC 12)`, stat: `STR`, dc: 12, successNext: `trap-disarmed`, failNext: `trap-graze` }
+         ]
+       },
+       {
+        id: `trap-disarmed`,
+        title: `Wedges & Steady Hands`,
+        text: `You wedge an iron piton cleanly beneath the pressure plate so it cannot depress. Ahead in the rotunda, an SRD Shadow drifts near the lectern—weakened by bright lantern light.`,
+        choices: [
+          { label: `Raise your bright lantern to banish the Shadow (Charisma/Wisdom DC 12)`, stat: `CHA`, dc: 12, successNext: `folio-win`, failNext: `folio-skim` }
+        ]
+       },
+       {
+        id: `trap-graze`,
+        title: `A Quick Dodge`,
+        text: `A dart clicks loose and whistles harmlessly past your cloak as you dive behind a marble plinth. Ahead, an SRD Shadow circles the main lectern.`,
+        choices: [
+          { label: `Strike with a radiant torch arc (Strength/Attack DC 13)`, stat: `STR`, dc: 13, successNext: `folio-win`, failNext: `folio-skim` }
+        ]
+       },
+       {
+        id: `folio-win`,
+        title: `The Open Almanac Recovered`,
+        text: `Warm lantern light scatters the Shadow into harmless mist. On the lectern rests a pristine CC-BY-style community almanac of herbal recipes and homestead blueprints!`,
+        rewardChips: 220,
+        rewardStanding: 22,
+        isEnd: true
+       },
+       {
+        id: `folio-skim`,
+        title: `Pages Rescued`,
+        text: `You deftly snatch the blueprint scroll from the lectern and retreat up the sunlit stairs before the gloom thickens. The Sovereign Guild applauds your nerve.`,
+        rewardChips: 140,
+        rewardStanding: 14,
+        isEnd: true
+      }
+    ]
+   },
+   {
+    id: `adv-festival`,
+    title: `Festival of the Amber Hearth`,
+    tag: `Original · Social & Craft`,
+    summary: `Help your neighbors set up the autumn square—tune a Bard's lute, brew hearth tea, and welcome newcomers with zero gatekeeping.`,
+    nodes: [
+      {
+        id: `start`,
+        title: `Lanterns on the Square`,
+        text: `Garlands of dried marigolds hang across the timber plaza. Two tasks need a steady hand before dusk: the tea cauldron needs balancing, and a shy newcomer is unsure where to sit.`,
+        choices: [
+          { label: `Greet the newcomer warmly & explain house rules (Charisma DC 10)`, stat: `CHA`, dc: 10, successNext: `stage-2`, failNext: `stage-2-shy` },
+          { label: `Balance the spiced cider & tea brew (Wisdom/Herbalism DC 11)`, stat: `WIS`, dc: 11, successNext: `stage-2`, failNext: `stage-2-shy` }
+        ]
+      },
+      {
+        id: `stage-2`,
+        title: `Music & Toast`,
+        text: `The plaza warms up immediately! Everyone pulls up wooden stools while lanterns glow overhead. One final toast will kick off the evening's dice tournament.`,
+        choices: [
+          { label: `Deliver a cheerful Sovereign Toast (Charisma DC 11)`, stat: `CHA`, dc: 11, successNext: `fest-win`, failNext: `fest-good` }
+        ]
+      },
+      {
+        id: `stage-2-shy`,
+        title: `Steady Hospitality`,
+        text: `It takes a quiet moment to find the right words, yet your sincerity puts everyone at ease. Now the lantern string just needs one final knot.`,
+         choices: [
+           { label: `Tie off the main lantern banner (Dexterity DC 10)`, stat: `DEX`, dc: 10, successNext: `fest-win`, failNext: `fest-good` }
+         ]
+       },
+       {
+         id: `fest-win`,
+         title: `Toast of the Sovereign Hearth!`,
+         text: `Cheers ripple across the square! Neighbors swap homestead seeds and celebrate a scam-free, welcoming evening.`,
+         rewardChips: 190,
+         rewardStanding: 25,
+         isEnd: true
+       },
+       {
+         id: `fest-good`,
+         title: `Warm Lantern Evening`,
+         text: `The lanterns sway gently over steaming mugs of tea. Even a modest toast leaves everyone smiling and ready for another round.`,
+         rewardChips: 130,
+         rewardStanding: 16,
+         isEnd: true
+       }
+     ]
+    }
+  ];
+
+  const SPECIES_BONUSES = {
+    Human: { STR: 1, DEX: 1, CON: 1, INT: 1, WIS: 1, CHA: 1 },
+    Dwarf: { CON: 2, WIS: 1 },
+    Elf: { DEX: 2, INT: 1 },
+    Halfling: { DEX: 2, CHA: 1 },
+    Gnome: { INT: 2, CON: 1 },
+    Dragonborn: { STR: 2, CHA: 1 },
+    Tiefling: { CHA: 2, INT: 1 },
+   Orc: { STR: 2, CON: 1 }
+  };
+
+  const CLASS_PRIORITY = {
+   Ranger: [`DEX`, `WIS`, `CON`, `STR`, `INT`, `CHA`],
+   Fighter: [`STR`, `CON`, `DEX`, `WIS`, `CHA`, `INT`],
+   Wizard: [`INT`, `DEX`, `CON`, `WIS`, `CHA`, `STR`],
+   Cleric: [`WIS`, `CON`, `STR`, `CHA`, `DEX`, `INT`],
+   Rogue: [`DEX`, `INT`, `CON`, `CHA`, `WIS`, `STR`],
+   Bard: [`CHA`, `DEX`, `CON`, `WIS`, `INT`, `STR`],
+   Druid: [`WIS`, `CON`, `DEX`, `INT`, `CHA`, `STR`],
+   Paladin: [`STR`, `CHA`, `CON`, `WIS`, `DEX`, `INT`],
+   Barbarian: [`STR`, `CON`, `DEX`, `WIS`, `CHA`, `INT`],
+   Monk: [`DEX`, `WIS`, `CON`, `STR`, `INT`, `CHA`],
+   Sorcerer: [`CHA`, `CON`, `DEX`, `WIS`, `INT`, `STR`],
+   Warlock: [`CHA`, `CON`, `DEX`, `WIS`, `INT`, `STR`]
+  };
+
+  const CLASS_HIT_DIE = {
+   Barbarian: 12, Fighter: 10, Paladin: 10, Ranger: 10,
+   Bard: 8, Cleric: 8, Druid: 8, Monk: 8, Rogue: 8, Warlock: 8,
+   Sorcerer: 6, Wizard: 6
+  };
+
+  const SKIN_COLORS = {
+   'warm-ivory': `var(--skin-ivory)`,
+   'amber-tan': `var(--skin-amber)`,
+   'chestnut': `var(--skin-chestnut)`,
+   'espresso': `var(--skin-espresso)`,
+   'sage-scale': `var(--skin-scale)`,
+   'terracotta': `var(--skin-terracotta)`
+  };
+
+  const HAIR_COLORS = {
+   'chestnut': `var(--hair-chestnut)`,
+   'obsidian': `var(--hair-obsidian)`,
+     'ochre': `var(--hair-ochre)`,
+     'canopy': `var(--hair-canopy)`,
+     'silver': `var(--hair-silver)`,
+     'rust': `var(--hair-rust)`
+   };
+
+   const DEFAULT_FRIENDS = [
+     { id: `fr-1`, name: `Maren`, species: `Dwarf Cleric`, status: `Brewing rosemary tea by the hearth`, initials: `MC` },
+     { id: `fr-2`, name: `Sylvi`, species: `Elf Bard`, status: `Tuning lute for tonight's tavern tale`, initials: `SB` },
+     { id: `fr-3`, name: `Toby`, species: `Halfling Rogue`, status: `Carving birch d20s at the workbench`, initials: `TR` },
+     { id: `fr-4`, name: `Manager Brain`, species: `Peer Coordinator`, status: `Keeping the shared ledger whole`, initials: `MB` }
+   ];
+
+   function createDefaultState() {
+     return {
+       chips: 1000,
+       standing: 640,
+       guildTabDebt: 0,
+       lastBonusDay: ``,
+       invitesSent: 0,
+       storeFilter: `all`,
+       activeWing: `hangout`,
+       adventureSubmode: `play`,
+       activeAdventureId: `adv-mill`,
+       activeAdventureNode: `start`,
+       activeAdventureLog: [],
+       equippedDiceId: `dice-birch`,
+       treatPantry: 3,
+       ownedItems: [`dice-birch`, `craft-hearth`, `garb-traveler`],
+       avatar: {
+         name: `Rowan`,
+         ruleset: `SRD 5.2.1 (2024)`,
+      species: `Human`,
+      charClass: `Ranger`,
+      skin: `amber-tan`,
+      hairStyle: `hood`,
+      hairColor: `canopy`,
+      outfit: `garb-traveler`,
+      baseStats: { STR: 12, DEX: 15, CON: 13, INT: 10, WIS: 14, CHA: 8 }
+    },
+    pets: [
+      {
+       id: `pet-starter-fox`,
+       speciesId: `fox`,
+       speciesName: `Bramble Fox`,
+       name: `Pip`,
+       hunger: 82,
+       happy: 88,
+       energy: 76,
+       bond: 2,
+       xp: 40
+      }
+    ],
+    activePetId: `pet-starter-fox`,
+    homestead: {
+      name: `Meadowsweet Cottage`,
+      style: `cottage`,
+      selectedPlot: 0,
+      plots: [`craft-hearth`, null, null, null, null, null]
+    },
+    chatMessages: [
+      {
+       id: `msg-1`,
+       sender: `Manager Brain`,
+       isManager: true,
+       time: `Today`,
+       text: `Welcome to The Sovereign Hearth! Free-play chips and standing are live in your shared ledger—zero paywalls, ever.`
+      },
+      {
+       id: `msg-2`,
+       sender: `Maren`,
+       isManager: false,
+       time: `Just now`,
+       text: `Kettle is on! Pull up a stool, roll a d20, or check on Pip in the sanctuary.`
+      }
+    ],
+    customRooms: [
+      {
+       id: `room-1`,
+       title: `Sunlit Gatehouse`,
+       monster: `Goblin Scout (CR 1/4 · AC 15 · HP 7)`,
+       trap: `Poison Darts Pressure Plate (DC 15 Investigation)`
+      }
+    ],
+    customPlayIndex: -1,
+    ledger: [
+      {
+       id: 1,
+       action: `Welcome bonus on joining`,
+       delta: 1000,
+       balanceAfter: 1000
+      }
+    ]
+   };
+  }
+
+  let appState = createDefaultState();
+  let saveInFlight = false;
+
+  /* =====================================================================
+    STATE PERSISTENCE (notebookAppApi)
+    ===================================================================== */
+  async function persistState() {
+   if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+   if (saveInFlight) return;
+   saveInFlight = true;
+   try {
+     await window.notebookAppApi.setAppState(appState);
+   } catch (err) {
+     // Silently degrade if host rejects transient write
+   } finally {
+     saveInFlight = false;
+   }
+ }
+
+ function mergeState(saved) {
+   const fresh = createDefaultState();
+   if (!saved || typeof saved !== `object`) return fresh;
+   const merged = Object.assign({}, fresh, saved);
+   merged.avatar = Object.assign({}, fresh.avatar, saved.avatar || {});
+   merged.avatar.baseStats = Object.assign({}, fresh.avatar.baseStats, (saved.avatar && saved.avatar.baseStats) || {});
+   merged.homestead = Object.assign({}, fresh.homestead, saved.homestead || {});
+   if (!Array.isArray(merged.homestead.plots) || merged.homestead.plots.length !== 6) {
+     merged.homestead.plots = fresh.homestead.plots;
+   }
+   if (!Array.isArray(merged.pets) || merged.pets.length === 0) merged.pets = fresh.pets;
+   if (!Array.isArray(merged.ownedItems)) merged.ownedItems = fresh.ownedItems;
+   if (!Array.isArray(merged.ledger)) merged.ledger = fresh.ledger;
+   if (!Array.isArray(merged.chatMessages)) merged.chatMessages = fresh.chatMessages;
+   if (!Array.isArray(merged.customRooms)) merged.customRooms = fresh.customRooms;
+   return merged;
+ }
+
+ /* =====================================================================
+    LEDGER & STANDING ENGINE
+    ===================================================================== */
+ function getStandingInfo(score) {
+   if (score >= 820) return { tier: `Sovereign Steward`, creditLimit: 600 };
+   if (score >= 760) return { tier: `Hearthkeeper`, creditLimit: 450 };
+   if (score >= 700) return { tier: `Trusted Regular`, creditLimit: 350 };
+   if (score >= 600) return { tier: `Reliable Neighbor`, creditLimit: 250 };
+   return { tier: `Newcomer`, creditLimit: 120 };
+  }
+
+  function adjustStanding(delta) {
+   appState.standing = Math.max(300, Math.min(850, appState.standing + delta));
+  }
+
+  function recordChips(actionText, delta) {
+   let actualDelta = delta;
+   // If earning chips while carrying a 0%-interest Guild Tab, auto-settle proportionally
+   if (delta > 0 && appState.guildTabDebt > 0) {
+     const repay = Math.min(appState.guildTabDebt, Math.floor(delta / 2));
+     if (repay > 0) {
+       appState.guildTabDebt -= repay;
+       actualDelta = delta - repay;
+       adjustStanding(4);
+       appState.ledger.unshift({
+         id: appState.ledger.length + 1,
+         action: `${actionText} (auto-settled ${repay} Guild Tab)`,
+         delta: actualDelta,
+         balanceAfter: appState.chips + actualDelta
+       });
+       appState.chips += actualDelta;
+       return;
+     }
+   }
+   appState.chips = Math.max(0, appState.chips + actualDelta);
+   appState.ledger.unshift({
+     id: appState.ledger.length + 1,
+     action: actionText,
+     delta: actualDelta,
+     balanceAfter: appState.chips
+   });
+   if (appState.ledger.length > 60) appState.ledger.length = 60;
+  }
+
+  function showToast(message, tone = `ok`) {
+   const box = document.getElementById(`global-toast`);
+   const text = document.getElementById(`global-toast-text`);
+   if (!box || !text) return;
+   box.classList.remove(`is-warn`, `is-error`);
+   if (tone === `warn`) box.classList.add(`is-warn`);
+   if (tone === `error`) box.classList.add(`is-error`);
+   text.textContent = message;
+  }
+
+  function getHomesteadComfort() {
+   let comfort = 10; // Base dwelling comfort
+   appState.homestead.plots.forEach(itemId => {
+     if (!itemId) return;
+     const item = STORE_ITEMS.find(x => x.id === itemId);
+     if (item && item.comfort) comfort += item.comfort;
+   });
+   return comfort;
+  }
+
+  function computeAbilityTotals() {
+   const base = appState.avatar.baseStats;
+   const bonus = SPECIES_BONUSES[appState.avatar.species] || {};
+   const keys = [`STR`, `DEX`, `CON`, `INT`, `WIS`, `CHA`];
+   const out = {};
+   keys.forEach(k => {
+    const score = (base[k] || 10) + (bonus[k] || 0);
+    const mod = Math.floor((score - 10) / 2);
+    out[k] = { score, mod };
+   });
+   return out;
+  }
+
+  /* =====================================================================
+     NAVIGATION & RENDERING
+     ===================================================================== */
+  function switchWing(wingId, skipPersist = false) {
+    appState.activeWing = wingId;
+    const tabs = [`hangout`, `avatar`, `pets`, `homestead`, `store`, `adventures`];
+    tabs.forEach(t => {
+      const tabBtn = document.getElementById(`tab-${t}`);
+      const panel = document.getElementById(`wing-${t}`);
+      const active = t === wingId;
+      if (tabBtn) tabBtn.setAttribute(`aria-selected`, active ? `true` : `false`);
+      if (panel) panel.classList.toggle(`is-active`, active);
+    });
+    const phaseLabels = {
+      hangout: `HANGOUT`,
+      avatar: `SRD SHEET`,
+      pets: `CARE`,
+      homestead: `HOMESTEAD`,
+      store: `CRAFT STORE`,
+      adventures: `QUESTS`
+    };
+    const badge = document.getElementById(`strip-phase-badge`);
+    if (badge) badge.textContent = phaseLabels[wingId] || `FREE-PLAY`;
+    if (!skipPersist) persistState();
+  }
+
+  function renderAll() {
+   renderKPIs();
+   renderHangout();
+   renderAvatar();
+   renderPets();
+   renderHomestead();
+   renderStore();
+   renderAdventures();
+   renderLedger();
+   if (window.lucide && typeof window.lucide.createIcons === `function`) {
+     window.lucide.createIcons();
+  }
+ }
+
+ function renderKPIs() {
+  const chipsEl = document.getElementById(`kpi-chips`);
+  const standingEl = document.getElementById(`kpi-standing`);
+  const tierEl = document.getElementById(`kpi-standing-tier`);
+  const creditNoteEl = document.getElementById(`kpi-credit-note`);
+  const standingBarEl = document.getElementById(`kpi-standing-bar`);
+  const comfortEl = document.getElementById(`kpi-comfort`);
+  const petSumEl = document.getElementById(`kpi-pet-summary`);
+  const houseBadgeEl = document.getElementById(`kpi-house-style-badge`);
+  const avSumEl = document.getElementById(`kpi-avatar-summary`);
+  const avSubEl = document.getElementById(`kpi-avatar-sub`);
+  const rulesetBadgeEl = document.getElementById(`kpi-ruleset-badge`);
+  const dailyBtn = document.getElementById(`btn-daily-bonus`);
+
+  const standingInfo = getStandingInfo(appState.standing);
+  const comfort = getHomesteadComfort();
+  const restBonus = Math.min(120, Math.floor(comfort / 2) + 10);
+  const totals = computeAbilityTotals();
+  const hitDie = CLASS_HIT_DIE[appState.avatar.charClass] || 8;
+  const hp = hitDie + totals.CON.mod;
+  const ac = 10 + totals.DEX.mod + (appState.avatar.outfit === `garb-ringmail` ? 4 : 2);
+
+  if (chipsEl) chipsEl.textContent = appState.chips.toLocaleString();
+  if (standingEl) standingEl.textContent = String(appState.standing);
+  if (tierEl) tierEl.textContent = standingInfo.tier;
+  if (creditNoteEl) creditNoteEl.textContent = `0%-interest Guild Tab limit: ${standingInfo.creditLimit} chips`;
+  if (standingBarEl) {
+     const pct = Math.round(((appState.standing - 300) / 550) * 100);
+     standingBarEl.style.width = `${Math.max(5, Math.min(100, pct))}%`;
+  }
+  if (comfortEl) comfortEl.textContent = `${comfort} Comfort`;
+    if (petSumEl) petSumEl.textContent = `${appState.pets.length} companion(s) · +${restBonus} daily rest bonus`;
+    if (houseBadgeEl) houseBadgeEl.textContent = appState.homestead.style.toUpperCase();
+    if (avSumEl) avSumEl.textContent = appState.avatar.name || `Adventurer`;
+    if (avSubEl) avSubEl.textContent = `Lv 1 ${appState.avatar.species} ${appState.avatar.charClass} · AC ${ac} · HP ${hp}`;
+    if (rulesetBadgeEl) rulesetBadgeEl.textContent = appState.avatar.ruleset.includes(`5.2`) ? `SRD 5.2.1` : `SRD 5.1`;
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    if (dailyBtn) {
+      if (appState.lastBonusDay === todayKey) {
+        dailyBtn.textContent = `Daily Claimed`;
+        dailyBtn.disabled = true;
+      } else {
+        dailyBtn.innerHTML = `<i data-lucide="sparkles" aria-hidden="true"></i> Daily Refill (+${250 + restBonus})`;
+        dailyBtn.disabled = false;
+      }
+    }
+  }
+
+  /* =====================================================================
+     FREE-PLAY BONUS & HANGOUT ACTIONS
+     ===================================================================== */
+  function claimDailyBonus() {
+    const todayKey = new Date().toISOString().slice(0, 10);
+    if (appState.lastBonusDay === todayKey) {
+      showToast(`Today's free-play refill is already in your ledger!`, `warn`);
+      return;
+    }
+    const restBonus = Math.min(120, Math.floor(getHomesteadComfort() / 2) + 10);
+    const total = 250 + restBonus;
+    appState.lastBonusDay = todayKey;
+    adjustStanding(10);
+    recordChips(`Daily free-play refill (+${restBonus} Homestead rest bonus)`, total);
+   showToast(`Claimed +${total} free-play chips! Standing rose by +10.`);
+   renderAll();
+   persistState();
+  }
+
+  function inviteFriendBonus() {
+   appState.invitesSent += 1;
+   adjustStanding(8);
+   recordChips(`Referral gift — invited friend #${appState.invitesSent} to the hearth`, 250);
+   appState.chatMessages.push({
+     id: `msg-${Date.now()}`,
+     sender: `Manager Brain`,
+     isManager: true,
+     time: `Now`,
+     text: `Recorded referral #${appState.invitesSent} for ${appState.avatar.name}! +250 free-play chips credited.`
+   });
+   showToast(`Referral link shared! +250 free-play chips and +8 Standing credited.`);
+   renderAll();
+   persistState();
+  }
+
+  function renderHangout() {
+   const friendList = document.getElementById(`friend-list`);
+   const chatFeed = document.getElementById(`table-chat-feed`);
+   const diceNameEl = document.getElementById(`equipped-dice-name`);
+
+   if (friendList) {
+     friendList.innerHTML = DEFAULT_FRIENDS.map(f => `
+       <div class="friend-row">
+         <div class="friend-meta">
+          <div class="friend-avatar-dot">${f.initials}</div>
+          <div>
+           <strong>${f.name}</strong> <span class="badge badge-loam">${f.species}</span>
+           <div style="font-size:0.84rem; color:var(--on-surface-variant);">${f.status}</div>
+          </div>
+         </div>
+         <button type="button" class="btn btn-secondary btn-sm" onclick="greetFriend('${f.name}')">Wave</button>
+        </div>
+      `).join(``);
+    }
+
+    if (chatFeed) {
+      chatFeed.innerHTML = appState.chatMessages.slice(-18).map(m => `
+        <div class="chat-msg ${m.isManager ? `is-manager` : ``}">
+         <div class="chat-msg-head">
+           <strong>${m.sender}</strong>
+           <span class="mono-label">${m.time}</span>
+         </div>
+         <div>${m.text}</div>
+        </div>
+      `).join(``);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+    }
+
+    const diceItem = STORE_ITEMS.find(i => i.id === appState.equippedDiceId);
+    if (diceNameEl && diceItem) diceNameEl.textContent = diceItem.name;
+    const tray = document.querySelector(`.dice-tray`);
+    if (tray) {
+      tray.className = `dice-tray dice-theme-${(appState.equippedDiceId || `dice-birch`).replace(`dice-`, ``)}`;
+    }
+  }
+
+  function greetFriend(name) {
+    adjustStanding(4);
+    appState.chatMessages.push({
+      id: `msg-${Date.now()}`,
+      sender: appState.avatar.name || `Adventurer`,
+      isManager: false,
+      time: `Now`,
+    text: `Waves cheerfully to ${name} across the hearth table.`
+   });
+   showToast(`Greeted ${name}! +4 Player Standing for wholesome table spirit.`);
+   renderAll();
+   persistState();
+  }
+
+  function sendTableEmote(kind) {
+   const map = {
+     tea: { msg: `Pours steaming rosemary & mint tea for everyone at the table.`, stand: 8 },
+     cheer: { msg: `Cheers on a friend's bold d20 roll—no rivalries, all peers!`, stand: 6 },
+     meal: { msg: `Slices a warm sourdough hearth loaf to share with the party.`, stand: 10 },
+     quest: { msg: `Raises a brass lantern: "Who is ready for an SRD dungeon run?"`, stand: 5 }
+   };
+   const pick = map[kind];
+   if (!pick) return;
+   adjustStanding(pick.stand);
+   appState.chatMessages.push({
+     id: `msg-${Date.now()}`,
+     sender: appState.avatar.name || `Adventurer`,
+     isManager: false,
+     time: `Now`,
+     text: pick.msg
+   });
+   showToast(`${pick.msg} (+${pick.stand} Standing)`);
+   renderAll();
+   persistState();
+  }
+
+  function postChatMessage(ev) {
+   ev.preventDefault();
+   const input = document.getElementById(`chat-input`);
+   if (!input) return;
+   const raw = input.value.trim();
+   if (!raw) return;
+   // Gatekeeper conduct check (wholesome table rule)
+    const lower = raw.toLowerCase();
+    if (lower.includes(`scam`) || lower.includes(`send money`) || lower.includes(`crypto wallet`)) {
+      appState.chatMessages.push({
+        id: `msg-${Date.now()}`,
+        sender: `Manager Brain`,
+        isManager: true,
+        time: `Now`,
+        text: `Gatekeeper notice: The Sovereign Hearth is 100% free-play and scam-free. No real-money or wallet solicitations are allowed.`
+      });
+      input.value = ``;
+      showToast(`Gatekeeper rule: Kept the table scam-free.`, `warn`);
+      renderAll();
+      persistState();
+      return;
+    }
+
+    appState.chatMessages.push({
+      id: `msg-${Date.now()}`,
+      sender: appState.avatar.name || `Adventurer`,
+      isManager: false,
+      time: `Now`,
+      text: raw
+    });
+    input.value = ``;
+    adjustStanding(2);
+    renderAll();
+    persistState();
+  }
+
+  function rollDie(sides) {
+    const modInput = document.getElementById(`dice-mod`);
+    const modeSelect = document.getElementById(`dice-mode`);
+    const mod = modInput ? parseInt(modInput.value || `0`, 10) : 0;
+    const mode = modeSelect ? modeSelect.value : `normal`;
+
+   let r1 = Math.floor(Math.random() * sides) + 1;
+   let r2 = Math.floor(Math.random() * sides) + 1;
+   let used = r1;
+   let detail = `Rolled d${sides}: ${r1}`;
+
+   if (sides === 20 && mode === `adv`) {
+     used = Math.max(r1, r2);
+     detail = `Advantage 2d20 (${r1}, ${r2}) → took ${used}`;
+   } else if (sides === 20 && mode === `dis`) {
+     used = Math.min(r1, r2);
+     detail = `Disadvantage 2d20 (${r1}, ${r2}) → took ${used}`;
+   }
+
+   const total = used + mod;
+   const metaEl = document.getElementById(`dice-result-meta`);
+   const detailEl = document.getElementById(`dice-result-detail`);
+   const totalEl = document.getElementById(`dice-result-total`);
+   const diceItem = STORE_ITEMS.find(i => i.id === appState.equippedDiceId);
+
+   if (metaEl) metaEl.textContent = `${diceItem ? diceItem.name : `Birch`} · d${sides} (${mod >= 0 ? `+${mod}` : mod})`;
+   if (detailEl) detailEl.textContent = detail + (sides === 20 && used === 20 ? ` · Natural 20!` : ``);
+   if (totalEl) totalEl.textContent = String(total);
+
+   appState.chatMessages.push({
+     id: `msg-${Date.now()}`,
+     sender: appState.avatar.name || `Adventurer`,
+     isManager: false,
+     time: `Roll`,
+     text: `Rolled d${sides} (${detail}, mod ${mod >= 0 ? `+${mod}` : mod}) = ${total}`
+   });
+   renderHangout();
+   persistState();
+ }
+
+ /* =====================================================================
+    AVATAR & SRD CHARACTER SHEET
+    ===================================================================== */
+  function updateAvatarField(key, value) {
+   appState.avatar[key] = value;
+   renderAll();
+   persistState();
+  }
+
+  function optimizeArrayForClass() {
+   const order = CLASS_PRIORITY[appState.avatar.charClass] || CLASS_PRIORITY.Ranger;
+   const arr = [ 15, 14, 13, 12, 10, 8];
+   order.forEach((statKey, idx) => {
+    appState.avatar.baseStats[statKey] = arr[idx];
+   });
+   showToast(`Applied SRD Standard Array tuned for ${appState.avatar.charClass}!`);
+   renderAll();
+   persistState();
+  }
+
+  function renderAvatar() {
+   const av = appState.avatar;
+   const nameEl = document.getElementById(`av-name`);
+   const rulesetEl = document.getElementById(`av-ruleset`);
+   const speciesEl = document.getElementById(`av-species`);
+   const classEl = document.getElementById(`av-class`);
+   const skinEl = document.getElementById(`av-skin`);
+   const hairEl = document.getElementById(`av-hair`);
+   const hairColorEl = document.getElementById(`av-hair-color`);
+   const outfitEl = document.getElementById(`av-outfit`);
+
+   if (nameEl) nameEl.value = av.name;
+   if (rulesetEl) rulesetEl.value = av.ruleset;
+   if (speciesEl) speciesEl.value = av.species;
+   if (classEl) classEl.value = av.charClass;
+   if (skinEl) skinEl.value = av.skin;
+   if (hairEl) hairEl.value = av.hairStyle;
+    if (hairColorEl) hairColorEl.value = av.hairColor;
+
+    if (outfitEl) {
+      const ownedGarb = STORE_ITEMS.filter(i => i.category === `garb` && appState.ownedItems.includes(i.id));
+      outfitEl.innerHTML = ownedGarb.map(g => `<option value="${g.id}">${g.name}</option>`).join(``);
+      outfitEl.value = appState.ownedItems.includes(av.outfit) ? av.outfit : `garb-traveler`;
+    }
+
+    const titleEl = document.getElementById(`avatar-display-title`);
+    const subEl = document.getElementById(`avatar-display-sub`);
+    const statsGrid = document.getElementById(`srd-stats-grid`);
+    const acHpEl = document.getElementById(`avatar-ac-hp`);
+
+    const totals = computeAbilityTotals();
+    const hitDie = CLASS_HIT_DIE[av.charClass] || 8;
+    const hp = hitDie + totals.CON.mod;
+    const ac = 10 + totals.DEX.mod + (av.outfit === `garb-ringmail` ? 4 : 2) + (av.outfit === `garb-cloak` ? 1 : 0);
+
+    if (titleEl) titleEl.textContent = `${av.name || `Adventurer`} of the Hearth`;
+    if (subEl) subEl.textContent = `${av.species} · ${av.charClass} · Level 1 (${av.ruleset})`;
+    if (acHpEl) acHpEl.textContent = `AC ${ac} · HP ${hp} · Prof +2`;
+
+    if (statsGrid) {
+      statsGrid.innerHTML = Object.keys(totals).map(k => {
+        const item = totals[k];
+        const sign = item.mod >= 0 ? `+${item.mod}` : `${item.mod}`;
+        return `
+          <div class="stat-box">
+            <span class="mono-label">${k}</span>
+            <span class="stat-score">${item.score}</span>
+            <span class="stat-mod">${sign}</span>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    const stage = document.getElementById(`avatar-svg-stage`);
+    if (stage) {
+      stage.innerHTML = buildAvatarSVG(av);
+    }
+   }
+
+   function buildAvatarSVG(av) {
+    const skin = SKIN_COLORS[av.skin] || SKIN_COLORS[`amber-tan`];
+    const hair = HAIR_COLORS[av.hairColor] || HAIR_COLORS.chestnut;
+    let outfitFill = `var(--art-wood)`;
+    let cloakTrim = `var(--tertiary)`;
+    if (av.outfit === `garb-cloak`) { outfitFill = `var(--primary)`; cloakTrim = `var(--art-gold)`; }
+    if (av.outfit === `garb-scholar`) { outfitFill = `var(--data-4)`; cloakTrim = `var(--tertiary-container)`; }
+    if (av.outfit === `garb-ringmail`) { outfitFill = `var(--art-stone-dark)`; cloakTrim = `var(--art-gold)`; }
+
+    const ears = av.species === `Elf`
+      ? `<polygon points="84,104 66,94 84,118" fill="${skin}"/><polygon points="156,104 174,94 156,118" fill="${skin}"/>`
+      : av.species === `Tiefling`
+      ? `<path d="M90,82 Q76,56 88,48 Q95,66 100,78 Z" fill="var(--tertiary)"/><path d="M150,82 Q164,56 152,48 Q145,66 140,78 Z" fill="var(--tertiary)"/>`
+      : av.species === `Dragonborn`
+      ? `<polygon points="94,76 82,52 104,72" fill="${hair}"/><polygon points="146,76 158,52 136,72" fill="${hair}"/>`
+      : ``;
+
+    let hairShape = `<path d="M84,102 Q86,66 120,66 Q154,66 156,102 Q144,86 120,86 Q96,86 84,102 Z" fill="${hair}"/>`;
+    if (av.hairStyle === `braids`) {
+      hairShape += `<rect x="78" y="98" width="12" height="44" rx="6" fill="${hair}"/><rect x="150" y="98" width="12" height="44" rx="6" fill="${hair}"/>`;
+    } else if (av.hairStyle === `hood`) {
+     hairShape = `<path d="M74,126 Q74,56 120,56 Q166,56 166,126 L154,126 Q150,78 120,78 Q90,78 86,126 Z" fill="${outfitFill}" stroke="${cloakTrim}" stroke-width="2"/>`;
+    } else if (av.hairStyle === `wizard-hat`) {
+     hairShape += `<polygon points="74,80 166,80 120,24" fill="${outfitFill}" stroke="${cloakTrim}" stroke-width="2"/><ellipse cx="120" cy="80" rx="52" ry="8" fill="${outfitFill}"/>`;
+    }
+
+    const staffOrShield = av.charClass === `Wizard` || av.charClass === `Druid` || av.charClass === `Cleric`
+     ? `<line x1="184" y1="64" x2="184" y2="215" stroke="var(--art-wood)" stroke-width="6" stroke-linecap="round"/><circle cx="184" cy="58" r="10" fill="var(--art-gold)"/>`
+     : `<path d="M172,146 L204,146 L204,180 Q188,202 172,180 Z" fill="var(--surface-container-high)" stroke="${cloakTrim}" stroke-width="3"/>`;
+
+    return `
+     <svg viewBox="0 0 240 220" width="240" height="220" role="img" aria-label="Illustrated portrait of ${av.name}">
+       <rect x="10" y="10" width="220" height="200" rx="18" fill="var(--surface-container-low)"/>
+       <circle cx="120" cy="110" r="82" fill="var(--primary-container)" opacity="0.6"/>
+       <!-- Shoulders & Garb -->
+       <path d="M56,210 Q60,152 120,152 Q180,152 184,210 Z" fill="${outfitFill}"/>
+       <path d="M96,154 L120,180 L144,154" fill="none" stroke="${cloakTrim}" stroke-width="4" stroke-linecap="round"/>
+       <!-- Head -->
+       ${ears}
+       <rect x="108" y="132" width="24" height="26" rx="8" fill="${skin}"/>
+       <circle cx="120" cy="108" r="36" fill="${skin}"/>
+       ${hairShape}
+       <!-- Friendly Face -->
+       <circle cx="107" cy="110" r="3.5" fill="var(--on-surface)"/>
+       <circle cx="133" cy="110" r="3.5" fill="var(--on-surface)"/>
+       <path d="M110,124 Q120,132 130,124" fill="none" stroke="var(--on-surface)" stroke-width="2.5" stroke-linecap="round"/>
+       ${staffOrShield}
+     </svg>
+    `;
+   }
+
+   function exportCharacterSheet() {
+    const av = appState.avatar;
+    const totals = computeAbilityTotals();
+    const lines = [
+      `THE SOVEREIGN HEARTH — CHARACTER SHEET (${av.ruleset})`,
+      `====================================================`,
+      `Name: ${av.name}`,
+      `Species: ${av.species} | Class: ${av.charClass} (Level 1)`,
+      `Standing: ${appState.standing} (${getStandingInfo(appState.standing).tier})`,
+      `Free-Play Chips: ${appState.chips}`,
+      ``,
+      `ABILITY SCORES (Standard Array + Species):`,
+      ...Object.keys(totals).map(k => ` ${k}: ${totals[k].score} (${totals[k].mod >= 0 ? `+${totals[k].mod}` : totals[k].mod})`),
+      ``,
+      `Homestead: ${appState.homestead.name} (Comfort ${getHomesteadComfort()})`,
+      `Companions: ${appState.pets.map(p => `${p.name} (${p.speciesName}, Bond Lv.${p.bond})`).join(`, `)}`,
+      ``,
+      `CC-BY-4.0 Attribution: Uses SRD 5.1 / 5.2.1 by Wizards of the Coast LLC.`
+    ].join(`\n`);
+
+    if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+      window.notebookAppApi.triggerFileDownload({
+        content: lines,
+        contentType: `text/plain`,
+        encoding: `UTF-8`,
+        filename: `${(av.name || `adventurer`).toLowerCase().replace(/\s+/g, `-`)}-srd-sheet.txt`
+      });
+      showToast(`Exported SRD character sheet!`);
+    } else {
+      showToast(`Export ready (available inside Notebook viewer).`, `warn`);
+    }
+   }
+
+  /* =====================================================================
+     PET SANCTUARY
+     ===================================================================== */
+  function getActivePet() {
+    return appState.pets.find(p => p.id === appState.activePetId) || appState.pets[ 0];
+  }
+
+  function selectActivePet(petId) {
+    appState.activePetId = petId;
+    renderPets();
+    persistState();
+  }
+
+  function adoptPet(speciesId) {
+    const spec = PET_CATALOG.find(p => p.speciesId === speciesId);
+    if (!spec) return;
+    if (appState.pets.some(p => p.speciesId === speciesId)) {
+      showToast(`${spec.speciesName} is already part of your sanctuary!`, `warn`);
+      return;
+    }
+    if (appState.chips < spec.cost) {
+      showToast(`Need ${spec.cost} free-play chips to welcome ${spec.speciesName}. Claim daily refill or run a quest!`, `warn`);
+      return;
+    }
+    if (spec.cost > 0) {
+      recordChips(`Adopted ${spec.speciesName} companion`, -spec.cost);
+    }
+    const newPet = {
+      id: `pet-${Date.now()}`,
+      speciesId: spec.speciesId,
+      speciesName: spec.speciesName,
+      name: spec.defaultName,
+      hunger: 85,
+      happy: 90,
+    energy: 85,
+    bond: 1,
+    xp: 0
+   };
+   appState.pets.push(newPet);
+   appState.activePetId = newPet.id;
+   adjustStanding(12);
+   showToast(`Welcomed ${newPet.name} the ${newPet.speciesName} to your sanctuary! (+12 Standing)`);
+   renderAll();
+   persistState();
+  }
+
+  function careForPet(action) {
+   const pet = getActivePet();
+   if (!pet) return;
+   if (action === `feed`) {
+     if (appState.treatPantry <= 0) {
+       showToast(`Pet treat pantry is empty! Pick up Berry Biscuits in the Dice & Craft Store.`, `warn`);
+       return;
+     }
+     appState.treatPantry -= 1;
+     pet.hunger = Math.min(100, pet.hunger + 25);
+     pet.happy = Math.min(100, pet.happy + 10);
+     pet.xp += 25;
+     adjustStanding(4);
+     showToast(`Fed ${pet.name} a Berry Biscuit! Satiety +25%.`);
+   } else if (action === `brush`) {
+     pet.happy = Math.min(100, pet.happy + 16);
+     pet.xp += 20;
+     adjustStanding(4);
+     showToast(`Brushed ${pet.name}'s coat—purring contentedly! (+4 Standing)`);
+   } else if (action === `play`) {
+     if (pet.energy < 15) {
+       showToast(`${pet.name} is sleepy—let them nap by the hearth first!`, `warn`);
+       return;
+     }
+    pet.energy = Math.max(0, pet.energy - 18);
+    pet.hunger = Math.max(0, pet.hunger - 10);
+    pet.happy = Math.min(100, pet.happy + 22);
+    pet.xp += 35;
+    adjustStanding(6);
+    recordChips(`Playful treasure find with ${pet.name}`, 25);
+    showToast(`${pet.name} found +25 free-play chips during fetch! (+6 Standing)`);
+   } else if (action === `rest`) {
+    pet.energy = Math.min(100, pet.energy + 35);
+    pet.xp += 15;
+    showToast(`${pet.name} curled up by the hearth. Energy +35%.`);
+   }
+
+   while (pet.xp >= 100) {
+    pet.xp -= 100;
+    pet.bond += 1;
+    adjustStanding(10);
+    showToast(`${pet.name} reached Bond Level ${pet.bond}! (+10 Standing)`);
+   }
+   renderAll();
+   persistState();
+  }
+
+  function renameActivePet(ev) {
+   ev.preventDefault();
+   const input = document.getElementById(`pet-rename-input`);
+   const pet = getActivePet();
+   if (!input || !pet) return;
+   const val = input.value.trim();
+   if (!val) return;
+   pet.name = val;
+   input.value = ``;
+   showToast(`Renamed companion to ${val}.`);
+   renderAll();
+   persistState();
+  }
+
+  function renderPets() {
+   const pet = getActivePet();
+   if (!pet) return;
+   const nameEl = document.getElementById(`pet-active-name`);
+   const bondEl = document.getElementById(`pet-bond-badge`);
+   const hEl = document.getElementById(`pet-stat-hunger`);
+   const haEl = document.getElementById(`pet-stat-happy`);
+   const eEl = document.getElementById(`pet-stat-energy`);
+   const hb = document.getElementById(`pet-bar-hunger`);
+   const hab = document.getElementById(`pet-bar-happy`);
+   const eb = document.getElementById(`pet-bar-energy`);
+   const treatEl = document.getElementById(`treat-count-label`);
+   const stage = document.getElementById(`pet-svg-stage`);
+   const adoptedGrid = document.getElementById(`adopted-pets-grid`);
+   const catalogGrid = document.getElementById(`adoption-catalog-grid`);
+
+   if (nameEl) nameEl.textContent = `${pet.name} (${pet.speciesName})`;
+   if (bondEl) bondEl.textContent = `Bond Lv. ${pet.bond}`;
+   if (hEl) hEl.textContent = `${pet.hunger}%`;
+   if (haEl) haEl.textContent = `${pet.happy}%`;
+   if (eEl) eEl.textContent = `${pet.energy}%`;
+   if (hb) hb.style.width = `${pet.hunger}%`;
+   if (hab) hab.style.width = `${pet.happy}%`;
+   if (eb) eb.style.width = `${pet.energy}%`;
+   if (treatEl) treatEl.textContent = String(appState.treatPantry);
+   if (stage) stage.innerHTML = buildPetSVG(pet);
+
+   if (adoptedGrid) {
+     adoptedGrid.innerHTML = appState.pets.map(p => `
+       <div class="card-compact ${p.id === pet.id ? `is-leaf-highlight` : ``}" style="border:var(--border-soft);">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>${p.name}</strong>
+          <span class="badge badge-ochre">Lv.${p.bond}</span>
+        </div>
+        <div style="font-size:0.84rem; margin:4px 0 var(--space-sm);">${p.speciesName} · Happy ${p.happy}%</div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="selectActivePet('${p.id}')">
+          ${p.id === pet.id ? `Active` : `Care For ${p.name}`}
+        </button>
+       </div>
+     `).join(``);
+   }
+
+   if (catalogGrid) {
+     catalogGrid.innerHTML = PET_CATALOG.map(c => {
+       const already = appState.pets.some(p => p.speciesId === c.speciesId);
+       return `
+        <div class="card-compact" style="border:var(--border-soft);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-xs);">
+           <strong>${c.speciesName}</strong>
+           <span class="badge badge-leaf">${c.cost === 0 ? `Free` : `${c.cost} chips`}</span>
+          </div>
+          <p style="font-size:0.84rem; color:var(--on-surface-variant); margin:4px 0;">${c.personality}</p>
+          <div class="mono-label" style="margin-bottom:var(--space-sm);">${c.bonus}</div>
+          <button type="button" class="btn btn-primary btn-sm" ${already ? `disabled` : ``} onclick="adoptPet('${c.speciesId}')">
+           ${already ? `Adopted` : `Adopt Companion`}
+          </button>
+        </div>
+       `;
+     }).join(``);
+   }
+  }
+
+  function buildPetSVG(pet) {
+   if (pet.speciesId === `tortoise`) {
+     return `
+       <svg viewBox="0 0 220 180" width="220" height="180" role="img" aria-label="Mossback Tortoise">
+        <ellipse cx="110" cy="148" rx="76" ry="16" fill="var(--surface-container-high)"/>
+        <rect x="64" y="122" width="18" height="22" rx="6" fill="var(--art-moss)"/>
+        <rect x="134" y="122" width="18" height="22" rx="6" fill="var(--art-moss)"/>
+        <path d="M56,124 Q60,58 112,58 Q164,58 166,124 Z" fill="var(--art-shell)" stroke="var(--on-surface)" stroke-width="2"/>
+        <path d="M88,68 Q100,50 112,68" fill="none" stroke="var(--primary)" stroke-width="3"/>
+        <circle cx="172" cy="108" r="18" fill="var(--art-moss)"/>
+        <circle cx="178" cy="104" r="3" fill="var(--on-surface)"/>
+        <path d="M174,114 Q180,118 184,114" fill="none" stroke="var(--on-surface)" stroke-width="2" stroke-linecap="round"/>
+       </svg>
+     `;
+   }
+   if (pet.speciesId === `owl`) {
+     return `
+       <svg viewBox="0 0 220 180" width="220" height="180" role="img" aria-label="Lantern Owlet">
+        <rect x="40" y="138" width="140" height="12" rx="6" fill="var(--art-wood)"/>
+        <ellipse cx="110" cy="96" rx="44" ry="48" fill="var(--art-wood-light)"/>
+        <ellipse cx="110" cy="108" rx="28" ry="30" fill="var(--art-fur-cream)"/>
+        <circle cx="94" cy="76" r="13" fill="var(--background)" stroke="var(--art-gold)" stroke-width="3"/>
+        <circle cx="126" cy="76" r="13" fill="var(--background)" stroke="var(--art-gold)" stroke-width="3"/>
+        <circle cx="94" cy="76" r="5" fill="var(--on-surface)"/>
+        <circle cx="126" cy="76" r="5" fill="var(--on-surface)"/>
+        <polygon points="105,84 115,84 110,94" fill="var(--art-gold)"/>
+       </svg>
+     `;
+   }
+   if (pet.speciesId === `drake`) {
+     return `
+       <svg viewBox="0 0 220 180" width="220" height="180" role="img" aria-label="Teacup Emberling">
+        <ellipse cx="110" cy="148" rx="66" ry="14" fill="var(--surface-container-high)"/>
+        <path d="M74,88 L50,64 L78,108 Z" fill="var(--art-gold)"/>
+        <path d="M146,88 L170,64 L142,108 Z" fill="var(--art-gold)"/>
+        <ellipse cx="110" cy="106" rx="38" ry="36" fill="var(--art-ember)"/>
+          <ellipse cx="110" cy="114" rx="22" ry="22" fill="var(--tertiary-container)"/>
+          <circle cx="98" cy="92" r="4" fill="var(--on-surface)"/>
+          <circle cx="122" cy="92" r="4" fill="var(--on-surface)"/>
+          <path d="M104,104 Q110,110 116,104" fill="none" stroke="var(--on-surface)" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+    // Default: Bramble Fox
+    return `
+      <svg viewBox="0 0 220 180" width="220" height="180" role="img" aria-label="Bramble Fox">
+        <ellipse cx="110" cy="148" rx="70" ry="14" fill="var(--surface-container-high)"/>
+        <path d="M142,126 Q184,116 174,82 Q154,90 138,116 Z" fill="var(--art-fur-fox)"/>
+        <circle cx="171" cy="86" r="9" fill="var(--art-fur-cream)"/>
+        <ellipse cx="106" cy="116" rx="36" ry="28" fill="var(--art-fur-fox)"/>
+        <polygon points="74,68 88,36 104,64" fill="var(--art-fur-fox)"/>
+        <polygon points="116,64 132,36 144,68" fill="var(--art-fur-fox)"/>
+        <circle cx="108" cy="82" r="32" fill="var(--art-fur-fox)"/>
+        <path d="M78,84 Q108,112 138,84 Q126,112 108,114 Q90,112 78,84 Z" fill="var(--art-fur-cream)"/>
+        <circle cx="96" cy="80" r="3.5" fill="var(--on-surface)"/>
+        <circle cx="120" cy="80" r="3.5" fill="var(--on-surface)"/>
+        <circle cx="108" cy="94" r="4" fill="var(--on-surface)"/>
+      </svg>
+    `;
+  }
+
+  /* =====================================================================
+     HOMESTEAD BUILDER
+     ===================================================================== */
+  function updateHomesteadName(val) {
+    appState.homestead.name = val || `Meadowsweet Cottage`;
+    renderKPIs();
+    const titleEl = document.getElementById(`homestead-title`);
+    if (titleEl) titleEl.textContent = appState.homestead.name;
+    persistState();
+  }
+
+  function updateHomesteadStyle(val) {
+   appState.homestead.style = val;
+   renderAll();
+   persistState();
+  }
+
+  function selectPlot(idx) {
+   appState.homestead.selectedPlot = idx;
+   renderHomestead();
+   persistState();
+  }
+
+  function placeCraftInPlot(itemId) {
+   const idx = appState.homestead.selectedPlot || 0;
+   appState.homestead.plots[idx] = itemId;
+   const item = STORE_ITEMS.find(i => i.id === itemId);
+   showToast(`Placed ${item ? item.name : `craft`} in Plot ${idx + 1}!`);
+   renderAll();
+   persistState();
+  }
+
+  function clearSelectedPlot() {
+   const idx = appState.homestead.selectedPlot || 0;
+   appState.homestead.plots[idx] = null;
+   showToast(`Cleared Plot ${idx + 1}.`);
+   renderAll();
+   persistState();
+  }
+
+  function renderHomestead() {
+   const hs = appState.homestead;
+   const titleEl = document.getElementById(`homestead-title`);
+   const nameInput = document.getElementById(`house-name-input`);
+   const styleSelect = document.getElementById(`house-style-select`);
+   const bonusBadge = document.getElementById(`homestead-bonus-badge`);
+   const svgStage = document.getElementById(`homestead-svg-stage`);
+   const plotGrid = document.getElementById(`homestead-plot-grid`);
+   const invList = document.getElementById(`homestead-inventory-list`);
+   const selLabel = document.getElementById(`selected-plot-label`);
+
+   const comfort = getHomesteadComfort();
+   const restBonus = Math.min(120, Math.floor(comfort / 2) + 10);
+
+   if (titleEl) titleEl.textContent = hs.name;
+   if (nameInput) nameInput.value = hs.name;
+   if (styleSelect) styleSelect.value = hs.style;
+   if (bonusBadge) bonusBadge.textContent = `Comfort ${comfort} · +${restBonus} Daily Rest`;
+   if (selLabel) selLabel.textContent = `Plot ${hs.selectedPlot + 1}`;
+   if (svgStage) svgStage.innerHTML = buildHomesteadSVG(hs);
+
+   if (plotGrid) {
+     plotGrid.innerHTML = hs.plots.map((itemId, idx) => {
+       const item = itemId ? STORE_ITEMS.find(x => x.id === itemId) : null;
+       const isSel = idx === hs.selectedPlot;
+       return `
+         <button type="button" class="plot-slot ${isSel ? `is-selected` : ``}" onclick="selectPlot(${idx})">
+           <span class="mono-label">Plot ${idx + 1}</span>
+           <strong>${item ? item.name : `Empty Space`}</strong>
+           <span style="font-size:0.78rem;">${item ? `+${item.comfort} Comfort` : `Tap to select`}</span>
+         </button>
+       `;
+     }).join(``);
+   }
+
+   if (invList) {
+     const ownedCrafts = STORE_ITEMS.filter(i => i.category === `craft` && appState.ownedItems.includes(i.id));
+     invList.innerHTML = ownedCrafts.map(c => `
+       <div class="friend-row">
+         <div>
+            <strong>${c.name}</strong>
+            <div style="font-size:0.82rem; color:var(--on-surface-variant);">+${c.comfort} Comfort · ${c.desc}</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="placeCraftInPlot('${c.id}')">Place</button>
+        </div>
+      `).join(``);
+    }
+  }
+
+  function buildHomesteadSVG(hs) {
+    let roofColor = `var(--art-wood)`;
+    let wallColor = `var(--surface-container-low)`;
+    if (hs.style === `treehouse`) { roofColor = `var(--primary)`; wallColor = `var(--art-wood-light)`; }
+    if (hs.style === `courtyard`) { roofColor = `var(--art-ember)`; wallColor = `var(--tertiary-container)`; }
+    if (hs.style === `mill`) { roofColor = `var(--data-4)`; wallColor = `var(--surface-container)`; }
+
+    const itemsSvg = hs.plots.map((itemId, idx) => {
+      if (!itemId) return ``;
+      const x = 44 + (idx % 3) * 116;
+      const y = idx < 3 ? 132 : 176;
+      const shortLabel = itemId.replace(`craft-`, ``).toUpperCase();
+      return `
+        <g>
+          <rect x="${x}" y="${y}" width="84" height="28" rx="6" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5"/>
+          <text x="${x + 42}" y="${y + 18}" text-anchor="middle" font-family="Geist Mono, monospace" font-size="10" font-weight="600" fill="var(--on-primary-container)">${shortLabel}</text>
+        </g>
+      `;
+    }).join(``);
+
+    return `
+      <svg viewBox="0 0 400 220" width="100%" height="220" role="img" aria-label="Homestead illustration for ${hs.name}">
+        <rect x="0" y="0" width="400" height="220" rx="14" fill="var(--surface-container-low)"/>
+        <rect x="0" y="150" width="400" height="70" rx="0" fill="var(--primary-container)" opacity="0.55"/>
+        <!-- Dwelling Silhouette -->
+        <polygon points="90,88 200,26 310,88" fill="${roofColor}"/>
+        <rect x="108" y="88" width="184" height="72" rx="4" fill="${wallColor}" stroke="var(--on-surface)" stroke-width="2"/>
+        <rect x="184" y="114" width="32" height="46" rx="4" fill="var(--art-wood)"/>
+        <circle cx="144" cy="114" r="14" fill="var(--tertiary-container)" stroke="var(--on-surface)" stroke-width="2"/>
+        <circle cx="256" cy="114" r="14" fill="var(--tertiary-container)" stroke="var(--on-surface)" stroke-width="2"/>
+        ${itemsSvg}
+      </svg>
+    `;
+  }
+
+  /* =====================================================================
+     DIGITAL DICE & CRAFT STORE
+     ===================================================================== */
+  function filterStore(cat) {
+    appState.storeFilter = cat;
+    const btns = [`all`, `dice`, `craft`, `garb`, `treat`];
+    btns.forEach(b => {
+      const el = document.getElementById(`filter-${b}`);
+      if (!el) return;
+      el.className = b === cat ? `btn btn-primary btn-sm` : `btn btn-secondary btn-sm`;
+    });
+    renderStore();
+    persistState();
+  }
+
+  function buyOrEquipStoreItem(itemId, useTab) {
+    const item = STORE_ITEMS.find(i => i.id === itemId);
+    if (!item) return;
+
+   const isConsumable = item.category === `treat`;
+   const isOwned = !isConsumable && appState.ownedItems.includes(item.id);
+
+   if (isOwned) {
+     if (item.category === `dice`) {
+       appState.equippedDiceId = item.id;
+       showToast(`Equipped ${item.name} in your Dice Tray!`);
+     } else if (item.category === `garb`) {
+       appState.avatar.outfit = item.id;
+       showToast(`Equipped ${item.name} on your Avatar!`);
+     } else if (item.category === `craft`) {
+       switchWing(`homestead`);
+       showToast(`Select any plot to place ${item.name}!`);
+     }
+     renderAll();
+     persistState();
+     return;
+   }
+
+   if (appState.standing < item.minStanding) {
+     showToast(`${item.name} requires Standing ${item.minStanding}+. Care for pets or wave at friends to grow your Standing!`, `warn`);
+     return;
+   }
+
+   if (!useTab) {
+     if (appState.chips < item.cost) {
+       showToast(`Not enough free-play chips (${item.cost} needed). Try Daily Refill or your 0%-interest Guild Tab!`, `warn`);
+       return;
+     }
+     recordChips(`Crafted / acquired ${item.name}`, -item.cost);
+   } else {
+     const standingInfo = getStandingInfo(appState.standing);
+     if (appState.guildTabDebt + item.cost > standingInfo.creditLimit) {
+        showToast(`Guild Tab limit (${standingInfo.creditLimit} chips) would be exceeded. Settle tab or build Standing!`, `warn`);
+        return;
+      }
+      appState.guildTabDebt += item.cost;
+      appState.ledger.unshift({
+        id: appState.ledger.length + 1,
+        action: `Acquired ${item.name} via 0%-interest Guild Tab`,
+        delta: 0,
+        balanceAfter: appState.chips
+      });
+    }
+
+    if (item.category === `treat`) {
+      const amt = item.id === `treat-feast` ? 12 : 5;
+      appState.treatPantry += amt;
+      showToast(`Added +${amt} Pet Treats to your Sanctuary pantry!`);
+    } else {
+      appState.ownedItems.push(item.id);
+      if (item.category === `dice`) appState.equippedDiceId = item.id;
+      if (item.category === `garb`) appState.avatar.outfit = item.id;
+      showToast(`Unlocked ${item.name}! Zero real money spent.`);
+    }
+
+    adjustStanding(6);
+    renderAll();
+    persistState();
+  }
+
+  function settleGuildTab() {
+    if (appState.guildTabDebt <= 0) return;
+    const pay = Math.min(appState.chips, appState.guildTabDebt);
+    if (pay <= 0) {
+      showToast(`Need free-play chips first to settle your Guild Tab.`, `warn`);
+      return;
+    }
+   appState.guildTabDebt -= pay;
+   appState.chips -= pay;
+   adjustStanding(12);
+   appState.ledger.unshift({
+     id: appState.ledger.length + 1,
+     action: `Settled 0%-interest Guild Tab (+12 Standing)`,
+     delta: -pay,
+     balanceAfter: appState.chips
+   });
+   showToast(`Settled ${pay} chips on your Guild Tab! Standing jumped +12.`);
+   renderAll();
+   persistState();
+  }
+
+  function renderStore() {
+   const grid = document.getElementById(`store-grid`);
+   const tabSum = document.getElementById(`guild-tab-summary`);
+   const tabHint = document.getElementById(`guild-tab-hint`);
+   const settleBtn = document.getElementById(`btn-settle-tab`);
+   const standingInfo = getStandingInfo(appState.standing);
+
+   if (tabSum) tabSum.textContent = `Guild Craft Tab Balance: ${appState.guildTabDebt} / ${standingInfo.creditLimit} chips`;
+   if (tabHint) tabHint.textContent = `Standing ${appState.standing} (${standingInfo.tier}) grants 0%-interest craft credit—repaid gently from future rewards.`;
+   if (settleBtn) settleBtn.disabled = appState.guildTabDebt <= 0 || appState.chips <= 0;
+
+   if (!grid) return;
+   const list = STORE_ITEMS.filter(i => appState.storeFilter === `all` || i.category === appState.storeFilter);
+   grid.innerHTML = list.map(item => {
+     const isConsumable = item.category === `treat`;
+     const owned = !isConsumable && appState.ownedItems.includes(item.id);
+     const equipped = (item.id === appState.equippedDiceId) || (item.id === appState.avatar.outfit);
+     const canAfford = appState.chips >= item.cost;
+     const canTab = !owned && item.cost > 0 && (appState.guildTabDebt + item.cost <= standingInfo.creditLimit) && (appState.standing >= item.minStanding);
+
+     let actionHtml = ``;
+     if (owned) {
+       actionHtml = `
+         <button type="button" class="btn btn-secondary btn-sm" onclick="buyOrEquipStoreItem('${item.id}', false)">
+          ${equipped ? `Equipped` : item.category === `craft` ? `Go Place in Homestead` : `Equip`}
+         </button>
+       `;
+     } else {
+       actionHtml = `
+         <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" ${canAfford ? `` : `disabled`} onclick="buyOrEquipStoreItem('${item.id}', false)">
+           ${item.cost === 0 ? `Claim Free` : `Craft (${item.cost} chips)`}
+          </button>
+          ${item.cost > 0 ? `<button type="button" class="btn btn-ochre btn-sm" ${canTab ? `` : `disabled`} onclick="buyOrEquipStoreItem('${item.id}', true)">Use Guild Tab</button>` : ``}
+         </div>
+       `;
+     }
+
+     return `
+       <div class="card is-interactive" style="border:var(--border-soft); display:flex; flex-direction:column; justify-content:space-between; gap:var(--space-sm);">
+         <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-xs); margin-bottom:var(--space-xs);">
+           <span class="badge badge-ochre">${item.category.toUpperCase()}</span>
+           <span class="mono-label">Min Standing ${item.minStanding}</span>
+          </div>
+          <h3 class="sub-title">${item.name}</h3>
+          <p style="font-size:0.88rem; color:var(--on-surface-variant); margin-top:4px;">${item.desc}</p>
+          <div class="mono-label" style="margin-top:var(--space-xs); color:var(--primary);">${item.effect}</div>
+         </div>
+         <div>${actionHtml}</div>
+        </div>
+      `;
+    }).join(``);
+  }
+
+  /* =====================================================================
+     ADVENTURES & CUSTOM CAMPAIGN SETUP
+     ===================================================================== */
+  function switchAdventureSubmode(mode) {
+    appState.adventureSubmode = mode;
+    const playBtn = document.getElementById(`adv-mode-play`);
+    const buildBtn = document.getElementById(`adv-mode-build`);
+    const playPane = document.getElementById(`adv-play-pane`);
+    const buildPane = document.getElementById(`adv-build-pane`);
+    if (playBtn) playBtn.className = mode === `play` ? `btn btn-primary btn-sm` : `btn btn-secondary btn-sm`;
+    if (buildBtn) buildBtn.className = mode === `build` ? `btn btn-primary btn-sm` : `btn btn-secondary btn-sm`;
+    if (playPane) playPane.style.display = mode === `play` ? `block` : `none`;
+    if (buildPane) buildPane.style.display = mode === `build` ? `block` : `none`;
+    renderAdventures();
+    persistState();
+  }
+
+  function selectAdventure(advId) {
+    appState.activeAdventureId = advId;
+    appState.activeAdventureNode = `start`;
+    appState.activeAdventureLog = [];
+    appState.customPlayIndex = -1;
+    renderAdventures();
+    persistState();
+  }
+
+ function resolveAdventureChoice(choiceIdx) {
+   const adv = READY_ADVENTURES.find(a => a.id === appState.activeAdventureId) || READY_ADVENTURES[ 0];
+   const node = adv.nodes.find(n => n.id === appState.activeAdventureNode) || adv.nodes[ 0];
+   const choice = node.choices && node.choices[choiceIdx];
+   if (!choice) return;
+
+   const totals = computeAbilityTotals();
+   const mod = (totals[choice.stat] ? totals[choice.stat].mod : 0) + 2; // +2 proficiency
+   const d20 = Math.floor(Math.random() * 20) + 1;
+   const total = d20 + mod;
+   const pass = total >= choice.dc;
+
+   appState.activeAdventureLog.push(
+     `Check (${choice.stat} DC ${choice.dc}): Rolled d20 (${d20}) + ${mod} = ${total} → ${pass ? `Success!` : `Complication`}`
+   );
+   appState.activeAdventureNode = pass ? choice.successNext : choice.failNext;
+
+   const nextNode = adv.nodes.find(n => n.id === appState.activeAdventureNode);
+   if (nextNode && nextNode.isEnd) {
+     adjustStanding(nextNode.rewardStanding || 12);
+     recordChips(`Completed "${adv.title}"`, nextNode.rewardChips || 120);
+     showToast(`Adventure complete! +${nextNode.rewardChips} free-play chips and +${nextNode.rewardStanding} Standing.`);
+   }
+   renderAll();
+   persistState();
+ }
+
+ function restartAdventure() {
+   appState.activeAdventureNode = `start`;
+   appState.activeAdventureLog = [];
+   appState.customPlayIndex = -1;
+   renderAdventures();
+   persistState();
+ }
+
+  function addCustomRoom() {
+   const mon = document.getElementById(`custom-room-monster`);
+   const trap = document.getElementById(`custom-room-trap`);
+   const idx = appState.customRooms.length + 1;
+   appState.customRooms.push({
+    id: `room-${Date.now()}`,
+    title: `Chamber ${idx}`,
+    monster: mon ? mon.value : `Goblin Scout (CR 1/4)`,
+    trap: trap ? trap.value : `Poison Darts (DC 15)`
+   });
+   showToast(`Added Chamber ${idx} to your custom dungeon.`);
+   renderAdventures();
+   persistState();
+  }
+
+  function removeCustomRoom(roomId) {
+   if (appState.customRooms.length <= 1) {
+     showToast(`Keep at least 1 room in your dungeon setup.`, `warn`);
+     return;
+   }
+   appState.customRooms = appState.customRooms.filter(r => r.id !== roomId);
+   renderAdventures();
+   persistState();
+  }
+
+  function launchCustomAdventure() {
+   appState.customPlayIndex = 0;
+   appState.adventureSubmode = `play`;
+   appState.activeAdventureLog = [`Launched custom campaign playtest!`];
+   switchAdventureSubmode(`play`);
+  }
+
+  function advanceCustomRoom(successTest) {
+   const room = appState.customRooms[appState.customPlayIndex];
+   if (!room) return;
+   const d20 = Math.floor(Math.random() * 20) + 1;
+   const total = d20 + 4;
+   const passed = successTest ? total >= 12 : true;
+   appState.activeAdventureLog.push(
+     `${room.title}: Rolled d20 (${d20}) + 4 = ${total} against ${room.trap} → ${passed ? `Cleared!` : `Scraped through!`}`
+   );
+   appState.customPlayIndex += 1;
+   if (appState.customPlayIndex >= appState.customRooms.length) {
+     adjustStanding(15);
+     recordChips(`Playtested custom SRD dungeon (${appState.customRooms.length} rooms)`, 150);
+     showToast(`Custom dungeon cleared! +150 free-play chips and +15 Standing.`);
+   }
+   renderAll();
+   persistState();
+  }
+
+  function exportCustomCampaign() {
+   const titleEl = document.getElementById(`custom-camp-title`);
+   const setEl = document.getElementById(`custom-camp-setting`);
+   const title = titleEl ? titleEl.value : `Original Campaign`;
+   const setting = setEl ? setEl.value : `Whispering Canopy Woods`;
+   const md = [
+     `# ${title}`,
+     `Setting: ${setting} (Original Creation · ${appState.avatar.ruleset})`,
+     ``,
+     ...appState.customRooms.map((r, i) => `## ${i + 1}. ${r.title}\n- SRD Encounter: ${r.monster}\n- SRD Trap / Challenge: ${r.trap}\n`)
+   ].join(`\n`);
+
+   if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+     window.notebookAppApi.triggerFileDownload({
+       content: md,
+       contentType: `text/plain`,
+       encoding: `UTF-8`,
+       filename: `sovereign-custom-dungeon.md`
+     });
+     showToast(`Exported custom SRD dungeon outline!`);
+   } else {
+     showToast(`Export ready inside Notebook viewer.`, `warn`);
+   }
+  }
+
+  function renderAdventures() {
+   const selectorRow = document.getElementById(`adventure-selector-row`);
+   const stage = document.getElementById(`active-adventure-stage`);
+   const customList = document.getElementById(`custom-rooms-list`);
+
+   if (selectorRow) {
+     selectorRow.innerHTML = READY_ADVENTURES.map(a => {
+       const active = appState.customPlayIndex === -1 && appState.activeAdventureId === a.id;
+       return `
+         <button type="button" class="btn ${active ? `btn-primary` : `btn-secondary`} btn-sm" onclick="selectAdventure('${a.id}')">
+           ${a.title}
+         </button>
+       `;
+     }).join(``);
+   }
+
+   if (stage) {
+     if (appState.customPlayIndex >= 0) {
+       const titleEl = document.getElementById(`custom-camp-title`);
+       const campTitle = titleEl ? titleEl.value : `Custom SRD Dungeon`;
+       if (appState.customPlayIndex >= appState.customRooms.length) {
+         stage.innerHTML = `
+           <span class="badge badge-leaf">Custom Run Complete</span>
+           <h3 class="sub-title" style="margin-top:var(--space-xs);">${campTitle}</h3>
+           <p style="margin:var(--space-sm) 0;">All ${appState.customRooms.length} chamber(s) cleared cleanly using SRD mechanics!</p>
+           <div style="font-size:0.85rem; color:var(--on-surface-variant); margin-bottom:var(--space-md);">
+             ${appState.activeAdventureLog.map(l => `<div>• ${l}</div>`).join(``)}
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="restartAdventure()">Return to Ready Adventures</button>
+          `;
+        } else {
+          const room = appState.customRooms[appState.customPlayIndex];
+          stage.innerHTML = `
+            <span class="badge badge-ochre">Custom Playtest · Room ${appState.customPlayIndex + 1} of ${appState.customRooms.length}</span>
+            <h3 class="sub-title" style="margin-top:var(--space-xs);">${campTitle}: ${room.title}</h3>
+            <p style="margin:var(--space-sm) 0;"><strong>Encounter:</strong> ${room.monster}<br><strong>Hazard:</strong> ${room.trap}</p>
+            <div style="display:flex; gap:var(--space-sm); flex-wrap:wrap; margin-top:var(--space-md);">
+             <button type="button" class="btn btn-primary btn-sm" onclick="advanceCustomRoom(true)">RollSkill / Attack (d20 + 4)</button>
+             <button type="button" class="btn btn-secondary btn-sm" onclick="restartAdventure()">ExitPlaytest</button>
+            </div>
+          `;
+        }
+      } else {
+        const adv = READY_ADVENTURES.find(a => a.id === appState.activeAdventureId) || READY_ADVENTURES[ 0];
+        const node = adv.nodes.find(n => n.id === appState.activeAdventureNode) || adv.nodes[ 0];
+        const logHtml = appState.activeAdventureLog.length
+          ? `<div style="margin-top:var(--space-md); padding-top:var(--space-sm); border-top:var(--border-soft); font-family:var(--font-label); font-size:0.78rem; color:var(--secondary);">${appState.activeAdventureLog.map(l => `<div>${l}</div>`).join(``)}</div>`
+          : ``;
+
+        if (node.isEnd) {
+          stage.innerHTML = `
+            <span class="badge badge-leaf">${adv.tag} · Complete</span>
+            <h3 class="sub-title" style="margin-top:var(--space-xs);">${node.title}</h3>
+            <p style="margin:var(--space-sm) 0;">${node.text}</p>
+           <div class="badge badge-ochre" style="margin-bottom:var(--space-md);">Earned +${node.rewardChips} Chips &amp; +${node.rewardStanding} Standing</div>
+           <div><button type="button" class="btn btn-primary btn-sm" onclick="restartAdventure()">Play Another Round</button></div>
+           ${logHtml}
+         `;
+        } else {
+         stage.innerHTML = `
+           <span class="badge badge-ochre">${adv.tag}</span>
+           <h3 class="sub-title" style="margin-top:var(--space-xs);">${node.title}</h3>
+           <p style="margin:var(--space-sm) 0;">${node.text}</p>
+           <div style="display:flex; flex-direction:column; gap:var(--space-xs); margin-top:var(--space-md);">
+            ${node.choices.map((c, idx) => `
+             <button type="button" class="btn btn-primary btn-sm" style="justify-content:flex-start;" onclick="resolveAdventureChoice(${idx})">
+               <i data-lucide="dices" aria-hidden="true"></i> ${c.label}
+             </button>
+            `).join(``)}
+           </div>
+           ${logHtml}
+         `;
+        }
+      }
+    }
+
+    if (customList) {
+      customList.innerHTML = appState.customRooms.map((r, i) => `
+        <div class="friend-row">
+         <div>
+           <strong>${i + 1}. ${r.title}</strong>
+           <div style="font-size:0.84rem; color:var(--on-surface-variant);">${r.monster} · ${r.trap}</div>
+         </div>
+         <button type="button" class="btn btn-secondary btn-sm" onclick="removeCustomRoom('${r.id}')">Remove</button>
+     </div>
+    `).join(``);
+   }
+  }
+
+  function renderLedger() {
+   const tbody = document.getElementById(`ledger-table-body`);
+   const countBadge = document.getElementById(`ledger-count-badge`);
+   if (countBadge) countBadge.textContent = `${appState.ledger.length} Entries`;
+   if (!tbody) return;
+   tbody.innerHTML = appState.ledger.slice(0, 25).map(entry => {
+     const cls = entry.delta >= 0 ? `num-pos` : `num-neg`;
+     const sign = entry.delta > 0 ? `+${entry.delta}` : `${entry.delta}`;
+     return `
+       <tr>
+        <td class="num-tab">#${String(entry.id).padStart(4, `0`)}</td>
+        <td>${entry.action}</td>
+        <td class="${cls}">${sign}</td>
+        <td class="num-tab">${entry.balanceAfter.toLocaleString()}</td>
+       </tr>
+     `;
+   }).join(``);
+  }
+
+  /* =====================================================================
+     EXPORT & TWO-STEP INLINE RESET (NO confirm/alert)
+     ===================================================================== */
+  function exportAllData() {
+    const payload = JSON.stringify(appState, null, 2);
+    if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+      window.notebookAppApi.triggerFileDownload({
+        content: payload,
+        contentType: `text/plain`,
+        encoding: `UTF-8`,
+        filename: `sovereign-hearth-save.json`
+      });
+     showToast(`Downloaded Sovereign Hearth save file.`);
+   } else {
+     showToast(`Save file export is available inside the Notebook viewer.`, `warn`);
+   }
+ }
+
+ function handleResetSave(btn) {
+   if (btn.dataset.armed !== `true`) {
+     btn.dataset.armed = `true`;
+     btn.textContent = `Confirm Reset?`;
+     btn.className = `btn btn-danger btn-sm`;
+     setTimeout(() => {
+       if (btn.dataset.armed === `true`) {
+         btn.dataset.armed = `false`;
+         btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i> Reset Progress`;
+         btn.className = `btn btn-secondary btn-sm`;
+         if (window.lucide && typeof window.lucide.createIcons === `function`) window.lucide.createIcons();
+       }
+     }, 4500);
+     return;
+   }
+   btn.dataset.armed = `false`;
+   btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i> Reset Progress`;
+   btn.className = `btn btn-secondary btn-sm`;
+   appState = createDefaultState();
+   showToast(`Progress reset to a fresh Sovereign Hearth welcome bonus (+1,000 chips).`);
+   renderAll();
+   persistState();
+ }
+
+ /* =====================================================================
+    INITIALIZATION
+    ===================================================================== */
+ async function initApp() {
+   if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+     try {
+       const saved = await window.notebookAppApi.getAppState();
+       if (saved) {
+         appState = mergeState(saved);
+       }
+     } catch (err) {
+       appState = createDefaultState();
+     }
+   }
+   renderAll();
+   switchWing(appState.activeWing || `hangout`, true);
+   if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+     window.notebookAppApi.notifyAppReady();
+   }
+  }
+
+  document.addEventListener(`DOMContentLoaded`, initApp);
+</script>
+<script src="../backend/sovereign-arcade-bus.js"></script>
+<script src="../backend/sovereign-gamepad.js"></script>
+<script src="../backend/sovereign-wiring.js"></script>
+</body>
+</html>

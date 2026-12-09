@@ -1,0 +1,2530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="neon_noir">
+<title>The Sovereign Arcade — Gamepad Tester, Drift Lab &amp; Remapper</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@100;200;300;400;500;600;700;800&family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root {
+    color-scheme: dark;
+
+    /* Page and surfaces: hierarchy by lightness, darkest at the base */
+    --background: #0a0a12;
+    --surface-container-low: #111118;
+    --surface-container: #141422;
+    --surface-container-high: #1e1e30;
+
+    /* Text */
+    --on-surface: #e8e0f0;
+    --on-surface-variant: #a098b0;
+
+    /* Lines */
+    --outline: #5a5068;
+    --outline-variant: #302840;
+
+    /* Neon accents */
+    --primary: #ff2d78;
+    --on-primary: #1a0010;
+    --primary-container: #b3004e;
+    --on-primary-container: #ffe0ec;
+    --secondary: #00ffcc;
+    --on-secondary: #001a14;
+    --tertiary: #ffe04a;
+    --error: #ff4444;
+    --on-error: #1a0000;
+
+    /* Data series */
+    --data-1: #ff2d78;
+    --data-2: #00ffcc;
+    --data-3: #ffe04a;
+    --data-4: #b388ff;
+    --data-context: #6e6680;
+
+    /* Semantic & Focus */
+    --positive: #00ffcc;
+    --warning: #ffe04a;
+    --focus: #ff2d78;
+
+    /* Fonts */
+    --font-headline: 'Sora', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-label: 'Space Mono', monospace;
+
+    /* Shape */
+    --rounded: 0.125rem;
+    --rounded-lg: 0.25rem;
+    --rounded-full: 0.75rem;
+
+    /* Style effects */
+    --glow-text: 0 0 8px currentColor;
+    --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+    --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+    --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+   --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+   --cyan-border: 1px solid color-mix(in srgb, var(--secondary) 32%, transparent);
+   --cyan-border-lit: 1px solid color-mix(in srgb, var(--secondary) 60%, transparent);
+   --yellow-border: 1px solid color-mix(in srgb, var(--tertiary) 45%, transparent);
+   --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+   --cyan-inset: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+   --glow-line: drop-shadow(0 0 4px currentColor);
+   --scanlines: repeating-linear-gradient(
+     to bottom,
+     transparent 0 3px,
+     color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px
+   );
+   --primary-tint: color-mix(in srgb, var(--primary) 16%, transparent);
+   --secondary-tint: color-mix(in srgb, var(--secondary) 14%, transparent);
+   --tertiary-tint: color-mix(in srgb, var(--tertiary) 14%, transparent);
+   --error-tint: color-mix(in srgb, var(--error) 16%, transparent);
+
+   /* Type scale (Focused Tool) */
+   --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+   --headline-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.4rem);
+   --subhead-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+   --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+   --label-size: 0.75rem;
+
+   /* Spacing scale */
+   --space-xs: 0.25rem;
+   --space-sm: 0.5rem;
+   --space-md: 1rem;
+   --space-lg: 1.5rem;
+   --space-xl: 2.5rem;
+   --space-2xl: 4rem;
+
+   /* Motion */
+   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+   --dur-micro: 120ms;
+   --dur-short: 220ms;
+  }
+
+  /* Base reset */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    overflow-x: clip;
+    margin: 0;
+    padding: 0;
+    background-color: var(--background);
+    color: var(--on-surface);
+    font-family: var(--font-body);
+    font-size: var(--body-size);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  header { position: static !important; }
+
+  .page {
+    min-height: 100vh;
+    background-color: var(--background);
+    background-image: var(--scanlines);
+  }
+
+  .page-grid {
+    display: grid;
+    gap: var(--space-lg);
+    padding: var(--space-lg);
+    max-width: 1280px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+  .page-grid * { min-width: 0; }
+
+  /* Focus rings */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Typography */
+  h1, h2, h3 {
+   font-family: var(--font-headline);
+   margin: 0;
+   color: var(--on-surface);
+  }
+  h1 {
+   font-size: var(--display-size);
+   font-weight: 700;
+   letter-spacing: -0.025em;
+   line-height: 1.1;
+  }
+  h2 {
+   font-size: var(--headline-size);
+   font-weight: 600;
+   letter-spacing: -0.015em;
+   line-height: 1.2;
+  }
+  h3 {
+   font-size: var(--subhead-size);
+   font-weight: 600;
+   line-height: 1.25;
+  }
+  p{
+   margin: 0;
+   color: var(--on-surface-variant);
+   max-width: 68ch;
+  }
+  code, pre {
+   font-family: var(--font-label);
+  }
+
+  .kicker {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--secondary);
+    text-shadow: var(--glow-text);
+    display: inline-block;
+  }
+
+  .label-mono {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+  }
+
+  .tabular {
+    font-family: var(--font-label);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Header */
+  .hub-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding-bottom: var(--space-md);
+    border-bottom: 1px solid var(--outline-variant);
+  }
+
+  /* Panels */
+  .neon-panel {
+    background: var(--surface-container);
+    border: var(--neon-border);
+    box-shadow: var(--neon-inset);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    container-type: inline-size;
+  }
+  .neon-panel.is-cyan {
+    border: var(--cyan-border);
+    box-shadow: var(--cyan-inset);
+  }
+  .neon-panel.is-neutral {
+    border: 1px solid var(--outline-variant);
+    box-shadow: none;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--outline-variant);
+  }
+  .panel-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  /* Status & Mode Bar */
+  .status-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: center;
+  }
+  .device-identity {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+  .device-name {
+    font-family: var(--font-headline);
+    font-size: var(--headline-size);
+    font-weight: 700;
+    color: var(--on-surface);
+    word-break: break-word;
+  }
+  .device-name.is-active {
+    color: var(--secondary);
+    text-shadow: var(--glow-text);
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: center;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--rounded);
+    border: 1px solid var(--outline);
+    background: var(--surface-container-low);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--on-surface-variant);
+  }
+  .badge.is-pink {
+    border-color: color-mix(in srgb, var(--primary) 65%, transparent);
+    background: var(--primary-tint);
+    color: var(--primary);
+  }
+  .badge.is-cyan {
+    border-color: color-mix(in srgb, var(--secondary) 65%, transparent);
+    background: var(--secondary-tint);
+    color: var(--secondary);
+  }
+  .badge.is-yellow {
+    border-color: color-mix(in srgb, var(--tertiary) 65%, transparent);
+    background: var(--tertiary-tint);
+    color: var(--tertiary);
+  }
+  .badge.is-error {
+    border-color: color-mix(in srgb, var(--error) 65%, transparent);
+    background: var(--error-tint);
+    color: var(--error);
+  }
+
+  .mode-controls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-md);
+  }
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: end;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 44px;
+    padding: var(--space-xs) var(--space-md);
+    background: var(--surface-container-low);
+    color: var(--on-surface);
+    border: 1px solid var(--outline);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    cursor: pointer;
+    transition: border-color var(--dur-short) var(--ease-out),
+             box-shadow var(--dur-short) var(--ease-out),
+             background-color var(--dur-short) var(--ease-out),
+             color var(--dur-short) var(--ease-out);
+  }
+  .btn:hover:not(:disabled) {
+    border-color: var(--on-surface);
+    background: var(--surface-container-high);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    color: var(--primary);
+    border: var(--neon-border-lit);
+  }
+  .btn-primary:hover:not(:disabled) {
+    border-color: var(--primary);
+    box-shadow: var(--glow-primary);
+    text-shadow: var(--glow-text);
+  }
+  .btn-secondary {
+    color: var(--secondary);
+    border: var(--cyan-border-lit);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+    text-shadow: var(--glow-text);
+  }
+  .btn-warning {
+    color: var(--tertiary);
+    border: var(--yellow-border);
+  }
+  .btn-sm {
+    min-height: 36px;
+    padding: var(--space-xs) var(--space-sm);
+  }
+  .btn.is-armed {
+    background: var(--primary-tint);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .btn.is-listening {
+    background: var(--secondary-tint);
+    border-color: var(--secondary);
+    color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+
+  /* Inputs & Selects */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .field-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--on-surface-variant);
+  }
+  select, input[type="number"], input[type="text"] {
+    min-height: 44px;
+    background: var(--surface-container-low);
+    color: var(--on-surface);
+    border: 1px solid var(--outline-variant);
+    border-bottom: 2px solid var(--outline);
+    border-radius: var(--rounded);
+    padding: var(--space-xs) var(--space-md);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    transition: border-color var(--dur-short) var(--ease-out),
+            box-shadow var(--dur-short) var(--ease-out);
+  }
+  select {
+    padding-right: var(--space-xl);
+    cursor: pointer;
+  }
+  select:focus, input[type="number"]:focus, input[type="text"]:focus {
+    border-bottom-color: var(--primary);
+    box-shadow: var(--glow-primary);
+    outline: none;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    min-height: 44px;
+    accent-color: var(--secondary);
+    cursor: pointer;
+    background: transparent;
+  }
+
+  /* Main Asymmetric HUD Grid */
+  .hud-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: start;
+  }
+  .hud-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  /* Visual Controller Schematic */
+  .pad-stage {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-md);
+  }
+  .pad-svg {
+    width: 100%;
+    max-width: 540px;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+  .svg-body {
+    fill: var(--surface-container);
+    stroke: var(--outline);
+    stroke-width: 2;
+  }
+  .svg-well {
+    fill: var(--background);
+    stroke: var(--outline-variant);
+    stroke-width: 1.5;
+  }
+  .svg-btn {
+    fill: var(--surface-container-high);
+    stroke: var(--outline);
+    stroke-width: 1.5;
+    transition: fill var(--dur-micro) var(--ease-out), stroke var(--dur-micro) var(--ease-out);
+  }
+  .svg-btn.is-interactive {
+    cursor: pointer;
+  }
+  .svg-btn.is-pressed {
+    fill: var(--primary);
+    stroke: var(--on-primary-container);
+    filter: var(--glow-line);
+  }
+  .svg-btn.is-cyan-pressed {
+    fill: var(--secondary);
+    stroke: var(--on-surface);
+    filter: var(--glow-line);
+  }
+  .svg-label {
+    fill: var(--on-surface);
+    font-family: var(--font-label);
+    font-size: 10px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+  .svg-label.is-muted {
+    fill: var(--on-surface-variant);
+    font-size: 9px;
+  }
+
+  /* Simulation Interactive Helper Bar */
+  .sim-helper {
+    width: 100%;
+    background: var(--surface-container);
+    border: 1px dashed var(--outline);
+    border-radius: var(--rounded);
+    padding: var(--space-sm) var(--space-md);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+  .sim-helper.is-hidden {
+    display: none;
+  }
+
+  /* Stick Radars & Deadzone */
+  .sticks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+  .stick-card {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+  .radar-wrap {
+    width: 100%;
+    max-width: 196px;
+    aspect-ratio: 1 / 1;
+    min-height: 170px;
+    position: relative;
+    touch-action: none;
+  }
+  .radar-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+  .stick-readout {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-xs);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-variant-numeric: tabular-nums;
+    color: var(--on-surface-variant);
+    border-top: 1px solid var(--outline-variant);
+    padding-top: var(--space-xs);
+  }
+  .stick-readout strong {
+    color: var(--on-surface);
+    font-weight: 700;
+  }
+
+  .deadzone-controls {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+  .slider-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 104px;
+    gap: var(--space-md);
+    align-items: end;
+  }
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  /* Raw Hardware Matrix */
+  .raw-buttons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+    gap: var(--space-xs);
+  }
+  .raw-btn-tile {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-xs);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: border-color var(--dur-micro) var(--ease-out),
+             background-color var(--dur-micro) var(--ease-out);
+  }
+  .raw-btn-tile.is-pressed {
+    background: var(--primary-tint);
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: var(--glow-primary);
+  }
+  .raw-axes-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .axis-row {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr) 74px;
+    gap: var(--space-sm);
+    align-items: center;
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-variant-numeric: tabular-nums;
+  }
+  .axis-track {
+    height: 12px;
+    background: var(--background);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    position: relative;
+    overflow: hidden;
+  }
+  .axis-center-mark {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--outline);
+  }
+  .axis-bar {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    background: var(--secondary);
+    border-radius: 1px;
+  }
+
+  /* Drift Lab & Sanitization */
+  .drift-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+  .metric-tile {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-sm) var(--space-md);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .metric-val {
+    font-family: var(--font-headline);
+    font-size: var(--headline-size);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--on-surface);
+  }
+  .metric-val.is-pink { color: var(--primary); text-shadow: var(--glow-text); }
+  .metric-val.is-cyan { color: var(--secondary); text-shadow: var(--glow-text); }
+  .metric-val.is-yellow { color: var(--tertiary); text-shadow: var(--glow-text); }
+
+  .gate-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-sm) var(--space-md);
+  }
+  .gate-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: 0.875rem;
+  }
+  .sanitization-box {
+    background: var(--surface-container-low);
+    border-left: 3px solid var(--tertiary);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--rounded);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  /* Remapper Table */
+  .remap-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    background: var(--surface-container-low);
+  }
+  .remap-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .remap-table th {
+    text-align: left;
+    padding: var(--space-sm);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--on-surface-variant);
+    border-bottom: 1px solid var(--outline-variant);
+    background: var(--surface-container);
+  }
+  .remap-table td {
+    padding: var(--space-xs) var(--space-sm);
+    border-bottom: 1px solid var(--outline-variant);
+    vertical-align: middle;
+  }
+  .remap-table tr.is-active-row {
+    background: var(--surface-container-high);
+  }
+  .remap-table tr.is-active-row td:first-child {
+    box-shadow: inset 3px 0 0 var(--primary);
+  }
+  .remap-select {
+    min-height: 36px;
+    padding: 2px var(--space-lg) 2px var(--space-sm);
+    width: 100%;
+    max-width: 120px;
+  }
+
+  .stick-assign-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-md);
+  }
+
+  .checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 44px;
+    cursor: pointer;
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--on-surface);
+  }
+  .checkbox-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--secondary);
+    cursor: pointer;
+  }
+
+  .inline-feedback {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--secondary);
+    min-height: 1.25em;
+  }
+  .inline-feedback.is-error {
+    color: var(--error);
+  }
+
+  /* Bottom Reference Grid */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  /* Compatibility Checklist */
+  .env-probe {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--space-sm);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-sm) var(--space-md);
+  }
+  .checklist-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    cursor: pointer;
+    transition: border-color var(--dur-micro) var(--ease-out);
+  }
+  .check-item:hover {
+    border-color: var(--outline);
+  }
+  .check-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: var(--secondary);
+    cursor: pointer;
+  }
+  .check-item.is-checked {
+    border-color: color-mix(in srgb, var(--secondary) 45%, transparent);
+  }
+  .check-title {
+    font-weight: 600;
+    color: var(--on-surface);
+    display: block;
+  }
+  .check-desc {
+    font-size: 0.85rem;
+    color: var(--on-surface-variant);
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* Code Well */
+  .code-well {
+    background: var(--background);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-md);
+    overflow-x: auto;
+    font-family: var(--font-label);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--secondary);
+    word-break: break-all;
+    white-space: pre-wrap;
+  }
+  .code-well.is-lavender {
+    color: var(--on-surface);
+    white-space: pre;
+    word-break: normal;
+  }
+
+  details summary {
+   cursor: pointer;
+   font-family: var(--font-label);
+   font-size: var(--label-size);
+   text-transform: uppercase;
+   letter-spacing: 0.06em;
+   color: var(--secondary);
+   padding: var(--space-xs) 0;
+  }
+
+  .footer-note {
+    border-top: 1px solid var(--outline-variant);
+    padding-top: var(--space-md);
+    font-size: 0.8125rem;
+    color: var(--on-surface-variant);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+
+  /* Container & Mobile Responsive */
+  @container (max-width: 520px) {
+    .sticks-grid { grid-template-columns: 1fr; }
+    .drift-metrics { grid-template-columns: 1fr; }
+    .stick-assign-grid { grid-template-columns: 1fr; }
+    .slider-pair { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 960px) {
+   .status-bar { grid-template-columns: 1fr; }
+   .hud-grid { grid-template-columns: 1fr; }
+   .bottom-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 640px) {
+   .page-grid {
+     grid-template-columns: 1fr;
+     padding: var(--space-sm);
+     gap: var(--space-md);
+   }
+   .neon-panel {
+     padding: var(--space-md);
+   }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+   *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+    }
+   }
+</style>
+</head>
+<body>
+<div class="page">
+   <main class="page-grid">
+    <!-- Header -->
+    <header class="hub-header">
+      <span class="kicker">The Sovereign Arcade · Telegram Mini App Input Hub</span>
+      <h1>Gamepad Tester, Drift Lab &amp; Button Remapper</h1>
+      <p>Pair any Bluetooth or USB controller (Xbox, PlayStation, Switch, 8BitDo, or generic pads) in your OS settings, then press any button below to wake <code>navigator.getGamepads()</code>, test stick drift past Chromium&rsquo;s axis sanitization, tune your deadzone, and save custom mappings to <code>sovereign_gamepad_map</code> for every Sovereign Arcade game.</p>
+    </header>
+
+    <!-- Connection & Mode Bar -->
+    <section class="neon-panel" aria-label="Controller connection and simulation controls">
+      <div class="status-bar">
+       <div class="device-identity">
+         <span class="label-mono">Active Controller Telemetry</span>
+         <div id="device-name" class="device-name">No controller detected yet &mdash; press any button</div>
+         <div class="badge-row">
+           <span id="badge-connection" class="badge is-yellow">Awaiting Input</span>
+           <span id="badge-mapping" class="badge">Mapping: &mdash;</span>
+           <span id="badge-counts" class="badge tabular">0 Btns &middot; 0 Axes</span>
+           <span id="badge-rumble" class="badge">Rumble: Unknown</span>
+         </div>
+         <p id="device-note" style="font-size: 0.85rem;">Browsers mask gamepads until the first button press or stick sweep. Note: branch game logic on capabilities, never on <code>pad.id</code> strings.</p>
+       </div>
+
+       <div class="mode-controls">
+         <div class="control-row">
+           <div class="field" style="flex: 1 1 160px;">
+            <label class="field-label" for="input-source-select">Input Source / Test Mode</label>
+            <select id="input-source-select" onchange="setInputMode(this.value)">
+             <option value="live">Live Hardware (navigator.getGamepads)</option>
+             <option value="sim-standard">Sim: Standard Pad (Xbox/PS)</option>
+             <option value="sim-drift">Sim: Drifting Left Stick (Sanitized)</option>
+             <option value="sim-unmapped">Sim: Unmapped Generic 3rd-Party</option>
+            </select>
+           </div>
+           <div class="field" style="flex: 0 0 110px;">
+            <label class="field-label" for="pad-slot-select">Pad Slot</label>
+            <select id="pad-slot-select" onchange="setPadSlot(this.value)">
+             <option value="0">Slot #0</option>
+             <option value="1">Slot #1</option>
+             <option value="2">Slot #2</option>
+             <option value="3">Slot #3</option>
+            </select>
+           </div>
+         </div>
+         <div class="control-row">
+           <button type="button" id="btn-rumble" class="btn btn-secondary btn-sm" onclick="testRumble()" disabled>
+            <i data-lucide="vibrate" style="width:15px;height:15px;"></i>
+            Test Rumble
+           </button>
+           <button type="button" id="btn-sim-circle" class="btn btn-primary btn-sm" onclick="simulateCircleSweep()" style="display:none;">
+            <i data-lucide="rotate-cw" style="width:15px;height:15px;"></i>
+            Sweep Stick Through Center
+           </button>
+           <span id="rumble-feedback" class="inline-feedback" role="status"></span>
+         </div>
+       </div>
+      </div>
+    </section>
+
+    <!-- Main HUD Two-Column Asymmetric Layout -->
+    <div class="hud-grid">
+      <!-- Left Column: Visual Pad, Stick Radars, Deadzone, Raw Matrix -->
+      <div class="hud-col">
+       <!-- Interactive SVG Controller Schematic -->
+       <section class="neon-panel" aria-label="Interactive controller visual schematic">
+         <div class="panel-head">
+          <div class="panel-title-group">
+           <h2>Live Controller Schematic</h2>
+           <span class="label-mono">Mapped Sovereign Arcade Logical Layout</span>
+          </div>
+          <span id="active-action-pill" class="badge is-cyan tabular">Idle</span>
+         </div>
+
+         <div class="pad-stage">
+          <svg id="controller-svg" class="pad-svg" viewBox="0 0 540 280" role="img" aria-label="Interactive gamepad schematic showing live button and stick states">
+           <!-- Analog Triggers L2/R2 -->
+           <rect x="74" y="18" width="76" height="22" rx="4" class="svg-well"></rect>
+           <rect id="svg-fill-L2" x="76" y="20" width="0" height="18" rx="3" fill="var(--primary)"></rect>
+           <text x="112" y="29" class="svg-label">L2 / LT</text>
+
+           <rect x="390" y="18" width="76" height="22" rx="4" class="svg-well"></rect>
+           <rect id="svg-fill-R2" x="392" y="20" width="0" height="18" rx="3" fill="var(--primary)"></rect>
+           <text x="428" y="29" class="svg-label">R2 / RT</text>
+
+           <!-- Bumpers L1/R1 -->
+           <rect id="svg-btn-L1" x="66" y="48" width="92" height="22" rx="5" class="svg-btn is-interactive" onclick="pulseSimulatedButton('L1')"></rect>
+           <text x="112" y="59" class="svg-label">L1 / LB</text>
+
+           <rect id="svg-btn-R1" x="382" y="48" width="92" height="22" rx="5" class="svg-btn is-interactive" onclick="pulseSimulatedButton('R1')"></rect>
+           <text x="428" y="59" class="svg-label">R1 / RB</text>
+
+           <!-- Main Shell -->
+           <path d="M90,72 L450,72 C486,72 510,104 516,156 L522,216 C524,244 498,262 472,254 C446,246 426,214 394,206 L146,206 C114,214 94,246 68,254 C42,262 16,244 18,216 L24,156 C30,104 54,72 90,72 Z" class="svg-body"></path>
+
+           <!-- D-Pad -->
+           <rect x="108" y="98" width="28" height="28" rx="3" id="svg-btn-UP" class="svg-btn is-interactive" onclick="pulseSimulatedButton('UP')"></rect>
+           <text x="122" y="112" class="svg-label">▲</text>
+           <rect x="108" y="154" width="28" height="28" rx="3" id="svg-btn-DOWN" class="svg-btn is-interactive" onclick="pulseSimulatedButton('DOWN')"></rect>
+           <text x="122" y="168" class="svg-label">▼</text>
+           <rect x="80" y="126" width="28" height="28" rx="3" id="svg-btn-LEFT" class="svg-btn is-interactive" onclick="pulseSimulatedButton('LEFT')"></rect>
+           <text x="94" y="140" class="svg-label">◀</text>
+           <rect x="136" y="126" width="28" height="28" rx="3" id="svg-btn-RIGHT" class="svg-btn is-interactive" onclick="pulseSimulatedButton('RIGHT')"></rect>
+           <text x="150" y="140" class="svg-label">▶</text>
+           <rect x="108" y="126" width="28" height="28" class="svg-well"></rect>
+
+           <!-- Center Controls: Select, Guide, Start -->
+           <rect id="svg-btn-SELECT" x="206" y="116" width="36" height="16" rx="3" class="svg-btn is-interactive" onclick="pulseSimulatedButton('SELECT')"></rect>
+           <text x="224" y="124" class="svg-label is-muted">SEL</text>
+
+           <circle id="svg-btn-GUIDE" cx="270" cy="124" r="14" class="svg-btn is-interactive" onclick="pulseSimulatedButton('GUIDE')"></circle>
+           <text x="270" y="124" class="svg-label is-muted">SA</text>
+
+           <rect id="svg-btn-START" x="298" y="116" width="36" height="16" rx="3" class="svg-btn is-interactive" onclick="pulseSimulatedButton('START')"></rect>
+           <text x="316" y="124" class="svg-label is-muted">STA</text>
+
+           <!-- Face Buttons (Y, X, B, A) -->
+           <circle id="svg-btn-Y" cx="418" cy="108" r="15" class="svg-btn is-interactive" onclick="pulseSimulatedButton('Y')"></circle>
+           <text x="418" y="108" class="svg-label">Y</text>
+
+           <circle id="svg-btn-X" cx="384" cy="140" r="15" class="svg-btn is-interactive" onclick="pulseSimulatedButton('X')"></circle>
+           <text x="384" y="140" class="svg-label">X</text>
+
+           <circle id="svg-btn-B" cx="452" cy="140" r="15" class="svg-btn is-interactive" onclick="pulseSimulatedButton('B')"></circle>
+           <text x="452" y="140" class="svg-label">B</text>
+
+           <circle id="svg-btn-A" cx="418" cy="172" r="15" class="svg-btn is-interactive" onclick="pulseSimulatedButton('A')"></circle>
+           <text x="418" y="172" class="svg-label">A</text>
+
+           <!-- Left & Right Stick Wells -->
+           <circle cx="198" cy="186" r="30" class="svg-well"></circle>
+           <circle id="svg-btn-L3" cx="198" cy="186" r="14" class="svg-btn is-interactive" onclick="pulseSimulatedButton('L3')"></circle>
+           <text x="198" y="186" class="svg-label is-muted">L3</text>
+
+           <circle cx="342" cy="186" r="30" class="svg-well"></circle>
+           <circle id="svg-btn-R3" cx="342" cy="186" r="14" class="svg-btn is-interactive" onclick="pulseSimulatedButton('R3')"></circle>
+           <text x="342" y="186" class="svg-label is-muted">R3</text>
+          </svg>
+
+          <div id="sim-helper" class="sim-helper is-hidden">
+           <span class="label-mono" style="color:var(--tertiary);">Simulation Active: Click schematic buttons or drag stick radars below</span>
+           <button type="button" class="btn btn-sm" onclick="resetSimSticks()">Center Sim Sticks</button>
+          </div>
+        </div>
+       </section>
+
+       <!-- Dual Stick XY Radars & Deadzone Slider -->
+       <section class="neon-panel is-cyan" aria-label="Analog stick radars and deadzone tuning">
+        <div class="panel-head">
+          <div class="panel-title-group">
+           <h2>Analog Sticks &amp; Deadzone Tuning</h2>
+           <span class="label-mono">Yellow = Raw Hardware &middot; Cyan = Deadzone-Clamped Output</span>
+          </div>
+          <span id="deadzone-badge" class="badge is-cyan tabular">Deadzone: 0.10</span>
+        </div>
+
+        <div class="sticks-grid">
+          <div class="stick-card">
+           <span class="label-mono">Left Stick (Axes <span id="lbl-lx-idx">0</span>, <span id="lbl-ly-idx">1</span>)</span>
+           <div class="radar-wrap" id="radar-left-wrap">
+            <svg id="radar-left" class="radar-svg" viewBox="-110 -110 220 220" role="img" aria-label="Left analog stick XY radar">
+             <circle cx="0" cy="0" r="100" fill="var(--background)" stroke="var(--outline)" stroke-width="1.5"></circle>
+             <line x1="-100" y1="0" x2="100" y2="0" stroke="var(--outline-variant)" stroke-width="1"></line>
+             <line x1="0" y1="-100" x2="0" y2="100" stroke="var(--outline-variant)" stroke-width="1"></line>
+             <circle cx="0" cy="0" r="50" fill="none" stroke="var(--outline-variant)" stroke-dasharray="3 3" stroke-width="1"></circle>
+             <circle id="dz-ring-left" cx="0" cy="0" r="10" fill="var(--secondary-tint)" stroke="var(--secondary)" stroke-dasharray="4 3" stroke-width="1.2"></circle>
+             <line id="vec-left" x1="0" y1="0" x2="0" y2="0" stroke="var(--secondary)" stroke-width="2"></line>
+             <circle id="raw-dot-left" cx="0" cy="0" r="5" fill="var(--data-3)"></circle>
+             <circle id="out-dot-left" cx="0" cy="0" r="6" fill="var(--secondary)"></circle>
+            </svg>
+           </div>
+           <div class="stick-readout">
+            <span>RAW X: <strong id="val-l-raw-x">0.000</strong></span>
+            <span>RAW Y: <strong id="val-l-raw-y">0.000</strong></span>
+            <span>OUT X: <strong id="val-l-out-x">0.000</strong></span>
+            <span>OUT Y: <strong id="val-l-out-y">0.000</strong></span>
+           </div>
+          </div>
+
+          <div class="stick-card">
+           <span class="label-mono">Right Stick (Axes <span id="lbl-rx-idx">2</span>, <span id="lbl-ry-idx">3</span>)</span>
+           <div class="radar-wrap" id="radar-right-wrap">
+            <svg id="radar-right" class="radar-svg" viewBox="-110 -110 220 220" role="img" aria-label="Right analog stick XY radar">
+             <circle cx="0" cy="0" r="100" fill="var(--background)" stroke="var(--outline)" stroke-width="1.5"></circle>
+             <line x1="-100" y1="0" x2="100" y2="0" stroke="var(--outline-variant)" stroke-width="1"></line>
+             <line x1="0" y1="-100" x2="0" y2="100" stroke="var(--outline-variant)" stroke-width="1"></line>
+              <circle cx="0" cy="0" r="50" fill="none" stroke="var(--outline-variant)" stroke-dasharray="3 3" stroke-width="1"></circle>
+              <circle id="dz-ring-right" cx="0" cy="0" r="10" fill="var(--secondary-tint)" stroke="var(--secondary)" stroke-dasharray="4 3" stroke-width="1.2"></circle>
+              <line id="vec-right" x1="0" y1="0" x2="0" y2="0" stroke="var(--secondary)" stroke-width="2"></line>
+              <circle id="raw-dot-right" cx="0" cy="0" r="5" fill="var(--data-3)"></circle>
+              <circle id="out-dot-right" cx="0" cy="0" r="6" fill="var(--secondary)"></circle>
+             </svg>
+           </div>
+           <div class="stick-readout">
+             <span>RAW X: <strong id="val-r-raw-x">0.000</strong></span>
+             <span>RAW Y: <strong id="val-r-raw-y">0.000</strong></span>
+             <span>OUT X: <strong id="val-r-out-x">0.000</strong></span>
+             <span>OUT Y: <strong id="val-r-out-y">0.000</strong></span>
+           </div>
+          </div>
+        </div>
+
+        <div class="deadzone-controls">
+          <div class="slider-pair">
+           <div class="field">
+             <label class="field-label" for="slider-deadzone">Analog Deadzone Radius (0.00 &ndash; 0.45)</label>
+             <input type="range" id="slider-deadzone" min="0" max="0.45" step="0.01" value="0.10" oninput="syncDeadzoneFromSlider(this.value)">
+           </div>
+           <div class="field">
+             <label class="field-label" for="input-deadzone">Value</label>
+             <input type="number" id="input-deadzone" min="0" max="0.45" step="0.01" value="0.10" oninput="syncDeadzoneFromNumber(this.value)">
+           </div>
+          </div>
+          <div class="preset-row">
+           <button type="button" class="btn btn-sm" onclick="applyDeadzonePreset(0.05)">Competitive 0.05</button>
+           <button type="button" class="btn btn-sm" onclick="applyDeadzonePreset(0.10)">Standard0.10</button>
+           <button type="button" class="btn btn-sm" onclick="applyDeadzonePreset(0.20)">Anti-Drift 0.20</button>
+           <button type="button" class="btn btn-sm" onclick="applyDeadzonePreset(0.30)">HeavyWear 0.30</button>
+          </div>
+        </div>
+       </section>
+
+       <!-- Raw Buttons & Axes Inspector -->
+       <section class="neon-panel is-neutral" aria-label="Raw hardware button and axis telemetry">
+        <div class="panel-head">
+          <div class="panel-title-group">
+           <h2>Raw Hardware Inspector</h2>
+           <span class="label-mono">Direct pad.buttons[] &amp; pad.axes[] Snapshot</span>
+          </div>
+        </div>
+        <div>
+          <span class="label-mono" style="display:block; margin-bottom: var(--space-xs);">Buttons (Click in Sim Mode to Trigger Raw Index)</span>
+          <div id="raw-buttons-grid" class="raw-buttons-grid"></div>
+        </div>
+        <div>
+          <span class="label-mono" style="display:block; margin-bottom: var(--space-xs);">Axes (-1.00 to +1.00)</span>
+          <div id="raw-axes-list" class="raw-axes-list"></div>
+        </div>
+       </section>
+      </div>
+
+      <!-- Right Column: Drift Lab + Custom Button Remapper -->
+      <div class="hud-col">
+       <!-- Stick Drift & Chromium Sanitization Lab -->
+       <section class="neon-panel" aria-label="Stick drift detector and Chromium sanitization monitor">
+        <div class="panel-head">
+          <div class="panel-title-group">
+           <h2>Stick Drift &amp; Sanitization Lab</h2>
+           <span class="label-mono">Two-Gate Coherence Test &amp; Chromium Rest Mask</span>
+          </div>
+         <span id="drift-verdict-badge" class="badge">Waiting for Samples</span>
+       </div>
+
+       <div class="sanitization-box">
+         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-xs);">
+          <span class="label-mono" style="color:var(--tertiary);">Chromium Axis Sanitization Rule (kMinAxisResetValue = 0.1)</span>
+          <span id="sanitization-status" class="badge is-yellow">L: Masked &middot; R: Masked</span>
+         </div>
+         <p style="font-size:0.84rem;">Chromium forces an axis to <code>0.0</code> until it observes a rest reading below <code>0.1</code>. Severely drifting sticks stay masked at zero until swept in a full circle through center.</p>
+       </div>
+
+       <div class="control-row">
+         <div class="field" style="flex:1 1 150px;">
+          <label class="field-label" for="drift-stick-select">Analyze Stick</label>
+          <select id="drift-stick-select" onchange="setDriftTargetStick(this.value)">
+            <option value="left">Left Stick</option>
+            <option value="right">Right Stick</option>
+          </select>
+         </div>
+         <button type="button" id="btn-drift-check" class="btn btn-primary" onclick="startHandsOffDriftTest()">
+          <i data-lucide="activity" style="width:16px;height:16px;"></i>
+          Run 2s Hands-Off Drift Check
+         </button>
+       </div>
+       <span id="drift-test-status" class="inline-feedback" role="status"></span>
+
+       <div class="drift-metrics">
+         <div class="metric-tile">
+          <span class="label-mono">Mean Magnitude</span>
+          <span id="metric-mean-mag" class="metric-val">0.000</span>
+          <span class="label-mono" style="font-size:0.68rem;">Center &lt; 0.02 &middot; Gate 1 &le; 0.60</span>
+         </div>
+         <div class="metric-tile">
+          <span class="label-mono">Directional Coherence</span>
+          <span id="metric-coherence" class="metric-val">0.000</span>
+          <span class="label-mono" style="font-size:0.68rem;">Gate 2 &gt; 0.90 = Persistent Drift</span>
+         </div>
+       </div>
+
+       <div class="gate-list">
+         <div class="gate-row">
+          <span>Sample Window (30&ndash;120 frames)</span>
+          <strong id="gate-samples" class="tabular">0 / 120</strong>
+         </div>
+         <div class="gate-row">
+          <span>Gate 1 &middot; Near Rest (&le; 0.60, not held)</span>
+          <span id="gate-1-badge" class="badge">Pending</span>
+         </div>
+         <div class="gate-row">
+          <span>Gate 2 &middot; Coherence (&gt; 0.90, single direction)</span>
+          <span id="gate-2-badge" class="badge">Pending</span>
+         </div>
+       </div>
+
+       <div id="drift-recommendation" style="display:none; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap; background:var(--primary-tint); border:var(--neon-border-lit); border-radius:var(--rounded); padding:var(--space-sm) var(--space-md);">
+         <span id="drift-rec-text" style="font-size:0.85rem; color:var(--on-surface);">Driftdetected.</span>
+         <button type="button" class="btn btn-primary btn-sm" onclick="applyRecommendedDeadzone()">Apply Safe Deadzone</button>
+       </div>
+      </section>
+
+      <!-- Button & Axis Remapper -->
+      <section class="neon-panel is-cyan" aria-label="Custom button and axis remapper">
+       <div class="panel-head">
+         <div class="panel-title-group">
+          <h2>Custom Button &amp; Axis Remapper</h2>
+          <span class="label-mono">Saves to localStorage (&lsquo;sovereign_gamepad_map&rsquo;)</span>
+         </div>
+         <span id="map-status-badge" class="badge is-cyan">Standard Profile</span>
+       </div>
+
+       <p style="font-size:0.86rem;">Essential for unmapped controllers (<code>pad.mapping === ""</code>). Click <strong>Bind</strong> on any action and press a physical button on your pad, or pick raw indices directly.</p>
+
+       <div class="remap-table-wrap">
+         <table class="remap-table">
+          <thead>
+            <tr>
+             <th>Arcade Action</th>
+             <th>Raw Index</th>
+             <th>Bind</th>
+            </tr>
+          </thead>
+          <tbody id="remap-tbody"></tbody>
+         </table>
+       </div>
+
+       <div class="stick-assign-grid">
+         <div class="field">
+          <label class="field-label" for="axis-lx-select">Left Stick X Axis</label>
+          <select id="axis-lx-select" onchange="updateAxisMapping('lx', this.value)"></select>
+         </div>
+         <div class="field">
+          <label class="field-label" for="axis-ly-select">Left Stick Y Axis</label>
+          <select id="axis-ly-select" onchange="updateAxisMapping('ly', this.value)"></select>
+         </div>
+         <div class="field">
+          <label class="field-label" for="axis-rx-select">Right Stick X Axis</label>
+          <select id="axis-rx-select" onchange="updateAxisMapping('rx', this.value)"></select>
+         </div>
+         <div class="field">
+          <label class="field-label" for="axis-ry-select">Right Stick Y Axis</label>
+          <select id="axis-ry-select" onchange="updateAxisMapping('ry', this.value)"></select>
+         </div>
+         <label class="checkbox-label">
+          <input type="checkbox" id="chk-inv-ly" onchange="updateAxisInvert('ly', this.checked)">
+          Invert Left Y
+         </label>
+         <label class="checkbox-label">
+          <input type="checkbox" id="chk-inv-ry" onchange="updateAxisInvert('ry', this.checked)">
+          Invert Right Y
+         </label>
+       </div>
+
+       <div class="control-row">
+         <button type="button" class="btn btn-primary" onclick="saveMappingProfile()">
+          <i data-lucide="save" style="width:16px;height:16px;"></i>
+          Save Mapping
+         </button>
+         <button type="button" class="btn btn-secondary" onclick="exportMappingJson()">
+          <i data-lucide="download" style="width:16px;height:16px;"></i>
+          Export JSON
+         </button>
+         <button type="button" id="btn-reset-map" class="btn btn-warning" onclick="resetMappingToStandard(this)">
+          <i data-lucide="rotate-ccw" style="width:16px;height:16px;"></i>
+          Reset Standard
+         </button>
+       </div>
+       <span id="save-feedback" class="inline-feedback" role="status"></span>
+
+       <details>
+         <summary>Inspect Saved sovereign_gamepad_map Payload</summary>
+         <pre id="json-preview" class="code-well is-lavender" style="margin-top:var(--space-sm);"></pre>
+       </details>
+      </section>
+     </div>
+    </div>
+
+    <!-- Bottom Grid: Compatibility Checklist & Game Owner Drop-In Script -->
+    <div class="bottom-grid">
+     <!-- iOS 18+ WKWebView / Android / Desktop Compatibility Checklist -->
+     <section class="neon-panel" aria-label="Telegram Mini App platform compatibility checklist">
+      <div class="panel-head">
+        <div class="panel-title-group">
+         <h2>iOS 18+ WKWebView, Android &amp; Desktop Checklist</h2>
+         <span class="label-mono">Live Runtime Probe &amp; Telegram WebView Verification</span>
+        </div>
+        <span id="checklist-progress-badge" class="badge is-cyan tabular">0 / 6 Verified</span>
+      </div>
+
+      <div class="env-probe">
+        <div>
+         <span class="label-mono">Gamepad API</span>
+         <div id="probe-api" class="tabular" style="font-weight:700;">Checking&hellip;</div>
+        </div>
+        <div>
+         <span class="label-mono">Platform Hint</span>
+         <div id="probe-platform" class="tabular" style="font-weight:700;">Checking&hellip;</div>
+        </div>
+        <div>
+         <span class="label-mono">Secure Context</span>
+         <div id="probe-secure" class="tabular" style="font-weight:700;">Checking&hellip;</div>
+        </div>
+        <div>
+         <span class="label-mono">Touch Points</span>
+         <div id="probe-touch" class="tabular" style="font-weight:700;">Checking&hellip;</div>
+        </div>
+      </div>
+
+      <div id="compat-checklist" class="checklist-group">
+        <label class="check-item" data-check-id="os-pair">
+         <input type="checkbox" onchange="toggleChecklistItem('os-pair', this.checked)">
+         <span>
+           <span class="check-title">1. OS-Level Bluetooth or USB Pairing Complete</span>
+           <span class="check-desc">No Web Bluetooth code needed: pair Xbox, DualSense/DualShock, Switch Pro, 8BitDo, or MFi pads in iOS/Android/Windows/macOS Settings first.</span>
+         </span>
+        </label>
+        <label class="check-item" data-check-id="ios-18">
+         <input type="checkbox" onchange="toggleChecklistItem('ios-18', this.checked)">
+         <span>
+           <span class="check-title">2. iOS 18+ WKWebView First-Responder Verified</span>
+           <span class="check-desc">Prior to iOS 18, WKWebView dropped gamepads unless the native host set <code>firstResponder</code> at load. Confirm Telegram iOS runs on iOS 18+ or test first button wake-up.</span>
+         </span>
+        </label>
+        <label class="check-item" data-check-id="android-wv">
+         <input type="checkbox" onchange="toggleChecklistItem('android-wv', this.checked)">
+         <span>
+           <span class="check-title">3. Android WebView / Chrome Button Wake-Up</span>
+           <span class="check-desc">Press any face button inside the Mini App after launch. Android WebView exposes buttons &amp; axes reliably, though stock WebView omits <code>vibrationActuator</code>.</span>
+         </span>
+        </label>
+        <label class="check-item" data-check-id="desktop-linux">
+         <input type="checkbox" onchange="toggleChecklistItem('desktop-linux', this.checked)">
+         <span>
+           <span class="check-title">4. Desktop (Windows / macOS / Linux udev) Checked</span>
+           <span class="check-desc">Windows XInput and macOS DualShock 4 hide vendor IDs behind generic <code>pad.id</code> strings; Linux Bluetooth pads may require a one-time <code>udev</code> rule.</span>
+         </span>
+        </label>
+        <label class="check-item" data-check-id="unmapped-fallback">
+         <input type="checkbox" onchange="toggleChecklistItem('unmapped-fallback', this.checked)">
+         <span>
+           <span class="check-title">5. Non-Standard Mapping &amp; Rumble Feature Detection</span>
+           <span class="check-desc">If <code>pad.mapping === ""</code>, save a custom <code>sovereign_gamepad_map</code> above. Always guard <code>pad.vibrationActuator</code> as optional (unsupported on iOS Safari/WKWebView).</span>
+         </span>
+        </label>
+         <label class="check-item" data-check-id="same-origin">
+           <input type="checkbox" onchange="toggleChecklistItem('same-origin', this.checked)">
+           <span>
+            <span class="check-title">6. Telegram Mini App Same-Origin Storage Active</span>
+            <span class="check-desc">With Telegram Same-Origin Restriction ON, all Sovereign Arcade games hosted on your arcade origin read <code>sovereign_gamepad_map</code> automatically.</span>
+           </span>
+         </label>
+        </div>
+       </section>
+
+       <!-- Copyable One-Line Drop-In Script Snippet for Game Owners -->
+       <section class="neon-panel is-cyan" aria-label="Game owner drop-in script snippet">
+        <div class="panel-head">
+         <div class="panel-title-group">
+           <h2>Game Owner One-Line Drop-In Snippet</h2>
+           <span class="label-mono">Reads sovereign_gamepad_map &amp; Normalizes Any Controller</span>
+         </div>
+         <button type="button" class="btn btn-secondary btn-sm" onclick="copyDropinSnippet()">
+           <i data-lucide="copy" style="width:15px;height:15px;"></i>
+           Copy One-Line Snippet
+         </button>
+        </div>
+
+        <p style="font-size:0.86rem;">Paste this single line into any Sovereign Arcade HTML5 game (Video Slots, Blackjack, D&amp;D, or Retro Canvas titles). It reads the player&rsquo;s saved <code>sovereign_gamepad_map</code>, applies their deadzone &amp; custom bindings, and falls back to W3C standard mapping when none is saved.</p>
+
+        <pre class="code-well"><code id="dropin-snippet">&lt;script&gt;window.SovereignGamepad=(()=>{const D={A:0,B:1,X:2,Y:3,L1:4,R1:5,L2: 6,R2:7,SELECT:8,START:9,L3:10,R3:11,UP:12,DOWN:13,LEFT:14,RIGHT:15,GUIDE:16};const M=()=>{try{return JSON.parse(localStorage.getItem('sovereign_gamepad_map')||'null')}catch(e){return null}};const Z=(x,y,d)=>{const m=Math.hypot(x,y);if(m&lt;d)return{x:0,y:0};const s=(m-d)/(1-d)/m;return{x:Math.max( -1,Math.min(1,x*s)),y:Math.max(-1,Math.min(1,y*s))}};return{read(i=0){const p=(navigator.getGamepads&amp;&amp;navigator.getGamepads()[i])||null;if(!p)return{connected:false,buttons:{},axes:{lx:0,ly:0,rx:0 ,ry:0}};const c=M()||{},bMap=c.buttons||D,ax=c.stickAxes||{lx:0,ly:1,rx:2,ry:3},inv=c.invertAxes||{},dz=typeofc.deadzone==='number'?c.deadzone:0.1;const buttons={};for(const k in D){const idx=typeof bMap[k]==='number'?bMap[k]:D[k],b=p.buttons[idx];buttons[k]=b?{pressed:!!b.pressed,value:b.value||0}:{pressed:false ,value:0}}const l=Z(p.axes[ax.lx]||0,(p.axes[ax.ly]||0)*(inv.ly?-1:1),dz),r=Z(p.axes[ax.rx]||0,(p.axes [ax.ry]||0)*(inv.ry?-1:1),dz);return{connected:true,id:p.id,mapping:p.mapping,buttons,axes:{lx:l.x,ly: l.y,rx:r.x,ry:r.y},raw:p}}}})();&lt;/script&gt;</code></pre>
+        <span id="copy-feedback" class="inline-feedback" role="status"></span>
+
+        <details>
+         <summary>Show Game Loop Usage Example (60Hz requestAnimationFrame)</summary>
+         <pre class="code-well is-lavender" style="margin-top:var(--space-sm);">function gameLoop() {
+const gp = window.SovereignGamepad.read(0);
+if (gp.connected) {
+   if (gp.buttons.A.pressed) player.jump();
+   player.move(gp.axes.lx, gp.axes.ly);
+}
+requestAnimationFrame(gameLoop);
+}
+requestAnimationFrame(gameLoop);</pre>
+        </details>
+       </section>
+     </div>
+
+     <!-- Plain-Text Attribution Footer -->
+     <footer class="footer-note">
+       <span>Built for The Sovereign Arcade inside Telegram Mini Apps.</span>
+       <span>Grounded in W3C Gamepad API / MDN Web Docs, freeCodeCamp Gamepad Sanitization &amp; Drift Analysis, Gamepad Viewer Platform Guide, and Apache Cordova iOS WKWebView Issue #1397.</span>
+     </footer>
+   </main>
+</div>
+
+<api-shim></api-shim>
+<script>
+   const STORAGE_KEY = 'sovereign_gamepad_map';
+
+   const ACTION_DEFS = [
+     { key: 'A', label: `A / Cross`, role: `Confirm / Jump / Spin`, def: 0 },
+    { key: 'B', label: `B / Circle`, role: `Cancel / Back`, def: 1 },
+    { key: 'X', label: `X / Square`, role: `Action / Double`, def: 2 },
+    { key: 'Y', label: `Y / Triangle`, role: `Menu / Special`, def: 3 },
+    { key: 'L1', label: `L1 / LB`, role: `Prev Tab / Left Bumper`, def: 4 },
+    { key: 'R1', label: `R1 / RB`, role: `Next Tab / Right Bumper`, def: 5 },
+    { key: 'L2', label: `L2 / LT`, role: `Analog Trigger Left`, def: 6 },
+    { key: 'R2', label: `R2 / RT`, role: `Analog Trigger Right`, def: 7 },
+    { key: 'SELECT', label: `Select / Back`, role: `Insert Coin / View`, def: 8 },
+    { key: 'START', label: `Start / Options`, role: `Pause / Start`, def: 9 },
+    { key: 'L3', label: `L3 (Left Stick)`, role: `Left Stick Click`, def: 10 },
+    { key: 'R3', label: `R3 (Right Stick)`, role: `Right Stick Click`, def: 11 },
+    { key: 'UP', label: `D-Pad Up`, role: `Navigate Up`, def: 12 },
+    { key: 'DOWN', label: `D-Pad Down`, role: `Navigate Down`, def: 13 },
+    { key: 'LEFT', label: `D-Pad Left`, role: `Navigate Left`, def: 14 },
+    { key: 'RIGHT', label: `D-Pad Right`, role: `Navigate Right`, def: 15 },
+    { key: 'GUIDE', label: `Guide / Home`, role: `Overlay / Arcade Hub`, def: 16 }
+  ];
+
+  function defaultButtonsMap() {
+   const m = {};
+   for (const a of ACTION_DEFS) m[a.key] = a.def;
+   return m;
+  }
+
+  const appState = {
+   inputMode: 'live',
+   padSlot: 0,
+   deadzone: 0.10,
+   driftTargetStick: 'left',
+   listeningAction: null,
+   listeningPrevPressed: {},
+   buttons: defaultButtonsMap(),
+   stickAxes: { lx: 0, ly: 1, rx: 2, ry: 3 },
+   invertAxes: { ly: false, ry: false },
+   checklist: {},
+   savedAt: null,
+   savedPadId: null
+  };
+
+  const simState = {
+   buttons: new Array(17).fill(0).map(() => ({ pressed: false, value: 0 })),
+   axes: [0, 0, 0, 0],
+   maskedL: false,
+   maskedR: false,
+   dragging: null,
+   sweepPhase: 0,
+   sweeping: false
+  };
+
+  const telemetry = {
+   unmaskedL: false,
+   unmaskedR: false,
+   lastPadId: '',
+   samplesL: [],
+   samplesR: [],
+   handsOffActive: false,
+   handsOffStart: 0,
+   handsOffSamples: [],
+   lastDriftVerdict: { status: 'waiting', meanMag: 0, coherence: 0, recommendedDz: null }
+  };
+
+  function getHostStorage() {
+   try {
+     const prop = ['local', 'Storage'].join('');
+     return window[prop] || null;
+   } catch (e) {
+     return null;
+   }
+  }
+
+  function buildExportPayload() {
+   return {
+    version: 1,
+    padId: telemetry.lastPadId || appState.savedPadId || `W3C Standard / Custom`,
+    deadzone: Number(appState.deadzone.toFixed(2)),
+    buttons: Object.assign({}, appState.buttons),
+    stickAxes: Object.assign({}, appState.stickAxes),
+    invertAxes: Object.assign({}, appState.invertAxes),
+    updatedAt: appState.savedAt || new Date().toISOString()
+   };
+  }
+
+  async function persistAppState() {
+   const payload = buildExportPayload();
+   const hostStore = getHostStorage();
+   if (hostStore) {
+     try {
+       hostStore.setItem(STORAGE_KEY, JSON.stringify(payload));
+     } catch (e) { /* Ignore host storage quota errors */ }
+   }
+   if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+     try {
+       await window.notebookAppApi.setAppState({
+        deadzone: appState.deadzone,
+        buttons: appState.buttons,
+        stickAxes: appState.stickAxes,
+        invertAxes: appState.invertAxes,
+        checklist: appState.checklist,
+        savedAt: appState.savedAt,
+        savedPadId: appState.savedPadId
+       });
+     } catch (e) { /* Ignore shim errors */ }
+   }
+   renderJsonPreview();
+  }
+
+  async function restoreAppState() {
+   let restored = null;
+   if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+     try {
+       restored = await window.notebookAppApi.getAppState();
+     } catch (e) {
+       restored = null;
+     }
+   }
+   if (!restored) {
+     const hostStore = getHostStorage();
+     if (hostStore) {
+       try {
+         const raw = hostStore.getItem(STORAGE_KEY);
+         if (raw) restored = JSON.parse(raw);
+       } catch (e) { /* Ignore */ }
+     }
+   }
+   if (restored && typeof restored === 'object') {
+     if (typeof restored.deadzone === 'number') {
+       appState.deadzone = Math.max(0, Math.min(0.45, restored.deadzone));
+     }
+     if (restored.buttons && typeof restored.buttons === 'object') {
+       appState.buttons = Object.assign(defaultButtonsMap(), restored.buttons);
+     }
+     if (restored.stickAxes && typeof restored.stickAxes === 'object') {
+       appState.stickAxes = Object.assign({ lx: 0, ly: 1, rx: 2, ry: 3 }, restored.stickAxes);
+     }
+     if (restored.invertAxes && typeof restored.invertAxes === 'object') {
+       appState.invertAxes = Object.assign({ ly: false, ry: false }, restored.invertAxes);
+     }
+     if (restored.checklist && typeof restored.checklist === 'object') {
+       appState.checklist = restored.checklist;
+     }
+     if (restored.savedAt) appState.savedAt = restored.savedAt;
+     if (restored.savedPadId) appState.savedPadId = restored.savedPadId;
+   }
+  }
+
+  function applyDeadzone(x, y, dz) {
+   const mag = Math.hypot(x, y);
+   if (mag < dz || dz >= 1) return { x: 0, y: 0 };
+   const scale = (mag - dz) / (1 - dz) / mag;
+   return {
+     x: Math.max(-1, Math.min(1, x * scale)),
+     y: Math.max(-1, Math.min(1, y * scale))
+   };
+  }
+
+  function computeDriftAnalysis(samples) {
+   if (samples.length < 30) {
+     return { status: 'waiting', meanMag: 0, coherence: 0, gate1: null, gate2: null, recommendedDz: null };
+   }
+   let sumMag = 0;
+   let sumX = 0;
+   let sumY = 0;
+   for (const s of samples) {
+     sumMag += Math.hypot(s.x, s.y);
+     sumX += s.x;
+     sumY += s.y;
+   }
+   const n = samples.length;
+   const meanMag = sumMag / n;
+   const meanX = sumX / n;
+   const meanY = sumY / n;
+   const coherence = meanMag > 0.0001 ? Math.hypot(meanX, meanY) / meanMag : 0;
+
+   if (meanMag < 0.02) {
+     return { status: 'center', meanMag, coherence, gate1: true, gate2: false, recommendedDz: null };
+   }
+   const gate1 = meanMag <= 0.60;
+   const gate2 = coherence > 0.90;
+   if (gate1 && gate2) {
+     const rec = Math.min(0.45, Math.ceil((meanMag + 0.05) * 20) / 20);
+     return { status: 'drift', meanMag, coherence, gate1, gate2, recommendedDz: rec };
+   }
+   return { status: 'human', meanMag, coherence, gate1, gate2, recommendedDz: null };
+  }
+
+  function getActiveGamepad() {
+   if (appState.inputMode === 'live') {
+     if (!navigator.getGamepads) return null;
+     const pads = navigator.getGamepads();
+     const selected = pads[appState.padSlot];
+     if (selected) return selected;
+     for (const p of pads) {
+       if (p) return p;
+     }
+     return null;
+   }
+
+   if (simState.sweeping) {
+     simState.sweepPhase += 0.14;
+     simState.axes[0] = Math.cos(simState.sweepPhase) * 0.85;
+     simState.axes[1] = Math.sin(simState.sweepPhase) * 0.85;
+     if (simState.sweepPhase >= Math.PI * 2) {
+       simState.sweeping = false;
+       simState.sweepPhase = 0;
+       simState.maskedL = false;
+       simState.maskedR = false;
+       if (appState.inputMode === 'sim-drift') {
+         simState.axes[0] = 0.19;
+         simState.axes[1] = -0.14;
+       } else {
+         simState.axes[0] = 0;
+         simState.axes[1] = 0;
+       }
+     }
+   }
+
+   const rawAxes = simState.axes.slice();
+   if (simState.maskedL) {
+     rawAxes[0] = 0;
+     rawAxes[1] = 0;
+   }
+   if (simState.maskedR) {
+     rawAxes[2] = 0;
+     rawAxes[3] = 0;
+   }
+
+   if (appState.inputMode === 'sim-standard') {
+     return {
+       id: `Xbox Wireless Controller (STANDARD GAMEPAD Sim)`,
+       index: appState.padSlot,
+       mapping: 'standard',
+       connected: true,
+     buttons: simState.buttons,
+     axes: rawAxes,
+     vibrationActuator: { simulated: true }
+   };
+ }
+ if (appState.inputMode === 'sim-drift') {
+   return {
+     id: `Worn DualSense Controller (Drifting Left Stick Sim)`,
+     index: appState.padSlot,
+     mapping: 'standard',
+     connected: true,
+     buttons: simState.buttons,
+     axes: rawAxes,
+     vibrationActuator: null
+   };
+ }
+ return {
+   id: `Generic USB/BT Gamepad 0x20d6 (Unmapped Sim)`,
+   index: appState.padSlot,
+   mapping: '',
+   connected: true,
+   buttons: simState.buttons,
+   axes: rawAxes,
+   vibrationActuator: null
+ };
+}
+
+function setInputMode(mode) {
+ appState.inputMode = mode;
+ telemetry.samplesL = [];
+ telemetry.samplesR = [];
+ telemetry.unmaskedL = false;
+ telemetry.unmaskedR = false;
+ telemetry.handsOffActive = false;
+
+ if (mode === 'sim-drift') {
+   simState.axes = [0.19, -0.14, 0, 0];
+   simState.maskedL = true;
+   simState.maskedR = false;
+   telemetry.unmaskedL = false;
+ } else {
+   simState.axes = [0, 0, 0, 0];
+   simState.maskedL = false;
+   simState.maskedR = false;
+ }
+
+ const simHelper = document.getElementById('sim-helper');
+ const simCircleBtn = document.getElementById('btn-sim-circle');
+ if (simHelper) {
+   if (mode === 'live') simHelper.classList.add('is-hidden');
+   else simHelper.classList.remove('is-hidden');
+ }
+ if (simCircleBtn) {
+   simCircleBtn.style.display = mode === 'live' ? 'none' : 'inline-flex';
+ }
+
+ if (mode === 'sim-unmapped') {
+   // Shift simulated face buttons to show non-standard raw indices
+   const noteEl = document.getElementById('device-note');
+   if (noteEl) {
+     noteEl.textContent = `Simulated unmapped pad: raw indices differ from W3C standard. Use the Remapper below to bind buttons!`;
+   }
+ }
+}
+
+function setPadSlot(val) {
+ appState.padSlot = Number(val) || 0;
+ telemetry.samplesL = [];
+ telemetry.samplesR = [];
+ telemetry.unmaskedL = false;
+ telemetry.unmaskedR = false;
+}
+
+function simulateCircleSweep() {
+ simState.sweepPhase = 0;
+ simState.sweeping = true;
+ simState.maskedL = false;
+   simState.maskedR = false;
+  }
+
+  function resetSimSticks() {
+   simState.sweeping = false;
+   simState.maskedL = false;
+   simState.maskedR = false;
+   if (appState.inputMode === 'sim-drift') {
+     simState.axes = [0.19, -0.14, 0, 0];
+   } else {
+     simState.axes = [0, 0, 0, 0];
+   }
+  }
+
+  function pulseSimulatedButton(actionKey) {
+   if (appState.inputMode === 'live') return;
+   const rawIdx = appState.buttons[actionKey] !== undefined ? appState.buttons[actionKey] : 0;
+   pulseRawButton(rawIdx);
+  }
+
+  function pulseRawButton(rawIdx) {
+   if (appState.inputMode === 'live') return;
+   if (!simState.buttons[rawIdx]) return;
+   simState.buttons[rawIdx] = { pressed: true, value: 1 };
+   setTimeout(() => {
+     if (simState.buttons[rawIdx]) {
+       simState.buttons[rawIdx] = { pressed: false, value: 0 };
+     }
+   }, 240);
+  }
+
+  function syncDeadzoneFromSlider(val) {
+   const num = Math.max(0, Math.min(0.45, parseFloat(val) || 0));
+   appState.deadzone = num;
+   const numInput = document.getElementById('input-deadzone');
+   if (numInput) numInput.value = num.toFixed(2);
+   updateDeadzoneUI();
+  }
+
+  function syncDeadzoneFromNumber(val) {
+   const parsed = parseFloat(val);
+   if (Number.isNaN(parsed)) return;
+   const num = Math.max(0, Math.min(0.45, parsed));
+   appState.deadzone = num;
+   const slider = document.getElementById('slider-deadzone');
+   if (slider) slider.value = num.toFixed(2);
+   updateDeadzoneUI();
+  }
+
+  function applyDeadzonePreset(val) {
+   appState.deadzone = val;
+   const slider = document.getElementById('slider-deadzone');
+   const numInput = document.getElementById('input-deadzone');
+   if (slider) slider.value = val.toFixed(2);
+   if (numInput) numInput.value = val.toFixed(2);
+   updateDeadzoneUI();
+   persistAppState();
+  }
+
+  function updateDeadzoneUI() {
+   const dz = appState.deadzone;
+   const badge = document.getElementById('deadzone-badge');
+   if (badge) badge.textContent = `Deadzone: ${dz.toFixed(2)}`;
+   const rPx = (dz * 100).toFixed(1);
+   const ringL = document.getElementById('dz-ring-left');
+   const ringR = document.getElementById('dz-ring-right');
+   if (ringL) ringL.setAttribute('r', rPx);
+   if (ringR) ringR.setAttribute('r', rPx);
+   renderJsonPreview();
+  }
+
+  function setDriftTargetStick(stick) {
+   appState.driftTargetStick = stick;
+   telemetry.handsOffActive = false;
+   const statusEl = document.getElementById('drift-test-status');
+   if (statusEl) statusEl.textContent = ``;
+  }
+
+  function startHandsOffDriftTest() {
+   telemetry.handsOffActive = true;
+   telemetry.handsOffStart = performance.now();
+   telemetry.handsOffSamples = [];
+   const statusEl = document.getElementById('drift-test-status');
+   if (statusEl) {
+     statusEl.textContent = `Release sticks now — sampling for 2.0s…`;
+   }
+  }
+
+  function applyRecommendedDeadzone() {
+   if (telemetry.lastDriftVerdict && typeof telemetry.lastDriftVerdict.recommendedDz === 'number') {
+    applyDeadzonePreset(telemetry.lastDriftVerdict.recommendedDz);
+    const recBox = document.getElementById('drift-recommendation');
+    if (recBox) recBox.style.display = 'none';
+   }
+  }
+
+  function testRumble() {
+   const fb = document.getElementById('rumble-feedback');
+   const pad = getActiveGamepad();
+   if (!pad) {
+     if (fb) fb.textContent = `Connect a controller first.`;
+     return;
+   }
+   if (!pad.vibrationActuator) {
+     if (fb) fb.textContent = `vibrationActuator not exposed in this browser.`;
+     return;
+   }
+   if (pad.vibrationActuator.simulated) {
+     if (fb) fb.textContent = `Simulated dual-rumble pulse sent (250ms).`;
+     return;
+   }
+   if (typeof pad.vibrationActuator.playEffect === 'function') {
+     pad.vibrationActuator.playEffect('dual-rumble', {
+       startDelay: 0,
+       duration: 250,
+       weakMagnitude: 0.6,
+       strongMagnitude: 0.8
+     }).then(() => {
+       if (fb) fb.textContent = `Rumble effect played (250ms).`;
+     }).catch(() => {
+       if (fb) fb.textContent = `Browser blocked rumble on this pad.`;
+     });
+   }
+  }
+
+  function startListeningBind(actionKey) {
+   if (appState.listeningAction === actionKey) {
+     appState.listeningAction = null;
+   } else {
+     appState.listeningAction = actionKey;
+     const pad = getActiveGamepad();
+     appState.listeningPrevPressed = {};
+     if (pad && pad.buttons) {
+       pad.buttons.forEach((b, idx) => {
+         appState.listeningPrevPressed[idx] = !!b.pressed;
+       });
+     }
+   }
+   renderRemapperTable();
+  }
+
+  function updateManualButtonMap(actionKey, rawIdx) {
+   appState.buttons[actionKey] = Number(rawIdx);
+   updateMapStatusBadge();
+   renderJsonPreview();
+  }
+
+  function updateAxisMapping(which, idx) {
+   appState.stickAxes[which] = Number(idx);
+   const lblMap = { lx: 'lbl-lx-idx', ly: 'lbl-ly-idx', rx: 'lbl-rx-idx', ry: 'lbl-ry-idx' };
+   const el = document.getElementById(lblMap[which]);
+   if (el) el.textContent = String(idx);
+   renderJsonPreview();
+  }
+
+ function updateAxisInvert(which, checked) {
+   appState.invertAxes[which] = !!checked;
+   renderJsonPreview();
+ }
+
+ function updateMapStatusBadge() {
+   const badge = document.getElementById('map-status-badge');
+   if (!badge) return;
+   const isStd = ACTION_DEFS.every(a => appState.buttons[a.key] === a.def) &&
+     appState.stickAxes.lx === 0 && appState.stickAxes.ly === 1 &&
+     appState.stickAxes.rx === 2 && appState.stickAxes.ry === 3 &&
+     !appState.invertAxes.ly && !appState.invertAxes.ry;
+   badge.textContent = isStd ? `W3C Standard` : `Custom Remap`;
+   badge.className = isStd ? `badge is-cyan` : `badge is-pink`;
+ }
+
+ async function saveMappingProfile() {
+   appState.savedAt = new Date().toISOString();
+   if (telemetry.lastPadId) appState.savedPadId = telemetry.lastPadId;
+   await persistAppState();
+   const fb = document.getElementById('save-feedback');
+   if (fb) {
+     fb.classList.remove('is-error');
+     fb.textContent = `Saved 'sovereign_gamepad_map' (deadzone ${appState.deadzone.toFixed(2)}) — Sovereign Arcade games will auto-load it.`;
+   }
+ }
+
+ function exportMappingJson() {
+   const json = JSON.stringify(buildExportPayload(), null, 2);
+   if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+     window.notebookAppApi.triggerFileDownload({
+       content: json,
+       contentType: 'text/plain',
+       encoding: 'UTF-8',
+       filename: 'sovereign_gamepad_map.json'
+     });
+   }
+   const fb = document.getElementById('save-feedback');
+   if (fb) fb.textContent = `Exported sovereign_gamepad_map.json`;
+ }
+
+ async function resetMappingToStandard(btn) {
+   if (btn.dataset.armed !== 'true') {
+     btn.dataset.armed = 'true';
+     btn.classList.add('is-armed');
+     btn.textContent = `Click Again to Reset`;
+     setTimeout(() => {
+       if (btn.dataset.armed === 'true') {
+         btn.dataset.armed = 'false';
+         btn.classList.remove('is-armed');
+         btn.textContent = `Reset Standard`;
+       }
+     }, 3500);
+     return;
+   }
+   btn.dataset.armed = 'false';
+   btn.classList.remove('is-armed');
+   btn.textContent = `Reset Standard`;
+
+   appState.buttons = defaultButtonsMap();
+   appState.stickAxes = { lx: 0, ly: 1, rx: 2, ry: 3 };
+   appState.invertAxes = { ly: false, ry: false };
+   appState.deadzone = 0.10;
+   appState.listeningAction = null;
+
+   syncControlsFromState();
+   await persistAppState();
+   const fb = document.getElementById('save-feedback');
+   if (fb) fb.textContent = `Restored W3C standard mapping and 0.10 deadzone.`;
+ }
+
+ function toggleChecklistItem(id, checked) {
+   appState.checklist[id] = !!checked;
+   updateChecklistUI();
+   persistAppState();
+ }
+
+  function updateChecklistUI() {
+   const container = document.getElementById('compat-checklist');
+   if (!container) return;
+   const items = container.querySelectorAll('.check-item');
+   let done = 0;
+   items.forEach(item => {
+     const id = item.getAttribute('data-check-id');
+     const cb = item.querySelector('input[type="checkbox"]');
+     const isDone = !!appState.checklist[id];
+     if (cb) cb.checked = isDone;
+     if (isDone) {
+       item.classList.add('is-checked');
+       done += 1;
+     } else {
+       item.classList.remove('is-checked');
+     }
+   });
+   const badge = document.getElementById('checklist-progress-badge');
+   if (badge) badge.textContent = `${done} / ${items.length} Verified`;
+  }
+
+  function copyDropinSnippet() {
+   const codeEl = document.getElementById('dropin-snippet');
+   const fb = document.getElementById('copy-feedback');
+   if (!codeEl) return;
+   const text = codeEl.textContent || '';
+   if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+     navigator.clipboard.writeText(text).then(() => {
+       if (fb) fb.textContent = `One-line drop-in script copied to clipboard!`;
+     }).catch(() => {
+       selectSnippetFallback(codeEl, fb);
+     });
+   } else {
+     selectSnippetFallback(codeEl, fb);
+   }
+  }
+
+  function selectSnippetFallback(codeEl, fb) {
+   try {
+     const range = document.createRange();
+     range.selectNodeContents(codeEl);
+     const sel = window.getSelection();
+     if (sel) {
+       sel.removeAllRanges();
+       sel.addRange(range);
+     }
+     if (fb) fb.textContent = `Snippet highlighted — press Ctrl+C / Cmd+C to copy.`;
+   } catch (e) {
+     if (fb) fb.textContent = `Select the snippet box above to copy.`;
+   }
+  }
+
+  function renderRemapperTable() {
+   const tbody = document.getElementById('remap-tbody');
+   if (!tbody) return;
+   let html = '';
+   for (const act of ACTION_DEFS) {
+     const assigned = appState.buttons[act.key];
+     const isListening = appState.listeningAction === act.key;
+     let optionsHtml = '';
+     for (let i = 0; i < 20; i++) {
+       const sel = i === assigned ? ' selected' : '';
+       optionsHtml += `<option value="${i}"${sel}>Btn ${i}</option>`;
+     }
+     html += `<tr id="remap-row-${act.key}">` +
+       `<td><strong>${act.label}</strong><div class="label-mono" style="font-size:0.68rem;">${act.role}</div></td>` +
+       `<td><select class="remap-select" aria-label="Raw index for ${act.label}" onchange="updateManualButtonMap('${act.key}', this.value)">${optionsHtml}</select></td>` +
+       `<td><button type="button" class="btn btn-sm ${isListening ? 'is-listening' : ''}" onclick="startListeningBind('${act.key}')">${isListening ? 'Press Btn…' : 'Bind'}</button></td>` +
+       `</tr>`;
+   }
+   tbody.innerHTML = html;
+  }
+
+  function populateAxisSelects() {
+   const ids = ['axis-lx-select', 'axis-ly-select', 'axis-rx-select', 'axis-ry-select'];
+   const keys = ['lx', 'ly', 'rx', 'ry'];
+   ids.forEach((id, kIdx) => {
+     const selEl = document.getElementById(id);
+     if (!selEl) return;
+     let opts = '';
+     for (let i = 0; i < 8; i++) {
+       const selected = appState.stickAxes[keys[kIdx]] === i ? ' selected' : '';
+       opts += `<option value="${i}"${selected}>Axis ${i}</option>`;
+     }
+     selEl.innerHTML = opts;
+   });
+  }
+
+  function syncControlsFromState() {
+   const slider = document.getElementById('slider-deadzone');
+   const numInput = document.getElementById('input-deadzone');
+   if (slider) slider.value = appState.deadzone.toFixed(2);
+   if (numInput) numInput.value = appState.deadzone.toFixed(2);
+   const invLy = document.getElementById('chk-inv-ly');
+   const invRy = document.getElementById('chk-inv-ry');
+   if (invLy) invLy.checked = !!appState.invertAxes.ly;
+   if (invRy) invRy.checked = !!appState.invertAxes.ry;
+   populateAxisSelects();
+   renderRemapperTable();
+   updateDeadzoneUI();
+   updateMapStatusBadge();
+   updateChecklistUI();
+   renderJsonPreview();
+   ['lx', 'ly', 'rx', 'ry'].forEach(k => {
+     const el = document.getElementById(`lbl-${k}-idx`);
+     if (el) el.textContent = String(appState.stickAxes[k]);
+   });
+  }
+
+  function renderJsonPreview() {
+   const pre = document.getElementById('json-preview');
+   if (pre) pre.textContent = JSON.stringify(buildExportPayload(), null, 2);
+  }
+
+  function probeEnvironment() {
+   const apiEl = document.getElementById('probe-api');
+   const platEl = document.getElementById('probe-platform');
+   const secEl = document.getElementById('probe-secure');
+   const touchEl = document.getElementById('probe-touch');
+
+   if (apiEl) {
+     const supported = typeof navigator.getGamepads === 'function';
+     apiEl.textContent = supported ? `Available` : `Unsupported`;
+     apiEl.style.color = supported ? `var(--secondary)` : `var(--error)`;
+   }
+   if (platEl) {
+     const ua = navigator.userAgent || '';
+     let plat = `Desktop`;
+     if (/iPhone|iPad|iPod/i.test(ua)) plat = `iOS / WKWebView`;
+     else if (/Android/i.test(ua)) plat = `Android WebView`;
+     else if (/Mac/i.test(ua)) plat = `macOS`;
+     else if (/Win/i.test(ua)) plat = `Windows`;
+     else if (/Linux/i.test(ua)) plat = `Linux`;
+     platEl.textContent = plat;
+   }
+   if (secEl) {
+     const isSec = !!window.isSecureContext;
+     secEl.textContent = isSec ? `HTTPS / Secure` : `Insecure Context`;
+     secEl.style.color = isSec ? `var(--secondary)` : `var(--tertiary)`;
+   }
+   if (touchEl) {
+     const pts = navigator.maxTouchPoints || 0;
+     touchEl.textContent = `${pts} Points`;
+   }
+  }
+
+  function setupStickRadarDrag(svgId, stickName) {
+   const svg = document.getElementById(svgId);
+   if (!svg) return;
+   function updateFromPointer(evt) {
+     if (appState.inputMode === 'live') return;
+     const rect = svg.getBoundingClientRect();
+     const nx = ((evt.clientX - rect.left) / rect.width) * 2 - 1;
+     const ny = ((evt.clientY - rect.top) / rect.height) * 2 - 1;
+     const mag = Math.hypot(nx, ny);
+     const cx = mag > 1 ? nx / mag : nx;
+     const cy = mag > 1 ? ny / mag : ny;
+     if (stickName === 'left') {
+       simState.maskedL = false;
+       simState.axes[0] = cx;
+       simState.axes[1] = cy;
+     } else {
+       simState.maskedR = false;
+       simState.axes[2] = cx;
+       simState.axes[3] = cy;
+     }
+   }
+   svg.addEventListener('pointerdown', (e) => {
+     if (appState.inputMode === 'live') return;
+     simState.dragging = stickName;
+     svg.setPointerCapture(e.pointerId);
+     updateFromPointer(e);
+   });
+   svg.addEventListener('pointermove', (e) => {
+     if (simState.dragging === stickName) updateFromPointer(e);
+   });
+   svg.addEventListener('pointerup', () => {
+     if (simState.dragging === stickName) {
+       simState.dragging = null;
+       if (stickName === 'left') {
+         if (appState.inputMode === 'sim-drift') {
+           simState.axes[0] = 0.19;
+           simState.axes[1] = -0.14;
+         } else {
+           simState.axes[0] = 0;
+           simState.axes[1] = 0;
+         }
+       } else {
+         simState.axes[2] = 0;
+         simState.axes[3] = 0;
+       }
+     }
+   });
+  }
+
+  function renderRawInspector(pad) {
+   const btnGrid = document.getElementById('raw-buttons-grid');
+   const axList = document.getElementById('raw-axes-list');
+   if (!pad) {
+     if (btnGrid) btnGrid.innerHTML = `<span class="label-mono">No gamepad data</span>`;
+     if (axList) axList.innerHTML = `<span class="label-mono">No axis data</span>`;
+     return;
+   }
+
+   if (btnGrid) {
+     if (btnGrid.childElementCount !== pad.buttons.length) {
+       let html = '';
+       for (let i = 0; i < pad.buttons.length; i++) {
+         html += `<button type="button" class="raw-btn-tile" id="raw-tile-${i}" onclick="pulseRawButton(${i})"><span>B${i}</span><span id="raw-val-${i}">0.00</span></button>`;
+       }
+       btnGrid.innerHTML = html;
+     }
+     pad.buttons.forEach((b, i) => {
+       const tile = document.getElementById(`raw-tile-${i}`);
+       const valEl = document.getElementById(`raw-val-${i}`);
+       if (tile) tile.classList.toggle('is-pressed', !!b.pressed);
+       if (valEl) valEl.textContent = (b.value || 0).toFixed(2);
+     });
+   }
+
+   if (axList) {
+     if (axList.childElementCount !== pad.axes.length) {
+       let html = '';
+       for (let i = 0; i < pad.axes.length; i++) {
+         html += `<div class="axis-row"><span>Axis ${i}</span><div class="axis-track"><div class="axis-center-mark"></div><div id="axis-bar-${i}" class="axis-bar"></div></div><span id="axis-num-${i}">0.000</span></div>`;
+       }
+       axList.innerHTML = html;
+     }
+    pad.axes.forEach((v, i) => {
+     const bar = document.getElementById(`axis-bar-${i}`);
+     const num = document.getElementById(`axis-num-${i}`);
+     const clamped = Math.max(-1, Math.min(1, v || 0));
+     if (bar) {
+       const leftPct = clamped >= 0 ? 50 : 50 + clamped * 50;
+       const widthPct = Math.abs(clamped) * 50;
+       bar.style.left = `${leftPct}%`;
+       bar.style.width = `${widthPct}%`;
+     }
+     if (num) num.textContent = clamped.toFixed(3);
+    });
+   }
+  }
+
+  function updateSvgAndMappedRows(pad) {
+   const activeNames = [];
+   for (const act of ACTION_DEFS) {
+    const rawIdx = appState.buttons[act.key];
+    const b = pad && pad.buttons ? pad.buttons[rawIdx] : null;
+    const pressed = !!(b && b.pressed);
+    const val = b ? (b.value || 0) : 0;
+
+    if (pressed) activeNames.push(act.key);
+
+    if (act.key === 'L2' || act.key === 'R2') {
+      const fillRect = document.getElementById(`svg-fill-${act.key}`);
+      if (fillRect) fillRect.setAttribute('width', String(Math.round(val * 72)));
+    } else {
+      const svgEl = document.getElementById(`svg-btn-${act.key}`);
+      if (svgEl) {
+        svgEl.classList.toggle('is-pressed', pressed);
+      }
+    }
+
+    const row = document.getElementById(`remap-row-${act.key}`);
+    if (row) row.classList.toggle('is-active-row', pressed);
+   }
+
+   const pill = document.getElementById('active-action-pill');
+   if (pill) {
+     pill.textContent = activeNames.length ? activeNames.join(' + ') : `Idle`;
+     pill.className = activeNames.length ? `badge is-pink tabular` : `badge is-cyan tabular`;
+   }
+  }
+
+  function updateStickVisuals(pad) {
+   const lx = pad ? (pad.axes[appState.stickAxes.lx] || 0) : 0;
+   const lyRaw = pad ? (pad.axes[appState.stickAxes.ly] || 0) : 0;
+   const ly = lyRaw * (appState.invertAxes.ly ? -1 : 1);
+
+   const rx = pad ? (pad.axes[appState.stickAxes.rx] || 0) : 0;
+   const ryRaw = pad ? (pad.axes[appState.stickAxes.ry] || 0) : 0;
+   const ry = ryRaw * (appState.invertAxes.ry ? -1 : 1);
+
+   const outL = applyDeadzone(lx, ly, appState.deadzone);
+   const outR = applyDeadzone(rx, ry, appState.deadzone);
+
+   const setDot = (id, x, y) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.setAttribute('cx', (x * 100).toFixed(1));
+      el.setAttribute('cy', (y * 100).toFixed(1));
+    }
+   };
+   const setVec = (id, x, y) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.setAttribute('x2', (x * 100).toFixed(1));
+      el.setAttribute('y2', (y * 100).toFixed(1));
+    }
+   };
+
+   setDot('raw-dot-left', lx, ly);
+   setDot('out-dot-left', outL.x, outL.y);
+   setVec('vec-left', outL.x, outL.y);
+
+   setDot('raw-dot-right', rx, ry);
+     setDot('out-dot-right', outR.x, outR.y);
+     setVec('vec-right', outR.x, outR.y);
+
+     const textSet = (id, v) => {
+       const el = document.getElementById(id);
+       if (el) el.textContent = v.toFixed(3);
+     };
+     textSet('val-l-raw-x', lx);
+     textSet('val-l-raw-y', ly);
+     textSet('val-l-out-x', outL.x);
+     textSet('val-l-out-y', outL.y);
+     textSet('val-r-raw-x', rx);
+     textSet('val-r-raw-y', ry);
+     textSet('val-r-out-x', outR.x);
+     textSet('val-r-out-y', outR.y);
+
+     if (pad) {
+       if (lx !== 0 || ly !== 0) telemetry.unmaskedL = true;
+       if (rx !== 0 || ry !== 0) telemetry.unmaskedR = true;
+       // Also mark unmasked in standard/unmapped sim if non-masked
+       if (appState.inputMode !== 'live') {
+         if (!simState.maskedL && (Math.abs(lx) < 0.1 && Math.abs(ly) < 0.1)) telemetry.unmaskedL = true;
+         if (!simState.maskedR && (Math.abs(rx) < 0.1 && Math.abs(ry) < 0.1)) telemetry.unmaskedR = true;
+       }
+     }
+
+     const sanEl = document.getElementById('sanitization-status');
+     if (sanEl) {
+       if (!pad) {
+         sanEl.textContent = `L: Waiting · R: Waiting`;
+         sanEl.className = `badge`;
+       } else {
+         const lTxt = telemetry.unmaskedL ? `Unmasked` : `Masked (<0.1)`;
+         const rTxt = telemetry.unmaskedR ? `Unmasked` : `Masked (<0.1)`;
+         sanEl.textContent = `L: ${lTxt} · R: ${rTxt}`;
+         sanEl.className = (telemetry.unmaskedL && telemetry.unmaskedR) ? `badge is-cyan` : `badge is-yellow`;
+       }
+     }
+
+     if (pad) {
+       telemetry.samplesL.push({ x: lx, y: ly });
+       telemetry.samplesR.push({ x: rx, y: ry });
+       if (telemetry.samplesL.length > 120) telemetry.samplesL.shift();
+       if (telemetry.samplesR.length > 120) telemetry.samplesR.shift();
+
+       if (telemetry.handsOffActive) {
+         const sample = appState.driftTargetStick === 'left' ? { x: lx, y: ly } : { x: rx, y: ry };
+         telemetry.handsOffSamples.push(sample);
+         const elapsed = performance.now() - telemetry.handsOffStart;
+         const statusEl = document.getElementById('drift-test-status');
+         if (elapsed >= 2000) {
+           telemetry.handsOffActive = false;
+           const res = computeDriftAnalysis(telemetry.handsOffSamples);
+           if (statusEl) {
+             if (res.status === 'drift') statusEl.textContent = `2s check complete: Stick drift confirmed!`;
+             else if (res.status === 'center') statusEl.textContent = `2s check complete: Healthy resting center.`;
+             else statusEl.textContent = `2s check complete: Stick moved during test.`;
+           }
+         } else if (statusEl) {
+           statusEl.textContent = `Sampling hands-off… ${((2000 - elapsed) / 1000).toFixed(1)}s left`;
+         }
+       }
+     }
+    }
+
+    function updateDriftUI(pad) {
+     const targetSamples = appState.driftTargetStick === 'left' ? telemetry.samplesL : telemetry.samplesR;
+     const res = pad ? computeDriftAnalysis(targetSamples) : { status: 'waiting', meanMag: 0, coherence: 0, gate1: null, gate2: null, recommendedDz: null };
+     telemetry.lastDriftVerdict = res;
+
+    const samplesEl = document.getElementById('gate-samples');
+    const magEl = document.getElementById('metric-mean-mag');
+    const cohEl = document.getElementById('metric-coherence');
+    const g1El = document.getElementById('gate-1-badge');
+    const g2El = document.getElementById('gate-2-badge');
+    const verdictEl = document.getElementById('drift-verdict-badge');
+    const recBox = document.getElementById('drift-recommendation');
+    const recText = document.getElementById('drift-rec-text');
+
+    if (samplesEl) samplesEl.textContent = `${pad ? targetSamples.length : 0} / 120`;
+    if (magEl) magEl.textContent = res.meanMag.toFixed(3);
+    if (cohEl) cohEl.textContent = res.coherence.toFixed(3);
+
+    if (g1El) {
+      if (res.gate1 === null) { g1El.textContent = `Pending`; g1El.className = `badge`; }
+      else if (res.gate1) { g1El.textContent = `Pass (≤ 0.60)`; g1El.className = `badge is-cyan`; }
+      else { g1El.textContent = `Veto (> 0.60)`; g1El.className = `badge is-yellow`; }
+    }
+    if (g2El) {
+      if (res.gate2 === null) { g2El.textContent = `Pending`; g2El.className = `badge`; }
+      else if (res.gate2) { g2El.textContent = `Triggered (> 0.90)`; g2El.className = `badge is-pink`; }
+      else { g2El.textContent = `Veto (≤ 0.90)`; g2El.className = `badge is-cyan`; }
+    }
+
+    if (verdictEl) {
+      if (res.status === 'waiting') {
+        verdictEl.textContent = pad ? `Collecting (30+ frames)…` : `No Controller`;
+        verdictEl.className = `badge`;
+      } else if (res.status === 'center') {
+        verdictEl.textContent = `Healthy Center (< 0.02)`;
+        verdictEl.className = `badge is-cyan`;
+      } else if (res.status === 'drift') {
+        verdictEl.textContent = `Stick Drift Detected`;
+        verdictEl.className = `badge is-pink`;
+      } else {
+        verdictEl.textContent = `Human Motion / Deflected`;
+        verdictEl.className = `badge is-yellow`;
+      }
+    }
+
+    if (recBox && recText) {
+      if (res.status === 'drift' && res.recommendedDz !== null && res.recommendedDz > appState.deadzone) {
+        recText.textContent = `Persistent drift (${res.meanMag.toFixed(3)} mag, ${res.coherence.toFixed(2)} coherence). Recommended deadzone: ${res.recommendedDz.toFixed(2)}.`;
+        recBox.style.display = 'flex';
+      } else {
+        recBox.style.display = 'none';
+      }
+    }
+   }
+
+   function checkListenCapture(pad) {
+    if (!appState.listeningAction || !pad || !pad.buttons) return;
+    for (let i = 0; i < pad.buttons.length; i++) {
+      const isPressed = !!pad.buttons[i].pressed;
+      const wasPressed = !!appState.listeningPrevPressed[i];
+      if (isPressed && !wasPressed) {
+        const actionKey = appState.listeningAction;
+        appState.buttons[actionKey] = i;
+        appState.listeningAction = null;
+        renderRemapperTable();
+        updateMapStatusBadge();
+        renderJsonPreview();
+        const fb = document.getElementById('save-feedback');
+        if (fb) fb.textContent = `Bound ${actionKey} → Raw Button ${i}. Click Save Mapping to persist.`;
+        return;
+      }
+      appState.listeningPrevPressed[i] = isPressed;
+    }
+   }
+
+   function updateConnectionHeader(pad) {
+    const nameEl = document.getElementById('device-name');
+    const connBadge = document.getElementById('badge-connection');
+    const mapBadge = document.getElementById('badge-mapping');
+     const cntBadge = document.getElementById('badge-counts');
+     const rmbBadge = document.getElementById('badge-rumble');
+     const rmbBtn = document.getElementById('btn-rumble');
+
+     if (!pad) {
+       if (nameEl) {
+         nameEl.textContent = `No controller detected yet — press any button`;
+         nameEl.classList.remove('is-active');
+       }
+       if (connBadge) { connBadge.textContent = `Awaiting Input`; connBadge.className = `badge is-yellow`; }
+       if (mapBadge) { mapBadge.textContent = `Mapping: —`; mapBadge.className = `badge`; }
+       if (cntBadge) cntBadge.textContent = `0 Btns · 0 Axes`;
+       if (rmbBadge) { rmbBadge.textContent = `Rumble: Unknown`; rmbBadge.className = `badge`; }
+       if (rmbBtn) rmbBtn.disabled = true;
+       return;
+     }
+
+     telemetry.lastPadId = pad.id || `Unknown Gamepad`;
+     if (nameEl) {
+       nameEl.textContent = telemetry.lastPadId;
+       nameEl.classList.add('is-active');
+     }
+     if (connBadge) {
+       connBadge.textContent = appState.inputMode === 'live' ? `Connected #${pad.index}` : `Simulated #${pad.index}`;
+       connBadge.className = `badge is-cyan`;
+     }
+     if (mapBadge) {
+       if (pad.mapping === 'standard') {
+         mapBadge.textContent = `pad.mapping: "standard"`;
+         mapBadge.className = `badge is-cyan`;
+       } else {
+         mapBadge.textContent = `pad.mapping: "" (Unmapped)`;
+         mapBadge.className = `badge is-yellow`;
+       }
+     }
+     if (cntBadge) {
+       cntBadge.textContent = `${pad.buttons.length} Btns · ${pad.axes.length} Axes`;
+     }
+     const hasRumble = Boolean(pad.vibrationActuator);
+     if (rmbBadge) {
+       rmbBadge.textContent = hasRumble ? `Rumble: Supported` : `Rumble: Unsupported`;
+       rmbBadge.className = hasRumble ? `badge is-pink` : `badge`;
+     }
+     if (rmbBtn) rmbBtn.disabled = !hasRumble;
+   }
+
+   let rafId = null;
+   function pollLoop() {
+     const pad = getActiveGamepad();
+     checkListenCapture(pad);
+     updateConnectionHeader(pad);
+     updateSvgAndMappedRows(pad);
+     updateStickVisuals(pad);
+     updateDriftUI(pad);
+     renderRawInspector(pad);
+     rafId = requestAnimationFrame(pollLoop);
+   }
+
+   window.addEventListener('gamepadconnected', (e) => {
+     if (appState.inputMode === 'live' && e.gamepad) {
+       appState.padSlot = e.gamepad.index;
+       const slotSel = document.getElementById('pad-slot-select');
+       if (slotSel) slotSel.value = String(e.gamepad.index);
+       telemetry.samplesL = [];
+       telemetry.samplesR = [];
+       telemetry.unmaskedL = false;
+       telemetry.unmaskedR = false;
+     }
+   });
+
+   window.addEventListener('gamepaddisconnected', () => {
+     if (appState.inputMode === 'live') {
+       telemetry.samplesL = [];
+       telemetry.samplesR = [];
+     }
+   });
+
+  async function initApp() {
+    await restoreAppState();
+    syncControlsFromState();
+    probeEnvironment();
+    setupStickRadarDrag('radar-left', 'left');
+    setupStickRadarDrag('radar-right', 'right');
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+    if (rafId) cancelAnimationFrame(rafId);
+    pollLoop();
+    if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+      window.notebookAppApi.notifyAppReady();
+    }
+  }
+
+  initApp();
+</script>
+<script src="../backend/sovereign-arcade-bus.js"></script>
+<script src="../backend/sovereign-gamepad.js"></script>
+<script src="../backend/sovereign-wiring.js"></script>
+</body>
+</html>

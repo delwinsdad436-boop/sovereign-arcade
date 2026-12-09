@@ -1,0 +1,3386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="neon_noir">
+<title>The Sovereign Arcade — 4-Player Kart Racer</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@ 400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+
+    /* Page and surfaces: Neon Noir hierarchy */
+    --background: #0a0a12;
+    --surface-container-low: #111118;
+    --surface-container: #141422;
+    --surface-container-high: #1e1e30;
+
+    /* Text */
+    --on-surface: #e8e0f0;
+    --on-surface-variant: #a098b0;
+
+    /* Lines */
+    --outline: #5a5068;
+    --outline-variant: #302840;
+
+    /* Neon accents */
+    --primary: #ff2d78;
+    --on-primary: #1a0010;
+    --primary-container: #b3004e;
+    --on-primary-container: #ffe0ec;
+    --secondary: #00ffcc;
+    --tertiary: #ffe04a;
+    --error: #ff4444;
+    --on-error: #1a0000;
+
+    /* Data & racer series */
+    --data-1: #ff2d78;
+    --data-2: #00ffcc;
+   --data-3: #ffe04a;
+   --data-4: #b388ff;
+   --data-context: #6e6680;
+
+   /* Semantic */
+   --positive: #00ffcc;
+   --warning: #ffe04a;
+   --focus: #ff2d78;
+
+   /* Track / Canvas surface tokens */
+   --track-ground: #07070d;
+   --track-grid: #151526;
+   --track-asphalt: #1b1b2b;
+   --track-shoulder: #25253a;
+   --track-line: #494263;
+
+   /* Fonts */
+   --font-headline: 'Sora', sans-serif;
+   --font-body: 'Inter', sans-serif;
+   --font-label: 'Space Mono', monospace;
+
+   /* Type scale (Focused Tool) */
+   --display-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.15rem);
+   --headline-size: clamp(1.15rem, 1.02rem + 0.45vw, 1.4rem);
+   --subhead-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.125rem);
+   --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+   --label-size: 0.75rem;
+
+   /* Spacing scale (4pt base) */
+   --space-xs: 0.25rem;
+   --space-sm: 0.5rem;
+   --space-md: 1rem;
+   --space-lg: 1.5rem;
+   --space-xl: 2.5rem;
+   --space-2xl: 4rem;
+
+   /* Shape */
+   --rounded: 0.125rem;
+   --rounded-lg: 0.25rem;
+   --rounded-full: 0.75rem;
+
+   /* Style effects */
+   --glow-text: 0 0 8px currentColor;
+   --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+   --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+   --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+   --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+   --cyan-border: 1px solid color-mix(in srgb, var(--secondary) 35%, transparent);
+   --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+   --cyan-inset: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+   --scanlines: repeating-linear-gradient(
+     to bottom,
+     transparent 0 3px,
+     color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px
+   );
+
+   /* Motion */
+   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+   --dur-micro: 120ms;
+   --dur-short: 220ms;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+   overflow-x: clip;
+   margin: 0;
+   padding: 0;
+   background-color: var(--background);
+   background-image: var(--scanlines);
+   color: var(--on-surface);
+   font-family: var(--font-body);
+   font-size: var(--body-size);
+   line-height: 1.55;
+   -webkit-font-smoothing: antialiased;
+  }
+  header { position: static !important; }
+
+  button, input, select {
+   font-family: inherit;
+   color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .app-shell {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: var(--space-md) var(--space-lg) var(--space-xl);
+    display: grid;
+    gap: var(--space-lg);
+  }
+  .app-shell * { min-width: 0; }
+
+  /* Header / Arcade Top Bar */
+  .arcade-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding-bottom: var(--space-md);
+    border-bottom: 1px solid var(--outline-variant);
+  }
+
+  .brand-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .kicker {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--secondary);
+   text-shadow: var(--glow-text);
+  }
+
+  .arcade-title {
+    margin: 0;
+    font-family: var(--font-headline);
+    font-size: var(--display-size);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    color: var(--on-surface);
+  }
+
+  .arcade-subtitle {
+    margin: 0;
+    color: var(--on-surface-variant);
+    font-size: var(--body-size);
+    max-width: 62ch;
+  }
+
+  .header-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    background: var(--surface-container);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-xs) var(--space-md);
+    min-height: 44px;
+  }
+
+  .stat-pill.is-chips {
+    border-color: color-mix(in srgb, var(--tertiary) 45%, transparent);
+  }
+
+  .stat-pill-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+  }
+
+  .stat-pill-val {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: var(--subhead-size);
+    color: var(--tertiary);
+  }
+
+  .stat-pill.is-pad .stat-pill-val {
+    font-size: var(--label-size);
+    color: var(--on-surface-variant);
+  }
+
+  .stat-pill.is-pad.connected {
+    border-color: color-mix(in srgb, var(--secondary) 50%, transparent);
+  }
+
+  .stat-pill.is-pad.connected .stat-pill-val {
+    color: var(--secondary);
+    text-shadow: var(--glow-text);
+  }
+
+  /* Buttons */
+  .btn-neon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    min-height: 44px;
+    padding: var(--space-sm) var(--space-lg);
+    background: var(--surface-container);
+   border: var(--neon-border-lit);
+   border-radius: var(--rounded);
+   color: var(--primary);
+   font-family: var(--font-label);
+   font-size: var(--label-size);
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.08em;
+   cursor: pointer;
+   transition: box-shadow var(--dur-short) var(--ease-out),
+           border-color var(--dur-short) var(--ease-out),
+           background-color var(--dur-micro) var(--ease-out),
+           transform var(--dur-micro) var(--ease-out);
+  }
+
+  .btn-neon:hover:not(:disabled) {
+    border-color: var(--primary);
+    box-shadow: var(--glow-primary);
+    text-shadow: var(--glow-text);
+    background: var(--surface-container-high);
+  }
+
+  .btn-neon:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn-neon:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-neon.is-secondary {
+    border-color: color-mix(in srgb, var(--secondary) 45%, transparent);
+    color: var(--secondary);
+  }
+
+  .btn-neon.is-secondary:hover:not(:disabled) {
+    border-color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+    text-shadow: var(--glow-text);
+  }
+
+  .btn-neon.is-ghost {
+    border-color: var(--outline-variant);
+    color: var(--on-surface);
+    padding: var(--space-xs) var(--space-md);
+  }
+
+  .btn-neon.is-ghost:hover:not(:disabled) {
+    border-color: var(--outline);
+    box-shadow: none;
+    text-shadow: none;
+  }
+
+  .btn-neon.is-active {
+    background: var(--surface-container-high);
+    border-color: var(--secondary);
+    color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+
+  /* Main Asymmetric Grid */
+  .workspace-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  .neon-panel {
+    background: var(--surface-container);
+    border: var(--neon-border);
+    box-shadow: var(--neon-inset);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-lg);
+  }
+
+  .neon-panel.is-cyan {
+    border: var(--cyan-border);
+    box-shadow: var(--cyan-inset);
+  }
+
+  .neon-panel.is-neutral {
+    border: 1px solid var(--outline-variant);
+    box-shadow: none;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+  }
+
+  .panel-title {
+    margin: 0;
+    font-family: var(--font-headline);
+    font-size: var(--headline-size);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+  }
+
+  .badge-tag.is-cyan {
+    border-color: color-mix(in srgb, var(--secondary) 50%, transparent);
+    color: var(--secondary);
+  }
+
+  .badge-tag.is-pink {
+    border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+    color: var(--primary);
+  }
+
+  .badge-tag.is-yellow {
+    border-color: color-mix(in srgb, var(--tertiary) 50%, transparent);
+    color: var(--tertiary);
+  }
+
+  /* Stage Column */
+  .stage-column {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  /* Setup Bar */
+  .setup-bar {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .setup-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: var(--space-md);
+    align-items: end;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .field-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+   text-transform: uppercase;
+   letter-spacing: 0.08em;
+   color: var(--on-surface-variant);
+  }
+
+  .field-control {
+    min-height: 44px;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-bottom: 2px solid var(--primary);
+    border-radius: var(--rounded);
+    color: var(--on-surface);
+    font-size: var(--body-size);
+    transition: border-color var(--dur-micro) var(--ease-out),
+            box-shadow var(--dur-micro) var(--ease-out);
+  }
+
+  select.field-control {
+   padding-right: var(--space-lg);
+   cursor: pointer;
+  }
+
+  .field-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: var(--glow-primary);
+  }
+
+  /* Racer Card Selector */
+  .racer-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+
+  .racer-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+   gap: var(--space-xs);
+   padding: var(--space-sm) var(--space-md);
+   min-height: 44px;
+   background: var(--surface-container-low);
+   border: 1px solid var(--outline-variant);
+   border-radius: var(--rounded);
+   cursor: pointer;
+   text-align: left;
+   transition: border-color var(--dur-micro) var(--ease-out),
+           background-color var(--dur-micro) var(--ease-out),
+           box-shadow var(--dur-micro) var(--ease-out);
+  }
+
+  .racer-btn:hover {
+    background: var(--surface-container-high);
+    border-color: var(--outline);
+  }
+
+  .racer-btn.selected {
+    background: var(--surface-container-high);
+    border-color: var(--secondary);
+    box-shadow: var(--cyan-inset);
+  }
+
+  .racer-btn-name {
+    font-family: var(--font-headline);
+    font-weight: 700;
+    font-size: var(--body-size);
+    color: var(--on-surface);
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .racer-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: var(--rounded);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .racer-dot.c0 { background: var(--data-2); }
+  .racer-dot.c1 { background: var(--data-1); }
+  .racer-dot.c2 { background: var(--data-3); }
+  .racer-dot.c3 { background: var(--data-4); }
+
+  .racer-btn-stats {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--on-surface-variant);
+  }
+
+  /* Multiplayer LAN / WS Room Panel */
+  .room-panel {
+    display: grid;
+    gap: var(--space-md);
+    padding: var(--space-md);
+    background: var(--surface-container-low);
+    border: var(--cyan-border);
+    border-radius: var(--rounded-lg);
+  }
+
+  .room-panel.hidden { display: none; }
+
+  .room-controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: flex-end;
+  }
+
+  .room-seats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+
+  .seat-card {
+    padding: var(--space-sm);
+   background: var(--surface-container);
+   border: 1px solid var(--outline-variant);
+   border-radius: var(--rounded);
+   display: flex;
+   flex-direction: column;
+   gap: var(--space-xs);
+  }
+
+  .seat-card.is-human {
+    border-color: color-mix(in srgb, var(--secondary) 45%, transparent);
+  }
+
+  .seat-slot {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--on-surface-variant);
+    text-transform: uppercase;
+  }
+
+  .seat-pilot {
+    font-weight: 600;
+    font-size: var(--body-size);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .room-status-line {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--secondary);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+
+  /* Racing Viewport Container */
+  .viewport-card {
+   position: relative;
+   background: var(--track-ground);
+   border: var(--neon-border-lit);
+   box-shadow: var(--neon-inset);
+   border-radius: var(--rounded-lg);
+   overflow: hidden;
+   display: grid;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    min-height: 460px;
+    height: clamp(460px, 60vh, 620px);
+    background: var(--track-ground);
+  }
+
+  #race-canvas {
+   display: block;
+   width: 100%;
+   height: 100%;
+   touch-action: none;
+  }
+
+  /* Canvas HUD Overlays */
+  .race-banner-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    background: color-mix(in srgb, var(--background) 78%, transparent);
+    text-align: center;
+    pointer-events: auto;
+  }
+
+  .race-banner-overlay.hidden {
+   display: none;
+   pointer-events: none;
+  }
+
+  .overlay-title {
+    margin: 0;
+    font-family: var(--font-headline);
+    font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--on-surface);
+  }
+
+  .overlay-sub {
+    margin: 0;
+    color: var(--on-surface-variant);
+    max-width: 48ch;
+  }
+
+  .podium-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--space-sm);
+    width: 100%;
+    max-width: 680px;
+  }
+
+  .podium-tile {
+    background: var(--surface-container);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-sm) var(--space-md);
+    text-align: left;
+  }
+
+  .podium-tile.is-winner {
+    border-color: var(--tertiary);
+  }
+
+  .podium-pos {
+   font-family: var(--font-label);
+   font-size: var(--label-size);
+   color: var(--secondary);
+  }
+
+  .podium-name {
+    font-family: var(--font-headline);
+    font-weight: 700;
+    margin-top: var(--space-xs);
+  }
+
+  .podium-meta {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--on-surface-variant);
+    margin-top: var(--space-xs);
+  }
+
+  /* Action Bar under Canvas */
+  .stage-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container);
+    border-top: 1px solid var(--outline-variant);
+  }
+
+  .stage-toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .inline-feedback {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+   color: var(--secondary);
+   min-height: 1.2em;
+  }
+
+  .inline-feedback.is-error {
+    color: var(--error);
+  }
+
+  /* Touch Arcade Pad */
+  .touch-controls {
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-md);
+    background: var(--surface-container-low);
+    border-top: 1px solid var(--outline-variant);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .touch-controls.visible {
+    display: flex;
+  }
+
+  .touch-cluster {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: center;
+  }
+
+  .touch-btn {
+    min-width: 60px;
+    min-height: 54px;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container-high);
+    border: 1px solid var(--outline);
+    border-radius: var(--rounded-lg);
+    color: var(--on-surface);
+    font-family: var(--font-label);
+   font-size: var(--label-size);
+   font-weight: 700;
+   text-transform: uppercase;
+   touch-action: none;
+   cursor: pointer;
+  }
+
+  .touch-btn.is-active,
+  .touch-btn:active {
+    border-color: var(--secondary);
+    color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+
+  .touch-btn.is-primary {
+    border-color: color-mix(in srgb, var(--primary) 60%, transparent);
+    color: var(--primary);
+  }
+
+  /* Sidebar Column */
+  .sidebar-column {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .standings-list {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .standing-row {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+  }
+
+  .standing-row.is-human {
+    background: var(--surface-container-high);
+    border-left: 3px solid var(--primary);
+  }
+
+  .standing-pos {
+    font-family: var(--font-label);
+    font-weight: 700;
+    color: var(--secondary);
+  }
+
+  .standing-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .standing-name {
+    font-weight: 600;
+    font-size: var(--body-size);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .standing-sub {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--on-surface-variant);
+  }
+
+  .standing-item-badge {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--tertiary);
+    padding: 2px 6px;
+    border: 1px solid color-mix(in srgb, var(--tertiary) 40%, transparent);
+    border-radius: var(--rounded);
+  }
+
+  /* Ledger Table / Feed */
+  .ledger-list {
+    display: grid;
+    gap: var(--space-xs);
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  .ledger-entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--surface-container-low);
+    border-left: 2px solid var(--outline-variant);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+  }
+
+  .ledger-entry.is-win { border-left-color: var(--secondary); }
+  .ledger-entry.is-dispute { border-left-color: var(--tertiary); }
+
+  .ledger-delta { font-weight: 700; }
+  .ledger-delta.pos { color: var(--secondary); }
+  .ledger-delta.neg { color: var(--primary); }
+
+  /* Gamepad Diagnostic Grid */
+  .pad-grid {
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  .pad-axes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-sm);
+  }
+
+  .axis-meter {
+   background: var(--surface-container-low);
+   border: 1px solid var(--outline-variant);
+   border-radius: var(--rounded);
+   padding: var(--space-xs) var(--space-sm);
+  }
+
+  .axis-bar-track {
+    height: 6px;
+    background: var(--surface-container-high);
+    margin-top: var(--space-xs);
+    position: relative;
+    border-radius: var(--rounded);
+    overflow: hidden;
+  }
+
+  .axis-bar-fill {
+    height: 100%;
+    width: 50%;
+    background: var(--secondary);
+    transition: width 60ms linear;
+  }
+
+  .keybind-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+  }
+
+  .keybind-table td {
+    padding: var(--space-xs) 0;
+    border-bottom: 1px solid var(--outline-variant);
+    color: var(--on-surface-variant);
+  }
+
+  .keybind-table td:last-child {
+    text-align: right;
+    color: var(--on-surface);
+  }
+
+  .record-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-sm);
+    margin-top: var(--space-sm);
+  }
+
+  .record-tile {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-xs) var(--space-sm);
+  }
+
+  .record-tile-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--on-surface-variant);
+  }
+
+  .record-tile-val {
+    font-family: var(--font-label);
+    font-weight: 700;
+    color: var(--secondary);
+  }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 1040px) {
+    .workspace-grid {
+      grid-template-columns: 1fr;
+    }
+    .racer-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .room-seats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .app-shell {
+      padding: var(--space-sm);
+      gap: var(--space-md);
+    }
+    .neon-panel {
+      padding: var(--space-md);
+    }
+    .canvas-wrap {
+      min-height: 360px;
+      height: 56vh;
+    }
+    .touch-controls {
+      display: flex;
+    }
+    .record-strip {
+      grid-template-columns: 1fr;
+    }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+   }
+</style>
+</head>
+<body>
+<div class="app-shell">
+   <header class="arcade-header">
+    <div class="brand-block">
+      <span class="kicker">The Sovereign Arcade // LAN Party Cabinet 04</span>
+      <h1 class="arcade-title">Sovereign Grand Prix — 4-Player Kart Racer</h1>
+      <p class="arcade-subtitle">
+        Original-IP arcade kart racing where every pilot gets their own screen. Race AI rivals solo, split the local deck for 2P couch play, or link 2–4 screens via <strong>/arcade/ws</strong> room codes.
+      </p>
+    </div>
+    <div class="header-hud">
+      <div class="stat-pill is-chips" title="Shared Sovereign Arcade Chip Ledger">
+      <span class="stat-pill-label">Chips</span>
+      <span class="stat-pill-val" id="hud-chips">1,000</span>
+     </div>
+     <div class="stat-pill is-pad" id="hud-pad-pill">
+      <span class="stat-pill-label">Gamepad</span>
+      <span class="stat-pill-val" id="hud-pad-status">No Pad</span>
+     </div>
+     <button type="button" class="btn-neon is-ghost" id="btn-sound-toggle" onclick="toggleAudio()">
+      SFX: ON
+     </button>
+     <button type="button" class="btn-neon is-ghost" id="btn-touch-toggle" onclick="toggleTouchControls()">
+      Touch Pad
+     </button>
+    </div>
+   </header>
+
+   <main class="workspace-grid">
+    <!-- Primary Racing Stage -->
+    <section class="stage-column" aria-label="Race Setup and Viewport">
+     <div class="neon-panel setup-bar">
+      <div class="setup-row">
+        <div class="field-group">
+         <label class="field-label" for="select-mode">Play Mode</label>
+         <select class="field-control" id="select-mode" onchange="onModeChange(this.value)">
+           <option value="solo">Solo vs 3 AI (Full Screen)</option>
+           <option value="local2p">2P Local Split-Screen + 2 AI</option>
+           <option value="online">2–4P Online Room (/arcade/ws)</option>
+         </select>
+        </div>
+        <div class="field-group">
+         <label class="field-label" for="select-track">Circuit</label>
+         <select class="field-control" id="select-track" onchange="onTrackChange(this.value)">
+           <option value="harbor">Neon Harbor Circuit (Fast)</option>
+           <option value="canyon">Voltage Canyon (Technical)</option>
+           <option value="citadel">Apex Citadel (Pro Loop)</option>
+         </select>
+        </div>
+        <div class="field-group">
+         <label class="field-label" for="select-stakes">Arcade Stakes</label>
+         <select class="field-control" id="select-stakes" onchange="onStakesChange(this.value)">
+           <option value="free">Free-Play (Earn +50 to +250 Chips)</option>
+           <option value="cup100">100 Chip Cup (1st Wins 300)</option>
+         </select>
+        </div>
+        <div class="field-group">
+         <label class="field-label" for="input-callsign">Pilot Callsign</label>
+         <input class="field-control" id="input-callsign" type="text" maxlength="14" value="Pilot-01" oninput="onCallsignChange(this.value)">
+        </div>
+       </div>
+
+       <div class="field-group">
+        <span class="field-label">Select Your Sovereign Kart</span>
+        <div class="racer-strip" id="racer-selector">
+         <button type="button" class="racer-btn selected" data-racer="0" onclick="selectRacer(0)">
+           <span class="racer-btn-name"><span class="racer-dot c0"></span>VEX-01</span>
+           <span class="racer-btn-stats">SPD 84 · DRF 82</span>
+         </button>
+         <button type="button" class="racer-btn" data-racer="1" onclick="selectRacer(1)">
+           <span class="racer-btn-name"><span class="racer-dot c1"></span>KIRA-X</span>
+           <span class="racer-btn-stats">SPD 80 · DRF 94</span>
+         </button>
+         <button type="button" class="racer-btn" data-racer="2" onclick="selectRacer(2)">
+           <span class="racer-btn-name"><span class="racer-dot c2"></span>REX-9</span>
+           <span class="racer-btn-stats">SPD 92 · DRF 72</span>
+         </button>
+         <button type="button" class="racer-btn" data-racer="3" onclick="selectRacer(3)">
+           <span class="racer-btn-name"><span class="racer-dot c3"></span>LUMEN</span>
+           <span class="racer-btn-stats">SPD 82 · DRF 88</span>
+         </button>
+        </div>
+       </div>
+
+       <!-- Online Room Controls (/arcade/ws + BroadcastChannel LAN fallback) -->
+       <div class="room-panel hidden" id="room-panel">
+        <div class="room-controls-row">
+         <div class="field-group" style="min-width: 140px;">
+           <label class="field-label" for="input-room-code">Room Code</label>
+           <input class="field-control" id="input-room-code" type="text" maxlength="8" value="APEX" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')">
+         </div>
+         <button type="button" class="btn-neon is-secondary" onclick="hostRoom()">Host Room</button>
+        <button type="button" class="btn-neon" onclick="joinRoom()">Join Room</button>
+        <button type="button" class="btn-neon is-ghost" onclick="randomizeRoomCode()">Random Code</button>
+        <button type="button" class="btn-neon is-ghost" onclick="leaveRoom()">Leave</button>
+       </div>
+       <div class="room-status-line">
+        <span id="room-relay-status">RELAY: DISCONNECTED — Host or Join a 4-char code</span>
+        <span id="room-transport-badge">TRANSPORT: /arcade/ws + LAN TAB</span>
+       </div>
+       <div class="room-seats" id="room-seats">
+        <div class="seat-card"><span class="seat-slot">Seat 1</span><span class="seat-pilot">AI-VEX</span></div>
+        <div class="seat-card"><span class="seat-slot">Seat 2</span><span class="seat-pilot">AI-KIRA</span></div>
+        <div class="seat-card"><span class="seat-slot">Seat 3</span><span class="seat-pilot">AI-REX</span></div>
+        <div class="seat-card"><span class="seat-slot">Seat 4</span><span class="seat-pilot">AI-LUMEN</span></div>
+       </div>
+      </div>
+     </div>
+
+     <!-- Viewport Canvas Card -->
+     <div class="viewport-card">
+      <div class="canvas-wrap" id="canvas-wrap">
+       <canvas id="race-canvas"></canvas>
+
+       <!-- Start / Podium Overlay -->
+       <div class="race-banner-overlay" id="race-overlay">
+        <span class="kicker" id="overlay-kicker">Attract Mode // Live AI Demo</span>
+        <h2 class="overlay-title" id="overlay-title">Ready on the Grid</h2>
+        <p class="overlay-sub" id="overlay-sub">
+         Hold Drift around corners to charge Cyan or Hot Pink Mini-Turbos. Hit item gates for Overdrive Nitro, Plasma Pulses, Aegis Shields, and Static Traps.
+        </p>
+        <div class="podium-grid hidden" id="podium-grid"></div>
+        <div class="stage-toolbar-group">
+         <button type="button" class="btn-neon" id="btn-start-race" onclick="startRace()">Start 3-Lap Race</button>
+         <button type="button" class="btn-neon is-secondary hidden" id="btn-rematch" onclick="startRace()">Rematch</button>
+        </div>
+       </div>
+      </div>
+
+      <!-- Mobile / Touch Arcade Pad -->
+      <div class="touch-controls" id="touch-controls">
+       <div class="touch-cluster">
+         <button type="button" class="touch-btn" id="touch-left" aria-label="Steer Left">◀</button>
+         <button type="button" class="touch-btn" id="touch-right" aria-label="Steer Right">▶</button>
+        </div>
+        <div class="touch-cluster">
+         <button type="button" class="touch-btn is-primary" id="touch-item">Item</button>
+         <button type="button" class="touch-btn" id="touch-drift">Drift</button>
+         <button type="button" class="touch-btn" id="touch-gas">Gas</button>
+        </div>
+      </div>
+
+      <div class="stage-toolbar">
+        <div class="stage-toolbar-group">
+         <button type="button" class="btn-neon" onclick="startRace()">Launch / Restart</button>
+         <button type="button" class="btn-neon is-ghost" onclick="returnToAttract()">Attract Mode</button>
+        </div>
+        <span class="inline-feedback" id="stage-feedback">Bus Ready · Telegram Mini App &amp; Standalone Compatible</span>
+      </div>
+     </div>
+    </section>
+
+    <!-- Secondary Telemetry & Arcade Sidebar -->
+    <aside class="sidebar-column" aria-label="Standings, Ledger, and Controls">
+     <!-- Live Standings & Lap Records -->
+     <div class="neon-panel is-cyan">
+      <div class="panel-header">
+        <h2 class="panel-title">Live Standings</h2>
+        <span class="badge-tag is-cyan" id="race-phase-badge">DEMO</span>
+      </div>
+      <div class="standings-list" id="standings-list">
+        <div class="standing-row"><span class="standing-pos">1ST</span><div class="standing-info"><span class="standing-name">VEX-01</span><span class="standing-sub">LAP 1/3</span></div><span class="standing-item-badge">--</span></div>
+      </div>
+      <div class="record-strip">
+        <div class="record-tile">
+         <div class="record-tile-label">Best Lap</div>
+         <div class="record-tile-val" id="rec-best-lap">--.--s</div>
+        </div>
+        <div class="record-tile">
+         <div class="record-tile-label">Wins</div>
+         <div class="record-tile-val" id="rec-wins">0</div>
+        </div>
+     <div class="record-tile">
+      <div class="record-tile-label">High Score</div>
+      <div class="record-tile-val" id="rec-high-score">0</div>
+     </div>
+    </div>
+   </div>
+
+   <!-- Sovereign Economy & Ledger -->
+   <div class="neon-panel">
+    <div class="panel-header">
+     <h2 class="panel-title">Arcade Ledger</h2>
+     <span class="badge-tag is-yellow" id="tg-user-badge">LOCAL PILOT</span>
+    </div>
+    <div class="ledger-list" id="ledger-list"></div>
+    <div class="stage-toolbar-group" style="margin-top: var(--space-md);">
+     <button type="button" class="btn-neon is-ghost" onclick="claimDailyRefill()">Daily +250 Chips</button>
+     <button type="button" class="btn-neon is-ghost" onclick="fileDispute()">File Dispute</button>
+     <button type="button" class="btn-neon is-ghost" id="btn-reset-save" onclick="resetArcadeSave(this)">Reset Save</button>
+    </div>
+   </div>
+
+   <!-- Gamepad & Controls Reference -->
+   <div class="neon-panel is-neutral">
+    <div class="panel-header">
+     <h2 class="panel-title">Controller &amp; Keys</h2>
+     <span class="badge-tag is-pink" id="pad-bridge-badge">FALLBACK API</span>
+    </div>
+    <div class="pad-grid">
+     <div class="pad-axes">
+       <div class="axis-meter">
+        <div class="stat-pill-label">Steer Axis</div>
+        <div class="axis-bar-track"><div class="axis-bar-fill" id="axis-steer-bar"></div></div>
+       </div>
+       <div class="axis-meter">
+        <div class="stat-pill-label">Throttle / Drift</div>
+        <div class="axis-bar-track"><div class="axis-bar-fill" id="axis-gas-bar"></div></div>
+       </div>
+     </div>
+     <table class="keybind-table">
+       <tbody>
+          <tr><td>P1 Drive</td><td>W A S D / Arrows</td></tr>
+          <tr><td>P1 Drift / Mini-Turbo</td><td>Space / J</td></tr>
+          <tr><td>P1 Use Item</td><td>E / K</td></tr>
+          <tr><td>P2 Local Drive</td><td>Arrow Keys</td></tr>
+          <tr><td>P2 Drift / Item</td><td>R-Shift / Enter</td></tr>
+          <tr><td>Bluetooth / USB Pad</td><td>Stick + A/RT, X/RB, Y</td></tr>
+         </tbody>
+        </table>
+       </div>
+     </div>
+    </aside>
+   </main>
+  </div>
+
+  <!-- Sovereign Arcade Drop-In Scripts (gracefully optional when standalone) -->
+  <script src="sovereign-arcade-bus.js"></script>
+  <script src="sovereign-gamepad.js"></script>
+
+  <api-shim></api-shim>
+  <script>
+   /* =========================================================================
+     1. DEFENSIVE PLATFORM & SHIM BOOTSTRAP
+     ========================================================================= */
+   const GAME_NAME = `Sovereign Kart Racer`;
+   const TOTAL_LAPS = 3;
+
+   function getThemeColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const read = (v, fb) => (cs.getPropertyValue(v).trim() || fb);
+    return {
+     bg: read('--track-ground', '#07070d'),
+     grid: read('--track-grid', '#151526'),
+     asphalt: read('--track-asphalt', '#1b1b2b'),
+     shoulder: read('--track-shoulder', '#25253a'),
+     line: read('--track-line', '#494263'),
+     pink: read('--primary', '#ff2d78'),
+     cyan: read('--secondary', '#00ffcc'),
+     yellow: read('--tertiary', '#ffe04a'),
+     violet: read('--data-4', '#b388ff'),
+     text: read('--on-surface', '#e8e0f0'),
+     muted: read('--on-surface-variant', '#a098b0'),
+     outline: read('--outline', '#5a5068'),
+     err: read('--error', '#ff4444')
+    };
+   }
+
+   const PAL = getThemeColors();
+
+   const RACER_ROSTER = [
+     { id: 0, name: `VEX-01`, title: `Cyber Courier`, color: PAL.cyan, maxSpeed: 540, accel: 420, turnRate: 2.9, driftBoost: 1.05 },
+     { id: 1, name: `KIRA-X`, title: `Drift Ace`, color: PAL.pink, maxSpeed: 525, accel: 455, turnRate: 3.15, driftBoost: 1.15 },
+     { id: 2, name: `REX-9`, title: `Heavy Enforcer`, color: PAL.yellow, maxSpeed: 565, accel: 385, turnRate: 2.65, driftBoost: 0.96 },
+     { id: 3, name: `LUMEN`, title: `Quantum Striker`, color: PAL.violet, maxSpeed: 532, accel: 440, turnRate: 3.05, driftBoost: 1.10 }
+   ];
+
+   const ITEM_DEFS = {
+    NITRO: { label: `NITRO`, color: PAL.cyan, desc: `Overdrive Surge` },
+    PLASMA: { label: `PLASMA`, color: PAL.pink, desc: `Forward Pulse` },
+    SHIELD: { label: `AEGIS`, color: PAL.yellow, desc: `6s Barrier` },
+    MINE: { label: `STASIS`, color: PAL.violet, desc: `Rear Trap` },
+    EMP: { label: `Q-EMP`, color: PAL.cyan, desc: `Leader Shockwave` }
+   };
+
+   /* =========================================================================
+      2. SOVEREIGN ARCADE BUS + NOTEBOOK SHIM PERSISTENCE
+      ========================================================================= */
+   const appState = {
+     chips: 1000,
+     callsign: `Pilot-01`,
+     selectedRacer: 0,
+     selectedTrack: `harbor`,
+     stakes: `free`,
+     wins: 0,
+     highScore: 0,
+     bestLaps: {},
+     ledger: [],
+     lastDailyRefill: 0,
+     welcomeGranted: false
+   };
+
+  const bridgeChannel = typeof BroadcastChannel !== 'undefined'
+   ? new BroadcastChannel(`sovereign-arcade-bus`)
+   : null;
+
+  function detectTelegramUser() {
+   const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+   if (tg) {
+     try {
+       if (typeof tg.ready === 'function') tg.ready();
+       if (typeof tg.expand === 'function') tg.expand();
+     } catch (_) {}
+     const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+     if (u) {
+       const handle = u.username ? `@${u.username}` : (u.first_name || `TG-Pilot`);
+       const badge = document.getElementById('tg-user-badge');
+       if (badge) badge.textContent = `TG: ${handle}`;
+       if (appState.callsign === `Pilot-01`) {
+         appState.callsign = handle.slice(0, 14);
+         const inp = document.getElementById('input-callsign');
+         if (inp) inp.value = appState.callsign;
+       }
+     }
+   }
+  }
+
+  function pushBusEnvelope(type, payload) {
+   const envelope = Object.assign({ type: type, game: GAME_NAME, player: appState.callsign, ts: Date.now() }, payload);
+   if (bridgeChannel) {
+     try { bridgeChannel.postMessage(envelope); } catch (_) {}
+   }
+   if (window.parent && window.parent !== window) {
+     try { window.parent.postMessage(envelope, `*`); } catch (_) {}
+   }
+   const extBus = window.SovereignBus;
+   if (extBus) {
+     try {
+       if (type === `SCORE` && typeof extBus.reportScore === 'function') {
+         extBus.reportScore(GAME_NAME, payload.score);
+       } else if (type === `RESULT` && typeof extBus.reportResult === 'function') {
+         extBus.reportResult(GAME_NAME, payload.wager || 0, payload.payout || 0, payload.detail || ``);
+     }
+    } catch (_) {}
+   }
+  }
+
+  async function persistState() {
+   if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+     try {
+       await window.notebookAppApi.setAppState({
+        chips: appState.chips,
+        callsign: appState.callsign,
+        selectedRacer: appState.selectedRacer,
+        selectedTrack: appState.selectedTrack,
+        stakes: appState.stakes,
+        wins: appState.wins,
+        highScore: appState.highScore,
+        bestLaps: appState.bestLaps,
+        ledger: appState.ledger.slice(0, 20),
+        lastDailyRefill: appState.lastDailyRefill,
+        welcomeGranted: appState.welcomeGranted
+       });
+     } catch (_) {}
+   }
+  }
+
+  async function loadSavedState() {
+   let restored = null;
+   if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+     try {
+       restored = await window.notebookAppApi.getAppState();
+     } catch (_) {}
+   }
+   if (restored && typeof restored === 'object') {
+     if (typeof restored.chips === 'number') appState.chips = restored.chips;
+     if (typeof restored.callsign === 'string' && restored.callsign.trim()) appState.callsign = restored.callsign;
+     if (typeof restored.selectedRacer === 'number') appState.selectedRacer = restored.selectedRacer;
+     if (typeof restored.selectedTrack === 'string') appState.selectedTrack = restored.selectedTrack;
+     if (typeof restored.stakes === 'string') appState.stakes = restored.stakes;
+     if (typeof restored.wins === 'number') appState.wins = restored.wins;
+     if (typeof restored.highScore === 'number') appState.highScore = restored.highScore;
+    if (restored.bestLaps && typeof restored.bestLaps === 'object') appState.bestLaps = restored.bestLaps;
+    if (Array.isArray(restored.ledger)) appState.ledger = restored.ledger;
+    if (typeof restored.lastDailyRefill === 'number') appState.lastDailyRefill = restored.lastDailyRefill;
+    if (typeof restored.welcomeGranted === 'boolean') appState.welcomeGranted = restored.welcomeGranted;
+   }
+
+   // Sync with external SovereignBus if loaded inside arcade host
+   if (window.SovereignBus) {
+     try {
+       if (typeof window.SovereignBus.init === 'function') window.SovereignBus.init(GAME_NAME);
+       if (typeof window.SovereignBus.getBalance === 'function') {
+         const b = window.SovereignBus.getBalance();
+         if (typeof b === 'number' && !Number.isNaN(b)) appState.chips = b;
+       }
+     } catch (_) {}
+   }
+
+   if (!appState.welcomeGranted) {
+     appState.welcomeGranted = true;
+     addLedgerEntry(`WELCOME`, `+1,000 Welcome Bonus`, 1000);
+     await persistState();
+   }
+   syncUIWithState();
+  }
+
+  function addLedgerEntry(kind, label, delta) {
+   appState.ledger.unshift({
+     kind: kind,
+     label: label,
+     delta: delta,
+     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+   });
+   if (appState.ledger.length > 20) appState.ledger.length = 20;
+   renderLedger();
+  }
+
+  function renderLedger() {
+   const chipsEl = document.getElementById('hud-chips');
+   if (chipsEl) chipsEl.textContent = appState.chips.toLocaleString();
+   const list = document.getElementById('ledger-list');
+   if (!list) return;
+   if (appState.ledger.length === 0) {
+     list.innerHTML = `<div class="ledger-entry"><span>No races logged yet — finish a race to record payouts.</span></div>`;
+     return;
+   }
+   list.innerHTML = appState.ledger.slice(0, 10).map(item => {
+     const cls = item.kind === `DISPUTE` ? `is-dispute` : (item.delta >= 0 ? `is-win` : ``);
+     const sign = item.delta > 0 ? `+${item.delta}` : `${item.delta}`;
+     const dCls = item.delta >= 0 ? `pos` : `neg`;
+     return `<div class="ledger-entry ${cls}">
+       <span>${escapeHtml(item.label)} <small style="color:var(--on-surface-variant)">${escapeHtml(item.time)}</small></span>
+       <span class="ledger-delta ${dCls}">${item.delta === 0 ? item.kind : sign}</span>
+     </div>`;
+   }).join('');
+  }
+
+  function syncUIWithState() {
+   const inp = document.getElementById('input-callsign');
+   if (inp) inp.value = appState.callsign;
+   const trk = document.getElementById('select-track');
+   if (trk) trk.value = appState.selectedTrack;
+   const stk = document.getElementById('select-stakes');
+   if (stk) stk.value = appState.stakes;
+   updateRacerButtons();
+   updateRecordTiles();
+   renderLedger();
+  }
+
+  function updateRecordTiles() {
+   const best = appState.bestLaps[appState.selectedTrack];
+   const lapEl = document.getElementById('rec-best-lap');
+   if (lapEl) lapEl.textContent = best ? `${best.toFixed(2)}s` : `--.--s`;
+   const winEl = document.getElementById('rec-wins');
+   if (winEl) winEl.textContent = String(appState.wins);
+   const hsEl = document.getElementById('rec-high-score');
+   if (hsEl) hsEl.textContent = appState.highScore.toLocaleString();
+  }
+
+  function escapeHtml(s) {
+   return String(s).replace(/&/g, `&amp;`).replace(/</g, `&lt;`).replace(/>/g, `&gt;`).replace(/"/g, `&quot;`);
+  }
+
+  /* =========================================================================
+     3. PROCEDURAL WEB AUDIO ENGINE
+     ========================================================================= */
+  const soundEngine = {
+    enabled: true,
+    ctx: null,
+    ensureCtx() {
+     if (!this.enabled) return null;
+     if (!this.ctx) {
+       const AC = window.AudioContext || window.webkitAudioContext;
+       if (!AC) return null;
+       try { this.ctx = new AC(); } catch (_) { return null; }
+     }
+     if (this.ctx && this.ctx.state === 'suspended') {
+       try { this.ctx.resume(); } catch (_) {}
+     }
+     return this.ctx;
+    },
+    tone(freq, dur, type, gainVal, slideTo) {
+     const ctx = this.ensureCtx();
+     if (!ctx) return;
+     try {
+       const t = ctx.currentTime;
+       const osc = ctx.createOscillator();
+       const gain = ctx.createGain();
+       osc.type = type || 'sawtooth';
+       osc.frequency.setValueAtTime(freq, t);
+       if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t + dur);
+       gain.gain.setValueAtTime(gainVal || 0.08, t);
+       gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+       osc.connect(gain);
+       gain.connect(ctx.destination);
+       osc.start(t);
+       osc.stop(t + dur + 0.02);
+     } catch (_) {}
+    },
+    countdown(go) {
+     this.tone(go ? 880 : 440, go ? 0.28 : 0.14, 'square', 0.08, go ? 1100 : null);
+   },
+   pickup() {
+     this.tone(520, 0.09, 'triangle', 0.08, 880);
+     setTimeout(() => this.tone(780, 0.12, 'triangle', 0.08, 1240), 70);
+   },
+   boost() {
+     this.tone(180, 0.26, 'sawtooth', 0.09, 620);
+   },
+   fire() {
+     this.tone(720, 0.14, 'sawtooth', 0.08, 190);
+   },
+   hit() {
+     this.tone(160, 0.25, 'square', 0.1, 55);
+   },
+   lap() {
+     this.tone(587, 0.1, 'triangle', 0.08);
+     setTimeout(() => this.tone(880, 0.18, 'triangle', 0.09), 95);
+   },
+   win() {
+     [523, 659, 784, 1046].forEach((f, i) => {
+       setTimeout(() => this.tone(f, 0.18, 'triangle', 0.09), i * 110);
+     });
+   }
+  };
+
+  /* =========================================================================
+     4. TRACK DEFINITIONS & CLOSED CATMULL-ROM SPLINE GENERATOR
+     ========================================================================= */
+  const TRACK_SPECS = {
+    harbor: {
+     name: `Neon Harbor Circuit`,
+     accent: PAL.cyan,
+     halfWidth: 96,
+     waypoints: [
+       [520, 360], [1080, 320], [1640, 340], [2020, 500],
+       [2080, 820], [1820, 1080], [1460, 960], [1240, 1180],
+       [880, 1280], [440, 1180], [310, 860], [360, 560]
+     ],
+     boostPads: [0.11, 0.42, 0.78],
+     itemGates: [0.18, 0.49, 0.72, 0.90]
+   },
+   canyon: {
+     name: `Voltage Canyon`,
+     accent: PAL.pink,
+     halfWidth: 88,
+     waypoints: [
+       [480, 340], [1160, 300], [1820, 340], [2080, 620],
+       [1840, 840], [1360, 740], [1180, 960], [1560, 1220],
+       [1100, 1340], [580, 1220], [420, 960], [640, 720],
+       [320, 560]
+     ],
+     boostPads: [0.09, 0.56, 0.84],
+     itemGates: [0.22, 0.44, 0.68, 0.91]
+   },
+   citadel: {
+     name: `Apex Citadel`,
+     accent: PAL.yellow,
+     halfWidth: 84,
+     waypoints: [
+       [600, 320], [1300, 300], [1940, 420], [2100, 740],
+       [1760, 920], [1980, 1180], [1520, 1340], [1160, 1080],
+       [860, 1320], [380, 1200], [300, 820], [560, 620],
+       [360, 440]
+     ],
+     boostPads: [0.10, 0.36, 0.65, 0.88],
+     itemGates: [0.16, 0.39, 0.62, 0.82]
+   }
+  };
+
+  function catmullRom(p0, p1, p2, p3, t) {
+   const t2 = t * t;
+   const t3 = t2 * t;
+   return [
+     0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+     0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
+   ];
+  }
+
+  function buildTrackData(key) {
+   const spec = TRACK_SPECS[key] || TRACK_SPECS.harbor;
+   const pts = spec.waypoints;
+   const m = pts.length;
+   const raw = [];
+   const sub = 32;
+   for (let i = 0; i < m; i++) {
+    const p0 = pts[(i - 1 + m) % m];
+    const p1 = pts[i];
+    const p2 = pts[(i + 1) % m];
+    const p3 = pts[(i + 2) % m];
+    for (let k = 0; k < sub; k++) {
+      raw.push(catmullRom(p0, p1, p2, p3, k / sub));
+    }
+   }
+
+   // Compute cumulative arc length and resample uniformly
+   const cum = [0];
+   for (let i = 1; i <= raw.length; i++) {
+     const a = raw[i - 1];
+     const b = raw[i % raw.length];
+     cum.push(cum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]));
+   }
+   const totalLen = cum[raw.length];
+   const N = 360;
+   const samples = [];
+   let rIdx = 0;
+   for (let i = 0; i < N; i++) {
+     const target = (i / N) * totalLen;
+     while (rIdx < raw.length - 1 && cum[rIdx + 1] < target) rIdx++;
+     const segLen = Math.max(0.0001, cum[rIdx + 1] - cum[rIdx]);
+     const alpha = (target - cum[rIdx]) / segLen;
+     const a = raw[rIdx];
+     const b = raw[(rIdx + 1) % raw.length];
+     samples.push({
+      x: a[0] + (b[0] - a[0]) * alpha,
+      y: a[1] + (b[1] - a[1]) * alpha,
+      s: target,
+      tx: 1, ty: 0, nx: 0, ny: 1,
+      curvature: 0
+     });
+   }
+
+   for (let i = 0; i < N; i++) {
+    const prev = samples[(i - 1 + N) % N];
+    const next = samples[(i + 1) % N];
+    const dx = next.x - prev.x;
+    const dy = next.y - prev.y;
+    const len = Math.max(0.001, Math.hypot(dx, dy));
+    samples[i].tx = dx / len;
+    samples[i].ty = dy / len;
+    samples[i].nx = -samples[i].ty;
+    samples[i].ny = samples[i].tx;
+   }
+
+   for (let i = 0; i < N; i++) {
+    const a = samples[(i - 3 + N) % N];
+    const b = samples[(i + 3) % N];
+    const dot = Math.max(-1, Math.min(1, a.tx * b.tx + a.ty * b.ty));
+    samples[i].curvature = Math.acos(dot);
+   }
+
+   const boosts = spec.boostPads.map(frac => {
+    const idx = Math.floor(frac * N) % N;
+    const sp = samples[idx];
+    return { idx: idx, x: sp.x, y: sp.y, tx: sp.tx, ty: sp.ty, angle: Math.atan2(sp.ty, sp.tx) };
+   });
+
+   const gates = [];
+   spec.itemGates.forEach(frac => {
+    const idx = Math.floor(frac * N) % N;
+    const sp = samples[idx];
+    [-0.45, 0, 0.45].forEach(lat => {
+      const offset = lat * spec.halfWidth;
+      gates.push({
+       x: sp.x + sp.nx * offset,
+       y: sp.y + sp.ny * offset,
+       cooldown: 0
+      });
+    });
+   });
+
+   return {
+    key: key,
+    name: spec.name,
+    accent: spec.accent,
+    halfWidth: spec.halfWidth,
+    totalLen: totalLen,
+    samples: samples,
+    boosts: boosts,
+    gates: gates
+   };
+  }
+
+  /* =========================================================================
+     5. INPUT SYSTEM: KEYBOARD + TOUCH + UNIVERSAL GAMEPAD API FALLBACK
+     ========================================================================= */
+  const keyMap = {};
+  window.addEventListener('keydown', (e) => {
+    keyMap[e.code] = true;
+    if ([`ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`, `Space`].includes(e.code)) {
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (activeTag !== 'INPUT' && activeTag !== 'SELECT') {
+        e.preventDefault();
+      }
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    keyMap[e.code] = false;
+  });
+
+  const touchState = { left: false, right: false, gas: false, drift: false, item: false };
+
+  function bindTouchControls() {
+   const pairs = [
+     ['touch-left', 'left'],
+     ['touch-right', 'right'],
+     ['touch-gas', 'gas'],
+     ['touch-drift', 'drift'],
+     ['touch-item', 'item']
+   ];
+   pairs.forEach(([id, prop]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const setOn = (ev) => {
+      ev.preventDefault();
+      touchState[prop] = true;
+      el.classList.add('is-active');
+    };
+    const setOff = (ev) => {
+      ev.preventDefault();
+      touchState[prop] = false;
+      el.classList.remove('is-active');
+    };
+    el.addEventListener('pointerdown', setOn);
+    el.addEventListener('pointerup', setOff);
+    el.addEventListener('pointercancel', setOff);
+    el.addEventListener('pointerleave', setOff);
+   });
+  }
+
+  const gamepadTracker = {
+   connectedCount: 0,
+   prevItemPressed: [false, false],
+   hasExternalBridge: false,
+   poll() {
+    const badge = document.getElementById('pad-bridge-badge');
+    if (window.SovereignGamepad && !this.hasExternalBridge) {
+      this.hasExternalBridge = true;
+      if (badge) badge.textContent = `SOVEREIGN-GAMEPAD.JS`;
+    }
+    if (typeof navigator.getGamepads !== 'function') return [];
+    let pads = [];
+    try { pads = navigator.getGamepads() || []; } catch (_) { return []; }
+    const active = [];
+    for (let i = 0; i < pads.length; i++) {
+      if (pads[i] && pads[i].connected) active.push(pads[i]);
+    }
+    if (active.length !== this.connectedCount) {
+      this.connectedCount = active.length;
+      const pill = document.getElementById('hud-pad-pill');
+      const status = document.getElementById('hud-pad-status');
+       if (pill && status) {
+         if (active.length > 0) {
+           pill.classList.add('connected');
+           const label = active[0].id ? active[0].id.slice(0, 14) : `Pad 1`;
+           status.textContent = active.length > 1 ? `${active.length} Pads Ready` : label;
+         } else {
+           pill.classList.remove('connected');
+           status.textContent = `No Pad`;
+         }
+       }
+     }
+     return active;
+   },
+   readPlayerPad(activePads, padIdx) {
+     const pad = activePads[padIdx];
+     if (!pad) return null;
+     const dead = 0.14;
+     const rawX = pad.axes && pad.axes.length > 0 ? pad.axes[0] : 0;
+     let steer = Math.abs(rawX) > dead ? (rawX - Math.sign(rawX) * dead) / (1 - dead) : 0;
+     const b = pad.buttons || [];
+     const dLeft = b[14] && b[14].pressed;
+     const dRight = b[15] && b[15].pressed;
+     if (dLeft) steer = -1;
+     if (dRight) steer = 1;
+     const gas = (b[0] && b[0].pressed) || (b[7] && b[7].value > 0.2);
+     const brake = (b[1] && b[1].pressed) || (b[6] && b[6].value > 0.2);
+     const drift = (b[2] && b[2].pressed) || (b[5] && b[5].pressed);
+     const itemDown = Boolean((b[3] && b[3].pressed) || (b[4] && b[4].pressed));
+     const itemEdge = itemDown && !this.prevItemPressed[padIdx];
+     this.prevItemPressed[padIdx] = itemDown;
+     return { steer: Math.max(-1, Math.min(1, steer)), gas: !!gas, brake: !!brake, drift: !!drift, item: itemEdge };
+   }
+  };
+
+  window.addEventListener('gamepadconnected', () => gamepadTracker.poll());
+  window.addEventListener('gamepaddisconnected', () => gamepadTracker.poll());
+
+  let prevP1ItemKey = false;
+  let prevP2ItemKey = false;
+
+  function readHumanInput(slotIndex, isSplitScreen, activePads) {
+   let steer = 0;
+   let gas = false;
+   let brake = false;
+   let drift = false;
+   let item = false;
+
+   if (slotIndex === 0) {
+     const left = keyMap['KeyA'] || (!isSplitScreen && keyMap['ArrowLeft']) || touchState.left;
+     const right = keyMap['KeyD'] || (!isSplitScreen && keyMap['ArrowRight']) || touchState.right;
+     if (left) steer -= 1;
+     if (right) steer += 1;
+     gas = keyMap['KeyW'] || (!isSplitScreen && keyMap['ArrowUp']) || touchState.gas;
+     brake = keyMap['KeyS'] || (!isSplitScreen && keyMap['ArrowDown']);
+     drift = keyMap['Space'] || keyMap['KeyJ'] || touchState.drift;
+     const itemNow = Boolean(keyMap['KeyE'] || keyMap['KeyK'] || touchState.item);
+     item = itemNow && !prevP1ItemKey;
+     prevP1ItemKey = itemNow;
+
+    const pad0 = gamepadTracker.readPlayerPad(activePads, 0);
+    if (pad0) {
+      if (Math.abs(pad0.steer) > 0.05) steer = pad0.steer;
+      if (pad0.gas) gas = true;
+      if (pad0.brake) brake = true;
+      if (pad0.drift) drift = true;
+      if (pad0.item) item = true;
+    }
+    updateAxisMeters(steer, gas ? 1 : (brake ? -0.5 : 0));
+   } else if (slotIndex === 1) {
+    if (keyMap['ArrowLeft']) steer -= 1;
+    if (keyMap['ArrowRight']) steer += 1;
+    gas = Boolean(keyMap['ArrowUp']);
+    brake = Boolean(keyMap['ArrowDown']);
+    drift = Boolean(keyMap['ShiftRight'] || keyMap['Slash']);
+    const itemNow = Boolean(keyMap['Enter'] || keyMap['Period']);
+    item = itemNow && !prevP2ItemKey;
+    prevP2ItemKey = itemNow;
+
+    const pad1 = gamepadTracker.readPlayerPad(activePads, 1);
+    if (pad1) {
+      if (Math.abs(pad1.steer) > 0.05) steer = pad1.steer;
+      if (pad1.gas) gas = true;
+      if (pad1.brake) brake = true;
+      if (pad1.drift) drift = true;
+      if (pad1.item) item = true;
+    }
+   }
+   return { steer, gas, brake, drift, item };
+  }
+
+  function updateAxisMeters(steer, throttle) {
+   const sb = document.getElementById('axis-steer-bar');
+   const gb = document.getElementById('axis-gas-bar');
+   if (sb) sb.style.width = `${Math.round(((steer + 1) / 2) * 100)}%`;
+   if (gb) gb.style.width = `${Math.round(((throttle + 0.5) / 1.5) * 100)}%`;
+  }
+
+  /* =========================================================================
+     6. ONLINE ROOM MULTIPLAYER (/arcade/ws + BroadcastChannel LAN RELAY)
+     ========================================================================= */
+  const roomNet = {
+    active: false,
+    code: `APEX`,
+    isHost: false,
+    mySlot: 0,
+    ws: null,
+    wsConnected: false,
+    bc: null,
+    peers: {}, // peerId -> { slot, callsign, racer, lastSeen }
+    lastBroadcast: 0,
+    peerId: `p_` + Math.random().toString(36).slice(2, 8),
+    connect(code, asHost) {
+      this.disconnect();
+      this.code = (code || `APEX`).toUpperCase().slice(0, 8);
+      this.isHost = asHost;
+      this.active = true;
+      this.mySlot = asHost ? 0 : 1;
+      this.peers = {};
+      this.peers[this.peerId] = {
+       slot: this.mySlot,
+     callsign: appState.callsign,
+     racer: appState.selectedRacer,
+     lastSeen: Date.now()
+   };
+
+   // 1) Cross-tab BroadcastChannel LAN relay
+   if (typeof BroadcastChannel !== 'undefined') {
+     this.bc = new BroadcastChannel(`sovereign-kart-room-${this.code}`);
+     this.bc.onmessage = (ev) => this.handleMessage(ev.data);
+   }
+
+   // 2) Live /arcade/ws WebSocket room relay when served over http/https
+   if (typeof WebSocket !== 'undefined' && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+     try {
+       const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+       const url = `${wsProto}//${window.location.host}/arcade/ws?room=${encodeURIComponent(this.code)}&game=kart-racer&player=${encodeURIComponent(appState.callsign)}`;
+       const ws = new WebSocket(url);
+       this.ws = ws;
+       ws.onopen = () => {
+        this.wsConnected = true;
+        this.updateRoomUI();
+        this.send({ type: `JOIN`, peerId: this.peerId, callsign: appState.callsign, racer: appState.selectedRacer, isHost: this.isHost });
+       };
+       ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          this.handleMessage(msg);
+        } catch (_) {}
+       };
+       ws.onerror = () => {
+        this.wsConnected = false;
+        this.updateRoomUI();
+       };
+       ws.onclose = () => {
+        this.wsConnected = false;
+        this.updateRoomUI();
+       };
+     } catch (_) {
+       this.wsConnected = false;
+     }
+    }
+
+    this.send({ type: `JOIN`, peerId: this.peerId, callsign: appState.callsign, racer: appState.selectedRacer, isHost: this.isHost });
+    this.updateRoomUI();
+   },
+   disconnect() {
+    if (this.ws) {
+      try { this.ws.close(); } catch (_) {}
+      this.ws = null;
+    }
+    if (this.bc) {
+      try { this.bc.close(); } catch (_) {}
+      this.bc = null;
+    }
+    this.wsConnected = false;
+    this.active = false;
+    this.peers = {};
+    this.updateRoomUI();
+   },
+   send(msg) {
+    if (!this.active) return;
+    const payload = Object.assign({ room: this.code, sender: this.peerId }, msg);
+    if (this.bc) {
+      try { this.bc.postMessage(payload); } catch (_) {}
+    }
+    if (this.ws && this.ws.readyState === 1) {
+      try { this.ws.send(JSON.stringify(payload)); } catch (_) {}
+    }
+   },
+   handleMessage(msg) {
+    if (!msg || msg.sender === this.peerId) return;
+    if (msg.type === `JOIN`) {
+      const usedSlots = new Set(Object.values(this.peers).map(p => p.slot));
+      let assignedSlot = msg.isHost ? 0 : 1;
+      while (usedSlots.has(assignedSlot) && assignedSlot < 4) assignedSlot++;
+      if (assignedSlot < 4) {
+        this.peers[msg.sender] = {
+          slot: assignedSlot,
+          callsign: msg.callsign || `Peer`,
+          racer: typeof msg.racer === 'number' ? msg.racer : assignedSlot,
+         lastSeen: Date.now()
+       };
+       if (this.isHost) {
+         this.send({
+           type: `ROSTER`,
+           track: appState.selectedTrack,
+           peers: this.peers,
+           target: msg.sender,
+           assignedSlot: assignedSlot
+         });
+       }
+     }
+     this.updateRoomUI();
+    } else if (msg.type === `ROSTER`) {
+     if (msg.target === this.peerId && typeof msg.assignedSlot === 'number') {
+       this.mySlot = msg.assignedSlot;
+     }
+     if (msg.peers) {
+       Object.entries(msg.peers).forEach(([pid, info]) => {
+         this.peers[pid] = info;
+       });
+     }
+     if (msg.track && msg.track !== appState.selectedTrack) {
+       appState.selectedTrack = msg.track;
+       const trk = document.getElementById('select-track');
+       if (trk) trk.value = msg.track;
+       onTrackChange(msg.track, true);
+     }
+     this.updateRoomUI();
+    } else if (msg.type === `START_RACE`) {
+     if (msg.track) onTrackChange(msg.track, true);
+     beginRaceLoop(false);
+    } else if (msg.type === `STATE` && race.karts[msg.slot]) {
+     const k = race.karts[msg.slot];
+     if (k.control === `remote`) {
+       k.netTarget = msg;
+       k.lastNetTime = performance.now();
+     }
+    } else if (msg.type === `ITEM_SPAWN` && msg.itemType) {
+     spawnProjectileOrTrap(msg.slot, msg.itemType, msg.x, msg.y, msg.angle);
+     }
+   },
+   updateRoomUI() {
+     const statusEl = document.getElementById('room-relay-status');
+     const transEl = document.getElementById('room-transport-badge');
+     const seatsEl = document.getElementById('room-seats');
+     const peerCount = Object.keys(this.peers).length;
+     if (statusEl) {
+       if (!this.active) {
+         statusEl.textContent = `RELAY: STANDBY — Host or Join a 4-char room code`;
+       } else {
+         statusEl.textContent = `ROOM ${this.code}: ${peerCount}/4 Pilots Connected (Seat ${this.mySlot + 1} is Yours)`;
+       }
+     }
+     if (transEl) {
+       transEl.textContent = this.wsConnected ? `/arcade/ws ONLINE + LAN` : `LAN TAB RELAY READY`;
+     }
+     if (seatsEl) {
+       const bySlot = {};
+       Object.values(this.peers).forEach(p => { bySlot[p.slot] = p; });
+       let html = '';
+       for (let s = 0; s < 4; s++) {
+         const p = bySlot[s];
+         const isHuman = Boolean(p);
+         const label = p ? `${p.callsign}${s === this.mySlot ? ' (YOU)' : ''}` : `AI-${RACER_ROSTER[s].name}`;
+         html += `<div class="seat-card ${isHuman ? 'is-human' : ''}">
+           <span class="seat-slot">Seat ${s + 1} · ${isHuman ? 'PILOT' : 'AI FILL'}</span>
+           <span class="seat-pilot">${escapeHtml(label)}</span>
+         </div>`;
+       }
+       seatsEl.innerHTML = html;
+     }
+   }
+  };
+
+  /* =========================================================================
+    7. GAME SIMULATION STATE, KARTS, ITEMS & PHYSICS
+    ========================================================================= */
+  const race = {
+    mode: `solo`, // 'solo' | 'local2p' | 'online'
+   phase: `attract`, // 'attract' | 'countdown' | 'racing' | 'finished'
+   track: buildTrackData(`harbor`),
+   karts: [],
+   projectiles: [],
+   traps: [],
+   particles: [],
+   skidmarks: [],
+   countdownTimer: 0,
+   raceTime: 0,
+   lastCountdownSec: 4,
+   wagerActive: 0,
+   payoutDone: false,
+   standingsTick: 0
+  };
+
+  function createKart(slot, racerIdx, controlType, callsign) {
+   const spec = RACER_ROSTER[racerIdx % RACER_ROSTER.length];
+   const sp = race.track.samples[0];
+   const row = Math.floor(slot / 2);
+   const col = slot % 2 === 0 ? -1 : 1;
+   const backDist = 52 + row * 58;
+   const latDist = col * 34;
+   return {
+    slot: slot,
+    racerIdx: spec.id,
+    name: callsign || spec.name,
+    color: spec.color,
+    control: controlType, // 'human' | 'ai' | 'remote'
+    spec: spec,
+    x: sp.x - sp.tx * backDist + sp.nx * latDist,
+    y: sp.y - sp.ty * backDist + sp.ny * latDist,
+    vx: 0,
+    vy: 0,
+    speed: 0,
+    angle: Math.atan2(sp.ty, sp.tx),
+    steerVisual: 0,
+    drifting: false,
+    driftDir: 0,
+    driftCharge: 0,
+    driftTier: 0, // 0, 1 (cyan), 2 (pink)
+    boostTimer: 0,
+    shieldTimer: 0,
+    spinTimer: 0,
+    item: null,
+    sampleIdx: 0,
+    lap: 1,
+    maxCheckpoint: 0,
+    lapStartTime: 0,
+    bestLap: null,
+    finished: false,
+    finishTime: 0,
+    progress: -backDist,
+    aiLaneOffset: (slot - 1.5) * 26,
+    aiItemTimer: 1.5 + slot * 0.6,
+    netTarget: null
+   };
+  }
+
+  function setupGrid(isAttract) {
+   race.track = buildTrackData(appState.selectedTrack);
+   race.projectiles = [];
+   race.traps = [];
+   race.particles = [];
+   race.skidmarks = [];
+   race.raceTime = 0;
+   race.payoutDone = false;
+
+   const karts = [];
+   const humanRacer = appState.selectedRacer;
+   const remaining = [0, 1, 2, 3].filter(id => id !== humanRacer);
+
+   if (isAttract) {
+     for (let s = 0; s < 4; s++) {
+       karts.push(createKart(s, s, `ai`, `AI-${RACER_ROSTER[s].name}`));
+     }
+   } else if (race.mode === `solo`) {
+     karts.push(createKart(0, humanRacer, `human`, appState.callsign));
+     for (let s = 1; s < 4; s++) {
+       const r = remaining[s - 1];
+       karts.push(createKart(s, r, `ai`, `AI-${RACER_ROSTER[r].name}`));
+    }
+   } else if (race.mode === `local2p`) {
+    karts.push(createKart(0, humanRacer, `human`, `${appState.callsign} (P1)`));
+    const p2Racer = remaining[0];
+    karts.push(createKart(1, p2Racer, `human`, `Player 2`));
+    karts.push(createKart(2, remaining[1], `ai`, `AI-${RACER_ROSTER[remaining[1]].name}`));
+    karts.push(createKart(3, remaining[2], `ai`, `AI-${RACER_ROSTER[remaining[2]].name}`));
+   } else {
+    // Online 2-4P room
+    const bySlot = {};
+    Object.values(roomNet.peers).forEach(p => { bySlot[p.slot] = p; });
+    for (let s = 0; s < 4; s++) {
+      if (s === roomNet.mySlot) {
+        karts.push(createKart(s, humanRacer, `human`, appState.callsign));
+      } else if (bySlot[s]) {
+        karts.push(createKart(s, bySlot[s].racer || s, `remote`, bySlot[s].callsign));
+      } else {
+        karts.push(createKart(s, s, `ai`, `AI-${RACER_ROSTER[s].name}`));
+      }
+    }
+   }
+
+   race.karts = karts;
+   updateTrackProgressAll();
+  }
+
+  function findNearestSample(x, y, hintIdx) {
+   const samples = race.track.samples;
+   const N = samples.length;
+   let bestIdx = hintIdx;
+   let bestDist = Infinity;
+
+   // Fast window scan
+   for (let off = -20; off <= 20; off++) {
+     const idx = (hintIdx + off + N) % N;
+     const dx = x - samples[idx].x;
+     const dy = y - samples[idx].y;
+     const d = dx * dx + dy * dy;
+     if (d < bestDist) {
+       bestDist = d;
+     bestIdx = idx;
+    }
+   }
+
+   // Fallback full scan if far from hint
+   if (bestDist > 220 * 220) {
+     for (let i = 0; i < N; i++) {
+       const dx = x - samples[i].x;
+       const dy = y - samples[i].y;
+       const d = dx * dx + dy * dy;
+       if (d < bestDist) {
+         bestDist = d;
+         bestIdx = i;
+       }
+     }
+   }
+   return bestIdx;
+  }
+
+  function updateTrackProgressAll() {
+   const N = race.track.samples.length;
+   const totalLen = race.track.totalLen;
+   race.karts.forEach(k => {
+    const prevIdx = k.sampleIdx;
+    k.sampleIdx = findNearestSample(k.x, k.y, prevIdx);
+    const frac = k.sampleIdx / N;
+
+    // Checkpoint gates to prevent reverse cheating
+    if (frac > 0.18 && frac < 0.40 && k.maxCheckpoint === 0) k.maxCheckpoint = 1;
+    if (frac > 0.45 && frac < 0.70 && k.maxCheckpoint === 1) k.maxCheckpoint = 2;
+    if (frac > 0.72 && frac < 0.96 && k.maxCheckpoint === 2) k.maxCheckpoint = 3;
+
+    if (prevIdx > N * 0.80 && k.sampleIdx < N * 0.20 && k.maxCheckpoint === 3 && !k.finished) {
+      const lapDur = race.raceTime - k.lapStartTime;
+      k.lapStartTime = race.raceTime;
+      if (lapDur > 4 && (!k.bestLap || lapDur < k.bestLap)) {
+        k.bestLap = lapDur;
+      }
+      if (k.control === `human` && k.slot === (race.mode === `online` ? roomNet.mySlot : 0)) {
+        soundEngine.lap();
+       if (lapDur > 4 && (!appState.bestLaps[race.track.key] || lapDur < appState.bestLaps[race.track.key])) {
+         appState.bestLaps[race.track.key] = lapDur;
+         updateRecordTiles();
+         persistState();
+       }
+     }
+     k.lap++;
+     k.maxCheckpoint = 0;
+     if (k.lap > TOTAL_LAPS) {
+       k.finished = true;
+       k.finishTime = race.raceTime;
+       k.lap = TOTAL_LAPS;
+     }
+    }
+
+    const sp = race.track.samples[k.sampleIdx];
+    k.progress = k.finished
+      ? (TOTAL_LAPS + 1) * totalLen + (10000 - k.finishTime)
+      : (k.lap - 1) * totalLen + sp.s;
+   });
+  }
+
+  function getSortedStandings() {
+   return [...race.karts].sort((a, b) => b.progress - a.progress);
+  }
+
+  function rollRandomItem(kart) {
+   const sorted = getSortedStandings();
+   const rank = sorted.findIndex(s => s.slot === kart.slot);
+   if (rank >= 2 && Math.random() < 0.28) return `EMP`;
+   const pool = [`NITRO`, `PLASMA`, `SHIELD`, `MINE`];
+   return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function useKartItem(k, fromNetwork) {
+   if (!k.item || k.spinTimer > 0) return;
+   const itemType = k.item;
+   k.item = null;
+   const isLocalHuman = k.control === `human`;
+   if (isLocalHuman) soundEngine.fire();
+
+   if (itemType === `NITRO`) {
+     k.boostTimer = Math.max(k.boostTimer, 1.85);
+     if (isLocalHuman) soundEngine.boost();
+     emitParticles(k.x, k.y, PAL.cyan, 14, 180);
+   } else if (itemType === `SHIELD`) {
+     k.shieldTimer = 6.0;
+     emitParticles(k.x, k.y, PAL.yellow, 12, 120);
+   } else if (itemType === `PLASMA`) {
+     const px = k.x + Math.cos(k.angle) * 28;
+     const py = k.y + Math.sin(k.angle) * 28;
+     spawnProjectileOrTrap(k.slot, `PLASMA`, px, py, k.angle);
+     if (race.mode === `online` && !fromNetwork) {
+       roomNet.send({ type: `ITEM_SPAWN`, slot: k.slot, itemType: `PLASMA`, x: px, y: py, angle: k.angle });
+     }
+   } else if (itemType === `MINE`) {
+     const mx = k.x - Math.cos(k.angle) * 30;
+     const my = k.y - Math.sin(k.angle) * 30;
+     spawnProjectileOrTrap(k.slot, `MINE`, mx, my, k.angle);
+     if (race.mode === `online` && !fromNetwork) {
+       roomNet.send({ type: `ITEM_SPAWN`, slot: k.slot, itemType: `MINE`, x: mx, y: my, angle: k.angle });
+     }
+   } else if (itemType === `EMP`) {
+     const sorted = getSortedStandings();
+     const leader = sorted[0];
+     if (leader && leader.slot !== k.slot) {
+       hitKart(leader, 1.15);
+       emitParticles(leader.x, leader.y, PAL.cyan, 22, 220);
+     }
+     k.boostTimer = Math.max(k.boostTimer, 1.1);
+   }
+  }
+
+  function spawnProjectileOrTrap(ownerSlot, itemType, x, y, angle) {
+   if (itemType === `PLASMA`) {
+     race.projectiles.push({
+       owner: ownerSlot,
+       x: x,
+       y: y,
+       vx: Math.cos(angle) * 860,
+      vy: Math.sin(angle) * 860,
+      life: 2.2
+    });
+   } else if (itemType === `MINE`) {
+    race.traps.push({
+      owner: ownerSlot,
+      x: x,
+      y: y,
+      life: 16
+    });
+   }
+  }
+
+  function hitKart(k, spinSec) {
+   if (k.shieldTimer > 0) {
+     k.shieldTimer = 0;
+     emitParticles(k.x, k.y, PAL.yellow, 18, 200);
+     return;
+   }
+   k.spinTimer = spinSec || 1.15;
+   k.speed *= 0.32;
+   k.driftCharge = 0;
+   k.driftTier = 0;
+   k.drifting = false;
+   if (k.control === `human`) soundEngine.hit();
+   emitParticles(k.x, k.y, PAL.pink, 16, 170);
+  }
+
+  function emitParticles(x, y, color, count, speed) {
+   if (race.particles.length > 260) return;
+   for (let i = 0; i < count; i++) {
+     const a = Math.random() * Math.PI * 2;
+     const sp = (0.3 + Math.random() * 0.7) * speed;
+     race.particles.push({
+       x: x, y: y,
+       vx: Math.cos(a) * sp,
+       vy: Math.sin(a) * sp,
+       life: 0.28 + Math.random() * 0.25,
+       maxLife: 0.5,
+       color: color,
+     size: 2.5 + Math.random() * 2.5
+    });
+   }
+  }
+
+  function computeAIInput(k, dt) {
+   const samples = race.track.samples;
+   const N = samples.length;
+   const lookIdx = (k.sampleIdx + 12) % N;
+   const targetSp = samples[lookIdx];
+   const tx = targetSp.x + targetSp.nx * k.aiLaneOffset;
+   const ty = targetSp.y + targetSp.ny * k.aiLaneOffset;
+
+   const desiredAngle = Math.atan2(ty - k.y, tx - k.x);
+   let diff = desiredAngle - k.angle;
+   while (diff > Math.PI) diff -= Math.PI * 2;
+   while (diff < -Math.PI) diff += Math.PI * 2;
+
+   const steer = Math.max(-1, Math.min(1, diff * 2.4));
+   const aheadCurve = samples[(k.sampleIdx + 8) % N].curvature;
+   const drift = aheadCurve > 0.34 && Math.abs(diff) > 0.22 && k.speed > 310;
+
+   k.aiItemTimer -= dt;
+   let item = false;
+   if (k.item && k.aiItemTimer <= 0) {
+     if (k.item === `NITRO` || k.item === `SHIELD` || k.item === `EMP`) {
+       item = true;
+     } else if (k.item === `PLASMA`) {
+       const hasTargetAhead = race.karts.some(other => {
+         if (other.slot === k.slot) return false;
+         const d = Math.hypot(other.x - k.x, other.y - k.y);
+         if (d > 480) return false;
+         const aTo = Math.atan2(other.y - k.y, other.x - k.x);
+         let ad = aTo - k.angle;
+         while (ad > Math.PI) ad -= Math.PI * 2;
+         while (ad < -Math.PI) ad += Math.PI * 2;
+         return Math.abs(ad) < 0.28;
+       });
+       if (hasTargetAhead) item = true;
+     } else if (k.item === `MINE`) {
+      item = Math.random() < 0.4;
+    }
+    if (item) k.aiItemTimer = 2.0;
+   }
+
+   return { steer, gas: true, brake: false, drift, item };
+  }
+
+  function stepKartPhysics(k, input, dt) {
+   if (k.control === `remote` && k.netTarget) {
+     const nt = k.netTarget;
+     k.x += (nt.x - k.x) * Math.min(1, dt * 12);
+     k.y += (nt.y - k.y) * Math.min(1, dt * 12);
+     let ad = nt.angle - k.angle;
+     while (ad > Math.PI) ad -= Math.PI * 2;
+     while (ad < -Math.PI) ad += Math.PI * 2;
+     k.angle += ad * Math.min(1, dt * 12);
+     k.speed = nt.speed || k.speed;
+     k.driftTier = nt.driftTier || 0;
+     k.boostTimer = nt.boostTimer || 0;
+     k.shieldTimer = nt.shieldTimer || 0;
+     k.spinTimer = nt.spinTimer || 0;
+     k.item = nt.item || null;
+     return;
+   }
+
+   if (k.boostTimer > 0) k.boostTimer = Math.max(0, k.boostTimer - dt);
+   if (k.shieldTimer > 0) k.shieldTimer = Math.max(0, k.shieldTimer - dt);
+
+   if (k.spinTimer > 0) {
+     k.spinTimer = Math.max(0, k.spinTimer - dt);
+     k.angle += dt * 11;
+     k.speed *= (1 - dt * 2.2);
+     k.x += Math.cos(k.angle) * k.speed * dt * 0.2;
+     k.y += Math.sin(k.angle) * k.speed * dt * 0.2;
+     return;
+   }
+
+   if (input.item) useKartItem(k, false);
+
+   const sp = race.track.samples[k.sampleIdx];
+   const lat = (k.x - sp.x) * sp.nx + (k.y - sp.y) * sp.ny;
+   const absLat = Math.abs(lat);
+   const offRoad = absLat > race.track.halfWidth + 6;
+   const wallDist = race.track.halfWidth + 24;
+
+   const topMult = (k.boostTimer > 0 ? 1.38 : 1.0) * (offRoad && k.boostTimer <= 0 ? 0.68 : 1.0);
+   const maxSpd = k.spec.maxSpeed * topMult;
+
+   // Drift state machine
+   if (input.drift && k.speed > 210 && Math.abs(input.steer) > 0.15) {
+     if (!k.drifting) {
+       k.drifting = true;
+       k.driftDir = Math.sign(input.steer);
+       k.driftCharge = 0;
+     }
+     k.driftCharge += dt;
+     const prevTier = k.driftTier;
+     k.driftTier = k.driftCharge > 1.4 ? 2 : (k.driftCharge > 0.62 ? 1 : 0);
+     if (k.driftTier > prevTier && k.control === `human`) {
+       soundEngine.tone(k.driftTier === 2 ? 740 : 520, 0.08, 'triangle', 0.05);
+     }
+     if (Math.random() < 0.65) {
+       const sparkCol = k.driftTier === 2 ? PAL.pink : (k.driftTier === 1 ? PAL.cyan : PAL.muted);
+       emitParticles(
+         k.x - Math.cos(k.angle) * 14,
+         k.y - Math.sin(k.angle) * 14,
+         sparkCol, 1, 75
+       );
+     }
+   } else {
+     if (k.drifting && k.driftTier > 0) {
+       const boostDur = (k.driftTier === 2 ? 1.25 : 0.78) * k.spec.driftBoost;
+       k.boostTimer = Math.max(k.boostTimer, boostDur);
+       if (k.control === `human`) soundEngine.boost();
+       emitParticles(k.x, k.y, k.driftTier === 2 ? PAL.pink : PAL.cyan, 12, 160);
+     }
+     k.drifting = false;
+     k.driftCharge = 0;
+     k.driftTier = 0;
+   }
+
+   // Acceleration / braking
+   if (input.gas) {
+     k.speed += k.spec.accel * (k.boostTimer > 0 ? 1.55 : 1.0) * dt;
+   } else if (input.brake) {
+     k.speed -= k.spec.accel * 1.15 * dt;
+   } else {
+     k.speed *= (1 - dt * 1.8);
+   }
+
+   if (k.boostTimer > 0 && k.speed < maxSpd * 0.92) {
+     k.speed = maxSpd * 0.94;
+   }
+
+   k.speed = Math.max(-150, Math.min(maxSpd, k.speed));
+
+   // Steering
+   const speedFactor = Math.min(1, Math.abs(k.speed) / 140);
+   const steerDir = k.speed >= -10 ? 1 : -1;
+   let turnInput = input.steer;
+   if (k.drifting) {
+     turnInput = k.driftDir * 0.65 + input.steer * 0.6;
+   }
+   k.angle += turnInput * k.spec.turnRate * speedFactor * steerDir * dt;
+   k.steerVisual += (input.steer - k.steerVisual) * Math.min(1, dt * 14);
+
+   // Lateral velocity & drift slip
+   const moveAngle = k.drifting ? k.angle - k.driftDir * 0.16 : k.angle;
+   k.vx = Math.cos(moveAngle) * k.speed;
+   k.vy = Math.sin(moveAngle) * k.speed;
+   k.x += k.vx * dt;
+   k.y += k.vy * dt;
+
+   // Skidmarks when drifting
+   if (k.drifting && Math.random() < 0.75) {
+     race.skidmarks.push({ x: k.x - Math.cos(k.angle) * 12, y: k.y - Math.sin(k.angle) * 12, life: 3.0 });
+     if (race.skidmarks.length > 350) race.skidmarks.shift();
+   }
+
+   // Soft track barrier clamping so karts never escape or snag
+   const newLat = (k.x - sp.x) * sp.nx + (k.y - sp.y) * sp.ny;
+   if (Math.abs(newLat) > wallDist) {
+     const pushBack = Math.sign(newLat) * (Math.abs(newLat) - wallDist);
+     k.x -= sp.nx * pushBack;
+     k.y -= sp.ny * pushBack;
+     k.speed *= 0.88;
+     // Gently align toward track tangent on wall rub
+     const tangAngle = Math.atan2(sp.ty, sp.tx);
+     let ad = tangAngle - k.angle;
+     while (ad > Math.PI) ad -= Math.PI * 2;
+     while (ad < -Math.PI) ad += Math.PI * 2;
+     k.angle += ad * 0.14;
+   }
+
+   // Boost pads
+   for (let i = 0; i < race.track.boosts.length; i++) {
+     const bp = race.track.boosts[i];
+     if (Math.hypot(k.x - bp.x, k.y - bp.y) < 38) {
+       if (k.boostTimer < 0.7) {
+         k.boostTimer = 1.05;
+         if (k.control === `human`) soundEngine.boost();
+         emitParticles(k.x, k.y, PAL.cyan, 10, 150);
+       }
+     }
+   }
+
+   // Item gates
+   for (let i = 0; i < race.track.gates.length; i++) {
+     const g = race.track.gates[i];
+     if (g.cooldown <= 0 && Math.hypot(k.x - g.x, k.y - g.y) < 28) {
+       g.cooldown = 4.0;
+       if (!k.item) {
+         k.item = rollRandomItem(k);
+         if (k.control === `human`) soundEngine.pickup();
+       }
+       emitParticles(g.x, g.y, PAL.yellow, 10, 120);
+     }
+   }
+  }
+
+  function stepCollisionsAndItems(dt) {
+   // Gate respawns
+   race.track.gates.forEach(g => {
+     if (g.cooldown > 0) g.cooldown = Math.max(0, g.cooldown - dt);
+   });
+
+   // Kart-to-kart bumps
+   for (let i = 0; i < race.karts.length; i++) {
+     for (let j = i + 1; j < race.karts.length; j++) {
+      const a = race.karts[i];
+      const b = race.karts[j];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 0 && dist < 30) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        const overlap = (30 - dist) * 0.5;
+        a.x -= nx * overlap;
+        a.y -= ny * overlap;
+        b.x += nx * overlap;
+        b.y += ny * overlap;
+        if (a.shieldTimer > 0 && b.shieldTimer <= 0) hitKart(b, 0.7);
+        else if (b.shieldTimer > 0 && a.shieldTimer <= 0) hitKart(a, 0.7);
+      }
+     }
+   }
+
+   // Projectiles
+   for (let i = race.projectiles.length - 1; i >= 0; i--) {
+     const p = race.projectiles[i];
+     p.x += p.vx * dt;
+     p.y += p.vy * dt;
+     p.life -= dt;
+     let hit = false;
+     for (let kIdx = 0; kIdx < race.karts.length; kIdx++) {
+       const k = race.karts[kIdx];
+       if (k.slot === p.owner) continue;
+       if (Math.hypot(k.x - p.x, k.y - p.y) < 24) {
+        hitKart(k, 1.2);
+        hit = true;
+        break;
+      }
+    }
+    if (hit || p.life <= 0) {
+      race.projectiles.splice(i, 1);
+    }
+   }
+
+   // Traps
+   for (let i = race.traps.length - 1; i >= 0; i--) {
+     const t = race.traps[i];
+     t.life -= dt;
+     let triggered = false;
+     for (let kIdx = 0; kIdx < race.karts.length; kIdx++) {
+       const k = race.karts[kIdx];
+       if (k.slot === t.owner && t.life > 15.2) continue;
+       if (Math.hypot(k.x - t.x, k.y - t.y) < 22) {
+         hitKart(k, 1.1);
+         triggered = true;
+         break;
+       }
+     }
+     if (triggered || t.life <= 0) {
+       race.traps.splice(i, 1);
+     }
+   }
+
+   // Particles & skidmarks
+   for (let i = race.particles.length - 1; i >= 0; i--) {
+     const pt = race.particles[i];
+     pt.x += pt.vx * dt;
+     pt.y += pt.vy * dt;
+     pt.life -= dt;
+     if (pt.life <= 0) race.particles.splice(i, 1);
+   }
+   for (let i = race.skidmarks.length - 1; i >= 0; i--) {
+     race.skidmarks[i].life -= dt;
+     if (race.skidmarks[i].life <= 0) race.skidmarks.splice(i, 1);
+   }
+  }
+
+  function checkRaceCompletion() {
+   if (race.phase !== `racing`) return;
+   const humans = race.karts.filter(k => k.control === `human`);
+   const allHumansFinished = humans.length > 0 && humans.every(k => k.finished);
+   if (!allHumansFinished) return;
+
+   // Auto-finish remaining AI/remote placements proportionally
+   race.karts.forEach(k => {
+     if (!k.finished) {
+       k.finished = true;
+       k.finishTime = race.raceTime + (TOTAL_LAPS * race.track.totalLen - k.progress) / 420;
+     }
+   });
+
+   race.phase = `finished`;
+   if (!race.payoutDone) {
+     race.payoutDone = true;
+     settleRaceRewards();
+   }
+  }
+
+  function settleRaceRewards() {
+   const sorted = getSortedStandings();
+   const mySlot = race.mode === `online` ? roomNet.mySlot : 0;
+   const myRank = sorted.findIndex(k => k.slot === mySlot) + 1;
+   const myKart = sorted[myRank - 1];
+
+   let payout = 0;
+   if (race.wagerActive > 0) {
+     payout = myRank === 1 ? 300 : (myRank === 2 ? 120 : (myRank === 3 ? 40 : 0));
+   } else {
+     payout = myRank === 1 ? 250 : (myRank === 2 ? 140 : (myRank === 3 ? 80 : 40));
+   }
+
+   appState.chips += payout;
+   if (myRank === 1) {
+     appState.wins += 1;
+    soundEngine.win();
+   } else {
+    soundEngine.lap();
+   }
+
+   const score = Math.max(100, Math.round((5 - myRank) * 1200 + Math.max(0, 120 - race.raceTime) * 18));
+   if (score > appState.highScore) appState.highScore = score;
+
+   addLedgerEntry(
+     `RESULT`,
+     `${race.track.name} (#${myRank})`,
+     payout - race.wagerActive
+   );
+
+   pushBusEnvelope(`SCORE`, { score: score, personal_best: appState.highScore, track: race.track.key });
+   pushBusEnvelope(`RESULT`, {
+    wager: race.wagerActive,
+    payout: payout,
+    balance_after: appState.chips,
+    detail: `${race.track.name} P${myRank}`
+   });
+
+   updateRecordTiles();
+   persistState();
+   showFinishedOverlay(sorted, myRank, payout, score);
+  }
+
+  /* =========================================================================
+    8. CANVAS RENDERER (SINGLE SCREEN & 2P SPLIT-SCREEN VIEWPORTS)
+    ========================================================================= */
+  const canvas = document.getElementById('race-canvas');
+  const ctx = canvas ? canvas.getContext('2d') : null;
+
+  function resizeCanvas() {
+   if (!canvas) return;
+   const wrap = document.getElementById('canvas-wrap');
+   if (!wrap) return;
+   const w = Math.max(320, wrap.clientWidth || 720);
+   const h = Math.max(360, wrap.clientHeight || 480);
+   const dpr = Math.min(2, window.devicePixelRatio || 1);
+   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+     canvas.width = Math.round(w * dpr);
+     canvas.height = Math.round(h * dpr);
+   }
+  }
+
+  function drawTrackScene(camX, camY, viewW, viewH, focusKart) {
+   const trk = race.track;
+   const samples = trk.samples;
+   const N = samples.length;
+
+   ctx.save();
+   ctx.translate(viewW / 2 - camX, viewH / 2 - camY);
+
+   // Background cyber grid
+   const gridStep = 140;
+   const startGX = Math.floor((camX - viewW / 2) / gridStep) * gridStep;
+   const endGX = camX + viewW / 2 + gridStep;
+   const startGY = Math.floor((camY - viewH / 2) / gridStep) * gridStep;
+   const endGY = camY + viewH / 2 + gridStep;
+
+   ctx.strokeStyle = PAL.grid;
+   ctx.lineWidth = 1;
+   ctx.beginPath();
+   for (let gx = startGX; gx <= endGX; gx += gridStep) {
+    ctx.moveTo(gx, startGY);
+    ctx.lineTo(gx, endGY);
+   }
+   for (let gy = startGY; gy <= endGY; gy += gridStep) {
+    ctx.moveTo(startGX, gy);
+    ctx.lineTo(endGX, gy);
+   }
+   ctx.stroke();
+
+   // Track ribbon trace helper
+   const traceLoop = () => {
+     ctx.beginPath();
+     ctx.moveTo(samples[0].x, samples[0].y);
+     for (let i = 1; i < N; i++) ctx.lineTo(samples[i].x, samples[i].y);
+     ctx.closePath();
+   };
+
+   ctx.lineJoin = 'round';
+   ctx.lineCap = 'round';
+
+   // Outer neon perimeter border
+   traceLoop();
+   ctx.strokeStyle = trk.accent;
+   ctx.lineWidth = trk.halfWidth * 2 + 26;
+   ctx.globalAlpha = 0.28;
+   ctx.stroke();
+   ctx.globalAlpha = 1;
+
+   // Rumble curb shoulder
+   traceLoop();
+   ctx.strokeStyle = PAL.shoulder;
+   ctx.lineWidth = trk.halfWidth * 2 + 16;
+   ctx.stroke();
+
+   // Dashed curb accents
+   ctx.save();
+   traceLoop();
+   ctx.strokeStyle = trk.accent;
+   ctx.lineWidth = trk.halfWidth * 2 + 10;
+   ctx.setLineDash([24, 24]);
+   ctx.globalAlpha = 0.72;
+   ctx.stroke();
+   ctx.restore();
+
+   // Main dark asphalt
+   traceLoop();
+   ctx.strokeStyle = PAL.asphalt;
+   ctx.lineWidth = trk.halfWidth * 2 - 4;
+   ctx.stroke();
+
+   // Center racing line
+   ctx.save();
+   traceLoop();
+   ctx.strokeStyle = PAL.line;
+   ctx.lineWidth = 2;
+  ctx.setLineDash([18, 22]);
+  ctx.stroke();
+  ctx.restore();
+
+  // Start/Finish Checkered Line
+  const s0 = samples[0];
+  ctx.save();
+  ctx.translate(s0.x, s0.y);
+  ctx.rotate(Math.atan2(s0.ty, s0.tx));
+  const squares = 8;
+  const sqSize = (trk.halfWidth * 2 - 8) / squares;
+  for (let r = 0; r < 2; r++) {
+    for (let c = 0; c < squares; c++) {
+     ctx.fillStyle = (r + c) % 2 === 0 ? PAL.text : PAL.bg;
+     ctx.fillRect(-sqSize + r * sqSize, -trk.halfWidth + 4 + c * sqSize, sqSize, sqSize);
+    }
+  }
+  ctx.restore();
+
+  // Boost Pads
+  trk.boosts.forEach(bp => {
+    ctx.save();
+    ctx.translate(bp.x, bp.y);
+    ctx.rotate(bp.angle);
+    ctx.fillStyle = PAL.bg;
+    ctx.strokeStyle = PAL.cyan;
+    ctx.lineWidth = 2;
+    ctx.fillRect(-26, -18, 52, 36);
+    ctx.strokeRect(-26, -18, 52, 36);
+    ctx.strokeStyle = PAL.yellow;
+    ctx.lineWidth = 3;
+    for (let c = -12; c <= 12; c += 12) {
+     ctx.beginPath();
+     ctx.moveTo(c - 6, -10);
+     ctx.lineTo(c + 4, 0);
+     ctx.lineTo(c - 6, 10);
+     ctx.stroke();
+    }
+    ctx.restore();
+  });
+
+  // Skidmarks
+  ctx.fillStyle = PAL.bg;
+  race.skidmarks.forEach(sm => {
+    ctx.globalAlpha = Math.min(0.45, sm.life * 0.15);
+    ctx.fillRect(sm.x - 3, sm.y - 3, 6, 6);
+  });
+  ctx.globalAlpha = 1;
+
+  // Item Gates
+  const pulse = performance.now() * 0.004;
+  trk.gates.forEach(g => {
+    if (g.cooldown > 0) return;
+    ctx.save();
+    ctx.translate(g.x, g.y);
+    ctx.rotate(pulse);
+    ctx.fillStyle = PAL.bg;
+    ctx.strokeStyle = PAL.yellow;
+    ctx.lineWidth = 2;
+    ctx.fillRect(-11, -11, 22, 22);
+    ctx.strokeRect(-11, -11, 22, 22);
+    ctx.fillStyle = PAL.yellow;
+    ctx.font = `bold 12px "Space Mono", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`?`, 0, 1);
+    ctx.restore();
+  });
+
+  // Static Traps
+  race.traps.forEach(t => {
+    ctx.save();
+    ctx.translate(t.x, t.y);
+    ctx.fillStyle = PAL.violet;
+    ctx.strokeStyle = PAL.text;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+   });
+
+   // Plasma Projectiles
+   race.projectiles.forEach(p => {
+     ctx.save();
+     ctx.translate(p.x, p.y);
+     ctx.fillStyle = PAL.pink;
+     ctx.beginPath();
+     ctx.arc(0, 0, 8, 0, Math.PI * 2);
+     ctx.fill();
+     ctx.fillStyle = PAL.text;
+     ctx.beginPath();
+     ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+     ctx.fill();
+     ctx.restore();
+   });
+
+   // Karts
+   race.karts.forEach(k => drawKart(k));
+
+   // Particles
+   race.particles.forEach(pt => {
+     ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+     ctx.fillStyle = pt.color;
+     ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+   });
+   ctx.globalAlpha = 1;
+
+   ctx.restore();
+
+   // Per-Viewport HUD + Minimap
+   if (focusKart) {
+     drawViewportHUD(focusKart, viewW, viewH);
+   }
+  }
+
+  function drawKart(k) {
+   ctx.save();
+   ctx.translate(k.x, k.y);
+   ctx.rotate(k.angle);
+
+   // Shadow
+   ctx.fillStyle = PAL.bg;
+   ctx.globalAlpha = 0.55;
+   ctx.fillRect(-16, -10, 34, 24);
+   ctx.globalAlpha = 1;
+
+   // Boost flame
+   if (k.boostTimer > 0) {
+     ctx.fillStyle = k.driftTier === 2 ? PAL.pink : PAL.cyan;
+     ctx.beginPath();
+     ctx.moveTo(-16, -5);
+     ctx.lineTo(-32 - Math.random() * 10, 0);
+     ctx.lineTo(-16, 5);
+     ctx.closePath();
+     ctx.fill();
+   }
+
+   // 4 Tires
+   ctx.fillStyle = PAL.bg;
+   ctx.strokeStyle = PAL.outline;
+   ctx.lineWidth = 1;
+   // Rear wheels
+   ctx.fillRect(-14, -14, 10, 5);
+   ctx.strokeRect(-14, -14, 10, 5);
+   ctx.fillRect(-14, 9, 10, 5);
+   ctx.strokeRect(-14, 9, 10, 5);
+   // Front steerable wheels
+   [-12, 11].forEach(wy => {
+     ctx.save();
+     ctx.translate(10, wy);
+     ctx.rotate(k.steerVisual * 0.35);
+     ctx.fillRect(-4, -2.5, 9, 5);
+     ctx.strokeRect(-4, -2.5, 9, 5);
+     ctx.restore();
+   });
+
+   // Chassis body
+   ctx.fillStyle = k.color;
+   ctx.beginPath();
+   ctx.moveTo(18, 0);
+   ctx.lineTo(10, -10);
+   ctx.lineTo(-15, -10);
+   ctx.lineTo(-17, 0);
+   ctx.lineTo(-15, 10);
+   ctx.lineTo(10, 10);
+   ctx.closePath();
+   ctx.fill();
+
+   // Cockpit stripe & helmet
+   ctx.fillStyle = PAL.bg;
+   ctx.fillRect(-8, -5, 16, 10);
+   ctx.fillStyle = PAL.text;
+   ctx.beginPath();
+   ctx.arc(-1, 0, 4.5, 0, Math.PI * 2);
+   ctx.fill();
+
+   // Shield bubble
+   if (k.shieldTimer > 0) {
+     ctx.strokeStyle = PAL.yellow;
+     ctx.lineWidth = 2;
+     ctx.beginPath();
+     ctx.arc(0, 0, 24, 0, Math.PI * 2);
+     ctx.stroke();
+   }
+
+   ctx.restore();
+
+   // Floating name tag
+   ctx.fillStyle = PAL.text;
+   ctx.font = `700 11px "Space Mono", monospace`;
+   ctx.textAlign = 'center';
+   ctx.fillText(k.name, k.x, k.y - 24);
+  }
+
+  function drawViewportHUD(k, viewW, viewH) {
+   const sorted = getSortedStandings();
+   const pos = sorted.findIndex(s => s.slot === k.slot) + 1;
+   const ord = pos === 1 ? `1ST` : (pos === 2 ? `2ND` : (pos === 3 ? `3RD` : `4TH`));
+   const kmh = Math.max(0, Math.round(Math.abs(k.speed) * 0.42));
+
+   // Top-left Pos + Lap box
+   ctx.fillStyle = PAL.bg;
+   ctx.globalAlpha = 0.82;
+   ctx.fillRect(12, 12, 162, 54);
+   ctx.globalAlpha = 1;
+   ctx.strokeStyle = k.color;
+   ctx.lineWidth = 1.5;
+   ctx.strokeRect(12, 12, 162, 54);
+
+   ctx.fillStyle = k.color;
+   ctx.font = `800 22px "Sora", sans-serif`;
+   ctx.textAlign = 'left';
+   ctx.fillText(ord, 22, 40);
+
+   ctx.fillStyle = PAL.text;
+   ctx.font = `700 12px "Space Mono", monospace`;
+   ctx.fillText(`LAP ${Math.min(TOTAL_LAPS, k.lap)}/${TOTAL_LAPS}`, 82, 34);
+   ctx.fillStyle = PAL.muted;
+   ctx.fillText(`${kmh} KM/H`, 82, 54);
+
+   // Top-right Held Item box
+   ctx.fillStyle = PAL.bg;
+   ctx.globalAlpha = 0.82;
+   ctx.fillRect(viewW - 118, 12, 106, 54);
+   ctx.globalAlpha = 1;
+   ctx.strokeStyle = k.item ? ITEM_DEFS[k.item].color : PAL.outline;
+   ctx.lineWidth = 1.5;
+   ctx.strokeRect(viewW - 118, 12, 106, 54);
+
+   ctx.fillStyle = PAL.muted;
+   ctx.font = `700 10px "Space Mono", monospace`;
+   ctx.textAlign = 'center';
+   ctx.fillText(`ITEM`, viewW - 65, 28);
+   ctx.fillStyle = k.item ? ITEM_DEFS[k.item].color : PAL.muted;
+   ctx.font = `700 13px "Space Mono", monospace`;
+   ctx.fillText(k.item ? ITEM_DEFS[k.item].label : `EMPTY`, viewW - 65, 49);
+
+   // Drift Charge bar (bottom left)
+   if (k.drifting || k.boostTimer > 0) {
+     const barW = 140;
+     const fill = k.boostTimer > 0 ? 1 : Math.min(1, k.driftCharge / 1.45);
+     ctx.fillStyle = PAL.bg;
+     ctx.fillRect(12, viewH - 28, barW, 12);
+     ctx.fillStyle = k.boostTimer > 0 ? PAL.yellow : (k.driftTier === 2 ? PAL.pink : PAL.cyan);
+     ctx.fillRect(12, viewH - 28, barW * fill, 12);
+     ctx.strokeStyle = PAL.outline;
+     ctx.strokeRect(12, viewH - 28, barW, 12);
+   }
+
+   // Minimap (bottom right)
+   const mmW = 114;
+   const mmH = 76;
+   const mmX = viewW - mmW - 12;
+   const mmY = viewH - mmH - 12;
+   ctx.fillStyle = PAL.bg;
+   ctx.globalAlpha = 0.78;
+   ctx.fillRect(mmX, mmY, mmW, mmH);
+   ctx.globalAlpha = 1;
+   ctx.strokeStyle = PAL.outline;
+   ctx.lineWidth = 1;
+   ctx.strokeRect(mmX, mmY, mmW, mmH);
+
+   const scaleX = (mmW - 18) / 2300;
+   const scaleY = (mmH - 16) / 1500;
+   const sc = Math.min(scaleX, scaleY);
+   ctx.strokeStyle = PAL.muted;
+   ctx.lineWidth = 2;
+   ctx.beginPath();
+   for (let i = 0; i < race.track.samples.length; i += 6) {
+    const sp = race.track.samples[i];
+    const px = mmX + 8 + (sp.x - 200) * sc;
+    const py = mmY + 8 + (sp.y - 200) * sc;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+   }
+   ctx.closePath();
+   ctx.stroke();
+
+   race.karts.forEach(rk => {
+    const rx = mmX + 8 + (rk.x - 200) * sc;
+    const ry = mmY + 8 + (rk.y - 200) * sc;
+    ctx.fillStyle = rk.color;
+    ctx.beginPath();
+    ctx.arc(rx, ry, rk.slot === k.slot ? 4 : 2.5, 0, Math.PI * 2);
+    ctx.fill();
+   });
+
+   // Countdown big badge
+   if (race.phase === `countdown`) {
+     const cNum = Math.ceil(race.countdownTimer);
+     ctx.fillStyle = cNum <= 0 ? PAL.cyan : PAL.tertiary || PAL.yellow;
+     ctx.font = `800 54px "Sora", sans-serif`;
+     ctx.textAlign = 'center';
+     ctx.fillText(cNum > 0 ? String(cNum) : `GO!`, viewW / 2, viewH / 2 - 20);
+   }
+  }
+
+  function renderFrame() {
+   if (!ctx || !canvas) return;
+   resizeCanvas();
+   const dpr = Math.min(2, window.devicePixelRatio || 1);
+   const totalW = canvas.width / dpr;
+   const totalH = canvas.height / dpr;
+
+   ctx.save();
+   ctx.scale(dpr, dpr);
+   ctx.fillStyle = PAL.bg;
+   ctx.fillRect(0, 0, totalW, totalH);
+
+   if (race.mode === `local2p` && race.phase !== `attract` && race.karts.length >= 2) {
+     const halfW = Math.floor(totalW / 2);
+     // Left Viewport: P1
+     ctx.save();
+     ctx.beginPath();
+     ctx.rect(0, 0, halfW, totalH);
+     ctx.clip();
+     const k1 = race.karts[0];
+     drawTrackScene(k1.x + Math.cos(k1.angle) * 55, k1.y + Math.sin(k1.angle) * 55, halfW, totalH, k1);
+    ctx.restore();
+
+    // Right Viewport: P2
+    ctx.save();
+    ctx.translate(halfW, 0);
+    ctx.beginPath();
+    ctx.rect(0, 0, totalW - halfW, totalH);
+    ctx.clip();
+    const k2 = race.karts[1];
+    drawTrackScene(k2.x + Math.cos(k2.angle) * 55, k2.y + Math.sin(k2.angle) * 55, totalW - halfW, totalH, k2);
+    ctx.restore();
+
+    // Split Neon Divider
+    ctx.strokeStyle = PAL.pink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(halfW, 0);
+    ctx.lineTo(halfW, totalH);
+    ctx.stroke();
+   } else {
+    const mySlot = race.mode === `online` ? roomNet.mySlot : 0;
+    const focus = race.karts[mySlot] || race.karts[0];
+    if (focus) {
+      const camX = focus.x + Math.cos(focus.angle) * 65;
+      const camY = focus.y + Math.sin(focus.angle) * 65;
+      drawTrackScene(camX, camY, totalW, totalH, focus);
+    }
+   }
+   ctx.restore();
+  }
+
+  function updateStandingsUI() {
+   const list = document.getElementById('standings-list');
+   if (!list) return;
+   const sorted = getSortedStandings();
+   list.innerHTML = sorted.map((k, idx) => {
+     const ord = idx === 0 ? `1ST` : (idx === 1 ? `2ND` : (idx === 2 ? `3RD` : `4TH`));
+     const itemLabel = k.item ? ITEM_DEFS[k.item].label : (k.finished ? `FIN` : `--`);
+     const sub = k.finished
+       ? `${k.finishTime.toFixed(1)}s`
+      : `LAP ${Math.min(TOTAL_LAPS, k.lap)}/${TOTAL_LAPS}`;
+    return `<div class="standing-row ${k.control === 'human' ? 'is-human' : ''}">
+      <span class="standing-pos">${ord}</span>
+      <div class="standing-info">
+        <span class="standing-name" style="color:${k.color}">${escapeHtml(k.name)}</span>
+        <span class="standing-sub">${sub}</span>
+      </div>
+      <span class="standing-item-badge">${itemLabel}</span>
+    </div>`;
+   }).join('');
+  }
+
+  /* =========================================================================
+    9. MAIN 60FPS GAME LOOP (SINGLE OWNER)
+    ========================================================================= */
+  let animFrameId = null;
+  let lastTs = 0;
+
+  function mainTick(ts) {
+   if (!lastTs) lastTs = ts;
+   const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+   lastTs = ts;
+
+   const activePads = gamepadTracker.poll();
+   const isSplit = race.mode === `local2p` && race.phase !== `attract`;
+
+   if (race.phase === `countdown`) {
+     race.countdownTimer -= dt;
+     const sec = Math.ceil(race.countdownTimer);
+     if (sec < race.lastCountdownSec && sec >= 0) {
+       race.lastCountdownSec = sec;
+       soundEngine.countdown(sec <= 0);
+     }
+     if (race.countdownTimer <= 0) {
+       race.phase = `racing`;
+       const badge = document.getElementById('race-phase-badge');
+       if (badge) badge.textContent = `RACING`;
+     }
+   } else if (race.phase === `racing` || race.phase === `attract`) {
+     if (race.phase === `racing`) race.raceTime += dt;
+
+    race.karts.forEach(k => {
+     let inp;
+     if (race.phase === `attract` || k.control === `ai` || k.finished) {
+       inp = computeAIInput(k, dt);
+     } else if (k.control === `human`) {
+       inp = readHumanInput(k.slot, isSplit, activePads);
+     } else {
+       inp = { steer: 0, gas: false, brake: false, drift: false, item: false };
+     }
+     stepKartPhysics(k, inp, dt);
+    });
+
+    stepCollisionsAndItems(dt);
+    updateTrackProgressAll();
+    checkRaceCompletion();
+
+    // Broadcast my kart state at ~20Hz in Online Room mode
+    if (race.phase === `racing` && race.mode === `online` && ts - roomNet.lastBroadcast > 50) {
+      roomNet.lastBroadcast = ts;
+      const myKart = race.karts[roomNet.mySlot];
+      if (myKart) {
+        roomNet.send({
+          type: `STATE`,
+          slot: myKart.slot,
+          x: Math.round(myKart.x * 10) / 10,
+          y: Math.round(myKart.y * 10) / 10,
+          angle: Math.round(myKart.angle * 1000) / 1000,
+          speed: Math.round(myKart.speed),
+          driftTier: myKart.driftTier,
+          boostTimer: Math.round(myKart.boostTimer * 10) / 10,
+          shieldTimer: Math.round(myKart.shieldTimer * 10) / 10,
+          spinTimer: Math.round(myKart.spinTimer * 10) / 10,
+          item: myKart.item
+        });
+      }
+    }
+   }
+
+   race.standingsTick += dt;
+   if (race.standingsTick > 0.15) {
+     race.standingsTick = 0;
+     updateStandingsUI();
+   }
+
+   renderFrame();
+   animFrameId = requestAnimationFrame(mainTick);
+  }
+
+  /* =========================================================================
+     10. UI HANDLERS (HOISTED FUNCTIONS)
+     ========================================================================= */
+  function setFeedback(msg, isError) {
+    const el = document.getElementById('stage-feedback');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.toggle('is-error', Boolean(isError));
+  }
+
+  function updateRacerButtons() {
+   document.querySelectorAll('.racer-btn').forEach(btn => {
+    const id = Number(btn.getAttribute('data-racer'));
+    btn.classList.toggle('selected', id === appState.selectedRacer);
+   });
+  }
+
+  function selectRacer(id) {
+   appState.selectedRacer = id;
+   updateRacerButtons();
+   persistState();
+   if (race.phase === `attract`) setupGrid(true);
+   if (roomNet.active) {
+     roomNet.send({ type: `JOIN`, peerId: roomNet.peerId, callsign: appState.callsign, racer: id, isHost: roomNet.isHost });
+   }
+  }
+
+  function onModeChange(val) {
+   race.mode = val;
+   const roomPanel = document.getElementById('room-panel');
+   if (roomPanel) roomPanel.classList.toggle('hidden', val !== `online`);
+   if (val === `online` && !roomNet.active) {
+     const inp = document.getElementById('input-room-code');
+     roomNet.connect(inp ? inp.value : `APEX`, true);
+   } else if (val !== `online` && roomNet.active) {
+     roomNet.disconnect();
+   }
+   returnToAttract();
+  }
+
+  function onTrackChange(val, fromNet) {
+   appState.selectedTrack = val;
+   updateRecordTiles();
+   persistState();
+   if (race.phase === `attract`) setupGrid(true);
+   if (!fromNet && roomNet.active && roomNet.isHost) {
+     roomNet.send({ type: `ROSTER`, track: val, peers: roomNet.peers });
+   }
+  }
+
+  function onStakesChange(val) {
+   appState.stakes = val;
+   persistState();
+  }
+
+  function onCallsignChange(val) {
+   appState.callsign = (val || `Pilot-01`).trim().slice(0, 14) || `Pilot-01`;
+   persistState();
+  }
+
+  function randomizeRoomCode() {
+   const chars = `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`;
+   let code = ``;
+   for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+   const inp = document.getElementById('input-room-code');
+   if (inp) inp.value = code;
+   setFeedback(`Room code ${code} generated — click Host Room to open.`, false);
+  }
+
+  function hostRoom() {
+   const inp = document.getElementById('input-room-code');
+   const code = (inp ? inp.value : `APEX`) || `APEX`;
+   roomNet.connect(code, true);
+   setFeedback(`Hosting room ${roomNet.code} on /arcade/ws + LAN Tab Relay.`, false);
+  }
+
+  function joinRoom() {
+   const inp = document.getElementById('input-room-code');
+   const code = (inp ? inp.value : `APEX`) || `APEX`;
+   roomNet.connect(code, false);
+   setFeedback(`Joined room ${roomNet.code} — waiting for grid launch.`, false);
+  }
+
+  function leaveRoom() {
+   roomNet.disconnect();
+   setFeedback(`Left multiplayer room.`, false);
+  }
+
+  function startRace() {
+   const stakes = appState.stakes === `cup100` ? 100 : 0;
+   if (stakes > 0 && appState.chips < stakes) {
+     setFeedback(`Not enough chips for 100 Chip Cup — claim Daily +250 Chips or switch to Free-Play.`, true);
+     return;
+   }
+   if (stakes > 0) {
+     appState.chips -= stakes;
+     addLedgerEntry(`WAGER`, `100 Chip Cup Entry`, -stakes);
+     persistState();
+   }
+   race.wagerActive = stakes;
+
+   if (race.mode === `online` && roomNet.active) {
+     roomNet.send({ type: `START_RACE`, track: appState.selectedTrack });
+   }
+   beginRaceLoop(true);
+  }
+
+  function beginRaceLoop(fromButton) {
+   setupGrid(false);
+   race.phase = `countdown`;
+   race.countdownTimer = 3.0;
+    race.lastCountdownSec = 4;
+    const overlay = document.getElementById('race-overlay');
+    if (overlay) overlay.classList.add('hidden');
+    const badge = document.getElementById('race-phase-badge');
+    if (badge) badge.textContent = `3-2-1`;
+    if (fromButton) soundEngine.countdown(false);
+    setFeedback(`Grid locked on ${race.track.name} — Drive!`, false);
+   }
+
+   function returnToAttract() {
+    race.phase = `attract`;
+    setupGrid(true);
+    const overlay = document.getElementById('race-overlay');
+    const kicker = document.getElementById('overlay-kicker');
+    const title = document.getElementById('overlay-title');
+    const sub = document.getElementById('overlay-sub');
+    const podium = document.getElementById('podium-grid');
+    const btnStart = document.getElementById('btn-start-race');
+    const btnRematch = document.getElementById('btn-rematch');
+    const badge = document.getElementById('race-phase-badge');
+
+    if (overlay) overlay.classList.remove('hidden');
+    if (kicker) kicker.textContent = `Attract Mode // Live AI Demo`;
+    if (title) title.textContent = `Ready on the Grid`;
+    if (sub) sub.textContent = `Hold Drift around corners to charge Cyan or Hot Pink Mini-Turbos. Hit item gates for Overdrive Nitro, Plasma Pulses, Aegis Shields, and Static Traps.`;
+    if (podium) podium.classList.add('hidden');
+    if (btnStart) btnStart.classList.remove('hidden');
+    if (btnRematch) btnRematch.classList.add('hidden');
+    if (badge) badge.textContent = `DEMO`;
+   }
+
+   function showFinishedOverlay(sorted, myRank, payout, score) {
+    const overlay = document.getElementById('race-overlay');
+    const kicker = document.getElementById('overlay-kicker');
+    const title = document.getElementById('overlay-title');
+    const sub = document.getElementById('overlay-sub');
+    const podium = document.getElementById('podium-grid');
+    const btnStart = document.getElementById('btn-start-race');
+    const btnRematch = document.getElementById('btn-rematch');
+    const badge = document.getElementById('race-phase-badge');
+
+   if (overlay) overlay.classList.remove('hidden');
+   if (kicker) kicker.textContent = `Checkered Flag // ${race.track.name}`;
+   if (title) title.textContent = myRank === 1 ? `Victory — 1st Place!` : `Finished #${myRank}`;
+   if (sub) sub.textContent = `Score ${score.toLocaleString()} posted to Sovereign Arcade Bus · +${payout} Chips credited to ledger.`;
+   if (podium) {
+     podium.classList.remove('hidden');
+     podium.innerHTML = sorted.map((k, idx) => {
+       const ord = idx === 0 ? `1ST` : (idx === 1 ? `2ND` : (idx === 2 ? `3RD` : `4TH`));
+       return `<div class="podium-tile ${idx === 0 ? 'is-winner' : ''}">
+         <div class="podium-pos">${ord}</div>
+         <div class="podium-name" style="color:${k.color}">${escapeHtml(k.name)}</div>
+         <div class="podium-meta">${k.finishTime.toFixed(2)}s</div>
+       </div>`;
+     }).join('');
+   }
+   if (btnStart) btnStart.classList.add('hidden');
+   if (btnRematch) btnRematch.classList.remove('hidden');
+   if (badge) badge.textContent = `FINISH`;
+  }
+
+  function toggleAudio() {
+   soundEngine.enabled = !soundEngine.enabled;
+   const btn = document.getElementById('btn-sound-toggle');
+   if (btn) btn.textContent = soundEngine.enabled ? `SFX: ON` : `SFX: OFF`;
+  }
+
+  function toggleTouchControls() {
+   const tc = document.getElementById('touch-controls');
+   const btn = document.getElementById('btn-touch-toggle');
+   if (!tc) return;
+   const shown = tc.classList.toggle('visible');
+   if (btn) btn.classList.toggle('is-active', shown);
+  }
+
+  function claimDailyRefill() {
+   const now = Date.now();
+   if (now - appState.lastDailyRefill < 60000) {
+     setFeedback(`Daily refill cooldown active — wait 60s between test refills.`, true);
+     return;
+   }
+   appState.lastDailyRefill = now;
+   appState.chips += 250;
+   addLedgerEntry(`REFILL`, `Daily Free Chip Refill`, 250);
+   pushBusEnvelope(`RESULT`, { wager: 0, payout: 250, balance_after: appState.chips, detail: `Daily Refill` });
+   persistState();
+   setFeedback(`+250 Chips added from Sovereign Arcade Manager.`, false);
+  }
+
+  function fileDispute() {
+   const last = appState.ledger[0];
+   pushBusEnvelope(`DISPUTE`, {
+    claim: `Verify last race payout and lap timer`,
+    record_attached: last || { note: `No prior entry` }
+   });
+   addLedgerEntry(`DISPUTE`, `Sent to Manager Brain`, 0);
+   setFeedback(`DISPUTE envelope sent over SovereignBus with ledger record attached.`, false);
+  }
+
+  function resetArcadeSave(btn) {
+   if (btn.dataset.armed !== 'true') {
+     btn.dataset.armed = 'true';
+     btn.textContent = `Confirm Reset?`;
+     setTimeout(() => {
+       if (btn.dataset.armed === 'true') {
+         btn.dataset.armed = 'false';
+         btn.textContent = `Reset Save`;
+       }
+     }, 3500);
+     return;
+   }
+   btn.dataset.armed = 'false';
+   btn.textContent = `Reset Save`;
+   appState.chips = 1000;
+   appState.wins = 0;
+   appState.highScore = 0;
+   appState.bestLaps = {};
+   appState.ledger = [];
+   appState.lastDailyRefill = 0;
+   addLedgerEntry(`WELCOME`, `+1,000 Fresh Chip Stack`, 1000);
+    updateRecordTiles();
+    persistState();
+    setFeedback(`Save reset to 1,000 Chips.`, false);
+  }
+
+  /* =========================================================================
+     11. BOOT SEQUENCE
+     ========================================================================= */
+  async function initArcadeKart() {
+    detectTelegramUser();
+    bindTouchControls();
+    await loadSavedState();
+    setupGrid(true);
+    updateStandingsUI();
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    animFrameId = requestAnimationFrame(mainTick);
+    if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+      try { window.notebookAppApi.notifyAppReady(); } catch (_) {}
+    }
+  }
+
+  initArcadeKart();
+</script>
+<script src="../backend/sovereign-wiring.js"></script>
+</body>
+</html>

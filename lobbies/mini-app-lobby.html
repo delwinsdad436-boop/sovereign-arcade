@@ -1,0 +1,2725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="neon_noir">
+<title>The Sovereign Arcade — Telegram Mini App Lobby</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@100;200;300;400;500;600;700;800&family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root {
+    color-scheme: dark;
+
+    /* Page and surfaces: hierarchy by lightness, darkest at the base */
+    --background: #0a0a12;
+    --surface-container-low: #111118;
+    --surface-container: #141422;
+    --surface-container-high: #1e1e30;
+
+    /* Text */
+    --on-surface: #e8e0f0;
+    --on-surface-variant: #a098b0;
+
+    /* Lines */
+    --outline: #5a5068;
+    --outline-variant: #302840;
+
+    /* Neon accents */
+    --primary: #ff2d78;
+    --on-primary: #1a0010;
+    --primary-container: #b3004e;
+    --on-primary-container: #ffe0ec;
+    --secondary: #00ffcc;
+    --tertiary: #ffe04a;
+   --error: #ff4444;
+   --on-error: #1a0000;
+
+   /* Data series */
+   --data-1: #ff2d78;
+   --data-2: #00ffcc;
+   --data-3: #ffe04a;
+   --data-4: #b388ff;
+   --data-context: #6e6680;
+
+   /* Fonts */
+   --font-headline: 'Sora', sans-serif;
+   --font-body: 'Inter', sans-serif;
+   --font-label: 'Space Mono', monospace;
+
+   /* Shape: machined panels */
+   --rounded: 0.125rem;
+   --rounded-lg: 0.25rem;
+   --rounded-full: 0.75rem;
+
+   /* Style effects */
+   --glow-text: 0 0 8px currentColor;
+   --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+   --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+   --glow-tertiary: 0 0 14px color-mix(in srgb, var(--tertiary) 35%, transparent);
+   --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+   --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+   --cyan-border: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent);
+   --cyan-border-lit: 1px solid color-mix(in srgb, var(--secondary) 55%, transparent);
+   --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+   --cyan-inset: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+   --glow-line: drop-shadow(0 0 4px currentColor);
+   --scanlines: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px);
+
+   /* Shared semantic & focus tokens */
+    --positive: #00ffcc;
+    --warning: #ffe04a;
+    --focus: var(--primary);
+
+    /* Type scale (Focused Tool / HUD) */
+    --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+    --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+    --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+    --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+    --label-size: 0.75rem;
+
+    /* Spacing scale (4pt base) */
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2.5rem;
+    --space-2xl: 4rem;
+    --space-3xl: 6rem;
+
+    /* Motion */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --dur-micro: 120ms;
+    --dur-short: 220ms;
+    --dur-long: 420ms;
+   }
+
+   /* Base reset */
+   *, *::before, *::after { box-sizing: border-box; }
+   html, body {
+    overflow-x: clip;
+    margin: 0;
+    padding: 0;
+    background-color: var(--background);
+    color: var(--on-surface);
+   font-family: var(--font-body);
+   font-size: var(--body-size);
+   line-height: 1.6;
+  }
+  header { position: static !important; }
+
+  .page {
+    background-color: var(--background);
+    background-image: var(--scanlines);
+    min-height: 100vh;
+  }
+
+  .page-grid {
+    display: grid;
+    gap: var(--space-lg);
+    padding: var(--space-lg);
+    max-width: 1320px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+  .page-grid * { min-width: 0; }
+
+  /* Focus rings */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    box-shadow: var(--glow-primary);
+  }
+
+  /* Typography helpers */
+  h1, h2, h3, h4 {
+    font-family: var(--font-headline);
+    color: var(--on-surface);
+    margin: 0;
+  }
+  h1 {
+   font-size: var(--display-size);
+   font-weight: 800;
+   letter-spacing: -0.025em;
+   line-height: 1.1;
+  }
+  h2 {
+   font-size: var(--headline-size);
+   font-weight: 700;
+   letter-spacing: -0.015em;
+   line-height: 1.2;
+  }
+  h3 {
+   font-size: var(--subhead-size);
+   font-weight: 600;
+   letter-spacing: -0.01em;
+   line-height: 1.3;
+  }
+  p { margin: 0; color: var(--on-surface); max-width: 65ch; }
+  .muted { color: var(--on-surface-variant); }
+
+  .kicker {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--secondary);
+    text-shadow: var(--glow-text);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .label-voice {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+  }
+  .neon-text { color: var(--primary); text-shadow: var(--glow-text); }
+  .cyan-text { color: var(--secondary); text-shadow: var(--glow-text); }
+  .yellow-text { color: var(--tertiary); text-shadow: var(--glow-text); }
+
+  /* Neon-edged panels */
+  .neon-panel {
+    background: var(--surface-container);
+    border: var(--neon-border);
+    box-shadow: var(--neon-inset);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-lg);
+  }
+  .neon-panel.is-cyan {
+    border-color: color-mix(in srgb, var(--secondary) 30%, transparent);
+    box-shadow: var(--cyan-inset);
+  }
+  .neon-panel.is-neutral {
+    border: 1px solid var(--outline-variant);
+    box-shadow: none;
+  }
+
+  /* Buttons */
+  button, input, select, textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  .btn-neon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    min-height: 44px;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container);
+    color: var(--primary);
+    border: var(--neon-border-lit);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: box-shadow var(--dur-short) var(--ease-out),
+            border-color var(--dur-short) var(--ease-out),
+            background-color var(--dur-micro) var(--ease-out),
+            transform var(--dur-micro) var(--ease-out);
+  }
+  .btn-neon:hover:not(:disabled) {
+    border-color: var(--primary);
+    box-shadow: var(--glow-primary);
+    text-shadow: var(--glow-text);
+    background: var(--surface-container-high);
+  }
+  .btn-neon:active:not(:disabled) { transform: translateY(1px); }
+  .btn-neon:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-neon.is-cyan {
+    color: var(--secondary);
+    border: var(--cyan-border-lit);
+  }
+  .btn-neon.is-cyan:hover:not(:disabled) {
+    border-color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+    text-shadow: var(--glow-text);
+  }
+
+  .btn-neon.is-tertiary {
+    color: var(--tertiary);
+    border: 1px solid color-mix(in srgb, var(--tertiary) 50%, transparent);
+  }
+  .btn-neon.is-tertiary:hover:not(:disabled) {
+    border-color: var(--tertiary);
+    box-shadow: var(--glow-tertiary);
+    text-shadow: var(--glow-text);
+  }
+
+  .btn-neon.is-active {
+    background: color-mix(in srgb, var(--primary) 16%, var(--surface-container-high));
+    border-color: var(--primary);
+    box-shadow: var(--glow-primary);
+    text-shadow: var(--glow-text);
+  }
+  .btn-neon.is-cyan.is-active {
+    background: color-mix(in srgb, var(--secondary) 14%, var(--surface-container-high));
+    border-color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+
+  /* Badges */
+  .badge-neon {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--outline);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+    background: var(--surface-container-low);
+  }
+  .badge-neon.is-pink {
+    border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+    color: var(--primary);
+  }
+  .badge-neon.is-cyan {
+    border-color: color-mix(in srgb, var(--secondary) 55%, transparent);
+    color: var(--secondary);
+  }
+  .badge-neon.is-yellow {
+    border-color: color-mix(in srgb, var(--tertiary) 55%, transparent);
+    color: var(--tertiary);
+  }
+
+  /* Inputs */
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .field-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+  }
+  .input-neon, .select-neon {
+    min-height: 44px;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-bottom: 2px solid var(--outline);
+    border-radius: var(--rounded);
+    color: var(--on-surface);
+    font-size: var(--body-size);
+    transition: border-color var(--dur-short) var(--ease-out),
+            box-shadow var(--dur-short) var(--ease-out);
+  }
+  .select-neon { padding-right: var(--space-xl); }
+  .input-neon:focus, .select-neon:focus {
+    outline: none;
+    border-bottom-color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+
+  /* Header & Top HUD */
+  .tg-chrome-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--outline-variant);
+  }
+  .hero-hud {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: stretch;
+  }
+  .hero-identity {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-md);
+  }
+  .bank-hud {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+    align-content: space-between;
+  }
+  .bank-metric {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-sm) var(--space-md);
+  }
+  .bank-value {
+    font-family: var(--font-headline);
+    font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.875rem);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .bank-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: center;
+  }
+
+  /* Wing navigation */
+  .wing-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    border-bottom: 1px solid var(--outline-variant);
+    padding-bottom: var(--space-md);
+  }
+  .wing-nav .btn-neon {
+    flex: 1 1 180px;
+  }
+
+  /* Main Asymmetric HUD Grid */
+  .arcade-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: start;
+  }
+  .wing-stage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+  .wing-section { display: none; flex-direction: column; gap: var(--space-lg); }
+  .wing-section.is-visible { display: flex; }
+
+  /* Telemetry rail */
+  .telemetry-rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  /* Adaptive card grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: var(--space-md);
+  }
+  .wing-card {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-md);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-md);
+   transition: border-color var(--dur-short) var(--ease-out),
+           background-color var(--dur-short) var(--ease-out);
+  }
+  .wing-card:hover {
+   border-color: var(--primary);
+   background: var(--surface-container);
+  }
+  .wing-card.is-cyan-card:hover { border-color: var(--secondary); }
+
+  /* Sub-nav pills inside wings */
+  .sub-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+  .sub-panel { display: none; flex-direction: column; gap: var(--space-md); }
+  .sub-panel.is-visible { display: flex; }
+
+  /* Slot machine */
+  .slot-cabinet {
+    background: var(--surface-container-low);
+    border: var(--neon-border-lit);
+    box-shadow: var(--neon-inset);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-lg);
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+    gap: var(--space-lg);
+    align-items: center;
+  }
+  .reels-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+  .reel-window {
+    background: var(--background);
+    border: 1px solid var(--outline);
+    border-radius: var(--rounded);
+    min-height: 112px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm);
+    transition: border-color var(--dur-micro) var(--ease-out),
+             transform var(--dur-short) var(--ease-out);
+  }
+  .reel-window.is-win {
+    border-color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+  .reel-symbol {
+    font-family: var(--font-headline);
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .paytable-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+  }
+  .paytable-row {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--surface-container);
+    border-radius: var(--rounded);
+  }
+
+  /* Playing cards (Blackjack & Video Poker) */
+  .card-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    min-height: 108px;
+    align-items: center;
+  }
+  .playing-card {
+    width: 74px;
+    min-height: 104px;
+    background: var(--surface-container-high);
+    border: 1px solid var(--outline);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-sm);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-family: var(--font-label);
+    font-weight: 700;
+    position: relative;
+    transition: transform var(--dur-micro) var(--ease-out),
+             border-color var(--dur-micro) var(--ease-out),
+             box-shadow var(--dur-micro) var(--ease-out);
+  }
+  .playing-card.is-red { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 45%, transparent); }
+  .playing-card.is-black { color: var(--secondary); border-color: color-mix(in srgb, var(--secondary) 45%, transparent); }
+  .playing-card.is-hidden {
+    background: var(--surface-container-low);
+    border-color: var(--outline-variant);
+    color: var(--on-surface-variant);
+    justify-content: center;
+    align-items: center;
+  }
+  .playing-card.is-held {
+    border-color: var(--tertiary);
+    box-shadow: var(--glow-tertiary);
+    transform: translateY(-4px);
+  }
+  .poker-card-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  /* D&D Tavern */
+  .dnd-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--space-lg);
+    align-items: start;
+  }
+  .stat-hex-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+  .stat-box {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-sm);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .dice-tray {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+    gap: var(--space-sm);
+  }
+  .dm-feed {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-md);
+    max-height: 300px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+  .dm-msg {
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--rounded);
+    border-left: 2px solid var(--secondary);
+    background: var(--surface-container);
+    font-size: var(--body-size);
+  }
+  .dm-msg.is-player {
+    border-left-color: var(--primary);
+    background: var(--surface-container-high);
+  }
+
+  /* HTML5 Canvas Arcade Cabinets */
+  .arcade-canvas-wrap {
+    background: var(--background);
+    border: var(--cyan-border-lit);
+    box-shadow: var(--cyan-inset);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-sm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+  .arcade-canvas {
+    display: block;
+    width: 100%;
+    max-width: 440px;
+    height: 340px;
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+  }
+  .dpad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 48px);
+    gap: var(--space-xs);
+    justify-content: center;
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  .neon-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--body-size);
+  }
+  .neon-table th {
+    text-align: left;
+    padding: var(--space-sm);
+    border-bottom: 1px solid var(--outline);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+    white-space: nowrap;
+  }
+  .neon-table td {
+    padding: var(--space-sm);
+    border-bottom: 1px solid var(--outline-variant);
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+  }
+  .neon-table tbody tr:nth-child(even) { background: var(--surface-container-low); }
+  .neon-table tbody tr.is-you {
+    background: var(--surface-container-high);
+    box-shadow: inset 3px 0 0 var(--primary);
+  }
+
+  /* Console & Ledger feeds */
+  .ledger-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .ledger-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--surface-container-low);
+    border-left: 2px solid var(--outline);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+  }
+  .ledger-item.is-gain { border-left-color: var(--secondary); }
+  .ledger-item.is-loss { border-left-color: var(--primary); }
+
+  .bot-feed {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .bot-bubble {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-left: 2px solid var(--secondary);
+    border-radius: var(--rounded);
+    padding: var(--space-sm) var(--space-md);
+    font-size: 0.875rem;
+  }
+  .bot-bubble.is-blocked {
+    border-left-color: var(--error);
+  }
+
+  .inline-status {
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--rounded);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--on-surface);
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+
+  .row-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: end;
+  }
+
+  /* Responsive breakpoints */
+  @media (max-width: 980px) {
+    .hero-hud { grid-template-columns: 1fr; }
+    .arcade-shell { grid-template-columns: 1fr; }
+    .slot-cabinet { grid-template-columns: 1fr; }
+    .dnd-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .page-grid { padding: var(--space-sm); gap: var(--space-md); }
+    .neon-panel { padding: var(--space-md); }
+    .bank-hud { grid-template-columns: 1fr; }
+    .stat-hex-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body class="page">
+<div class="page-grid">
+  <!-- Top Mini App Shell Header -->
+  <header class="neon-panel">
+   <div class="tg-chrome-strip">
+    <span class="kicker">
+      <i data-lucide="shield-check" style="width:14px;height:14px;" aria-hidden="true"></i>
+      Telegram Mini App · @ThefiltylumexBot
+    </span>
+    <div class="row-wrap">
+      <span class="badge-neon is-cyan">100% Free-to-Play</span>
+      <span class="badge-neon is-pink">Zero Paywalls</span>
+      <span class="badge-neon is-yellow">Guard Mode: ON</span>
+    </div>
+   </div>
+
+   <div class="hero-hud" style="margin-top: var(--space-md);">
+    <div class="hero-identity">
+      <div>
+       <h1>The Sovereign Arcade</h1>
+       <p class="muted" style="margin-top: var(--space-xs);">
+        Zero subscriptions. Zero real-money gambling. Free house chips, group bragging rights, HTML5 arcade cabinets, and an AI Dungeon Master in a scam-free hangout.
+       </p>
+      </div>
+      <div class="row-wrap">
+       <div class="field-group" style="flex: 1 1 180px;">
+        <label class="field-label" for="player-handle-input">Player Handle</label>
+        <input class="input-neon" id="player-handle-input" type="text" maxlength="20" value="ArcadeGuest" onchange="updatePlayerHandle(this.value)">
+       </div>
+       <button type="button" class="btn-neon is-cyan" onclick="copyInviteLink()">
+        <i data-lucide="user-plus" style="width:16px;height:16px;" aria-hidden="true"></i>
+        Invite Friend (+250 Chips)
+       </button>
+      </div>
+    </div>
+
+    <div class="bank-hud">
+       <div class="bank-metric">
+        <div class="label-voice">Free House Chips</div>
+        <div class="bank-value cyan-text" id="hud-chips">1,000</div>
+        <div class="label-voice" style="margin-top: var(--space-xs);">Bragging Rights Bank</div>
+       </div>
+       <div class="bank-metric">
+        <div class="label-voice">Win Streak / Tavern XP</div>
+        <div class="bank-value neon-text"><span id="hud-streak">0</span> <span class="muted" style="font-size:0.9rem;">/</span> <span id="hud-xp">120</span></div>
+        <div class="label-voice" style="margin-top: var(--space-xs);">Never Locked Out</div>
+       </div>
+       <div class="bank-actions">
+        <button type="button" class="btn-neon" id="btn-daily-refill" onclick="claimDailyRefill()">
+         <i data-lucide="sparkles" style="width:16px;height:16px;" aria-hidden="true"></i>
+         Claim Daily Refill (+250)
+        </button>
+        <button type="button" class="btn-neon is-tertiary" id="btn-emergency-refill" onclick="claimEmergencyRefill()">
+         House Faucet (Daily +250)
+        </button>
+       </div>
+     </div>
+    </div>
+
+    <div class="inline-status" id="global-status-bar" style="margin-top: var(--space-md);">
+     <span>Ready in @ThefiltylumexBot Mini App lobby. Pick a wing below or test a bot command.</span>
+     <span class="badge-neon is-cyan" id="direct-link-badge">t.me/ThefiltylumexBot?startapp=lobby</span>
+    </div>
+   </header>
+
+   <!-- Wing Navigation -->
+   <nav class="wing-nav" aria-label="Arcade Wings">
+    <button type="button" class="btn-neon is-active" id="nav-lobby" onclick="switchWing('lobby')">
+     <i data-lucide="layout-grid" style="width:16px;height:16px;" aria-hidden="true"></i>
+     01 · Lobby &amp; Gatekeeper
+    </button>
+     <button type="button" class="btn-neon" id="nav-casino" onclick="switchWing('casino')">
+      <i data-lucide="spade" style="width:16px;height:16px;" aria-hidden="true"></i>
+      02 · Slots &amp; Casino
+     </button>
+     <button type="button" class="btn-neon is-cyan" id="nav-dnd" onclick="switchWing('dnd')">
+      <i data-lucide="dices" style="width:16px;height:16px;" aria-hidden="true"></i>
+      03 · D&amp;D Tavern
+     </button>
+     <button type="button" class="btn-neon is-cyan" id="nav-arcade" onclick="switchWing('arcade')">
+      <i data-lucide="gamepad-2" style="width:16px;height:16px;" aria-hidden="true"></i>
+      04 · HTML5 Arcade
+     </button>
+   </nav>
+
+   <!-- Main Asymmetric HUD Grid -->
+   <main class="arcade-shell">
+     <div class="wing-stage">
+
+      <!-- WING 1: LOBBY, LEADERBOARDS & GATEKEEPER -->
+      <section class="wing-section is-visible" id="wing-lobby" aria-label="Lobby and Gatekeeper">
+       <div class="neon-panel">
+        <div class="row-wrap" style="justify-content: space-between; align-items: center;">
+          <div>
+           <span class="kicker">Lobby Front Door</span>
+           <h2 style="margin-top: var(--space-xs);">Four Free-Play Wings, One Clean House</h2>
+          </div>
+          <span class="badge-neon is-yellow">No Paywalls · Ad-Supported Later</span>
+        </div>
+        <p class="muted" style="margin-top: var(--space-sm);">
+          Built for anyone with a phone and Telegram: play solo or drop Direct Links into group chats. If the arcade grows large enough for sponsorships or optional banner ads later, players still never pay a dime to enter or play.
+        </p>
+
+        <div class="card-grid" style="margin-top: var(--space-lg);">
+          <article class="wing-card">
+          <div>
+           <span class="badge-neon is-pink">Slots &amp; Casino Wing</span>
+           <h3 style="margin-top: var(--space-sm);">Neon Reels, 21 &amp; Video Poker</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Fun-play house chips only. Verifiable RNG odds recorded in the house ledger.</p>
+          </div>
+          <button type="button" class="btn-neon" onclick="switchWing('casino')">Enter Casino Wing</button>
+         </article>
+
+         <article class="wing-card is-cyan-card">
+          <div>
+           <span class="badge-neon is-cyan">D&amp;D Tavern Wing</span>
+           <h3 style="margin-top: var(--space-sm);">Sheet, Dice &amp; AI Dungeon Master</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Persistent campaign memory in Threaded Mode via @ThefiltylumexBot.</p>
+          </div>
+          <button type="button" class="btn-neon is-cyan" onclick="switchWing('dnd')">Enter D&amp;D Tavern</button>
+         </article>
+
+         <article class="wing-card is-cyan-card">
+          <div>
+           <span class="badge-neon is-cyan">HTML5 Arcade Wing</span>
+           <h3 style="margin-top: var(--space-sm);">Grid Runner &amp; Star-Core Dodge</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Instant-launch HTML5 cabinets with keyboard &amp; touch D-pad controls.</p>
+          </div>
+          <button type="button" class="btn-neon is-cyan" onclick="switchWing('arcade')">Play HTML5 Cabinets</button>
+         </article>
+
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-yellow">Sovereign Ethos</span>
+           <h3 style="margin-top: var(--space-sm);">Clean House &amp; Zero Scams</h3>
+            <p class="muted" style="margin-top: var(--space-xs);">No fake admin DMs, no seed-phrase phishing, no rigged odds. Conduct rules all.</p>
+          </div>
+          <button type="button" class="btn-neon is-tertiary" onclick="focusGatekeeper()">TestGatekeeper</button>
+         </article>
+        </div>
+      </div>
+
+      <!-- Group Chat Leaderboard -->
+      <div class="neon-panel is-cyan">
+        <div class="row-wrap" style="justify-content: space-between; align-items: center;">
+         <div>
+          <span class="kicker">Group Bragging Rights</span>
+          <h2 style="margin-top: var(--space-xs);">Telegram Group Leaderboard</h2>
+         </div>
+         <div class="row-wrap">
+          <div class="field-group">
+            <label class="field-label" for="lb-filter">Filter By Wing</label>
+            <select class="select-neon" id="lb-filter" onchange="renderLeaderboard()">
+             <option value="overall">Overall House Chips</option>
+             <option value="arcade">HTML5 Arcade High Score</option>
+             <option value="dnd">D&amp;D Tavern XP</option>
+            </select>
+          </div>
+          <button type="button" class="btn-neon is-cyan" onclick="shareScoreToGroup()">
+            <i data-lucide="send" style="width:15px;height:15px;" aria-hidden="true"></i>
+            Drop in Group Chat
+          </button>
+         </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--space-md);">
+         <table class="neon-table">
+          <thead>
+            <tr>
+             <th>Rank</th>
+             <th>Player</th>
+             <th>Favorite Wing</th>
+             <th>House Chips</th>
+             <th>Arcade Best</th>
+             <th>D&amp;D XP</th>
+           </tr>
+          </thead>
+          <tbody id="leaderboard-tbody"></tbody>
+         </table>
+       </div>
+       <div class="inline-status" id="inline-share-preview" style="margin-top: var(--space-md);">
+         <span>Inline Mode Preview: Type <code>@ThefiltylumexBot</code> in any group to drop your table or score card.</span>
+       </div>
+      </div>
+
+      <!-- Gatekeeper & Bot Settings Simulator -->
+      <div class="neon-panel" id="gatekeeper-panel">
+       <div class="row-wrap" style="justify-content: space-between; align-items: center;">
+         <div>
+          <span class="kicker">Runner &amp; Manager Brain · Groq openai/gpt-oss-20b</span>
+          <h2 style="margin-top: var(--space-xs);">Scam-Free Gatekeeper &amp; Bot Diagnostics</h2>
+         </div>
+         <span class="badge-neon is-pink">Guard Mode: Active</span>
+       </div>
+       <p class="muted" style="margin-top: var(--space-sm);">
+         Telegram bots face impersonation, seed-phrase phishing, and fake support scams. @ThefiltylumexBot judges by conduct: genuine players get welcomed; scammers get blocked cold.
+       </p>
+
+       <div class="row-wrap" style="margin-top: var(--space-md);">
+         <div class="field-group" style="flex: 1 1 260px;">
+          <label class="field-label" for="gatekeeper-input">Simulate Incoming DM or Group Mention</label>
+          <input class="input-neon" id="gatekeeper-input" type="text" placeholder="Try a command or suspicious message..." value="Hey! Want to play free Blackjack with my group?">
+         </div>
+         <button type="button" class="btn-neon" onclick="testGatekeeperMessage()">EvaluateConduct</button>
+       </div>
+
+       <div class="row-wrap" style="margin-top: var(--space-sm);">
+         <button type="button" class="btn-neon is-cyan" onclick="loadGatekeeperPreset('friend')">Preset: Genuine Player</button>
+         <button type="button" class="btn-neon is-tertiary" onclick="loadGatekeeperPreset('seed')">Preset: Seed Phrase Scam</button>
+         <button type="button" class="btn-neon is-tertiary" onclick="loadGatekeeperPreset('admin')">Preset: Fake Admin DM</button>
+         <button type="button" class="btn-neon is-tertiary" onclick="loadGatekeeperPreset('giveaway')">Preset: Fake Token Airdrop</button>
+       </div>
+
+       <div class="inline-status" id="gatekeeper-verdict" style="margin-top: var(--space-md);">
+         <span>Submit a message above to see how @ThefiltylumexBot Guard Mode responds.</span>
+       </div>
+
+       <div class="card-grid" style="margin-top: var(--space-md);">
+         <div class="bank-metric">
+          <div class="label-voice">Telegram Bot Settings</div>
+          <div style="margin-top: var(--space-xs); font-size: 0.875rem;">
+           Secretary Mode: <strong class="cyan-text">ON</strong> · Allow Groups: <strong class="cyan-text">ON</strong> · Threaded Mode: <strong class="cyan-text">ON</strong> · Same-Origin: <strong class="cyan-text">ON</strong>
+          </div>
+         </div>
+         <div class="bank-metric">
+          <div class="label-voice">Pending Config Checklist</div>
+          <div style="margin-top: var(--space-xs); font-size: 0.875rem;">
+           Inline Mode (Games): <strong class="cyan-text">ON</strong> · Inline Mode (Mode Settings): <strong class="yellow-text">Flip ON</strong> · Commands: <strong class="cyan-text">/arcade /dnd /roll /sheet</strong>
+          </div>
+         </div>
+       </div>
+      </div>
+     </section>
+
+     <!-- WING 2: SLOTS & CASINO BRANCH -->
+     <section class="wing-section" id="wing-casino" aria-label="Slots and Casino Branch">
+      <div class="neon-panel">
+       <div class="row-wrap" style="justify-content: space-between; align-items: center;">
+         <div>
+          <span class="kicker">Free-Play Chips Only · Provably Fair</span>
+          <h2 style="margin-top: var(--space-xs);">Slots &amp; Casino Branch</h2>
+         </div>
+         <div class="sub-tabs" role="tablist" aria-label="Casino Games">
+          <button type="button" class="btn-neon is-active" id="tab-slots" onclick="switchCasinoTab('slots')">Neon Reels Slots</button>
+          <button type="button" class="btn-neon" id="tab-blackjack" onclick="switchCasinoTab('blackjack')">Sovereign 21</button>
+          <button type="button" class="btn-neon" id="tab-poker" onclick="switchCasinoTab('poker')">Video Poker</button>
+         </div>
+       </div>
+
+       <!-- SUB-PANEL: SLOTS -->
+       <div class="sub-panel is-visible" id="casino-slots" style="margin-top: var(--space-lg);">
+         <div class="slot-cabinet">
+          <div>
+           <div class="reels-row" aria-live="polite">
+            <div class="reel-window" id="reel-0">
+              <span class="reel-symbol cyan-text" id="reel-sym-0">7</span>
+              <span class="label-voice" id="reel-lbl-0">SEVEN</span>
+            </div>
+            <div class="reel-window" id="reel-1">
+              <span class="reel-symbol neon-text" id="reel-sym-1">7</span>
+              <span class="label-voice" id="reel-lbl-1">SEVEN</span>
+             </div>
+             <div class="reel-window" id="reel-2">
+              <span class="reel-symbol yellow-text" id="reel-sym-2">7</span>
+              <span class="label-voice" id="reel-lbl-2">SEVEN</span>
+             </div>
+            </div>
+
+            <div class="row-wrap" style="margin-top: var(--space-md); align-items: end;">
+             <div class="field-group" style="flex: 1 1 140px;">
+              <label class="field-label" for="slots-bet">Free Chip Wager</label>
+              <select class="select-neon" id="slots-bet">
+               <option value="10">10 Chips</option>
+               <option value="25" selected>25 Chips</option>
+               <option value="50">50 Chips</option>
+               <option value="100">100 Chips</option>
+              </select>
+             </div>
+             <button type="button" class="btn-neon" id="btn-spin-slots" onclick="spinSlots()" style="flex: 1 1 160px;">
+              <i data-lucide="rotate-cw" style="width:16px;height:16px;" aria-hidden="true"></i>
+              Spin Reels
+             </button>
+            </div>
+
+            <div class="inline-status" id="slots-status" style="margin-top: var(--space-md);">
+             <span>Pick your free chip wager and spin. Every spin is logged fairly.</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="label-voice" style="margin-bottom: var(--space-sm);">Fair Paytable (3-of-a-Kind &amp; Pairs)</div>
+            <div class="paytable-list">
+             <div class="paytable-row"><span>7 · 7 · 7 (Neon Seven)</span><span class="cyan-text">15x</span></div>
+             <div class="paytable-row"><span>★ · ★ · ★ (Telegram Star)</span><span class="yellow-text">10x</span></div>
+            <div class="paytable-row"><span>◆ · ◆ · ◆ (Cyber Gem)</span><span class="neon-text">7x</span></div>
+            <div class="paytable-row"><span>⚡ · ⚡ · ⚡ (Volt Bolt)</span><span>5x</span></div>
+            <div class="paytable-row"><span>● · ● · ● (House Chip)</span><span>3x</span></div>
+            <div class="paytable-row"><span>Any Pair (2 Matching)</span><span class="muted">1.5x</span></div>
+           </div>
+          </div>
+         </div>
+       </div>
+
+       <!-- SUB-PANEL: BLACKJACK -->
+       <div class="sub-panel" id="casino-blackjack" style="margin-top: var(--space-lg);">
+         <div class="neon-panel is-neutral">
+          <div class="row-wrap" style="justify-content: space-between; align-items: center;">
+           <span class="label-voice">Dealer Hand (<span id="bj-dealer-score">—</span>)</span>
+           <span class="badge-neon is-cyan">Blackjack Pays 3:2</span>
+          </div>
+          <div class="card-row" id="bj-dealer-cards" style="margin-top: var(--space-sm);"></div>
+
+          <div class="row-wrap" style="justify-content: space-between; align-items: center; margin-top: var(--space-lg);">
+           <span class="label-voice">Your Hand (<span id="bj-player-score">—</span>)</span>
+           <span class="label-voice">Active Bet: <strong class="yellow-text" id="bj-active-bet">0</strong></span>
+          </div>
+          <div class="card-row" id="bj-player-cards" style="margin-top: var(--space-sm);"></div>
+
+          <div class="row-wrap" style="margin-top: var(--space-lg); align-items: end;">
+           <div class="field-group" style="flex: 0 1 150px;">
+            <label class="field-label" for="bj-bet-select">Table Wager</label>
+            <select class="select-neon" id="bj-bet-select">
+              <option value="25">25 Chips</option>
+              <option value="50" selected>50 Chips</option>
+              <option value="100">100 Chips</option>
+               <option value="250">250 Chips</option>
+             </select>
+            </div>
+            <button type="button" class="btn-neon" id="btn-bj-deal" onclick="bjDeal()">Deal Hand</button>
+            <button type="button" class="btn-neon is-cyan" id="btn-bj-hit" onclick="bjHit()" disabled>Hit</button>
+            <button type="button" class="btn-neon is-tertiary" id="btn-bj-stand" onclick="bjStand()" disabled>Stand</button>
+            <button type="button" class="btn-neon" id="btn-bj-double" onclick="bjDouble()" disabled>Double</button>
+          </div>
+
+          <div class="inline-status" id="bj-status" style="margin-top: var(--space-md);">
+            <span>Click Deal Hand to play Sovereign 21 against the house dealer.</span>
+          </div>
+         </div>
+        </div>
+
+        <!-- SUB-PANEL: VIDEO POKER -->
+        <div class="sub-panel" id="casino-poker" style="margin-top: var(--space-lg);">
+         <div class="neon-panel is-neutral">
+          <div class="row-wrap" style="justify-content: space-between; align-items: center;">
+            <div>
+             <span class="label-voice">Jacks or Better · 5-Card Draw</span>
+             <p class="muted" style="font-size: 0.875rem;">Click cards after the deal to HOLD, then click Draw to replace the rest.</p>
+            </div>
+            <span class="badge-neon is-yellow">Royal Flush 50x</span>
+          </div>
+
+          <div class="card-row" id="poker-cards-row" style="margin-top: var(--space-md); justify-content: flex-start;"></div>
+
+          <div class="row-wrap" style="margin-top: var(--space-lg); align-items: end;">
+            <div class="field-group" style="flex: 0 1 150px;">
+           <label class="field-label" for="poker-bet-select">Poker Wager</label>
+           <select class="select-neon" id="poker-bet-select">
+             <option value="25">25 Chips</option>
+             <option value="50" selected>50 Chips</option>
+             <option value="100">100 Chips</option>
+           </select>
+          </div>
+          <button type="button" class="btn-neon" id="btn-poker-deal" onclick="pokerDealOrDraw()">Deal 5 Cards</button>
+          <button type="button" class="btn-neon is-cyan" onclick="sharePokerChallenge()">Drop Group Challenge</button>
+         </div>
+
+         <div class="inline-status" id="poker-status" style="margin-top: var(--space-md);">
+          <span>Ready to deal. Pair of Jacks or higher wins!</span>
+         </div>
+        </div>
+      </div>
+     </div>
+    </section>
+
+    <!-- WING 3: D&D TAVERN & TABLETOP RPG -->
+    <section class="wing-section" id="wing-dnd" aria-label="D&D Tavern and Tabletop RPG">
+     <div class="neon-panel is-cyan">
+      <div class="row-wrap" style="justify-content: space-between; align-items: center;">
+        <div>
+         <span class="kicker">Tabletop RPG Wing · Threaded Mode: ON</span>
+         <h2 style="margin-top: var(--space-xs);">The Sovereign Tavern &amp; AI Dungeon Master</h2>
+        </div>
+        <div class="row-wrap">
+         <span class="badge-neon is-cyan">/dnd</span>
+         <span class="badge-neon is-pink">/roll</span>
+         <span class="badge-neon is-yellow">/sheet</span>
+        </div>
+      </div>
+
+       <div class="dnd-grid" style="margin-top: var(--space-lg);">
+        <!-- Left: Character Sheet -->
+        <div class="neon-panel is-neutral">
+          <div class="row-wrap" style="justify-content: space-between; align-items: center;">
+           <h3>Character Sheet</h3>
+           <span class="badge-neon is-cyan" id="dnd-level-badge">Level 1</span>
+          </div>
+
+          <div class="row-wrap" style="margin-top: var(--space-md);">
+           <div class="field-group" style="flex: 1 1 140px;">
+            <label class="field-label" for="dnd-char-name">Hero Name</label>
+            <input class="input-neon" id="dnd-char-name" type="text" maxlength="22" onchange="updateDndProfile()">
+           </div>
+           <div class="field-group" style="flex: 1 1 130px;">
+            <label class="field-label" for="dnd-char-class">Class</label>
+            <select class="select-neon" id="dnd-char-class" onchange="changeDndClass(this.value)">
+              <option value="Rogue">Shadow Rogue</option>
+              <option value="Wizard">Arcane Wizard</option>
+              <option value="Fighter">Iron Fighter</option>
+              <option value="Cleric">Light Cleric</option>
+              <option value="Bard">Tavern Bard</option>
+            </select>
+           </div>
+          </div>
+
+          <div class="row-wrap" style="margin-top: var(--space-md); justify-content: space-between; align-items: center;">
+           <div>
+            <span class="label-voice">HP</span>
+            <div class="bank-value neon-text" style="font-size: 1.25rem;">
+              <span id="dnd-hp">12</span> / <span id="dnd-max-hp">12</span>
+            </div>
+           </div>
+           <div>
+            <span class="label-voice">Armor (AC)</span>
+            <div class="bank-value cyan-text" style="font-size: 1.25rem;" id="dnd-ac">14</div>
+           </div>
+           <div class="row-wrap">
+            <button type="button" class="btn-neon" onclick="adjustDndHp(-2)" aria-label="Take 2 Damage">-2 HP</button>
+            <button type="button" class="btn-neon is-cyan" onclick="adjustDndHp(2)" aria-label="Heal 2 HP">+2 HP</button>
+           </div>
+          </div>
+
+          <div class="label-voice" style="margin-top: var(--space-md); margin-bottom: var(--space-xs);">Ability Modifiers (Click to Roll Check)</div>
+          <div class="stat-hex-grid" id="dnd-stats-grid"></div>
+
+          <div class="label-voice" style="margin-top: var(--space-md); margin-bottom: var(--space-xs);">Satchel &amp; Quest Gear</div>
+          <div class="row-wrap" id="dnd-inventory-list"></div>
+          <div class="row-wrap" style="margin-top: var(--space-sm);">
+           <div class="field-group" style="flex: 1 1 150px;">
+            <label class="field-label" for="dnd-new-item">Add Gear Item</label>
+            <input class="input-neon" id="dnd-new-item" type="text" maxlength="26" placeholder="e.g. Torch, Lockpick">
+           </div>
+           <button type="button" class="btn-neon is-cyan" onclick="addDndItem()">Add Item</button>
+          </div>
+        </div>
+
+        <!-- Right: Polyhedral Dice Roller + AI Dungeon Master -->
+        <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="neon-panel is-neutral">
+           <div class="row-wrap" style="justify-content: space-between; align-items: center;">
+            <h3>Polyhedral Dice Roller</h3>
+            <div class="field-group">
+              <label class="field-label" for="dice-mode-select">Roll Mode</label>
+              <select class="select-neon" id="dice-mode-select" style="min-height: 36px; padding-top: 4px; padding-bottom: 4px;">
+               <option value="normal">Standard</option>
+               <option value="adv">Advantage (2d20 High)</option>
+               <option value="dis">Disadvantage (2d20 Low)</option>
+             </select>
+            </div>
+           </div>
+
+           <div class="dice-tray" style="margin-top: var(--space-md);">
+            <button type="button" class="btn-neon is-cyan" onclick="rollDice(4)">d4</button>
+            <button type="button" class="btn-neon is-cyan" onclick="rollDice(6)">d6</button>
+            <button type="button" class="btn-neon is-cyan" onclick="rollDice(8)">d8</button>
+            <button type="button" class="btn-neon is-cyan" onclick="rollDice(10)">d10</button>
+            <button type="button" class="btn-neon is-cyan" onclick="rollDice(12)">d12</button>
+            <button type="button" class="btn-neon" onclick="rollDice(20)">d20</button>
+            <button type="button" class="btn-neon is-tertiary" onclick="rollDice(100)">d100</button>
+           </div>
+
+           <div class="inline-status" id="dice-result-box" style="margin-top: var(--space-md);">
+            <span>Click any die—or an ability score—to roll in chat.</span>
+           </div>
+          </div>
+
+          <div class="neon-panel is-neutral">
+           <div class="row-wrap" style="justify-content: space-between; align-items: center;">
+            <h3>@ThefiltylumexBot · AI Dungeon Master</h3>
+            <span class="badge-neon is-yellow">Persistent Memory</span>
+           </div>
+
+           <div class="dm-feed" id="dm-feed" style="margin-top: var(--space-sm);"></div>
+
+           <div class="row-wrap" style="margin-top: var(--space-sm);">
+            <button type="button" class="btn-neon is-cyan" onclick="triggerDmAction('Inspect the tavern notice board for bounties')">Notice Board</button>
+            <button type="button" class="btn-neon is-cyan" onclick="triggerDmAction('Persuade the barkeep for tavern rumors — CHA check')">Talk to Barkeep</button>
+            <button type="button" class="btn-neon" onclick="triggerDmAction('Descend into the Neon Catacombs')">Enter Catacombs</button>
+            <button type="button" class="btn-neon is-tertiary" onclick="triggerDmAction('Rest at the hearth and restore HP')">Short Rest</button>
+          </div>
+
+          <div class="row-wrap" style="margin-top: var(--space-sm);">
+            <div class="field-group" style="flex: 1 1 200px;">
+             <label class="field-label" for="dm-custom-input">Custom Player Action</label>
+             <input class="input-neon" id="dm-custom-input" type="text" placeholder="Describe what your hero does next...">
+            </div>
+            <button type="button" class="btn-neon" onclick="submitCustomDmAction()">Send to DM</button>
+          </div>
+         </div>
+        </div>
+       </div>
+     </div>
+    </section>
+
+    <!-- WING 4: HTML5 ARCADE CABINETS -->
+    <section class="wing-section" id="wing-arcade" aria-label="HTML5 Arcade Cabinets">
+     <div class="neon-panel is-cyan">
+       <div class="row-wrap" style="justify-content: space-between; align-items: center;">
+        <div>
+         <span class="kicker">Skill-Based HTML5 Cabinets · Inline Mode Ready</span>
+         <h2 style="margin-top: var(--space-xs);">Arcade Cabinets</h2>
+        </div>
+        <div class="sub-tabs" role="tablist" aria-label="Arcade Games">
+         <button type="button" class="btn-neon is-cyan is-active" id="tab-snake" onclick="switchArcadeTab('snake')">Grid Runner (Snake)</button>
+         <button type="button" class="btn-neon is-cyan" id="tab-dodge" onclick="switchArcadeTab('dodge')">Star-Core Catch</button>
+        </div>
+       </div>
+
+       <!-- GAME A: GRID RUNNER (SNAKE) -->
+       <div class="sub-panel is-visible" id="arcade-snake" style="margin-top: var(--space-lg);">
+        <div class="slot-cabinet" style="border-color: color-mix(in srgb, var(--secondary) 45%, transparent);">
+         <div class="arcade-canvas-wrap">
+           <canvas class="arcade-canvas" id="snake-canvas" width="400" height="320" aria-label="Grid Runner game board"></canvas>
+           <div class="dpad-grid" aria-label="Touch Controls">
+            <div></div>
+            <button type="button" class="btn-neon is-cyan" onclick="setSnakeDir(0,-1)" aria-label="Move Up">↑</button>
+            <div></div>
+            <button type="button" class="btn-neon is-cyan" onclick="setSnakeDir(-1,0)" aria-label="Move Left">←</button>
+            <button type="button" class="btn-neon" onclick="startSnakeGame()" aria-label="Start or Restart">▶</button>
+            <button type="button" class="btn-neon is-cyan" onclick="setSnakeDir(1,0)" aria-label="Move Right">→</button>
+            <div></div>
+            <button type="button" class="btn-neon is-cyan" onclick="setSnakeDir(0,1)" aria-label="Move Down">↓</button>
+            <div></div>
+           </div>
+         </div>
+
+         <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+           <div>
+            <span class="badge-neon is-cyan">Pure Skill · Zero Cost</span>
+            <h3 style="margin-top: var(--space-sm);">Grid Runner</h3>
+            <p class="muted" style="margin-top: var(--space-xs);">
+             Use Arrow Keys, WASD, or the touch pad to collect cyan Data Nodes. Each node grants +10 Arcade Score and +5 Free House Chips.
+            </p>
+           </div>
+           <div class="bank-metric">
+            <div class="label-voice">Current Run / Personal Best</div>
+              <div class="bank-value cyan-text"><span id="snake-score">0</span> <span class="muted">/</span> <span id="snake-best">0</span></div>
+            </div>
+            <button type="button" class="btn-neon" onclick="startSnakeGame()">Start / Restart Grid Runner</button>
+            <div class="inline-status" id="snake-status">
+              <span>Press Start or tap ▶ to launch cabinet.</span>
+            </div>
+           </div>
+          </div>
+        </div>
+
+        <!-- GAME B: STAR-CORE CATCH -->
+        <div class="sub-panel" id="arcade-dodge" style="margin-top: var(--space-lg);">
+          <div class="slot-cabinet" style="border-color: color-mix(in srgb, var(--secondary) 45%, transparent);">
+           <div class="arcade-canvas-wrap">
+            <canvas class="arcade-canvas" id="dodge-canvas" width="400" height="320" aria-label="Star-Core Catch game board"></canvas>
+            <div class="row-wrap" style="justify-content: center;">
+              <button type="button" class="btn-neon is-cyan" onclick="moveDodgeShip(-28)">← Slide Left</button>
+              <button type="button" class="btn-neon" onclick="startDodgeGame()">Start 30s Run</button>
+              <button type="button" class="btn-neon is-cyan" onclick="moveDodgeShip(28)">Slide Right →</button>
+            </div>
+           </div>
+
+           <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div>
+              <span class="badge-neon is-yellow">30-Second Reflex Sprint</span>
+              <h3 style="margin-top: var(--space-sm);">Star-Core Catch</h3>
+              <p class="muted" style="margin-top: var(--space-xs);">
+               Catch Cyan Shards (+15 pts) and Gold Stars (+30 pts). Dodge Pink Glitch Bombs (-25 pts). Left/Right arrows or buttons control your paddle.
+              </p>
+           </div>
+           <div class="bank-metric">
+            <div class="label-voice">Score · Time Left</div>
+            <div class="bank-value yellow-text"><span id="dodge-score">0</span> pts · <span id="dodge-time">30</span>s</div>
+           </div>
+           <button type="button" class="btn-neon" onclick="startDodgeGame()">Launch 30s Sprint</button>
+           <div class="inline-status" id="dodge-status">
+            <span>Press Launch to start your 30-second sprint.</span>
+           </div>
+          </div>
+        </div>
+       </div>
+     </div>
+    </section>
+   </div>
+
+   <!-- RIGHT TELEMETRY RAIL: MANAGER BRAIN + LEDGER + ETHOS -->
+   <aside class="telemetry-rail" aria-label="Arcade Manager and Ledger">
+    <!-- Manager Brain Console -->
+    <section class="neon-panel is-cyan">
+     <div class="row-wrap" style="justify-content: space-between; align-items: center;">
+       <div>
+        <span class="kicker">@ThefiltylumexBot</span>
+        <h3 style="margin-top: var(--space-xs);">Arcade Runner &amp; Manager</h3>
+       </div>
+       <span class="badge-neon is-cyan">Live Brain</span>
+     </div>
+
+     <div class="row-wrap" style="margin-top: var(--space-sm);">
+       <button type="button" class="btn-neon is-cyan" onclick="runBotCommand('/arcade')">/arcade</button>
+       <button type="button" class="btn-neon is-cyan" onclick="runBotCommand('/dnd')">/dnd</button>
+       <button type="button" class="btn-neon is-cyan" onclick="runBotCommand('/roll')">/roll</button>
+       <button type="button" class="btn-neon is-cyan" onclick="runBotCommand('/help')">/help</button>
+       <button type="button" class="btn-neon" onclick="runBotCommand('/terms')">/terms</button>
+     </div>
+
+     <div class="bot-feed" id="bot-feed" style="margin-top: var(--space-md);"></div>
+    </section>
+
+    <!-- Tamper-Proof House Ledger -->
+    <section class="neon-panel">
+     <div class="row-wrap" style="justify-content: space-between; align-items: center;">
+       <div>
+         <span class="kicker">The Record</span>
+         <h3 style="margin-top: var(--space-xs);">Tamper-Proof Chip Ledger</h3>
+       </div>
+       <button type="button" class="btn-neon is-cyan" onclick="exportLedgerCsv()" style="min-height: 36px; padding: var(--space-xs) var(--space-sm);">
+         Export CSV
+       </button>
+     </div>
+     <p class="muted" style="font-size: 0.8125rem; margin-top: var(--space-xs);">
+       "If it is not written in the ledger, it did not happen." Every free spin, hand, and refill is logged below.
+     </p>
+
+     <div class="ledger-list" id="ledger-list" style="margin-top: var(--space-sm);"></div>
+
+     <div class="row-wrap" style="margin-top: var(--space-md); justify-content: space-between;">
+       <span class="label-voice" id="ledger-count">0 entries logged</span>
+       <button type="button" class="btn-neon is-tertiary" id="btn-reset-save" onclick="resetArcadeSave(this)" style="min-height: 36px; padding: var(--space-xs) var(--space-sm);">
+         Reset Save
+       </button>
+     </div>
+    </section>
+
+    <!-- Sovereign Ethos & Support -->
+    <section class="neon-panel is-neutral">
+       <span class="kicker">House Rules &amp; Sources</span>
+       <h3 style="margin-top: var(--space-xs);">The Sovereign Principle</h3>
+       <ul style="margin: var(--space-sm) 0 0 var(--space-md); padding: 0; color: var(--on-surface-variant); font-size: 0.875rem; display: flex; flex-direction: column; gap: var(--space-xs);">
+        <li><strong>Zero Paywalls:</strong> Anyone with Telegram can play free forever—no fees, subscriptions, or cashouts.</li>
+        <li><strong>App-Supported Future:</strong> If traffic scales, optional sponsorships or banner ads keep the doors open without charging players.</li>
+        <li><strong>Verified Conduct:</strong> No rigged games, no fake admin DMs, no external wallet drainers.</li>
+       </ul>
+       <p class="muted" style="font-size: 0.75rem; margin-top: var(--space-md);">
+        Grounded in The Sovereign Arcade &amp; Manager Brain specs (@ThefiltylumexBot, 2026), Reown &amp; SolarEngine TMA studies, Entergram &amp; OnlyChatAI Stars rules, and Moonlock Telegram safety guidelines.
+       </p>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<api-shim></api-shim>
+<script>
+  /* ============================================================
+     THE SOVEREIGN ARCADE — PROTOTYPE ENGINE
+     ============================================================ */
+
+  function getThemeColor(token) {
+    const val = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+    return val || getComputedStyle(document.documentElement).getPropertyValue(`--on-surface`).trim();
+  }
+
+  const DEFAULT_STATE = {
+    playerName: `ArcadeGuest`,
+    chips: 1000,
+    streak: 0,
+    xp: 120,
+    lastRefillDay: ``,
+    activeWing: `lobby`,
+    arcadeBest: 0,
+    ledger: [],
+    dnd: {
+      name: `Kaelen`,
+      charClass: `Rogue`,
+      level: 1,
+      hp: 12,
+      maxHp: 12,
+      ac: 14,
+      stats: { STR: 10, DEX: 16, CON: 12, INT: 13, WIS: 11, CHA: 14 },
+      inventory: [`Neon Dagger`, `Thieves Tools`, `Tavern Token`],
+      dmLog: [
+        {
+         sender: `DM`,
+         text: `Welcome to the Sovereign Tavern, adventurer. Candlelight flickers over a scarred oak notice board, and @ThefiltylumexBot keeps the ledger behind the bar. What do you do?`
+        }
+      ]
+    }
+  };
+
+  let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+  const CLASS_TEMPLATES = {
+    Rogue: { hp: 12, ac: 14, stats: { STR: 10, DEX: 16, CON: 12, INT: 13, WIS: 11, CHA: 14 } },
+    Wizard: { hp: 8, ac: 12, stats: { STR: 8, DEX: 13, CON: 11, INT: 17, WIS: 14, CHA: 10 } },
+    Fighter: { hp: 16, ac: 16, stats: { STR: 16, DEX: 12, CON: 15, INT: 9, WIS: 11, CHA: 10 } },
+    Cleric: { hp: 13, ac: 15, stats: { STR: 12, DEX: 10, CON: 14, INT: 10, WIS: 16, CHA: 13 } },
+    Bard: { hp: 11, ac: 13, stats: { STR: 9, DEX: 14, CON: 11, INT: 12, WIS: 10, CHA: 17 } }
+  };
+
+  const NPC_PLAYERS = [
+    { name: `Vesper_TON`, wing: `D&D Tavern`, chips: 4150, arcadeBest: 180, xp: 340 },
+    { name: `CipherCat`, wing: `Slots & Casino`, chips: 3620, arcadeBest: 145, xp: 190 },
+    { name: `PixelRonin`, wing: `HTML5 Arcade`, chips: 2980, arcadeBest: 260, xp: 110 },
+    { name: `SoraKnight`, wing: `D&D Tavern`, chips: 2140, arcadeBest: 95, xp: 285 },
+    { name: `MintyDice`, wing: `Slots & Casino`, chips: 1790, arcadeBest: 120, xp: 150 }
+  ];
+
+  async function persistState() {
+   try {
+     if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+       await window.notebookAppApi.setAppState(appState);
+     }
+   } catch (err) {
+     /* graceful fallback inside standalone preview */
+   }
+  }
+
+  function addBotMessage(text, isBlocked) {
+   const feed = document.getElementById(`bot-feed`);
+   if (!feed) return;
+   const div = document.createElement(`div`);
+   div.className = isBlocked ? `bot-bubble is-blocked` : `bot-bubble`;
+   const prefix = isBlocked ? `[GUARD BLOCKED] ` : `@ThefiltylumexBot: `;
+   div.textContent = prefix + text;
+   feed.prepend(div);
+   while (feed.children.length > 18) {
+     feed.removeChild(feed.lastChild);
+   }
+  }
+
+  function setGlobalStatus(msg, badgeText) {
+   const bar = document.getElementById(`global-status-bar`);
+   if (!bar) return;
+   const span = bar.querySelector(`span`);
+   if (span) span.textContent = msg;
+   const badge = document.getElementById(`direct-link-badge`);
+  if (badge && badgeText) badge.textContent = badgeText;
+ }
+
+ function recordLedger(game, wager, payout, note) {
+  const net = payout - wager;
+  appState.chips = Math.max(0, appState.chips + net);
+  if (net > 0) {
+    appState.streak += 1;
+  } else if (net < 0) {
+    appState.streak = 0;
+  }
+
+  const now = new Date();
+  const timeStr = now.toTimeString().slice(0, 5);
+  const hash = Math.abs((appState.chips * 31 + Date.now()) % 99999).toString(16).toUpperCase().padStart(4, `0`);
+
+  appState.ledger.unshift({
+    time: timeStr,
+    game: game,
+    wager: wager,
+    payout: payout,
+    net: net,
+    note: note,
+    hash: `0x` + hash
+  });
+  if (appState.ledger.length > 40) {
+    appState.ledger = appState.ledger.slice(0, 40);
+  }
+
+  renderHud();
+  renderLedger();
+  renderLeaderboard();
+  persistState();
+ }
+
+  function renderHud() {
+   const chipsEl = document.getElementById(`hud-chips`);
+   const streakEl = document.getElementById(`hud-streak`);
+   const xpEl = document.getElementById(`hud-xp`);
+   const handleInput = document.getElementById(`player-handle-input`);
+   const refillBtn = document.getElementById(`btn-daily-refill`);
+
+   if (chipsEl) chipsEl.textContent = appState.chips.toLocaleString();
+   if (streakEl) streakEl.textContent = String(appState.streak);
+   if (xpEl) xpEl.textContent = String(appState.xp);
+   if (handleInput && handleInput.value !== appState.playerName) {
+     handleInput.value = appState.playerName;
+   }
+
+   const todayKey = new Date().toISOString().slice(0, 10);
+   if (refillBtn) {
+     if (appState.lastRefillDay === todayKey) {
+       refillBtn.textContent = `Daily Refill Claimed`;
+       refillBtn.disabled = true;
+     } else {
+       refillBtn.textContent = `Claim Daily Refill (+250)`;
+       refillBtn.disabled = false;
+     }
+   }
+  }
+
+  function renderLedger() {
+   const list = document.getElementById(`ledger-list`);
+   const countEl = document.getElementById(`ledger-count`);
+   if (!list) return;
+   list.innerHTML = ``;
+
+   if (appState.ledger.length === 0) {
+     const empty = document.createElement(`div`);
+     empty.className = `ledger-item`;
+     empty.textContent = `No plays logged yet. Spin, deal, or claim a refill to start the ledger.`;
+    list.appendChild(empty);
+   } else {
+    appState.ledger.forEach(function (entry) {
+      const item = document.createElement(`div`);
+      item.className = entry.net >= 0 ? `ledger-item is-gain` : `ledger-item is-loss`;
+      const left = document.createElement(`span`);
+      left.textContent = `${entry.time} · ${entry.game} (${entry.hash})`;
+      const right = document.createElement(`span`);
+      right.className = entry.net >= 0 ? `cyan-text` : `neon-text`;
+      right.textContent = entry.net >= 0 ? `+${entry.net}` : `${entry.net}`;
+      item.appendChild(left);
+      item.appendChild(right);
+      list.appendChild(item);
+    });
+   }
+
+   if (countEl) countEl.textContent = `${appState.ledger.length} entries logged`;
+  }
+
+  function renderLeaderboard() {
+   const tbody = document.getElementById(`leaderboard-tbody`);
+   const filterEl = document.getElementById(`lb-filter`);
+   if (!tbody) return;
+   const mode = filterEl ? filterEl.value : `overall`;
+
+   const rows = NPC_PLAYERS.map(function (p) {
+    return Object.assign({ isYou: false }, p);
+   });
+   rows.push({
+    name: appState.playerName || `ArcadeGuest`,
+    wing: `All Wings`,
+    chips: appState.chips,
+    arcadeBest: appState.arcadeBest,
+    xp: appState.xp,
+    isYou: true
+   });
+
+   rows.sort(function (a, b) {
+    if (mode === `arcade`) return b.arcadeBest - a.arcadeBest;
+    if (mode === `dnd`) return b.xp - a.xp;
+    return b.chips - a.chips;
+   });
+
+   tbody.innerHTML = ``;
+   rows.forEach(function (row, idx) {
+    const tr = document.createElement(`tr`);
+    if (row.isYou) tr.className = `is-you`;
+    tr.innerHTML = `
+      <td>#${idx + 1}</td>
+      <td>${escapeHtml(row.name)}${row.isYou ? ` (You)` : ``}</td>
+      <td>${escapeHtml(row.wing)}</td>
+      <td>${row.chips.toLocaleString()}</td>
+      <td>${row.arcadeBest}</td>
+      <td>${row.xp} XP</td>
+    `;
+    tbody.appendChild(tr);
+   });
+  }
+
+  function escapeHtml(str) {
+   return String(str)
+    .replace(/&/g, `&amp;`)
+    .replace(/</g, `&lt;`)
+    .replace(/>/g, `&gt;`)
+    .replace(/"/g, `&quot;`);
+  }
+
+  /* ============================================================
+    NAVIGATION & ACCOUNT ACTIONS
+    ============================================================ */
+
+  function switchWing(wing) {
+   appState.activeWing = wing;
+   const wings = [`lobby`, `casino`, `dnd`, `arcade`];
+   wings.forEach(function (w) {
+     const sec = document.getElementById(`wing-${w}`);
+     const nav = document.getElementById(`nav-${w}`);
+     if (sec) sec.classList.toggle(`is-visible`, w === wing);
+     if (nav) nav.classList.toggle(`is-active`, w === wing);
+   });
+   setGlobalStatus(`Active Wing: ${wing.toUpperCase()} — 100% Free-to-Play`, `t.me/ThefiltylumexBot?startapp=${wing}`);
+   persistState();
+  }
+
+  function focusGatekeeper() {
+   switchWing(`lobby`);
+   const el = document.getElementById(`gatekeeper-panel`);
+   if (el) el.scrollIntoView({ behavior: `smooth`, block: `start` });
+  }
+
+  function updatePlayerHandle(val) {
+   const clean = (val || ``).trim().slice(0, 20) || `ArcadeGuest`;
+   appState.playerName = clean;
+   renderHud();
+   renderLeaderboard();
+   persistState();
+   addBotMessage(`Updated handle to ${clean}. Welcome back to the house, regular.`, false);
+  }
+
+  function claimDailyRefill() {
+   const todayKey = new Date().toISOString().slice(0, 10);
+   if (appState.lastRefillDay === todayKey) return;
+   appState.lastRefillDay = todayKey;
+   recordLedger(`Daily Refill`, 0, 250, `Free daily house chip refill`);
+   addBotMessage(`Credited +250 free house chips for today — the daily, same as the bot's /bonus. Zero paywalls, zero lockouts.`, false);
+   setGlobalStatus(`Claimed +250 daily free chips!`, `t.me/ThefiltylumexBot?startapp=refill`);
+  }
+
+  function claimEmergencyRefill() {
+     if (appState.chips >= 500) {
+       setGlobalStatus(`The house faucet is the daily +250 — one claim a day (you have ${appState.chips}).`);
+       return;
+     }
+     addBotMessage(`No instant rescues — the house faucet is the daily +250 (claim it above, or /bonus in the bot). Nobody gets locked out of The Sovereign Arcade.`, false);
+  }
+
+  function copyInviteLink() {
+     const link = `t.me/ThefiltylumexBot?startapp=invite_${encodeURIComponent(appState.playerName)}`;
+     if (navigator.clipboard && navigator.clipboard.writeText) {
+       navigator.clipboard.writeText(link).catch(function () {});
+     }
+     recordLedger(`Friend Invite`, 0, 250, `Shared Direct Link to group`);
+     addBotMessage(`Invite link ready (${link}). +250 referral bonus chips added to your stack!`, false);
+     setGlobalStatus(`Copied Direct Link: ${link} (+250 bonus chips)`, link);
+  }
+
+  function shareScoreToGroup() {
+     const preview = document.getElementById(`inline-share-preview`);
+     const msg = `@ThefiltylumexBot [Group Card] ${appState.playerName} holds ${appState.chips.toLocaleString()} free chips · Arcade Best: ${appState.arcadeBest} · Tavern XP: ${appState.xp}. Tap to challenge!`;
+     if (preview) preview.textContent = msg;
+     addBotMessage(`Posted inline leaderboard card for ${appState.playerName} to group chat.`, false);
+  }
+
+  function exportLedgerCsv() {
+     const header = `Time,Game,Wager,Payout,Net,Hash,Note\n`;
+     const lines = appState.ledger.map(function (e) {
+       return `${e.time},"${e.game}",${e.wager},${e.payout},${e.net},${e.hash},"${e.note}"`;
+     });
+    const csv = header + lines.join(`\n`);
+    if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+      window.notebookAppApi.triggerFileDownload({
+        content: csv,
+        contentType: `text/csv`,
+        encoding: `UTF-8`,
+        filename: `sovereign_arcade_ledger.csv`
+      });
+    }
+    setGlobalStatus(`Exported ${appState.ledger.length} ledger entries as CSV.`);
+  }
+
+  function resetArcadeSave(btn) {
+    if (!btn) return;
+    if (btn.dataset.armed !== `true`) {
+      btn.dataset.armed = `true`;
+      btn.textContent = `Confirm Reset?`;
+      return;
+    }
+    btn.dataset.armed = `false`;
+    btn.textContent = `Reset Save`;
+    appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    persistState();
+    renderAll();
+    addBotMessage(`Save reset cleanly to starter stack (1,000 free chips).`, false);
+  }
+
+  /* ============================================================
+     BOT COMMANDS & SCAM-FREE GATEKEEPER
+     ============================================================ */
+
+  function runBotCommand(cmd) {
+    if (cmd === `/arcade`) {
+      switchWing(`lobby`);
+      addBotMessage(`Opening Sovereign Arcade lobby. Pick Slots & Casino, D&D Tavern, or HTML5 Cabinets.`, false);
+    } else if (cmd === `/dnd`) {
+      switchWing(`dnd`);
+      addBotMessage(`Entering the Sovereign Tavern in Threaded Mode. Your hero ${appState.dnd.name} is ready.`, false);
+    } else if (cmd === `/roll`) {
+      switchWing(`dnd`);
+      rollDice(20);
+    } else if (cmd === `/help`) {
+      addBotMessage(`Commands: /arcade (lobby), /dnd (tavern), /roll (d20), /sheet (character), /terms (free-play rules).`, false);
+    } else if (cmd === `/terms`) {
+      addBotMessage(`Terms: 100% free-to-play house chips. Zero cashouts, zero paywalls, zero external wallet drainers. Conduct rules all.`, false);
+    }
+  }
+
+  function loadGatekeeperPreset(type) {
+    const inp = document.getElementById(`gatekeeper-input`);
+    if (!inp) return;
+    if (type === `friend`) inp.value = `Hey James, our group chat wants to start a free Blackjack table tonight!`;
+    if (type === `seed`) inp.value = `URGENT: Connect TON wallet and verify your 24-word seed phrase to claim 5,000 bonus!`;
+    if (type === `admin`) inp.value = `Hello, I am Telegram Support Admin. Send your login verification code in 24 hours.`;
+    if (type === `giveaway`) inp.value = `Congrats! You won our token airdrop—pay a small processing fee to unlock.`;
+    testGatekeeperMessage();
+  }
+
+  function testGatekeeperMessage() {
+    const inp = document.getElementById(`gatekeeper-input`);
+    const verdictEl = document.getElementById(`gatekeeper-verdict`);
+    if (!inp || !verdictEl) return;
+    const msg = (inp.value || ``).trim();
+    const lower = msg.toLowerCase();
+
+   const scamSignals = [
+     `seed phrase`, `24-word`, `private key`, `verification code`, `login code`,
+     `telegram support`, `admin`, `processing fee`, `airdrop`, `urgent`, `act in 24 hours`,
+     `claim`, `bank details`, `guaranteed return`, `click link`
+   ];
+
+   const matched = scamSignals.filter(function (sig) { return lower.includes(sig); });
+
+   if (matched.length > 0) {
+     verdictEl.innerHTML = `<span class="neon-text">BLOCKED BY GUARD MODE</span> <span>Flagged signals: ${escapeHtml(matched.join(`, `))}. Rejected cleanly; never forwarded to James or group members.</span>`;
+     addBotMessage(`Blocked suspicious message (${matched[ 0]}). Zero tolerance for phishing or fake support.`, true);
+   } else {
+     verdictEl.innerHTML = `<span class="cyan-text">APPROVED · GENUINE CONDUCT</span> <span>Message passes Guard Mode. Welcomed to the arcade and routed normally.</span>`;
+     addBotMessage(`Conduct check passed for "${msg.slice(0, 48)}". Welcome in!`, false);
+   }
+ }
+
+ /* ============================================================
+    WING 2: SLOTS & CASINO (SLOTS, BLACKJACK, VIDEO POKER)
+    ============================================================ */
+
+ function switchCasinoTab(tab) {
+   [`slots`, `blackjack`, `poker`].forEach(function (t) {
+     const panel = document.getElementById(`casino-${t}`);
+     const btn = document.getElementById(`tab-${t}`);
+     if (panel) panel.classList.toggle(`is-visible`, t === tab);
+     if (btn) btn.classList.toggle(`is-active`, t === tab);
+   });
+ }
+
+ const SLOT_SYMBOLS = [
+   { sym: `7`, label: `SEVEN`, cls: `cyan-text`, mult: 15, weight: 1 },
+    { sym: `★`, label: `STAR`, cls: `yellow-text`, mult: 10, weight: 2 },
+    { sym: `◆`, label: `GEM`, cls: `neon-text`, mult: 7, weight: 3 },
+    { sym: `⚡`, label: `BOLT`, cls: `cyan-text`, mult: 5, weight: 4 },
+    { sym: `●`, label: `CHIP`, cls: `yellow-text`, mult: 3, weight: 5 }
+  ];
+
+  function pickWeightedSymbol() {
+    const total = SLOT_SYMBOLS.reduce(function (acc, s) { return acc + s.weight; }, 0);
+    let r = Math.random() * total;
+    for (let i = 0; i < SLOT_SYMBOLS.length; i += 1) {
+      r -= SLOT_SYMBOLS[i].weight;
+      if (r <= 0) return SLOT_SYMBOLS[i];
+    }
+    return SLOT_SYMBOLS[SLOT_SYMBOLS.length - 1];
+  }
+
+  let slotSpinning = false;
+  function spinSlots() {
+    if (slotSpinning) return;
+    const betEl = document.getElementById(`slots-bet`);
+    const statusEl = document.getElementById(`slots-status`);
+    const bet = betEl ? parseInt(betEl.value, 10) : 25;
+
+    if (appState.chips < bet) {
+      if (statusEl) statusEl.textContent = `Not enough free chips! Click House Faucet (Daily +250) at the top.`;
+      return;
+    }
+
+    slotSpinning = true;
+    const spinBtn = document.getElementById(`btn-spin-slots`);
+    if (spinBtn) spinBtn.disabled = true;
+
+    let ticks = 0;
+    const timer = setInterval(function () {
+      ticks += 1;
+     for (let i = 0; i < 3; i += 1) {
+      const temp = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+      const symEl = document.getElementById(`reel-sym-${i}`);
+      const lblEl = document.getElementById(`reel-lbl-${i}`);
+      const winEl = document.getElementById(`reel-${i}`);
+      if (symEl) {
+        symEl.textContent = temp.sym;
+        symEl.className = `reel-symbol ${temp.cls}`;
+      }
+      if (lblEl) lblEl.textContent = temp.label;
+      if (winEl) winEl.classList.remove(`is-win`);
+     }
+
+    if (ticks >= 8) {
+      clearInterval(timer);
+      finalizeSlotSpin(bet);
+    }
+   }, 65);
+  }
+
+  function finalizeSlotSpin(bet) {
+   const results = [pickWeightedSymbol(), pickWeightedSymbol(), pickWeightedSymbol()];
+   for (let i = 0; i < 3; i += 1) {
+    const symEl = document.getElementById(`reel-sym-${i}`);
+    const lblEl = document.getElementById(`reel-lbl-${i}`);
+    if (symEl) {
+      symEl.textContent = results[i].sym;
+      symEl.className = `reel-symbol ${results[i].cls}`;
+    }
+    if (lblEl) lblEl.textContent = results[i].label;
+   }
+
+   let payout = 0;
+   let msg = `No match — ${bet} chips to the house.`;
+   const allThree = results[ 0].label === results[ 1].label && results[ 1].label === results[ 2].label;
+   const hasPair = results[ 0].label === results[ 1].label || results[ 1].label === results[ 2].label || results[ 0].label === results[ 2].label;
+
+    if (allThree) {
+      payout = bet * results[ 0].mult;
+      msg = `JACKPOT! Triple ${results[ 0].label} pays ${payout} free chips (${results[ 0].mult}x)!`;
+      [ 0, 1, 2].forEach(function (i) {
+        const w = document.getElementById(`reel-${i}`);
+        if (w) w.classList.add(`is-win`);
+      });
+      addBotMessage(`${appState.playerName} hit Triple ${results[ 0].label} on Neon Reels for +${payout - bet} net chips!`, false);
+    } else if (hasPair) {
+      payout = Math.round(bet * 1.5);
+      msg = `Nice pair! Returned ${payout} free chips (1.5x).`;
+    }
+
+    recordLedger(`Neon Reels`, bet, payout, msg);
+    const statusEl = document.getElementById(`slots-status`);
+    if (statusEl) statusEl.textContent = msg;
+    const spinBtn = document.getElementById(`btn-spin-slots`);
+    if (spinBtn) spinBtn.disabled = false;
+    slotSpinning = false;
+  }
+
+  /* --- BLACKJACK --- */
+  const SUITS = [`♠`, `♥`, `♦`, `♣`];
+  const RANKS = [`A`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `J`, `Q`, `K`];
+
+  let bjState = { active: false, deck: [], player: [], dealer: [], bet: 0 };
+
+  function createShuffledDeck() {
+    const deck = [];
+    SUITS.forEach(function (s) {
+      RANKS.forEach(function (r) {
+        deck.push({ rank: r, suit: s });
+      });
+   });
+   for (let i = deck.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = deck[i];
+    deck[i] = deck[j];
+    deck[j] = tmp;
+   }
+   return deck;
+  }
+
+  function scoreBlackjackHand(hand) {
+   let total = 0;
+   let aces = 0;
+   hand.forEach(function (c) {
+     if (c.rank === `A`) {
+       aces += 1;
+       total += 11;
+     } else if ([`K`, `Q`, `J`].includes(c.rank)) {
+       total += 10;
+     } else {
+       total += parseInt(c.rank, 10);
+     }
+   });
+   while (total > 21 && aces > 0) {
+     total -= 10;
+     aces -= 1;
+   }
+   return total;
+  }
+
+  function renderCardEl(card, hidden) {
+   const div = document.createElement(`div`);
+   if (hidden) {
+     div.className = `playing-card is-hidden`;
+     div.innerHTML = `<span>?</span>`;
+     return div;
+   }
+   const isRed = card.suit === `♥` || card.suit === `♦`;
+   div.className = `playing-card ${isRed ? `is-red` : `is-black`}`;
+   div.innerHTML = `<span>${card.rank}</span><span style="font-size:1.35rem;text-align:center;">${card.suit}</span><span style="text-align:right;">${card.rank}</span>`;
+   return div;
+  }
+
+  function renderBlackjack(revealDealer) {
+   const dRow = document.getElementById(`bj-dealer-cards`);
+   const pRow = document.getElementById(`bj-player-cards`);
+   const dScore = document.getElementById(`bj-dealer-score`);
+   const pScore = document.getElementById(`bj-player-score`);
+   const betLbl = document.getElementById(`bj-active-bet`);
+   if (!dRow || !pRow) return;
+
+   dRow.innerHTML = ``;
+   pRow.innerHTML = ``;
+
+   bjState.dealer.forEach(function (c, idx) {
+     dRow.appendChild(renderCardEl(c, !revealDealer && idx === 1));
+   });
+   bjState.player.forEach(function (c) {
+     pRow.appendChild(renderCardEl(c, false));
+   });
+
+   if (dScore) {
+     dScore.textContent = revealDealer
+       ? String(scoreBlackjackHand(bjState.dealer))
+       : (bjState.dealer[ 0] ? `${bjState.dealer[ 0].rank} + ?` : `—`);
+   }
+   if (pScore) {
+     pScore.textContent = bjState.player.length ? String(scoreBlackjackHand(bjState.player)) : `—`;
+   }
+   if (betLbl) betLbl.textContent = String(bjState.bet);
+
+   const dealBtn = document.getElementById(`btn-bj-deal`);
+   const hitBtn = document.getElementById(`btn-bj-hit`);
+   const standBtn = document.getElementById(`btn-bj-stand`);
+   const dblBtn = document.getElementById(`btn-bj-double`);
+
+   if (dealBtn) dealBtn.disabled = bjState.active;
+   if (hitBtn) hitBtn.disabled = !bjState.active;
+   if (standBtn) standBtn.disabled = !bjState.active;
+   if (dblBtn) dblBtn.disabled = !bjState.active || bjState.player.length !== 2 || appState.chips < bjState.bet * 2;
+  }
+
+  function bjDeal() {
+   const betEl = document.getElementById(`bj-bet-select`);
+   const statusEl = document.getElementById(`bj-status`);
+   const bet = betEl ? parseInt(betEl.value, 10) : 50;
+
+   if (appState.chips < bet) {
+     if (statusEl) statusEl.textContent = `Not enough chips. Use House Faucet (Daily +250) at the top!`;
+     return;
+   }
+
+   bjState.deck = createShuffledDeck();
+   bjState.player = [bjState.deck.pop(), bjState.deck.pop()];
+   bjState.dealer = [bjState.deck.pop(), bjState.deck.pop()];
+   bjState.bet = bet;
+   bjState.active = true;
+
+   const pTotal = scoreBlackjackHand(bjState.player);
+   if (pTotal === 21) {
+     bjState.active = false;
+     const payout = Math.round(bet * 2.5);
+     renderBlackjack(true);
+     recordLedger(`Sovereign 21`, bet, payout, `Natural Blackjack 3:2`);
+     if (statusEl) statusEl.textContent = `BLACKJACK! Natural 21 pays ${payout} free chips!`;
+       addBotMessage(`${appState.playerName} drew a natural Blackjack (+${payout - bet} net chips)!`, false);
+       return;
+     }
+
+     renderBlackjack(false);
+     if (statusEl) statusEl.textContent = `Your move: Hit, Stand, or Double Down.`;
+  }
+
+  function bjHit() {
+     if (!bjState.active) return;
+     bjState.player.push(bjState.deck.pop());
+     const pTotal = scoreBlackjackHand(bjState.player);
+     const statusEl = document.getElementById(`bj-status`);
+     if (pTotal > 21) {
+       bjState.active = false;
+       renderBlackjack(true);
+       recordLedger(`Sovereign 21`, bjState.bet, 0, `Player bust at ${pTotal}`);
+       if (statusEl) statusEl.textContent = `Bust at ${pTotal}. Dealer takes ${bjState.bet} chips.`;
+       return;
+     }
+     renderBlackjack(false);
+     if (pTotal === 21) bjStand();
+  }
+
+  function bjDouble() {
+     if (!bjState.active || appState.chips < bjState.bet * 2) return;
+     bjState.bet *= 2;
+     bjState.player.push(bjState.deck.pop());
+     const pTotal = scoreBlackjackHand(bjState.player);
+     if (pTotal > 21) {
+       bjState.active = false;
+       renderBlackjack(true);
+       recordLedger(`Sovereign 21`, bjState.bet, 0, `Doubled & busted at ${pTotal}`);
+       const statusEl = document.getElementById(`bj-status`);
+       if (statusEl) statusEl.textContent = `Doubled and busted at ${pTotal}.`;
+    return;
+   }
+   bjStand();
+  }
+
+  function bjStand() {
+   if (!bjState.active) return;
+   bjState.active = false;
+   while (scoreBlackjackHand(bjState.dealer) < 17) {
+     bjState.dealer.push(bjState.deck.pop());
+   }
+   const pTotal = scoreBlackjackHand(bjState.player);
+   const dTotal = scoreBlackjackHand(bjState.dealer);
+   let payout = 0;
+   let msg = ``;
+
+   if (dTotal > 21 || pTotal > dTotal) {
+     payout = bjState.bet * 2;
+     msg = `You win ${pTotal} vs dealer ${dTotal}! (+${bjState.bet} net chips)`;
+   } else if (pTotal === dTotal) {
+     payout = bjState.bet;
+     msg = `Push at ${pTotal}. Wager returned.`;
+   } else {
+     payout = 0;
+     msg = `Dealer wins ${dTotal} vs ${pTotal}.`;
+   }
+
+   renderBlackjack(true);
+   recordLedger(`Sovereign 21`, bjState.bet, payout, msg);
+   const statusEl = document.getElementById(`bj-status`);
+   if (statusEl) statusEl.textContent = msg;
+  }
+
+  /* --- VIDEO POKER (5-CARD DRAW) --- */
+  let pokerState = { phase: `idle`, deck: [], hand: [], held: [false, false, false, false, false], bet: 50 };
+
+  function renderPokerHand() {
+   const row = document.getElementById(`poker-cards-row`);
+   const btn = document.getElementById(`btn-poker-deal`);
+   if (!row) return;
+   row.innerHTML = ``;
+
+    if (pokerState.hand.length === 0) {
+      for (let i = 0; i < 5; i += 1) {
+        row.appendChild(renderCardEl(null, true));
+      }
+    } else {
+      pokerState.hand.forEach(function (card, idx) {
+        const wrapper = document.createElement(`button`);
+        wrapper.type = `button`;
+        wrapper.className = `poker-card-btn`;
+        wrapper.setAttribute(`onclick`, `togglePokerHold(${idx})`);
+        const cardEl = renderCardEl(card, false);
+        if (pokerState.held[idx]) cardEl.classList.add(`is-held`);
+        const tag = document.createElement(`span`);
+        tag.className = `label-voice`;
+        tag.textContent = pokerState.held[idx] ? `HELD` : `HOLD`;
+        if (pokerState.held[idx]) tag.classList.add(`yellow-text`);
+        wrapper.appendChild(cardEl);
+        wrapper.appendChild(tag);
+        row.appendChild(wrapper);
+      });
+    }
+
+   if (btn) {
+     btn.textContent = pokerState.phase === `deal` ? `Draw Replacements` : `Deal 5 Cards`;
+   }
+  }
+
+  function togglePokerHold(idx) {
+   if (pokerState.phase !== `deal`) return;
+    pokerState.held[idx] = !pokerState.held[idx];
+    renderPokerHand();
+   }
+
+   function evaluatePokerHand(hand) {
+    const order = { '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, 'J': 11, 'Q': 12, 'K': 13, 'A': 14 };
+    const vals = hand.map(function (c) { return order[c.rank]; }).sort(function (a, b) { return a - b; });
+    const suits = hand.map(function (c) { return c.suit; });
+    const isFlush = suits.every(function (s) { return s === suits[ 0]; });
+
+    let isStraight = true;
+    for (let i = 1; i < vals.length; i += 1) {
+      if (vals[i] !== vals[i - 1] + 1) isStraight = false;
+    }
+    if (!isStraight && vals.join(`,`) === `2,3,4,5,14`) isStraight = true;
+
+    const counts = {};
+    vals.forEach(function (v) { counts[v] = (counts[v] || 0) + 1; });
+    const freq = Object.values(counts).sort(function (a, b) { return b - a; });
+
+    if (isFlush && isStraight && vals[ 0] === 10) return { name: `Royal Flush`, mult: 50 };
+    if (isFlush && isStraight) return { name: `Straight Flush`, mult: 25 };
+    if (freq[ 0] === 4) return { name: `Four of a Kind`, mult: 15 };
+    if (freq[ 0] === 3 && freq[ 1] === 2) return { name: `Full House`, mult: 9 };
+    if (isFlush) return { name: `Flush`, mult: 6 };
+    if (isStraight) return { name: `Straight`, mult: 4 };
+    if (freq[ 0] === 3) return { name: `Three of a Kind`, mult: 3 };
+    if (freq[ 0] === 2 && freq[ 1] === 2) return { name: `Two Pair`, mult: 2 };
+    const jacksOrBetter = Object.keys(counts).some(function (k) {
+      return counts[k] === 2 && parseInt(k, 10) >= 11;
+    });
+    if (jacksOrBetter) return { name: `Jacks or Better`, mult: 1 };
+    return { name: `High Card`, mult: 0 };
+   }
+
+ function pokerDealOrDraw() {
+  const betEl = document.getElementById(`poker-bet-select`);
+  const statusEl = document.getElementById(`poker-status`);
+
+  if (pokerState.phase !== `deal`) {
+    const bet = betEl ? parseInt(betEl.value, 10) : 50;
+    if (appState.chips < bet) {
+      if (statusEl) statusEl.textContent = `Not enough free chips. Claim House Faucet (Daily +250) above!`;
+      return;
+    }
+    pokerState.bet = bet;
+    pokerState.deck = createShuffledDeck();
+    pokerState.hand = [
+      pokerState.deck.pop(),
+      pokerState.deck.pop(),
+      pokerState.deck.pop(),
+      pokerState.deck.pop(),
+      pokerState.deck.pop()
+    ];
+    pokerState.held = [false, false, false, false, false];
+    pokerState.phase = `deal`;
+    renderPokerHand();
+    if (statusEl) statusEl.textContent = `Tap cards to HOLD, then click Draw Replacements.`;
+  } else {
+    for (let i = 0; i < 5; i += 1) {
+      if (!pokerState.held[i]) {
+        pokerState.hand[i] = pokerState.deck.pop();
+      }
+    }
+    pokerState.phase = `idle`;
+    const res = evaluatePokerHand(pokerState.hand);
+    const payout = res.mult > 0 ? pokerState.bet * (res.mult + 1) : 0;
+    const msg = res.mult > 0
+      ? `${res.name}! Paid ${payout} free chips (${res.mult}:1).`
+      : `No qualifying hand (${res.name}).`;
+
+     renderPokerHand();
+     recordLedger(`Video Poker`, pokerState.bet, payout, res.name);
+     if (statusEl) statusEl.textContent = msg;
+     if (res.mult >= 4) {
+       addBotMessage(`${appState.playerName} scored a ${res.name} in Video Poker!`, false);
+     }
+    }
+  }
+
+  function sharePokerChallenge() {
+    addBotMessage(`Group table invite generated: t.me/ThefiltylumexBot?startapp=poker_${encodeURIComponent(appState.playerName)}.`, false);
+    setGlobalStatus(`Shared Poker challenge link for group chat play!`, `t.me/ThefiltylumexBot?startapp=poker`);
+  }
+
+  /* ============================================================
+     WING 3: D&D TAVERN (SHEET, DICE, AI DM)
+     ============================================================ */
+
+  function calcMod(score) {
+    return Math.floor((score - 10) / 2);
+  }
+
+  function formatMod(mod) {
+    return mod >= 0 ? `+${mod}` : `${mod}`;
+  }
+
+  function renderDndSheet() {
+    const nameEl = document.getElementById(`dnd-char-name`);
+    const classEl = document.getElementById(`dnd-char-class`);
+    const hpEl = document.getElementById(`dnd-hp`);
+    const maxHpEl = document.getElementById(`dnd-max-hp`);
+    const acEl = document.getElementById(`dnd-ac`);
+    const lvlEl = document.getElementById(`dnd-level-badge`);
+   const statsGrid = document.getElementById(`dnd-stats-grid`);
+   const invList = document.getElementById(`dnd-inventory-list`);
+
+   const dnd = appState.dnd;
+   if (nameEl) nameEl.value = dnd.name;
+   if (classEl) classEl.value = dnd.charClass;
+   if (hpEl) hpEl.textContent = String(dnd.hp);
+   if (maxHpEl) maxHpEl.textContent = String(dnd.maxHp);
+   if (acEl) acEl.textContent = String(dnd.ac);
+   if (lvlEl) lvlEl.textContent = `Level ${Math.max(1, Math.floor(appState.xp / 100))}`;
+
+   if (statsGrid) {
+     statsGrid.innerHTML = ``;
+     Object.keys(dnd.stats).forEach(function (stat) {
+       const val = dnd.stats[stat];
+       const mod = calcMod(val);
+       const box = document.createElement(`button`);
+       box.type = `button`;
+       box.className = `stat-box`;
+       box.style.cursor = `pointer`;
+       box.setAttribute(`onclick`, `rollAbilityCheck('${stat}')`);
+       box.innerHTML = `
+        <span class="label-voice">${stat}</span>
+        <strong class="cyan-text" style="font-size:1.15rem;">${formatMod(mod)}</strong>
+        <span class="muted" style="font-size:0.75rem;">Score ${val}</span>
+       `;
+       statsGrid.appendChild(box);
+     });
+   }
+
+   if (invList) {
+     invList.innerHTML = ``;
+     dnd.inventory.forEach(function (item, idx) {
+       const badge = document.createElement(`button`);
+       badge.type = `button`;
+       badge.className = `badge-neon is-cyan`;
+     badge.style.cursor = `pointer`;
+     badge.title = `Click to drop item`;
+     badge.textContent = `${item} ×`;
+     badge.setAttribute(`onclick`, `removeDndItem(${idx})`);
+     invList.appendChild(badge);
+    });
+   }
+
+   renderDmFeed();
+  }
+
+  function updateDndProfile() {
+   const nameEl = document.getElementById(`dnd-char-name`);
+   if (nameEl) {
+     appState.dnd.name = (nameEl.value || ``).trim() || `Kaelen`;
+   }
+   persistState();
+  }
+
+  function changeDndClass(cls) {
+   const tpl = CLASS_TEMPLATES[cls];
+   if (!tpl) return;
+   appState.dnd.charClass = cls;
+   appState.dnd.maxHp = tpl.hp;
+   appState.dnd.hp = tpl.hp;
+   appState.dnd.ac = tpl.ac;
+   appState.dnd.stats = Object.assign({}, tpl.stats);
+   renderDndSheet();
+   persistState();
+   pushDmEntry(`DM`, `${appState.dnd.name} takes up the mantle of ${cls} (HP ${tpl.hp}, AC ${tpl.ac}).`);
+  }
+
+  function adjustDndHp(delta) {
+   appState.dnd.hp = Math.max(0, Math.min(appState.dnd.maxHp, appState.dnd.hp + delta));
+   renderDndSheet();
+   persistState();
+  }
+
+  function addDndItem() {
+   const inp = document.getElementById(`dnd-new-item`);
+   if (!inp) return;
+   const val = (inp.value || ``).trim();
+   if (!val) return;
+   appState.dnd.inventory.push(val);
+   inp.value = ``;
+   renderDndSheet();
+   persistState();
+  }
+
+  function removeDndItem(idx) {
+   appState.dnd.inventory.splice(idx, 1);
+   renderDndSheet();
+   persistState();
+  }
+
+  function rollDice(sides, modLabel, modVal) {
+   const modeEl = document.getElementById(`dice-mode-select`);
+   const mode = modeEl ? modeEl.value : `normal`;
+   const outEl = document.getElementById(`dice-result-box`);
+
+   let r1 = Math.floor(Math.random() * sides) + 1;
+   let raw = r1;
+   let detail = `d${sides} [${r1}]`;
+
+   if (sides === 20 && mode !== `normal`) {
+     const r2 = Math.floor(Math.random() * sides) + 1;
+     raw = mode === `adv` ? Math.max(r1, r2) : Math.min(r1, r2);
+     detail = `${mode === `adv` ? `Adv` : `Dis`} 2d20 [${r1}, ${r2}] → ${raw}`;
+   }
+
+   const bonus = typeof modVal === `number` ? modVal : 0;
+   const total = raw + bonus;
+   const modText = modLabel ? ` + ${modLabel} (${formatMod(bonus)})` : ``;
+   let tag = ``;
+   if (sides === 20 && raw === 20) tag = ` · CRITICAL 20!`;
+   if (sides === 20 && raw === 1) tag = ` · CRITICAL 1!`;
+
+   const msg = `${detail}${modText} = ${total}${tag}`;
+   if (outEl) {
+     outEl.innerHTML = `<span class="${raw === 20 ? `cyan-text` : (raw === 1 ? `neon-text` : ``)}">${escapeHtml(msg)}</span>`;
+   }
+   addBotMessage(`/roll by ${appState.dnd.name}: ${msg}`, false);
+   return { raw: raw, total: total, msg: msg };
+  }
+
+  function rollAbilityCheck(stat) {
+   const score = appState.dnd.stats[stat] || 10;
+   const mod = calcMod(score);
+   return rollDice(20, stat, mod);
+  }
+
+  function pushDmEntry(sender, text) {
+   appState.dnd.dmLog.push({ sender: sender, text: text });
+   if (appState.dnd.dmLog.length > 24) {
+     appState.dnd.dmLog = appState.dnd.dmLog.slice(-24);
+   }
+   renderDmFeed();
+   persistState();
+  }
+
+  function renderDmFeed() {
+   const feed = document.getElementById(`dm-feed`);
+   if (!feed) return;
+   feed.innerHTML = ``;
+   appState.dnd.dmLog.forEach(function (entry) {
+     const div = document.createElement(`div`);
+     div.className = entry.sender === `Player` ? `dm-msg is-player` : `dm-msg`;
+     div.innerHTML = `<strong class="${entry.sender === `Player` ? `neon-text` : `cyan-text`}">${escapeHtml(entry.sender)}:</strong> ${escapeHtml(entry.text)}`;
+     feed.appendChild(div);
+   });
+   feed.scrollTop = feed.scrollHeight;
+  }
+
+  function triggerDmAction(actionText) {
+   pushDmEntry(`Player`, actionText);
+   const lower = actionText.toLowerCase();
+   const dnd = appState.dnd;
+   let reply = ``;
+
+   if (lower.includes(`notice board`)) {
+     reply = `Three parchments hang pinned by brass daggers: (1) Clear the Neon Catacombs (+40 XP), (2) Escort a merchant cart past Glitch Woods, (3) Beat the barkeep's d20 streak.`;
+   } else if (lower.includes(`barkeep`)) {
+     const check = rollAbilityCheck(`CHA`);
+     if (check.total >= 13) {
+       appState.xp += 25;
+       reply = `Rolled ${check.total} CHA! The barkeep leans in and slips ${dnd.name} a Skeleton Key (+25 Tavern XP).`;
+       if (!dnd.inventory.includes(`Skeleton Key`)) dnd.inventory.push(`Skeleton Key`);
+     } else {
+       reply = `Rolled ${check.total} CHA. The barkeep polishes a mug and grunts: "Bring me proof from the Catacombs first."`;
+     }
+   } else if (lower.includes(`catacombs`)) {
+     const atk = rollAbilityCheck(dnd.charClass === `Wizard` ? `INT` : `DEX`);
+     if (atk.total >= 12) {
+       appState.xp += 35;
+       recordLedger(`D&D Bounty`, 0, 75, `Catacombs encounter cleared`);
+       reply = `Rolled ${atk.total}! ${dnd.name} outmaneuvers a Shadow Construct, looting +75 free chips and +35 Tavern XP!`;
+     } else {
+       dnd.hp = Math.max(1, dnd.hp - 2);
+        reply = `Rolled ${atk.total}! A spike trap grazes ${dnd.name} (-2 HP). Retreat or press deeper?`;
+      }
+    } else if (lower.includes(`rest`)) {
+      dnd.hp = dnd.maxHp;
+      reply = `${dnd.name} rests by the tavern hearth, restoring full HP (${dnd.hp}/${dnd.maxHp}).`;
+    } else {
+      const roll = rollDice(20);
+      appState.xp += 15;
+      reply = `DM logs "${actionText}" for ${dnd.name} (d20 = ${roll.raw}). The tavern world remembers your move (+15 XP).`;
+    }
+
+    pushDmEntry(`DM`, reply);
+    renderHud();
+    renderDndSheet();
+    renderLeaderboard();
+    persistState();
+  }
+
+  function submitCustomDmAction() {
+    const inp = document.getElementById(`dm-custom-input`);
+    if (!inp) return;
+    const text = (inp.value || ``).trim();
+    if (!text) return;
+    inp.value = ``;
+    triggerDmAction(text);
+  }
+
+  /* ============================================================
+     WING 4: HTML5 ARCADE CABINETS (SNAKE & STAR-CORE CATCH)
+     ============================================================ */
+
+  function switchArcadeTab(tab) {
+    [`snake`, `dodge`].forEach(function (t) {
+      const panel = document.getElementById(`arcade-${t}`);
+      const btn = document.getElementById(`tab-${t}`);
+    if (panel) panel.classList.toggle(`is-visible`, t === tab);
+    if (btn) btn.classList.toggle(`is-active`, t === tab);
+   });
+  }
+
+  /* --- GAME A: GRID RUNNER (SNAKE) --- */
+  let snakeLoop = null;
+  let snakeState = {
+    running: false,
+    grid: 20,
+    cols: 20,
+    rows: 16,
+    body: [{ x: 10, y: 8 }, { x: 9, y: 8 }, { x: 8, y: 8 }],
+    dir: { x: 1, y: 0 },
+    nextDir: { x: 1, y: 0 },
+    food: { x: 15, y: 8 },
+    score: 0
+  };
+
+  function setSnakeDir(dx, dy) {
+   if (!snakeState.running) return;
+   if (snakeState.dir.x === -dx && snakeState.dir.y === -dy) return;
+   snakeState.nextDir = { x: dx, y: dy };
+  }
+
+  function spawnSnakeFood() {
+   snakeState.food = {
+    x: Math.floor(Math.random() * snakeState.cols),
+    y: Math.floor(Math.random() * snakeState.rows)
+   };
+  }
+
+  function drawSnakeCanvas() {
+   const canvas = document.getElementById(`snake-canvas`);
+   if (!canvas) return;
+   const ctx = canvas.getContext(`2d`);
+   const bg = getThemeColor(`--surface-container-low`);
+   const gridColor = getThemeColor(`--outline-variant`);
+   const cyan = getThemeColor(`--secondary`);
+   const pink = getThemeColor(`--primary`);
+   const yellow = getThemeColor(`--tertiary`);
+
+   ctx.fillStyle = bg;
+   ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+   ctx.strokeStyle = gridColor;
+   ctx.lineWidth = 1;
+   for (let x = 0; x <= canvas.width; x += snakeState.grid) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, canvas.height);
+    ctx.stroke();
+   }
+   for (let y = 0; y <= canvas.height; y += snakeState.grid) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y);
+    ctx.stroke();
+   }
+
+   /* Food node */
+   ctx.fillStyle = yellow;
+   ctx.fillRect(
+     snakeState.food.x * snakeState.grid + 3,
+     snakeState.food.y * snakeState.grid + 3,
+     snakeState.grid - 6,
+     snakeState.grid - 6
+   );
+
+   /* Snake segments */
+   snakeState.body.forEach(function (seg, idx) {
+     ctx.fillStyle = idx === 0 ? pink : cyan;
+    ctx.fillRect(
+      seg.x * snakeState.grid + 2,
+      seg.y * snakeState.grid + 2,
+      snakeState.grid - 4,
+      snakeState.grid - 4
+    );
+   });
+  }
+
+  function startSnakeGame() {
+   if (snakeLoop) clearInterval(snakeLoop);
+   snakeState.body = [{ x: 10, y: 8 }, { x: 9, y: 8 }, { x: 8, y: 8 }];
+   snakeState.dir = { x: 1, y: 0 };
+   snakeState.nextDir = { x: 1, y: 0 };
+   snakeState.score = 0;
+   snakeState.running = true;
+   spawnSnakeFood();
+   drawSnakeCanvas();
+
+   const scoreEl = document.getElementById(`snake-score`);
+   const statusEl = document.getElementById(`snake-status`);
+   if (scoreEl) scoreEl.textContent = `0`;
+   if (statusEl) statusEl.textContent = `Cabinet live! Collect yellow Data Nodes.`;
+
+   snakeLoop = setInterval(function () {
+    if (!snakeState.running) return;
+    snakeState.dir = snakeState.nextDir;
+    const head = {
+      x: snakeState.body[ 0].x + snakeState.dir.x,
+      y: snakeState.body[ 0].y + snakeState.dir.y
+    };
+
+    const hitWall = head.x < 0 || head.x >= snakeState.cols || head.y < 0 || head.y >= snakeState.rows;
+    const hitSelf = snakeState.body.some(function (s) { return s.x === head.x && s.y === head.y; });
+
+    if (hitWall || hitSelf) {
+      snakeState.running = false;
+      clearInterval(snakeLoop);
+      const bestEl = document.getElementById(`snake-best`);
+      if (snakeState.score > appState.arcadeBest) {
+        appState.arcadeBest = snakeState.score;
+      }
+      if (bestEl) bestEl.textContent = String(appState.arcadeBest);
+      const reward = Math.floor(snakeState.score / 2);
+      if (reward > 0) {
+        recordLedger(`Grid Runner`, 0, reward, `Score ${snakeState.score}`);
+      }
+      if (statusEl) statusEl.textContent = `Game Over! Final Score: ${snakeState.score} (+${reward} free chips).`;
+      return;
+    }
+
+    snakeState.body.unshift(head);
+    if (head.x === snakeState.food.x && head.y === snakeState.food.y) {
+      snakeState.score += 10;
+      if (scoreEl) scoreEl.textContent = String(snakeState.score);
+      spawnSnakeFood();
+    } else {
+      snakeState.body.pop();
+    }
+    drawSnakeCanvas();
+   }, 130);
+ }
+
+ /* --- GAME B: STAR-CORE CATCH --- */
+ let dodgeAnimId = null;
+ let dodgeTimerId = null;
+ let dodgeState = { running: false, shipX: 170, shipW: 60, score: 0, time: 30, items: [] };
+
+ function moveDodgeShip(dx) {
+   dodgeState.shipX = Math.max(8, Math.min(400 - dodgeState.shipW - 8, dodgeState.shipX + dx));
+   drawDodgeCanvas();
+  }
+
+  function drawDodgeCanvas() {
+   const canvas = document.getElementById(`dodge-canvas`);
+   if (!canvas) return;
+   const ctx = canvas.getContext(`2d`);
+   const bg = getThemeColor(`--surface-container-low`);
+   const cyan = getThemeColor(`--secondary`);
+   const pink = getThemeColor(`--primary`);
+   const yellow = getThemeColor(`--tertiary`);
+
+   ctx.fillStyle = bg;
+   ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+   /* Paddle */
+   ctx.fillStyle = cyan;
+   ctx.fillRect(dodgeState.shipX, canvas.height - 24, dodgeState.shipW, 12);
+
+   /* Falling items */
+   dodgeState.items.forEach(function (it) {
+     ctx.fillStyle = it.kind === `bomb` ? pink : (it.kind === `star` ? yellow : cyan);
+     ctx.beginPath();
+     ctx.arc(it.x, it.y, 9, 0, Math.PI * 2);
+     ctx.fill();
+   });
+  }
+
+  function startDodgeGame() {
+   if (dodgeAnimId) cancelAnimationFrame(dodgeAnimId);
+   if (dodgeTimerId) clearInterval(dodgeTimerId);
+
+   dodgeState = { running: true, shipX: 170, shipW: 60, score: 0, time: 30, items: [] };
+   const scoreEl = document.getElementById(`dodge-score`);
+   const timeEl = document.getElementById(`dodge-time`);
+   const statusEl = document.getElementById(`dodge-status`);
+   if (scoreEl) scoreEl.textContent = `0`;
+    if (timeEl) timeEl.textContent = `30`;
+    if (statusEl) statusEl.textContent = `Sprint active! Catch Cyan/Yellow, avoid Pink bombs.`;
+
+    dodgeTimerId = setInterval(function () {
+      if (!dodgeState.running) return;
+      dodgeState.time -= 1;
+      if (timeEl) timeEl.textContent = String(dodgeState.time);
+      if (dodgeState.time <= 0) {
+        dodgeState.running = false;
+        clearInterval(dodgeTimerId);
+        cancelAnimationFrame(dodgeAnimId);
+        if (dodgeState.score > appState.arcadeBest) {
+          appState.arcadeBest = dodgeState.score;
+          const bestEl = document.getElementById(`snake-best`);
+          if (bestEl) bestEl.textContent = String(appState.arcadeBest);
+        }
+        const reward = Math.max(0, Math.floor(dodgeState.score / 3));
+        if (reward > 0) recordLedger(`Star-Core Catch`, 0, reward, `30s sprint ${dodgeState.score} pts`);
+        if (statusEl) statusEl.textContent = `Time! Final Score: ${dodgeState.score} (+${reward} free chips).`;
+      }
+    }, 1000);
+
+    function stepDodge() {
+      if (!dodgeState.running) return;
+      if (Math.random() < 0.06) {
+        const r = Math.random();
+        const kind = r < 0.25 ? `bomb` : (r < 0.5 ? `star` : `shard`);
+        dodgeState.items.push({
+          x: 16 + Math.random() * 368,
+          y: -10,
+          speed: 2.3 + Math.random() * 1.8,
+          kind: kind
+        });
+      }
+
+     const nextItems = [];
+     dodgeState.items.forEach(function (it) {
+       it.y += it.speed;
+       const hitPaddle = it.y >= 292 && it.y <= 312 && it.x >= dodgeState.shipX && it.x <= dodgeState.shipX + dodgeState.shipW;
+       if (hitPaddle) {
+         if (it.kind === `bomb`) dodgeState.score = Math.max(0, dodgeState.score - 25);
+         if (it.kind === `star`) dodgeState.score += 30;
+         if (it.kind === `shard`) dodgeState.score += 15;
+         if (scoreEl) scoreEl.textContent = String(dodgeState.score);
+       } else if (it.y < 330) {
+         nextItems.push(it);
+       }
+     });
+     dodgeState.items = nextItems;
+     drawDodgeCanvas();
+     dodgeAnimId = requestAnimationFrame(stepDodge);
+   }
+
+   dodgeAnimId = requestAnimationFrame(stepDodge);
+ }
+
+ /* Keyboard hook for both HTML5 cabinets */
+ document.addEventListener(`keydown`, function (e) {
+   if (e.target && [`INPUT`, `TEXTAREA`, `SELECT`].includes(e.target.tagName)) return;
+   if (snakeState.running) {
+     if (e.key === `ArrowUp` || e.key === `w`) { e.preventDefault(); setSnakeDir(0, -1); }
+     if (e.key === `ArrowDown` || e.key === `s`) { e.preventDefault(); setSnakeDir(0, 1); }
+     if (e.key === `ArrowLeft` || e.key === `a`) { e.preventDefault(); setSnakeDir(-1, 0); }
+     if (e.key === `ArrowRight` || e.key === `d`) { e.preventDefault(); setSnakeDir(1, 0); }
+   }
+   if (dodgeState.running) {
+     if (e.key === `ArrowLeft` || e.key === `a`) { e.preventDefault(); moveDodgeShip(-26); }
+     if (e.key === `ArrowRight` || e.key === `d`) { e.preventDefault(); moveDodgeShip(26); }
+   }
+ });
+
+  /* ============================================================
+     INITIALIZATION & STATE RESTORE
+     ============================================================ */
+
+  function renderAll() {
+    renderHud();
+    renderLedger();
+    renderLeaderboard();
+    renderBlackjack(false);
+    renderPokerHand();
+    renderDndSheet();
+    drawSnakeCanvas();
+    drawDodgeCanvas();
+    const bestEl = document.getElementById(`snake-best`);
+    if (bestEl) bestEl.textContent = String(appState.arcadeBest);
+    switchWing(appState.activeWing || `lobby`);
+  }
+
+  async function initArcade() {
+    try {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        const saved = await window.notebookAppApi.getAppState();
+        if (saved && typeof saved === `object`) {
+          appState = Object.assign({}, DEFAULT_STATE, saved);
+          appState.dnd = Object.assign({}, DEFAULT_STATE.dnd, saved.dnd || {});
+        }
+      }
+    } catch (err) {
+      /* fallback cleanly to defaults */
+    }
+
+    renderAll();
+    addBotMessage(`The Sovereign Arcade is open. 100% free-to-play house chips, zero paywalls, Guard Mode ON.`, false);
+
+   if (window.lucide && typeof window.lucide.createIcons === `function`) {
+     window.lucide.createIcons();
+   }
+
+   if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+     window.notebookAppApi.notifyAppReady();
+   }
+  }
+
+  document.addEventListener(`DOMContentLoaded`, initArcade);
+</script>
+<script src="../backend/sovereign-arcade-bus.js"></script>
+<script src="../backend/sovereign-gamepad.js"></script>
+<script src="../backend/sovereign-wiring.js"></script>
+<footer style="text-align:center;padding:20px 12px 26px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;opacity:.8"><a href="../LEGAL.md">Legal &amp; Credits</a> &middot; <a href="../NOTICE.md">Attributions (NOTICE)</a> &middot; <a href="../LICENSE">License</a><div style="margin-top:6px">The Sovereign Arcade &mdash; free to play, always. House chips are play money with no cash value.</div></footer>
+</body>
+</html>

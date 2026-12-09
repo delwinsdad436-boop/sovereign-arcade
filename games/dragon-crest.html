@@ -1,0 +1,3500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="neon_noir">
+<title>Dragon Crest — The Sovereign Arcade</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+
+    /* Page and surfaces */
+    --background: #0a0a12;
+    --surface-container-low: #111118;
+    --surface-container: #141422;
+    --surface-container-high: #1e1e30;
+
+    /* Text */
+    --on-surface: #e8e0f0;
+    --on-surface-variant: #a098b0;
+
+    /* Lines */
+    --outline: #5a5068;
+    --outline-variant: #302840;
+
+    /* Neon accents */
+    --primary: #ff2d78;
+    --on-primary: #1a0010;
+    --primary-container: #b3004e;
+    --on-primary-container: #ffe0ec;
+    --secondary: #00ffcc;
+    --tertiary: #ffe04a;
+    --error: #ff4444;
+    --on-error: #1a0000;
+
+    /* Semantic */
+    --positive: #00ffcc;
+    --warning: #ffe04a;
+    --focus: #ff2d78;
+
+    /* Data series */
+    --data-1: #ff2d78;
+    --data-2: #00ffcc;
+    --data-3: #ffe04a;
+    --data-4: #b388ff;
+    --data-context: #6e6680;
+
+    /* Fonts */
+    --font-headline: 'Sora', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-label: 'Space Mono', monospace;
+
+    /* Type scale (Focused Tool) */
+    --display-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    --headline-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+    --subhead-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.0625rem);
+    --body-size: clamp(0.875rem, 0.85rem + 0.12vw, 0.95rem);
+    --label-size: 0.75rem;
+
+    /* Shape */
+    --rounded: 0.125rem;
+    --rounded-lg: 0.25rem;
+    --rounded-full: 0.75rem;
+
+    /* Spacing scale */
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+   --space-lg: 1.5rem;
+   --space-xl: 2.5rem;
+   --space-2xl: 4rem;
+
+   /* Style effects */
+   --glow-text: 0 0 8px currentColor;
+   --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+   --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+   --glow-tertiary: 0 0 14px color-mix(in srgb, var(--tertiary) 35%, transparent);
+   --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+   --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+   --cyan-border: 1px solid color-mix(in srgb, var(--secondary) 35%, transparent);
+   --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+   --cyan-inset: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+   --scanlines: repeating-linear-gradient(
+     to bottom,
+     transparent 0 3px,
+     color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px
+   );
+
+   /* Motion */
+   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+   --dur-micro: 120ms;
+   --dur-short: 220ms;
+   --dur-long: 420ms;
+  }
+
+  *, *::before, *::after {
+   box-sizing: border-box;
+  }
+
+  html, body {
+   overflow-x: clip;
+   margin: 0;
+   padding: 0;
+   background-color: var(--background);
+   background-image: var(--scanlines);
+   color: var(--on-surface);
+   font-family: var(--font-body);
+   font-size: var(--body-size);
+   line-height: 1.5;
+   -webkit-tap-highlight-color: transparent;
+  }
+
+  header {
+   position: static !important;
+  }
+
+  button, input, select {
+   font-family: inherit;
+  }
+
+  button:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .app-shell {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: var(--space-md);
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .app-shell * {
+    min-width: 0;
+  }
+
+  /* Header */
+  .arcade-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+   padding-bottom: var(--space-sm);
+   border-bottom: 1px solid var(--outline-variant);
+  }
+
+  .brand-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .kicker {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--secondary);
+    text-shadow: var(--glow-text);
+  }
+
+  .game-title {
+    margin: 0;
+    font-family: var(--font-headline);
+    font-size: var(--display-size);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--on-surface);
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .badge-tag {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--outline);
+    border-radius: var(--rounded);
+    color: var(--on-surface-variant);
+    background: var(--surface-container-low);
+  }
+
+  .badge-tag.has-crest {
+    border-color: var(--tertiary);
+    color: var(--tertiary);
+    text-shadow: var(--glow-text);
+  }
+
+  .btn-neon {
+    background: var(--surface-container);
+    color: var(--primary);
+    border: var(--neon-border-lit);
+    border-radius: var(--rounded);
+    padding: var(--space-sm) var(--space-md);
+    min-height: 44px;
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    transition: box-shadow var(--dur-short) var(--ease-out),
+             border-color var(--dur-short) var(--ease-out),
+             background-color var(--dur-micro) var(--ease-out),
+             transform var(--dur-micro) var(--ease-out);
+  }
+
+  .btn-neon:hover {
+    border-color: var(--primary);
+    box-shadow: var(--glow-primary);
+    text-shadow: var(--glow-text);
+  }
+
+  .btn-neon:active {
+    transform: translateY(1px);
+  }
+
+  .btn-neon.is-cyan {
+    color: var(--secondary);
+    border-color: color-mix(in srgb, var(--secondary) 50%, transparent);
+  }
+
+  .btn-neon.is-cyan:hover {
+    border-color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+
+  .btn-neon.is-muted {
+    color: var(--on-surface-variant);
+    border-color: var(--outline);
+  }
+
+  .btn-neon.is-muted:hover {
+    color: var(--on-surface);
+    border-color: var(--on-surface-variant);
+    box-shadow: none;
+    text-shadow: none;
+  }
+
+  .btn-neon:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+    text-shadow: none;
+  }
+
+  /* Main asymmetric cabinet grid */
+  .cabinet-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.9fr);
+    gap: var(--space-md);
+    align-items: start;
+  }
+
+  .neon-panel {
+    background: var(--surface-container);
+    border: var(--neon-border);
+    box-shadow: var(--neon-inset);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-md);
+  }
+
+  .neon-panel.is-cyan {
+    border: var(--cyan-border);
+    box-shadow: var(--cyan-inset);
+  }
+
+  /* Screen Bezel */
+  .screen-stage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .screen-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+
+  .zone-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+   color: var(--secondary);
+  }
+
+  .status-toast {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--tertiary);
+    min-height: 1.2em;
+    text-align: right;
+  }
+
+  .canvas-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 10 / 9;
+    min-height: 260px;
+    background: var(--surface-container-low);
+    border: 2px solid var(--outline);
+    border-radius: var(--rounded);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  canvas#game-canvas {
+   width: 100%;
+   height: 100%;
+   display: block;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+   touch-action: none;
+   cursor: pointer;
+  }
+
+  /* Tactile quick-action bar under canvas for direct touch/mouse menu taps */
+  .context-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .context-chip {
+    background: var(--surface-container-low);
+    color: var(--on-surface);
+    border: 1px solid var(--outline);
+    border-radius: var(--rounded);
+    padding: var(--space-xs) var(--space-sm);
+    min-height: 44px;
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: border-color var(--dur-micro) var(--ease-out),
+            color var(--dur-micro) var(--ease-out),
+            background-color var(--dur-micro) var(--ease-out);
+  }
+
+  .context-chip:hover {
+    border-color: var(--secondary);
+    color: var(--secondary);
+  }
+
+  .context-chip.is-primary {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  /* Right HUD & Handheld Controller */
+  .hud-column {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .hero-stats-grid {
+   display: grid;
+   grid-template-columns: repeat(2, minmax(0, 1fr));
+   gap: var(--space-sm);
+  }
+
+  .stat-tile {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-sm);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .stat-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+  }
+
+  .stat-value {
+    font-family: var(--font-headline);
+    font-size: var(--headline-size);
+    font-weight: 700;
+    color: var(--on-surface);
+    line-height: 1.1;
+  }
+
+  .stat-value.is-pink {
+    color: var(--primary);
+    text-shadow: var(--glow-text);
+  }
+
+  .stat-value.is-cyan {
+    color: var(--secondary);
+    text-shadow: var(--glow-text);
+  }
+
+  .stat-value.is-gold {
+    color: var(--tertiary);
+  }
+
+  .meter-track {
+   width: 100%;
+   height: 6px;
+   background: var(--surface-container-high);
+   border-radius: var(--rounded);
+   overflow: hidden;
+  }
+
+  .meter-fill {
+   height: 100%;
+   background: var(--primary);
+   transition: width var(--dur-short) var(--ease-out);
+  }
+
+  .meter-fill.is-mp {
+   background: var(--secondary);
+  }
+
+  .meter-fill.is-xp {
+   background: var(--tertiary);
+  }
+
+  .gear-list {
+    display: grid;
+    gap: var(--space-xs);
+    margin-top: var(--space-sm);
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--outline-variant);
+    font-size: var(--label-size);
+    font-family: var(--font-label);
+  }
+
+  .gear-row {
+   display: flex;
+   justify-content: space-between;
+   gap: var(--space-sm);
+   color: var(--on-surface-variant);
+  }
+
+  .gear-row strong {
+    color: var(--on-surface);
+    font-weight: 700;
+  }
+
+  /* Telegram Mobile Gamepad Deck */
+  .gamepad-panel {
+    display: grid;
+    gap: var(--space-md);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .gamepad-deck {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-sm) 0;
+  }
+
+  .dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 52px);
+    grid-template-rows: repeat(3, 52px);
+    gap: 4px;
+  }
+
+  .dpad-btn {
+    background: var(--surface-container-high);
+    color: var(--on-surface);
+    border: 1px solid var(--outline);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+    transition: background-color var(--dur-micro) var(--ease-out),
+             border-color var(--dur-micro) var(--ease-out),
+             box-shadow var(--dur-micro) var(--ease-out);
+  }
+
+  .dpad-btn:hover,
+  .dpad-btn.is-pressed {
+    background: var(--surface-container);
+    border-color: var(--secondary);
+    color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+
+  .dpad-center {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--outline);
+    font-family: var(--font-label);
+    font-size: 0.65rem;
+  }
+
+  .ab-cluster {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-sm);
+  }
+
+  .ab-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  .ab-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: var(--rounded-full);
+    background: var(--surface-container-high);
+    border: 2px solid var(--primary);
+    color: var(--primary);
+    font-family: var(--font-headline);
+    font-size: 1.15rem;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transition: box-shadow var(--dur-micro) var(--ease-out),
+             background-color var(--dur-micro) var(--ease-out),
+             transform var(--dur-micro) var(--ease-out);
+  }
+
+  .ab-btn span {
+    font-family: var(--font-label);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 2px;
+    color: var(--on-surface-variant);
+  }
+
+  .ab-btn.is-b {
+    border-color: var(--secondary);
+    color: var(--secondary);
+    margin-top: 14px;
+  }
+
+  .ab-btn:hover,
+  .ab-btn.is-pressed {
+    box-shadow: var(--glow-primary);
+    background: var(--surface-container);
+    transform: translateY(1px);
+  }
+
+  .ab-btn.is-b:hover,
+  .ab-btn.is-b.is-pressed {
+    box-shadow: var(--glow-secondary);
+  }
+
+  .controls-hint {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--on-surface-variant);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    border-top: 1px solid var(--outline-variant);
+    padding-top: var(--space-sm);
+  }
+
+  /* Chronicle / Lore & Bestiary Drawer */
+  .quest-panel {
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  .section-heading {
+    margin: 0;
+    font-family: var(--font-headline);
+    font-size: var(--subhead-size);
+   font-weight: 700;
+   color: var(--on-surface);
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: var(--space-sm);
+  }
+
+  .quest-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-xs);
+    font-size: var(--body-size);
+  }
+
+  .quest-step {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--surface-container-low);
+    border-left: 2px solid var(--outline);
+    color: var(--on-surface-variant);
+  }
+
+  .quest-step.is-done {
+    border-left-color: var(--secondary);
+    color: var(--on-surface);
+  }
+
+  .quest-step.is-active {
+    border-left-color: var(--primary);
+    color: var(--on-surface);
+  }
+
+  .step-tag {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    min-width: 48px;
+    color: var(--tertiary);
+  }
+
+  .quest-step.is-done .step-tag {
+    color: var(--secondary);
+  }
+
+  /* Reset inline confirmation bar */
+  .confirm-strip {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+    background: var(--surface-container-high);
+    border: 1px solid var(--error);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+  }
+
+  .confirm-strip.is-open {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .arcade-footer {
+    border-top: 1px solid var(--outline-variant);
+    padding-top: var(--space-sm);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--on-surface-variant);
+  }
+
+  @media (max-width: 860px) {
+   .cabinet-grid {
+     grid-template-columns: 1fr;
+   }
+  }
+
+  @media (max-width: 640px) {
+   .app-shell {
+     padding: var(--space-sm);
+     gap: var(--space-sm);
+   }
+   .neon-panel {
+     padding: var(--space-sm);
+   }
+   .dpad {
+     grid-template-columns: repeat(3, 48px);
+     grid-template-rows: repeat(3, 48px);
+   }
+   .ab-btn {
+     width: 56px;
+     height: 56px;
+   }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+   *, *::before, *::after {
+     animation-duration: 0.01ms !important;
+     transition-duration: 0.01ms !important;
+     scroll-behavior: auto !important;
+   }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="arcade-header">
+   <div class="brand-block">
+     <span class="kicker">The Sovereign Arcade &mdash; 8-Bit RPG</span>
+     <h1 class="game-title">Dragon Crest</h1>
+   </div>
+   <div class="header-actions">
+     <span id="crest-badge" class="badge-tag">Seal: Unbroken</span>
+     <button id="btn-sound" class="btn-neon is-cyan" type="button" onclick="toggleAudio()">SFX: ON</button>
+     <button id="btn-save" class="btn-neon" type="button" onclick="saveProgressManual()">Save</button>
+     <button id="btn-reset" class="btn-neon is-muted" type="button" onclick="promptReset()">New Quest</button>
+   </div>
+  </header>
+
+  <div id="reset-confirm" class="confirm-strip" role="alert">
+   <span>Erase your saved hero and restart at Level 1?</span>
+   <div style="display:flex;gap:var(--space-xs);">
+     <button class="btn-neon" type="button" onclick="confirmResetGame()">Confirm Reset</button>
+     <button class="btn-neon is-muted" type="button" onclick="cancelResetPrompt()">Cancel</button>
+   </div>
+  </div>
+
+  <main class="cabinet-grid">
+   <!-- Primary Game Canvas -->
+   <section class="neon-panel screen-stage" aria-label="Dragon Crest Game Screen">
+     <div class="screen-topbar">
+       <span id="zone-readout" class="zone-label">Oakhaven &bull; Title Gate</span>
+       <span id="save-toast" class="status-toast" aria-live="polite"></span>
+     </div>
+
+     <div class="canvas-frame">
+       <canvas id="game-canvas" width="320" height="288" tabindex="0" aria-label="Dragon Crest 8-bit RPG screen"></canvas>
+     </div>
+
+     <div id="quick-actions" class="context-actions" aria-label="Quick Context Actions"></div>
+   </section>
+
+   <!-- Right HUD + Telegram Touch Controller -->
+   <aside class="hud-column">
+     <section class="neon-panel is-cyan" aria-label="Hero Status">
+       <div class="section-heading">
+        <span>Kaelen &bull; Lv <span id="hud-lv">1</span></span>
+       <span id="hud-gold" class="stat-value is-gold" style="font-size:var(--subhead-size);">30 G</span>
+      </div>
+
+      <div class="hero-stats-grid" style="margin-top:var(--space-sm);">
+       <div class="stat-tile">
+        <span class="stat-label">Hit Points</span>
+        <span id="hud-hp" class="stat-value is-pink">28 / 28</span>
+        <div class="meter-track"><div id="bar-hp" class="meter-fill" style="width:100%;"></div></div>
+       </div>
+       <div class="stat-tile">
+        <span class="stat-label">Arcane MP</span>
+        <span id="hud-mp" class="stat-value is-cyan">8 / 8</span>
+        <div class="meter-track"><div id="bar-mp" class="meter-fill is-mp" style="width:100%;"></div></div>
+       </div>
+       <div class="stat-tile">
+        <span class="stat-label">ATK / DEF</span>
+        <span id="hud-atkdef" class="stat-value" style="font-size:var(--subhead-size);">9 / 5</span>
+       </div>
+       <div class="stat-tile">
+        <span class="stat-label">Next Level</span>
+        <span id="hud-xp" class="stat-value" style="font-size:var(--subhead-size);">0 / 18 XP</span>
+        <div class="meter-track"><div id="bar-xp" class="meter-fill is-xp" style="width:0%;"></div></div>
+       </div>
+      </div>
+
+      <div class="gear-list">
+       <div class="gear-row"><span>Weapon</span><strong id="hud-weapon">Oak Staff</strong></div>
+       <div class="gear-row"><span>Armor</span><strong id="hud-armor">Linen Tunic</strong></div>
+       <div class="gear-row"><span>Shield</span><strong id="hud-shield">None</strong></div>
+      </div>
+     </section>
+
+     <section class="neon-panel gamepad-panel" aria-label="Touch and Keyboard Controls">
+      <div class="section-heading">
+       <span>Arcade Deck</span>
+       <button id="btn-field-menu" class="context-chip" type="button" onclick="openFieldMenuFromBtn()">Field Menu (B)</button>
+      </div>
+
+      <div class="gamepad-deck">
+       <div class="dpad" role="group" aria-label="Directional Pad">
+        <div></div>
+        <button class="dpad-btn" type="button" data-dir="up" aria-label="Move Up">&#9650;</button>
+        <div></div>
+        <button class="dpad-btn" type="button" data-dir="left" aria-label="Move Left">&#9664;</button>
+        <div class="dpad-center">DPAD</div>
+        <button class="dpad-btn" type="button" data-dir="right" aria-label="Move Right">&#9654;</button>
+        <div></div>
+        <button class="dpad-btn" type="button" data-dir="down" aria-label="Move Down">&#9660;</button>
+        <div></div>
+       </div>
+
+       <div class="ab-cluster">
+        <div class="ab-row">
+          <button class="ab-btn is-b" type="button" data-btn="b" aria-label="B Button Back or Menu">
+            B<span>Back</span>
+          </button>
+          <button class="ab-btn" type="button" data-btn="a" aria-label="A Button Confirm or Action">
+            A<span>Act</span>
+          </button>
+        </div>
+       </div>
+      </div>
+
+      <div class="controls-hint">
+       <span>Move: Arrows / WASD / D-Pad</span>
+       <span>A: Enter / Z / Space &bull; B: X / Esc</span>
+      </div>
+     </section>
+
+     <section class="neon-panel quest-panel" aria-label="Crest Quest Log">
+      <h2 class="section-heading">Quest Chronicle</h2>
+      <ul class="quest-steps">
+       <li id="q-step-1" class="quest-step is-active"><span class="step-tag">Act I</span><span>Speak with Elder Veyra in Oakhaven</span></li>
+       <li id="q-step-2" class="quest-step"><span class="step-tag">Act II</span><span>Claim the Sunstone Crest in the NE Shrine</span></li>
+       <li id="q-step-3" class="quest-step"><span class="step-tag">Finale</span><span>Slay Malakor inside the Obsidian Spire</span></li>
+       </ul>
+     </section>
+   </aside>
+ </main>
+
+ <footer class="arcade-footer">
+   <span>Dragon Crest &bull; Original 8-bit RPG built for The Sovereign Arcade</span>
+   <span>100% Procedural Pixel Art &amp; Web Audio Synthesizer</span>
+ </footer>
+</div>
+
+<api-shim></api-shim>
+<script>
+ (function () {
+   'use strict';
+
+   // =========================================================
+   // 1. CANVAS & PALETTE SETUP (Original 8-bit Palette)
+   // =========================================================
+   const canvas = document.getElementById('game-canvas');
+   if (!canvas) return;
+   const ctx = canvas.getContext('2d');
+   ctx.imageSmoothingEnabled = false;
+
+   const W = 320;
+   const H = 288;
+   const TILE = 24;
+
+   const PAL = {
+     bg: '#0a0a12',
+     black: '#080810',
+     panelBg: '#0e1020',
+     panelBorder: '#e8e0f0',
+     panelInner: '#5a5068',
+     white: '#f4f0ff',
+     muted: '#a098b0',
+     pink: '#ff2d78',
+     cyan: '#00ffcc',
+     gold: '#ffe04a',
+     red: '#ff4b5c',
+     darkRed: '#8b1e2f',
+     grass1: '#235e3b',
+     grass2: '#2f7a49',
+     flower: '#ffe04a',
+     road1: '#9c7c56',
+     road2: '#7a5d3d',
+     forest1: '#143d29',
+     forest2: '#1d5938',
+     water1: '#15447a',
+     water2: '#2264ad',
+     waterFoam: '#79c2ff',
+     mtn1: '#4c435c',
+     mtn2: '#74688a',
+     mtnPeak: '#c2b9d4',
+     ash1: '#3b2429',
+     ash2: '#543238',
+     lava1: '#d9381e',
+     lava2: '#ff8a1f',
+     wood1: '#8c5a2b',
+     wood2: '#b87a3d',
+     stone1: '#56596e',
+     stone2: '#7c819c',
+     roofRed: '#b82949',
+     roofBlue: '#276899',
+     skin: '#f5c6a5',
+     skinShade: '#cc926e',
+     blueArmor: '#3b7dd8',
+     silver: '#d6dced',
+     emerald: '#2ecc71',
+     violet: '#9b59b6',
+     orange: '#ff7b29'
+   };
+
+   // =========================================================
+   // 2. PROCEDURAL 8-BIT WEB AUDIO SYNTHESIZER
+   // =========================================================
+   let audioCtx = null;
+   let audioMuted = false;
+
+  function ensureAudio() {
+   if (audioMuted) return null;
+   if (!audioCtx) {
+     const AC = window.AudioContext || window.webkitAudioContext;
+     if (!AC) return null;
+     audioCtx = new AC();
+   }
+   if (audioCtx.state === 'suspended') {
+     audioCtx.resume().catch(function () {});
+   }
+   return audioCtx;
+  }
+
+  function playTone(freq, duration, type, volume, delay, slideTo) {
+   const ac = ensureAudio();
+   if (!ac) return;
+   const start = ac.currentTime + (delay || 0);
+   const osc = ac.createOscillator();
+   const gain = ac.createGain();
+   osc.type = type || 'square';
+   osc.frequency.setValueAtTime(freq, start);
+   if (slideTo) {
+     osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), start + duration);
+   }
+   const vol = volume || 0.08;
+   gain.gain.setValueAtTime(vol, start);
+   gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+   osc.connect(gain);
+   gain.connect(ac.destination);
+   osc.start(start);
+   osc.stop(start + duration + 0.01);
+  }
+
+  function playNoise(duration, volume, delay) {
+   const ac = ensureAudio();
+   if (!ac) return;
+   const start = ac.currentTime + (delay || 0);
+   const sampleCount = Math.floor(ac.sampleRate * duration);
+   const buffer = ac.createBuffer(1, sampleCount, ac.sampleRate);
+   const data = buffer.getChannelData(0);
+   for (let i = 0; i < sampleCount; i++) {
+     data[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount);
+   }
+   const src = ac.createBufferSource();
+   src.buffer = buffer;
+   const gain = ac.createGain();
+   gain.gain.setValueAtTime(volume || 0.1, start);
+   gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+   src.connect(gain);
+   gain.connect(ac.destination);
+   src.start(start);
+  }
+
+  const SFX = {
+   blip: function () { playTone(580, 0.045, 'square', 0.05); },
+   confirm: function () {
+    playTone(523.25, 0.06, 'square', 0.07, 0);
+    playTone(783.99, 0.09, 'square', 0.07, 0.05);
+   },
+   cancel: function () {
+    playTone(392, 0.06, 'square', 0.06, 0);
+    playTone(261.63, 0.09, 'square', 0.06, 0.05);
+   },
+   step: function () { playTone(125, 0.035, 'triangle', 0.04, 0, 85); },
+   door: function () {
+    playTone(330, 0.06, 'square', 0.06, 0);
+    playTone(440, 0.06, 'square', 0.06, 0.05);
+    playTone(660, 0.1, 'square', 0.06, 0.1);
+   },
+   encounter: function () {
+    const notes = [660, 587, 523, 440, 392, 330, 262];
+    for (let i = 0; i < notes.length; i++) {
+      playTone(notes[i], 0.06, 'square', 0.08, i * 0.045);
+    }
+    playNoise(0.25, 0.06, 0.05);
+   },
+   slash: function () {
+    playNoise(0.09, 0.12, 0);
+     playTone(520, 0.1, 'sawtooth', 0.07, 0, 140);
+   },
+   hit: function () {
+     playNoise(0.11, 0.14, 0);
+     playTone(170, 0.12, 'square', 0.1, 0, 65);
+   },
+   spell: function () {
+     const seq = [523, 659, 784, 1046, 880, 1175];
+     for (let i = 0; i < seq.length; i++) {
+      playTone(seq[i], 0.07, 'square', 0.06, i * 0.04);
+     }
+   },
+   heal: function () {
+     const seq = [392, 493.88, 587.33, 783.99];
+     for (let i = 0; i < seq.length; i++) {
+      playTone(seq[i], 0.11, 'triangle', 0.09, i * 0.07);
+     }
+   },
+   chest: function () {
+     playTone(587.33, 0.08, 'square', 0.08, 0);
+     playTone(739.99, 0.08, 'square', 0.08, 0.08);
+     playTone(880, 0.08, 'square', 0.08, 0.16);
+     playTone(1174.66, 0.22, 'square', 0.09, 0.24);
+   },
+   inn: function () {
+     const lullaby = [523, 659, 587, 523, 392, 440, 523];
+     for (let i = 0; i < lullaby.length; i++) {
+      playTone(lullaby[i], 0.15, 'triangle', 0.09, i * 0.14);
+     }
+   },
+   victory: function () {
+     const fanfare = [523.25, 523.25, 523.25, 659.25, 587.33, 659.25, 783.99];
+     const times = [0, 0.1, 0.2, 0.3, 0.48, 0.6, 0.74];
+     const durs = [0.08, 0.08, 0.08, 0.16, 0.1, 0.12, 0.32];
+     for (let i = 0; i < fanfare.length; i++) {
+      playTone(fanfare[i], durs[i], 'square', 0.08, times[i]);
+     }
+   },
+   levelUp: function () {
+     const notes = [440, 554.37, 659.25, 880, 659.25, 880, 1108.73];
+     for (let i = 0; i < notes.length; i++) {
+      playTone(notes[i], i === notes.length - 1 ? 0.35 : 0.09, 'square', 0.08, i * 0.08);
+     }
+   },
+   defeat: function () {
+     const notes = [392, 349.23, 311.13, 261.63, 196];
+     for (let i = 0; i < notes.length; i++) {
+      playTone(notes[i], 0.22, 'sawtooth', 0.07, i * 0.18);
+     }
+   },
+   bossRoar: function () {
+     playNoise(0.35, 0.14, 0);
+     playTone(130, 0.35, 'sawtooth', 0.1, 0, 55);
+   }
+  };
+
+  // =========================================================
+  // 3. GAME DATA: ITEMS, GEAR, SPELLS, MONSTERS, MAPS
+  // =========================================================
+  const WEAPONS = [
+    { id: 'oak_staff', name: `Oak Staff`, atk: 2, price: 0, desc: `Weathered apprentice staff.` },
+    { id: 'bronze_dirk', name: `Bronze Dirk`, atk: 6, price: 45, desc: `Light blade forged in Oakhaven.` },
+    { id: 'iron_sword', name: `Iron Broadsword`, atk: 12, price: 130, desc: `Balanced steel for woodland perils.` },
+    { id: 'sun_blade', name: `Sunfire Blade`, atk: 22, price: 340, desc: `Radiant edge feared by wyrms.` }
+  ];
+
+  const ARMORS = [
+    { id: 'linen_tunic', name: `Linen Tunic`, def: 2, price: 0, desc: `Simple cloth travel garb.` },
+    { id: 'hide_jerkin', name: `Hide Jerkin`, def: 5, price: 50, desc: `Tough leather stitched with brass.` },
+    { id: 'chain_mail', name: `Chain Hauberk`, def: 10, price: 150, desc: `Interlocking iron rings.` },
+    { id: 'crest_plate', name: `Crest Plate`, def: 18, price: 380, desc: `Sacred mail of the Crestwardens.` }
+  ];
+
+  const SHIELDS = [
+   { id: 'none', name: `None`, def: 0, price: 0, desc: `No shield equipped.` },
+   { id: 'buckler', name: `Wooden Buckler`, def: 3, price: 35, desc: `Carved oak parrying shield.` },
+   { id: 'kite_shield', name: `Steel Kite Shield`, def: 7, price: 120, desc: `Deflects heavy fangs and claws.` },
+   { id: 'dragon_aegis', name: `Dragonscale Aegis`, def: 14, price: 300, desc: `Tempered against wyrmfire.` }
+  ];
+
+  const ITEMS = {
+   herb: { id: 'herb', name: `Healing Herb`, price: 10, desc: `Restores 28 HP.` },
+   dew: { id: 'dew', name: `Mana Dew`, price: 25, desc: `Restores 16 MP.` },
+   smoke: { id: 'smoke', name: `Smoke Bomb`, price: 20, desc: `Escapes non-boss battles.` }
+  };
+
+  const SPELLS = [
+    { id: 'spark', name: `Spark`, mp: 3, minLv: 1, type: 'dmg', min: 15, max: 22, desc: `Hurls an arc of flame.` },
+    { id: 'mend', name: `Mend`, mp: 4, minLv: 2, type: 'heal', min: 30, max: 40, field: true, desc: `Restores 30-40 HP.` },
+    { id: 'frost', name: `Frostbite`, mp: 6, minLv: 4, type: 'stun', min: 28, max: 38, desc: `Ice burst; may stun foe.` },
+    { id: 'flare', name: `Solar Flare`, mp: 10, minLv: 6, type: 'dmg', min: 56, max: 72, desc: `Blazing radiant dragonbane.` }
+  ];
+
+  const LEVEL_TABLE = [
+    { lv: 1, xp: 0, hp: 28, mp: 8, str: 7, agi: 6 },
+    { lv: 2, xp: 18, hp: 38, mp: 12, str: 10, agi: 8 },
+    { lv: 3, xp: 50, hp: 50, mp: 16, str: 13, agi: 10 },
+    { lv: 4, xp: 105, hp: 64, mp: 22, str: 17, agi: 13 },
+    { lv: 5, xp: 185, hp: 80, mp: 28, str: 21, agi: 16 },
+    { lv: 6, xp: 295, hp: 98, mp: 36, str: 26, agi: 19 },
+    { lv: 7, xp: 440, hp: 118, mp: 44, str: 31, agi: 22 },
+    { lv: 8, xp: 620, hp: 142, mp: 54, str: 37, agi: 25 }
+  ];
+
+  const MONSTERS = {
+   slime: {
+     id: 'slime', name: `Moss Slime`, maxHp: 13, atk: 6, def: 2, agi: 4, xp: 5, gold: 6,
+     special: null, sprite: 'slime'
+   },
+   hare: {
+     id: 'hare', name: `Horned Hare`, maxHp: 18, atk: 8, def: 3, agi: 7, xp: 7, gold: 9,
+     special: null, sprite: 'hare'
+   },
+   imp: {
+     id: 'imp', name: `Bramble Imp`, maxHp: 28, atk: 12, def: 5, agi: 9, xp: 14, gold: 16,
+     special: { name: `Thorn Hex`, mult: 1.25, chance: 0.28 }, sprite: 'imp'
+   },
+   moth: {
+     id: 'moth', name: `Cinder Moth`, maxHp: 35, atk: 14, def: 6, agi: 12, xp: 18, gold: 21,
+     special: { name: `Ember Dust`, mult: 1.3, chance: 0.3 }, sprite: 'moth'
+   },
+   golem: {
+     id: 'golem', name: `Basalt Golem`, maxHp: 56, atk: 20, def: 11, agi: 7, xp: 34, gold: 36,
+     special: { name: `Quake Slam`, mult: 1.35, chance: 0.25 }, sprite: 'golem'
+   },
+   wyvern: {
+     id: 'wyvern', name: `Dread Wyvern`, maxHp: 68, atk: 24, def: 11, agi: 14, xp: 45, gold: 48,
+     special: { name: `Gale Fang`, mult: 1.35, chance: 0.3 }, sprite: 'wyvern'
+   },
+   malakor: {
+     id: 'malakor', name: `Malakor, Ash Wyrm`, maxHp: 175, atk: 32, def: 14, agi: 16, xp: 250, gold: 500,
+     isBoss: true, special: { name: `Ash Breath`, mult: 1.45, chance: 0.35 }, sprite: 'malakor'
+   }
+  };
+
+  // 28x24 Overworld Map
+  const OVERWORLD_MAP = [
+    `MMMMMMMMMMMMMMMMMMMMMMMMMMMM`,
+    `MFFF...FFFFWWWWWWWWMMMMMMMMM`,
+    `MF.C.F.FFF.W......WMMMMMMMMM`,
+    `MFFF.F..FF.W..S...WMMMMMMMMM`,
+    `MF......F..=......WMMMMMMMMM`,
+    `M..FFFF.F..WWWWWWWWMMMMMMMMM`,
+    `M..F....F..WMMMMMMMWWWWWWWWM`,
+    `M....,,....WMM:::::::MMMMMMM`,
+    `MFFF.,FFFF.WM:::LLL::::::MMM`,
+    `MFF..,..FF.WM::LL::::MM:::MM`,
+    `M....,.....WM:::::MMMM:B::MM`,
+    `M....,..FF.WM::::MM:::::::MM`,
+    `M..,,,.....WMM::MM::LLL:::MM`,
+    `M..,..WWWWWWMM::::::LLL:::MM`,
+    `M..,..W....=::::::::::::::MM`,
+    `M..,..W....WMM:::MMM::::::MM`,
+    `M..,,..,,,.WMM:::::::::C::MM`,
+    `M..T,,,,,..WMMMMM:::::::MMMM`,
+    `M..........WMMMMMM:::::MMMMM`,
+    `M..FF......WWWWWWWWWWWWWWMMM`,
+    `M..F..C....WWWWWWWWWWWWWWMMM`,
+    `M..........WWWWWWWWWWWWWWMMM`,
+    `MMMMMMMMMMMMMMMMMMMMMMMMMMMM`,
+    `MMMMMMMMMMMMMMMMMMMMMMMMMMMM`
+  ];
+
+  // 15x13 Oakhaven Town Map
+  const TOWN_MAP = [
+    `###############`,
+    `#gggg_____gggg#`,
+    `#g###_____###g#`,
+    `#g#.#_____#.#g#`,
+    `#g#D#_____#D#g#`,
+    `#gwww_____wwwg#`,
+    `#_____________#`,
+    `#______~______#`,
+    `#_____________#`,
+    `#ggg_______ggg#`,
+    `#ggg_______ggg#`,
+    `#gggg_____gggg#`,
+    `######EEE######`
+  ];
+
+  const TOWN_NPCS = [
+    {
+     id: 'elder', name: `Elder Veyra`, x: 7, y: 2, color: PAL.emerald, robe: PAL.gold,
+     role: 'elder'
+    },
+    {
+     id: 'innkeeper', name: `Innkeeper Mira`, x: 3, y: 4, color: PAL.pink, robe: PAL.white,
+     role: 'inn'
+    },
+    {
+     id: 'merchant', name: `Merchant Torin`, x: 11, y: 4, color: PAL.orange, robe: PAL.gold,
+     role: 'shop'
+    },
+    {
+     id: 'scholar', name: `Scholar Lyra`, x: 11, y: 9, color: PAL.cyan, robe: PAL.blueArmor,
+     role: 'scholar'
+    }
+  ];
+
+  const OVERWORLD_CHESTS = {
+   '6,20': { id: 'c1', gold: 45, item: null, label: `45 Gold` },
+   '3,2': { id: 'c2', gold: 0, item: 'dew', qty: 1, bonusItem: 'herb', label: `Mana Dew & Healing Herb` },
+   '23,16': { id: 'c3', gold: 120, item: 'herb', qty: 2, label: `120 Gold & 2 Healing Herbs` }
+  };
+
+  // =========================================================
+  // 4. PIXEL ART SPRITE MATRICES (100% Original)
+  // =========================================================
+  const SPRITE_COLOR_MAP = {
+    '.': null,
+    'k': '#0a0a12',
+    'w': '#f4f0ff',
+    's': '#f5c6a5',
+    'd': '#cc926e',
+    'p': '#ff2d78',
+    'c': '#00ffcc',
+    'y': '#ffe04a',
+    'r': '#ff4b5c',
+    'R': '#8b1e2f',
+    'g': '#2ecc71',
+    'G': '#1a6e3d',
+    'b': '#3b7dd8',
+    'B': '#1d3c73',
+    'v': '#a66bff',
+    'V': '#5b2c91',
+    'o': '#ff8a1f',
+    'a': '#9c7c56',
+    'm': '#7c819c',
+    'M': '#46495c',
+    'l': '#d6dced'
+  };
+
+  const MONSTER_ART = {
+   slime: [
+    `......kkkk......`,
+    `....kkggggkk....`,
+    `...kggGGGGggk...`,
+    `..kgGGggggGGgk..`,
+    `.kgGggccccggGgk.`,
+    `.kgGgwkggkwgGgk.`,
+    `kgGgwkkgkwwkgGgk`,
+    `kgGggkggggkggGgk`,
+    `kgGggggggggggGgk`,
+    `kgGggkkkkkkggGgk`,
+    `kgGGggggggggGGgk`,
+    `.kGGggggggggGGk.`,
+    `.kGGGGGGGGGGGGk.`,
+    `..kkkkkkkkkkkk..`
+  ],
+  hare: [
+    `..kk........kk..`,
+    `.kwwk......kwwk.`,
+    `.kwwk..kk..kwwk.`,
+    `.kaak.kaak.kaak.`,
+    `..kaakawwakaak..`,
+    `..kaaaaaaaaaak..`,
+    `.kaakrkakrkkaak.`,
+    `.kaaakaaaaakaaak`,
+    `.kaaaakppkaaaaak`,
+    `..kaaaaaaaaaaak.`,
+    `..kaaawwwwaaaak.`,
+    `.kaaakaaaakaaak.`,
+    `.kdddk....kdddk.`,
+    `..kkk......kkk..`
+  ],
+  imp: [
+    `kk............kk`,
+    `kVkk..kkkk..kkVk`,
+    `kVVVkkyyyykVVVVk`,
+    `.kVVkvvvvvvkVVk.`,
+    `..kVkvkrrkvkVk..`,
+    `..kkvvvvvvvvkk..`,
+    `.kvykvvkkvvkyvk.`,
+    `kVVkvvvvvvvvkkVk`,
+    `kVk.kvvvvvvk.kVk`,
+    `kk..kVVvvVVk..kk`,
+    `....kvk..kvk....`,
+    `...kvk....kvk...`,
+    `..kddk....kddk..`,
+    `..kkk......kkk..`
+  ],
+  moth: [
+    `kk....k..k....kk`,
+    `kooky.k..k.ykook`,
+    `koyookkkkkkooyok`,
+    `kooyokoooooyook.`,
+    `kookyoooooooyook`,
+    `.kkkooyccyookkk.`,
+    `..kkoooooooookk.`,
+    `.koykooooookook.`,
+    `koookooooooookok`,
+    `koyok.koook.kooy`,
+    `.kkk..kRRk..kkk.`,
+    `......kRRk......`,
+    `.......kk.......`
+  ],
+  golem: [
+    `....kkkkkkkk....`,
+    `...kmMMMMMMmk...`,
+    `..kmMMmMMmMMmk..`,
+    `.kmMkoMMMMokMmk.`,
+    `.kmMMmMMMMmMMmk.`,
+    `kmMMMMooooMMMMmk`,
+    `kmMMmMMMMMMmMMmk`,
+    `kmMkoMMMMMMokMmk`,
+    `kmMkmMMMMMMmkMmk`,
+    `kmMkmMoMMoMmkMmk`,
+    `.kkk.kmMMmk.kkk.`,
+    `.....kmMMmk.....`,
+    `....kmMkkmMk....`,
+    `....kkkkkkk.....`
+  ],
+   wyvern: [
+     `k..............k`,
+     `kBkk........kkBk`,
+     `kbbBkk.kk.kkBbbk`,
+     `kbbbbkkbbkkbbbbk`,
+     `.kbbBkbwwbkBbbk.`,
+     `..kBkbkppkbkBk..`,
+     `..kkbbbbbbbbkk..`,
+     `.kBbkbbbbbbkbBk.`,
+     `kbbkbbccccbbkbbk`,
+     `kBk.kbbccbbk.kBk`,
+     `kk..kBBbbBBk..kk`,
+     `....kbb..bbk....`,
+     `...kwwk..kwwk...`,
+     `...kkk....kkk...`
+   ],
+   malakor: [
+     `kk............kk....kk............kk`,
+     `kRkk........kkyk....kykk........kkRk`,
+     `krrRkk......kydk....kdyk......kkRrrk`,
+     `krrrrRkk...kkrrkkkkkkrrkk...kkRrrrrk`,
+     `krrRRrrRkk.krrrrRrrRrrrrk.kkRrrRRrrk`,
+     `.krrRRrrrRkkrrrykkkkryrrkkRrrrRRrrk.`,
+     `..krrRRRrrrrrrryorrroyrrrrrrrRRRrrk.`,
+     `..kkrrRRRrrrrrrrkkkkrrrrrrrrRRRrrkk.`,
+     `...kRRrRRRRrrrrrrooorrrrrrRRRRrRRk..`,
+     `....kRRk..krrrRrooooorRrrrk..kRRk...`,
+     `.....kk...krrRryoooooyRrrrk...kk....`,
+     `.........krrRRryyoooyyRRrrrk........`,
+     `.........krrRRrooyyooorRRrrk........`,
+     `........krrRRrrooooooorrRRrrk.......`,
+     `........kRRrrk.koooook.krrRRk.......`,
+     `.......kRRrk...krrrrrk...krRRk......`,
+     `......kyyyk....krrRrrk....kyyyk.....`,
+     `......kkkk.....kR...Rk.....kkkk.....`
+   ]
+  };
+
+  function drawPixelMatrix(matrix, cx, cy, scale, flashWhite) {
+   const rows = matrix.length;
+   const cols = matrix[0].length;
+   const x0 = Math.floor(cx - (cols * scale) / 2);
+   const y0 = Math.floor(cy - (rows * scale) / 2);
+   for (let r = 0; r < rows; r++) {
+    const row = matrix[r];
+    for (let c = 0; c < cols; c++) {
+      const ch = row[c];
+      if (ch === '.') continue;
+      const col = flashWhite ? PAL.white : (SPRITE_COLOR_MAP[ch] || PAL.white);
+      ctx.fillStyle = col;
+      ctx.fillRect(x0 + c * scale, y0 + r * scale, scale, scale);
+    }
+   }
+  }
+
+  // =========================================================
+  // 5. GAME STATE & PERSISTENCE
+  // =========================================================
+  function makeDefaultState() {
+    return {
+     mode: 'title', // title, field, dialog, menu, battle, shop, gameover, victory
+     location: 'town', // town, overworld
+     owX: 3,
+     owY: 17,
+     townX: 7,
+     townY: 10,
+     facing: 'up',
+     walkStep: 0,
+     lv: 1,
+     xp: 0,
+     hp: 28,
+     maxHp: 28,
+     mp: 8,
+     maxMp: 8,
+     str: 7,
+     agi: 6,
+     gold: 30,
+     weaponId: 'oak_staff',
+    armorId: 'linen_tunic',
+    shieldId: 'none',
+    items: { herb: 2, dew: 0, smoke: 0 },
+    chestsOpened: [],
+    hasCrest: false,
+    talkedElder: false,
+    bossDefeated: false,
+    battlesWon: 0,
+    stepsSinceBattle: 0
+   };
+  }
+
+  let G = makeDefaultState();
+  let hasSavedGame = false;
+  let savedSnapshot = null;
+
+  // Transient UI state (not persisted)
+  let titleCursor = 0; // 0 = Continue (if saved) / New Quest
+  let dialogQueue = [];
+  let dialogCallback = null;
+  let menuStack = []; // { type, cursor, items, title }
+  let battle = null;
+  let lastToast = '';
+  let toastTimer = 0;
+  let animTick = 0;
+  let screenFlash = 0;
+  let screenFlashColor = PAL.white;
+  let shakeTimer = 0;
+
+  function getWeapon() {
+   return WEAPONS.find(function (w) { return w.id === G.weaponId; }) || WEAPONS[0];
+  }
+  function getArmor() {
+   return ARMORS.find(function (a) { return a.id === G.armorId; }) || ARMORS[0];
+  }
+  function getShield() {
+   return SHIELDS.find(function (s) { return s.id === G.shieldId; }) || SHIELDS[0];
+  }
+  function getTotalAtk() {
+   return G.str + getWeapon().atk + (G.hasCrest ? 3 : 0);
+  }
+  function getTotalDef() {
+   return Math.floor(G.agi / 2) + getArmor().def + getShield().def + (G.hasCrest ? 3 : 0);
+  }
+  function getNextLevelReq() {
+   const next = LEVEL_TABLE.find(function (l) { return l.lv === G.lv + 1; });
+   return next ? next.xp : null;
+  }
+  function getLearnedSpells() {
+   return SPELLS.filter(function (sp) { return G.lv >= sp.minLv; });
+  }
+
+  function showToast(msg) {
+   lastToast = msg;
+   toastTimer = 140;
+   const el = document.getElementById('save-toast');
+   if (el) el.textContent = msg;
+  }
+
+  async function persistSave(quiet) {
+   if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+   const payload = {
+     hero: {
+       location: G.location,
+       owX: G.owX,
+       owY: G.owY,
+       townX: G.townX,
+       townY: G.townY,
+       facing: G.facing,
+       lv: G.lv,
+       xp: G.xp,
+       hp: G.hp,
+       maxHp: G.maxHp,
+       mp: G.mp,
+       maxMp: G.maxMp,
+       str: G.str,
+       agi: G.agi,
+       gold: G.gold,
+       weaponId: G.weaponId,
+       armorId: G.armorId,
+       shieldId: G.shieldId,
+       items: G.items,
+       chestsOpened: G.chestsOpened,
+       hasCrest: G.hasCrest,
+       talkedElder: G.talkedElder,
+       bossDefeated: G.bossDefeated,
+       battlesWon: G.battlesWon
+     }
+   };
+   try {
+     await window.notebookAppApi.setAppState(payload);
+     hasSavedGame = true;
+     savedSnapshot = payload.hero;
+     if (!quiet) showToast(`Progress saved.`);
+   } catch (err) {
+     if (!quiet) showToast(`Save unavailable.`);
+   }
+  }
+
+  function loadHeroSnapshot(h) {
+   G = makeDefaultState();
+   Object.assign(G, h);
+   G.mode = 'field';
+   updateHUD();
+   refreshQuickActions();
+  }
+
+  // =========================================================
+  // 6. HUD & DOM SYNC
+  // =========================================================
+  function updateHUD() {
+    const lvEl = document.getElementById('hud-lv');
+    const hpEl = document.getElementById('hud-hp');
+    const mpEl = document.getElementById('hud-mp');
+    const goldEl = document.getElementById('hud-gold');
+    const atkDefEl = document.getElementById('hud-atkdef');
+    const xpEl = document.getElementById('hud-xp');
+    const barHp = document.getElementById('bar-hp');
+    const barMp = document.getElementById('bar-mp');
+    const barXp = document.getElementById('bar-xp');
+    const wEl = document.getElementById('hud-weapon');
+    const aEl = document.getElementById('hud-armor');
+    const sEl = document.getElementById('hud-shield');
+    const zoneEl = document.getElementById('zone-readout');
+    const crestBadge = document.getElementById('crest-badge');
+
+   if (lvEl) lvEl.textContent = String(G.lv);
+   if (hpEl) hpEl.textContent = G.hp + ' / ' + G.maxHp;
+   if (mpEl) mpEl.textContent = G.mp + ' / ' + G.maxMp;
+   if (goldEl) goldEl.textContent = G.gold + ' G';
+   if (atkDefEl) atkDefEl.textContent = getTotalAtk() + ' / ' + getTotalDef();
+
+   const nextReq = getNextLevelReq();
+   const prevEntry = LEVEL_TABLE.find(function (l) { return l.lv === G.lv; }) || { xp: 0 };
+   if (xpEl) {
+     xpEl.textContent = nextReq ? (G.xp + ' / ' + nextReq + ' XP') : (G.xp + ' XP (MAX)');
+   }
+   if (barHp) barHp.style.width = Math.max(0, Math.min(100, (G.hp / G.maxHp) * 100)) + '%';
+   if (barMp) barMp.style.width = Math.max(0, Math.min(100, (G.mp / G.maxMp) * 100)) + '%';
+   if (barXp) {
+     if (!nextReq) {
+       barXp.style.width = '100%';
+     } else {
+       const span = Math.max(1, nextReq - prevEntry.xp);
+       const pct = ((G.xp - prevEntry.xp) / span) * 100;
+       barXp.style.width = Math.max(0, Math.min(100, pct)) + '%';
+     }
+   }
+
+   if (wEl) wEl.textContent = getWeapon().name;
+   if (aEl) aEl.textContent = getArmor().name;
+   if (sEl) sEl.textContent = getShield().name;
+
+   if (crestBadge) {
+     if (G.bossDefeated) {
+       crestBadge.textContent = `Dragon Crest: Restored`;
+     crestBadge.classList.add('has-crest');
+    } else if (G.hasCrest) {
+     crestBadge.textContent = `Sunstone Crest Held`;
+     crestBadge.classList.add('has-crest');
+    } else {
+     crestBadge.textContent = `Seal: Unbroken`;
+     crestBadge.classList.remove('has-crest');
+    }
+   }
+
+   if (zoneEl) {
+     if (G.mode === 'title') {
+       zoneEl.textContent = `Oakhaven • Title Gate`;
+     } else if (G.mode === 'battle' && battle) {
+       zoneEl.textContent = `Battle • ` + battle.enemy.name;
+     } else if (G.location === 'town') {
+       zoneEl.textContent = `Oakhaven Town`;
+     } else {
+       zoneEl.textContent = getOverworldRegionName(G.owX, G.owY);
+     }
+   }
+
+   const q1 = document.getElementById('q-step-1');
+   const q2 = document.getElementById('q-step-2');
+   const q3 = document.getElementById('q-step-3');
+   if (q1) {
+     q1.className = 'quest-step ' + (G.talkedElder ? 'is-done' : 'is-active');
+   }
+   if (q2) {
+     q2.className = 'quest-step ' + (G.hasCrest ? 'is-done' : (G.talkedElder ? 'is-active' : ''));
+   }
+   if (q3) {
+     q3.className = 'quest-step ' + (G.bossDefeated ? 'is-done' : (G.hasCrest ? 'is-active' : ''));
+   }
+  }
+
+  function getOverworldRegionName(x, y) {
+   if (x >= 12 && y <= 5) return `Sunstone Isle`;
+   if (x >= 12 && y >= 7) return `Ember Wastes`;
+   if (y <= 11) return `Whispering Woods`;
+   return `Oakhaven Meadow`;
+  }
+
+  function refreshQuickActions() {
+   const container = document.getElementById('quick-actions');
+   if (!container) return;
+   container.innerHTML = '';
+
+   function addChip(label, fn, isPrimary) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'context-chip' + (isPrimary ? ' is-primary' : '');
+    btn.textContent = label;
+    btn.addEventListener('click', fn);
+    container.appendChild(btn);
+   }
+
+   if (G.mode === 'title') {
+     if (hasSavedGame) {
+       addChip(`Continue Quest`, function () { titleCursor = 0; pressA(); }, true);
+       addChip(`New Quest`, function () { titleCursor = 1; pressA(); }, false);
+     } else {
+       addChip(`Begin Quest`, function () { titleCursor = 0; pressA(); }, true);
+     }
+     return;
+   }
+
+   if (G.mode === 'dialog') {
+     addChip(`Next (A)`, function () { pressA(); }, true);
+     return;
+   }
+
+   if (G.mode === 'field') {
+     const near = getNearbyNpcOrFeature();
+     addChip(near || `Interact / Search (A)`, function () { pressA(); }, true);
+     addChip(`Spells & Items (B)`, function () { pressB(); }, false);
+     if (G.location === 'overworld') {
+       addChip(`World Map`, function () { openWorldMap(); }, false);
+     }
+    return;
+   }
+
+   if (G.mode === 'map') {
+     addChip(`Close Map (A / B)`, function () { closeWorldMap(); }, true);
+     return;
+   }
+
+   if (G.mode === 'battle' && battle && battle.phase === 'command') {
+     const cmds = ['Fight', 'Spell', 'Item', 'Run'];
+     cmds.forEach(function (label, idx) {
+       addChip(label, function () {
+        battle.cmdCursor = idx;
+        executeBattleCommand();
+       }, idx === 0);
+     });
+     return;
+   }
+
+   if (G.mode === 'battle' && battle && (battle.phase === 'spell' || battle.phase === 'item')) {
+     const list = battle.phase === 'spell' ? getLearnedSpells() : getAvailableBattleItems();
+     list.forEach(function (entry, idx) {
+       addChip(entry.label || entry.name, function () {
+        battle.subCursor = idx;
+        pressA();
+       }, idx === 0);
+     });
+     addChip(`Back (B)`, function () { pressB(); }, false);
+     return;
+   }
+
+   if (G.mode === 'battle' && battle && (battle.phase === 'log' || battle.phase === 'win' || battle.phase === 'lose')) {
+     addChip(`Continue (A)`, function () { pressA(); }, true);
+     return;
+   }
+
+   if (G.mode === 'menu' || G.mode === 'shop') {
+     const top = menuStack[menuStack.length - 1];
+     if (top && top.options) {
+       top.options.forEach(function (opt, idx) {
+         addChip(opt.shortLabel || opt.label, function () {
+          top.cursor = idx;
+          pressA();
+         }, idx === 0);
+       });
+     }
+     addChip(`Close (B)`, function () { pressB(); }, false);
+   }
+  }
+
+  // =========================================================
+  // 7. DIALOG & MENU HELPERS
+  // =========================================================
+  function startDialog(lines, callback) {
+    dialogQueue = lines.slice();
+    dialogCallback = callback || null;
+    G.mode = 'dialog';
+    refreshQuickActions();
+  }
+
+  function advanceDialog() {
+   SFX.blip();
+   dialogQueue.shift();
+   if (dialogQueue.length === 0) {
+     G.mode = 'field';
+     const cb = dialogCallback;
+     dialogCallback = null;
+     if (cb) cb();
+     updateHUD();
+     refreshQuickActions();
+   }
+  }
+
+  function openMenu(menuDef) {
+   menuStack.push(menuDef);
+   G.mode = menuDef.isShop ? 'shop' : 'menu';
+   refreshQuickActions();
+  }
+
+  function closeTopMenu() {
+   menuStack.pop();
+   if (menuStack.length === 0) {
+     G.mode = 'field';
+   } else {
+     G.mode = menuStack[menuStack.length - 1].isShop ? 'shop' : 'menu';
+   }
+   refreshQuickActions();
+  }
+
+  function openFieldMenu() {
+   SFX.confirm();
+   const spells = getLearnedSpells();
+   const opts = [
+    {
+      label: `Cast Mend (4 MP)`,
+      shortLabel: `Mend`,
+      disabled: G.lv < 2 || G.mp < 4 || G.hp >= G.maxHp,
+      action: function () {
+        if (G.lv < 2) {
+          closeTopMenu();
+          startDialog([`Kaelen has not learned Mend yet (unlocks at Level 2).`]);
+          return;
+        }
+        if (G.mp < 4) {
+          closeTopMenu();
+          startDialog([`Not enough Arcane MP to cast Mend.`]);
+          return;
+        }
+        if (G.hp >= G.maxHp) {
+          closeTopMenu();
+          startDialog([`Kaelen is already at full health.`]);
+          return;
+        }
+        G.mp -= 4;
+        const healAmt = randInt(30, 40);
+        G.hp = Math.min(G.maxHp, G.hp + healAmt);
+        SFX.heal();
+        closeTopMenu();
+        updateHUD();
+        startDialog([`Kaelen casts Mend! Restored ` + healAmt + ` HP.`]);
+      }
+    },
+    {
+      label: `Use Healing Herb (` + (G.items.herb || 0) + `)`,
+      shortLabel: `Herb (` + (G.items.herb || 0) + `)`,
+      disabled: !(G.items.herb > 0) || G.hp >= G.maxHp,
+      action: function () {
+        if (!(G.items.herb > 0)) {
+          closeTopMenu();
+          startDialog([`No Healing Herbs left in your pack.`]);
+          return;
+        }
+        if (G.hp >= G.maxHp) {
+          closeTopMenu();
+          startDialog([`Kaelen is already at full health.`]);
+          return;
+        }
+        G.items.herb -= 1;
+        G.hp = Math.min(G.maxHp, G.hp + 28);
+        SFX.heal();
+        closeTopMenu();
+        updateHUD();
+        startDialog([`Used Healing Herb! Restored 28 HP.`]);
+      }
+    },
+    {
+      label: `Use Mana Dew (` + (G.items.dew || 0) + `)`,
+      shortLabel: `Dew (` + (G.items.dew || 0) + `)`,
+      disabled: !(G.items.dew > 0) || G.mp >= G.maxMp,
+      action: function () {
+        if (!(G.items.dew > 0)) {
+          closeTopMenu();
+          startDialog([`No Mana Dew left in your pack.`]);
+          return;
+        }
+        if (G.mp >= G.maxMp) {
+         closeTopMenu();
+         startDialog([`Arcane MP is already full.`]);
+         return;
+        }
+        G.items.dew -= 1;
+        G.mp = Math.min(G.maxMp, G.mp + 16);
+        SFX.heal();
+        closeTopMenu();
+        updateHUD();
+        startDialog([`Drank Mana Dew! Restored 16 MP.`]);
+      }
+     },
+     {
+      label: `Spellbook (` + spells.length + ` known)`,
+      shortLabel: `Spells`,
+      action: function () {
+        closeTopMenu();
+        const lines = spells.map(function (s) {
+         return s.name + ` (` + s.mp + ` MP): ` + s.desc;
+        });
+        startDialog(lines);
+      }
+     },
+     {
+      label: `World Map of Valenis`,
+      shortLabel: `Map`,
+      action: function () {
+        closeTopMenu();
+        openWorldMap();
+      }
+     },
+     {
+      label: `Save Chronicle`,
+      shortLabel: `Save`,
+      action: function () {
+        closeTopMenu();
+        persistSave(false);
+        startDialog([`Kaelen's chronicle has been inscribed in the Sovereign Ledger.`]);
+      }
+     }
+   ];
+   openMenu({ title: `Field Menu`, cursor: 0, options: opts, isShop: false });
+  }
+
+  function getNearbyNpcOrFeature() {
+   const dirs = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+   const d = dirs[G.facing] || [0, -1];
+   if (G.location === 'town') {
+     const tx1 = G.townX + d[0];
+     const ty1 = G.townY + d[1];
+     const tx2 = G.townX + d[0] * 2;
+     const ty2 = G.townY + d[1] * 2;
+     let npc = TOWN_NPCS.find(function (n) { return n.x === tx1 && n.y === ty1; });
+     if (!npc && TOWN_MAP[ty1] && TOWN_MAP[ty1][tx1] === 'w') {
+       npc = TOWN_NPCS.find(function (n) { return n.x === tx2 && n.y === ty2; });
+     }
+     if (npc) return `Talk: ` + npc.name.split(' ')[0] + ` (A)`;
+     if (TOWN_MAP[ty1] && TOWN_MAP[ty1][tx1] === '~') return `Inspect Fountain (A)`;
+     return null;
+   }
+   const keyHere = G.owX + ',' + G.owY;
+   const fx = G.owX + d[0];
+   const fy = G.owY + d[1];
+   const keyFront = fx + ',' + fy;
+   const chestKey = OVERWORLD_CHESTS[keyHere] ? keyHere : (OVERWORLD_CHESTS[keyFront] ? keyFront : null);
+   if (chestKey && G.chestsOpened.indexOf(chestKey) === -1) return `Open Chest (A)`;
+   return null;
+  }
+
+  function openWorldMap() {
+   SFX.confirm();
+   G.mode = 'map';
+   refreshQuickActions();
+  }
+
+  function closeWorldMap() {
+   SFX.cancel();
+   G.mode = 'field';
+   refreshQuickActions();
+  }
+
+  // =========================================================
+  // 8. NPCs, INN, SHOP, SHRINE & OVERWORLD INTERACTION
+  // =========================================================
+  function handleNpcTalk(npc) {
+    if (npc.role === 'elder') {
+      G.talkedElder = true;
+      updateHUD();
+      persistSave(true);
+      if (G.bossDefeated) {
+        startDialog([
+          `Elder Veyra: "The Ash Wyrm is vanquished, Kaelen!"`,
+          `"The Dragon Crest shines anew above Oakhaven. All of Valenis sings your name!"`
+        ]);
+      } else if (G.hasCrest) {
+        startDialog([
+          `Elder Veyra: "You carry the Sunstone Crest! Its fire weakens Malakor's ancient scales."`,
+          `"Cross the Eastern Bridge into the Ember Wastes and climb the Obsidian Spire (NE)."`
+        ]);
+      } else {
+        startDialog([
+          `Elder Veyra: "Welcome, Crestwarden Kaelen. Malakor stirs inside the Obsidian Spire."`,
+          `"First, train in Oakhaven Meadow and north in the Whispering Woods."`,
+          `"Cross the northern river bridge to claim the Sunstone Crest (+3 ATK/DEF) before facing Malakor!"`
+        ]);
+      }
+    } else if (npc.role === 'scholar') {
+      startDialog([
+        `Scholar Lyra: "Tip: Cobblestone roads keep most monsters away, while deep woods and ash hide fiercer foes."`,
+        `"At Level 2 you unlock Mend, at Level 4 Frostbite (can stun!), and at Level 6 Solar Flare."`
+      ]);
+    } else if (npc.role === 'inn') {
+      const cost = 12;
+      openMenu({
+        title: `Hearthside Inn (` + G.gold + ` G)`,
+        isShop: true,
+        cursor: 0,
+        options: [
+          {
+            label: `Rest for ` + cost + ` Gold (Full HP/MP + Save)`,
+            shortLabel: `Rest (` + cost + `G)`,
+            action: function () {
+              if (G.gold < cost) {
+                closeTopMenu();
+                startDialog([`Mira: "A warm bed costs ` + cost + ` Gold, traveler. Earn a bit more outside town!"`]);
+                return;
+              }
+              G.gold -= cost;
+              G.hp = G.maxHp;
+              G.mp = G.maxMp;
+              closeTopMenu();
+              SFX.inn();
+              screenFlash = 18;
+              screenFlashColor = PAL.cyan;
+              updateHUD();
+              persistSave(true);
+              startDialog([
+                `Mira: "Sleep peacefully beneath the hearthfire."`,
+                `HP and MP fully restored! Chronicle saved.`
+              ]);
+            }
+          },
+          {
+            label: `Leave Inn`,
+            shortLabel: `Leave`,
+            action: function () { SFX.cancel(); closeTopMenu(); }
+          }
+        ]
+      });
+    } else if (npc.role === 'shop') {
+      openShopMenu();
+    }
+  }
+
+  function openShopMenu() {
+   const opts = [];
+
+  WEAPONS.slice(1).forEach(function (w) {
+   const owned = G.weaponId === w.id;
+   opts.push({
+     label: w.name + ` (+` + w.atk + ` ATK) — ` + (owned ? `OWNED` : w.price + ` G`),
+     shortLabel: w.name.split(' ')[0] + ` ` + w.price + `G`,
+     action: function () {
+       if (owned) { SFX.cancel(); showToast(`Already equipped.`); return; }
+       if (G.gold < w.price) { SFX.cancel(); showToast(`Need ` + w.price + ` G.`); return; }
+       G.gold -= w.price;
+       G.weaponId = w.id;
+       SFX.chest();
+       updateHUD();
+       persistSave(true);
+       closeTopMenu();
+       startDialog([`Torin: "Fine choice! Equipped ` + w.name + ` (+` + w.atk + ` ATK)."`]);
+     }
+   });
+  });
+
+  ARMORS.slice(1).forEach(function (a) {
+   const owned = G.armorId === a.id;
+   opts.push({
+     label: a.name + ` (+` + a.def + ` DEF) — ` + (owned ? `OWNED` : a.price + ` G`),
+     shortLabel: a.name.split(' ')[0] + ` ` + a.price + `G`,
+     action: function () {
+       if (owned) { SFX.cancel(); showToast(`Already equipped.`); return; }
+       if (G.gold < a.price) { SFX.cancel(); showToast(`Need ` + a.price + ` G.`); return; }
+       G.gold -= a.price;
+       G.armorId = a.id;
+       SFX.chest();
+       updateHUD();
+       persistSave(true);
+       closeTopMenu();
+       startDialog([`Torin: "Strapped tight! Equipped ` + a.name + ` (+` + a.def + ` DEF)."`]);
+     }
+   });
+  });
+
+  SHIELDS.slice(1).forEach(function (s) {
+   const owned = G.shieldId === s.id;
+   opts.push({
+     label: s.name + ` (+` + s.def + ` DEF) — ` + (owned ? `OWNED` : s.price + ` G`),
+     shortLabel: s.name.split(' ')[0] + ` ` + s.price + `G`,
+     action: function () {
+       if (owned) { SFX.cancel(); showToast(`Already equipped.`); return; }
+       if (G.gold < s.price) { SFX.cancel(); showToast(`Need ` + s.price + ` G.`); return; }
+       G.gold -= s.price;
+       G.shieldId = s.id;
+       SFX.chest();
+       updateHUD();
+       persistSave(true);
+       closeTopMenu();
+       startDialog([`Torin: "Hold it high! Equipped ` + s.name + ` (+` + s.def + ` DEF)."`]);
+     }
+   });
+  });
+
+  ['herb', 'dew', 'smoke'].forEach(function (key) {
+    const it = ITEMS[key];
+    opts.push({
+     label: it.name + ` (Have ` + (G.items[key] || 0) + `) — ` + it.price + ` G`,
+     shortLabel: it.name.split(' ')[0] + ` ` + it.price + `G`,
+     action: function () {
+       if ((G.items[key] || 0) >= 9) { SFX.cancel(); showToast(`Pack full (max 9).`); return; }
+       if (G.gold < it.price) { SFX.cancel(); showToast(`Need ` + it.price + ` G.`); return; }
+       G.gold -= it.price;
+       G.items[key] = (G.items[key] || 0) + 1;
+       SFX.confirm();
+       updateHUD();
+       persistSave(true);
+       openShopMenuReload(opts.findIndex(function (o) { return o.shortLabel.startsWith(it.name.split(' ')[0]); }));
+       showToast(`Bought ` + it.name + `!`);
+     }
+    });
+  });
+
+  opts.push({
+    label: `Exit Armory`,
+    shortLabel: `Exit`,
+    action: function () { SFX.cancel(); closeTopMenu(); }
+   });
+
+   openMenu({ title: `Torin's Forge & Supply (` + G.gold + ` G)`, isShop: true, cursor: 0, options: opts });
+  }
+
+  function openShopMenuReload(keepCursor) {
+   menuStack.pop();
+   openShopMenu();
+   if (menuStack.length > 0 && typeof keepCursor === 'number' && keepCursor >= 0) {
+     menuStack[menuStack.length - 1].cursor = keepCursor;
+   }
+  }
+
+  function interactField() {
+   if (G.location === 'town') {
+     const dirs = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+     const d = dirs[G.facing] || [0, -1];
+     const tx1 = G.townX + d[0];
+     const ty1 = G.townY + d[1];
+     const tx2 = G.townX + d[0] * 2;
+     const ty2 = G.townY + d[1] * 2;
+
+    let npc = TOWN_NPCS.find(function (n) { return n.x === tx1 && n.y === ty1; });
+    if (!npc && TOWN_MAP[ty1] && TOWN_MAP[ty1][tx1] === 'w') {
+      npc = TOWN_NPCS.find(function (n) { return n.x === tx2 && n.y === ty2; });
+    }
+    if (npc) {
+      SFX.confirm();
+      handleNpcTalk(npc);
+      return;
+    }
+    if (TOWN_MAP[ty1] && TOWN_MAP[ty1][tx1] === '~') {
+      SFX.blip();
+      startDialog([`The Fountain of Oakhaven shimmers with clear mountain water.`]);
+      return;
+    }
+    SFX.blip();
+    startDialog([`Nothing unusual nearby.`]);
+    return;
+   }
+
+   // Overworld interact (check current tile or facing tile)
+   const keyHere = G.owX + ',' + G.owY;
+   const dirs = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+   const d = dirs[G.facing] || [0, 1];
+   const fx = G.owX + d[0];
+   const fy = G.owY + d[1];
+   const keyFront = fx + ',' + fy;
+
+   const chestKey = OVERWORLD_CHESTS[keyHere] ? keyHere : (OVERWORLD_CHESTS[keyFront] ? keyFront : null);
+   if (chestKey && G.chestsOpened.indexOf(chestKey) === -1) {
+     openChest(chestKey);
+     return;
+   }
+
+   const tileHere = OVERWORLD_MAP[G.owY][G.owX];
+   if (tileHere === 'S') {
+     triggerShrine();
+     return;
+   }
+   if (tileHere === 'T') {
+     enterTown();
+     return;
+   }
+   if (tileHere === 'B') {
+     triggerBossGate();
+     return;
+   }
+
+   SFX.blip();
+   startDialog([`Kaelen surveys ` + getOverworldRegionName(G.owX, G.owY) + `.`]);
+  }
+
+  function openChest(chestKey) {
+   const ch = OVERWORLD_CHESTS[chestKey];
+   if (!ch) return;
+   G.chestsOpened.push(chestKey);
+   if (ch.gold) G.gold += ch.gold;
+   if (ch.item) G.items[ch.item] = Math.min(9, (G.items[ch.item] || 0) + (ch.qty || 1));
+   if (ch.bonusItem) G.items[ch.bonusItem] = Math.min(9, (G.items[ch.bonusItem] || 0) + 1);
+   SFX.chest();
+   updateHUD();
+   persistSave(true);
+   startDialog([`Kaelen opened a treasure chest!`, `Found ` + ch.label + `!`]);
+  }
+
+  function triggerShrine() {
+   if (!G.hasCrest) {
+     G.hasCrest = true;
+     G.hp = G.maxHp;
+     G.mp = G.maxMp;
+     SFX.levelUp();
+     screenFlash = 22;
+     screenFlashColor = PAL.gold;
+     updateHUD();
+     persistSave(true);
+     startDialog([
+       `Sunlight pours over the ancient Sunstone Altar!`,
+       `Kaelen claimed the Sunstone Crest! (+3 ATK, +3 DEF, HP & MP restored!)`,
+       `The seal on the Obsidian Spire in the Ember Wastes can now be broken.`
+     ]);
+   } else {
+     G.hp = G.maxHp;
+     G.mp = G.maxMp;
+     SFX.heal();
+     updateHUD();
+     startDialog([`The Sunstone Shrine warms Kaelen's spirit. HP and MP fully restored!`]);
+   }
+  }
+
+  function triggerBossGate() {
+   if (G.bossDefeated) {
+     startDialog([`The Obsidian Spire stands silent. Malakor's ashes have scattered to the wind.`]);
+     return;
+   }
+   if (!G.hasCrest) {
+     SFX.cancel();
+     startDialog([
+       `A dark rune bars the Obsidian Spire's iron gate.`,
+       `Elder Veyra spoke of the Sunstone Crest in the northeast shrine across the river.`
+     ]);
+     return;
+   }
+   openMenu({
+     title: `Obsidian Spire Gate`,
+     isShop: false,
+     cursor: 0,
+     options: [
+       {
+         label: `Challenge Malakor, the Ash Wyrm!`,
+         shortLabel: `Fight Boss`,
+         action: function () {
+           closeTopMenu();
+           SFX.bossRoar();
+           beginBattle(MONSTERS.malakor);
+         }
+       },
+       {
+         label: `Step back and prepare`,
+         shortLabel: `Retreat`,
+         action: function () {
+           SFX.cancel();
+           closeTopMenu();
+         }
+       }
+     ]
+   });
+  }
+
+  function enterTown() {
+   SFX.door();
+   G.location = 'town';
+   G.townX = 7;
+   G.townY = 10;
+   G.facing = 'up';
+   updateHUD();
+  }
+
+  function exitTown() {
+   SFX.door();
+   G.location = 'overworld';
+   G.owX = 3;
+   G.owY = 17;
+   G.facing = 'down';
+   updateHUD();
+  }
+
+  // =========================================================
+  // 9. MOVEMENT & ENCOUNTER LOGIC
+  // =========================================================
+  function isTilePassable(loc, x, y) {
+    if (loc === 'town') {
+      if (y < 0 || y >= TOWN_MAP.length || x < 0 || x >= TOWN_MAP[0].length) return false;
+      const t = TOWN_MAP[y][x];
+      if (t === '#' || t === 'w' || t === '~') return false;
+      if (TOWN_NPCS.some(function (n) { return n.x === x && n.y === y; })) return false;
+      return true;
+    }
+    if (y < 0 || y >= OVERWORLD_MAP.length || x < 0 || x >= OVERWORLD_MAP[0].length) return false;
+    const t = OVERWORLD_MAP[y][x];
+    if (t === 'M' || t === 'W' || t === 'L') return false;
+    return true;
+  }
+
+  function moveHero(dir) {
+   const deltas = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+   const d = deltas[dir];
+   if (!d) return;
+   G.facing = dir;
+
+   if (G.location === 'town') {
+     const nx = G.townX + d[0];
+     const ny = G.townY + d[1];
+     if (!isTilePassable('town', nx, ny)) {
+       SFX.step();
+       return;
+     }
+     G.townX = nx;
+     G.townY = ny;
+     G.walkStep = (G.walkStep + 1) % 2;
+     SFX.step();
+     if (TOWN_MAP[ny][nx] === 'E') {
+       exitTown();
+     }
+     refreshQuickActions();
+     return;
+   }
+
+   const nx = G.owX + d[0];
+   const ny = G.owY + d[1];
+   if (!isTilePassable('overworld', nx, ny)) {
+     SFX.step();
+     return;
+   }
+   G.owX = nx;
+   G.owY = ny;
+   G.walkStep = (G.walkStep + 1) % 2;
+   SFX.step();
+   updateHUD();
+   refreshQuickActions();
+
+   const t = OVERWORLD_MAP[ny][nx];
+   if (t === 'T') {
+     enterTown();
+     return;
+   }
+   if (t === 'S') {
+     triggerShrine();
+     return;
+   }
+   if (t === 'B') {
+     triggerBossGate();
+     return;
+   }
+   const cKey = nx + ',' + ny;
+   if (t === 'C' && G.chestsOpened.indexOf(cKey) === -1) {
+     openChest(cKey);
+     return;
+   }
+
+   // Random Encounter Check
+   if (t === '=' || t === 'S' || t === 'T') return;
+   G.stepsSinceBattle += 1;
+   let rate = 0.14;
+   if (t === ',') rate = 0.04;
+   if (t === 'F' || t === ':') rate = 0.19;
+   if (G.stepsSinceBattle >= 3 && Math.random() < rate) {
+     G.stepsSinceBattle = 0;
+     const enemy = pickEncounterMonster(nx, ny, t);
+     beginBattle(enemy);
+   }
+  }
+
+  function pickEncounterMonster(x, y, tile) {
+   if (x >= 12 && y >= 7) {
+     return Math.random() < 0.55 ? MONSTERS.golem : MONSTERS.wyvern;
+   }
+   if (y <= 11 || tile === 'F') {
+     if (y <= 6) {
+       return Math.random() < 0.45 ? MONSTERS.imp : MONSTERS.moth;
+     }
+     return Math.random() < 0.65 ? MONSTERS.imp : MONSTERS.hare;
+   }
+   return Math.random() < 0.58 ? MONSTERS.slime : MONSTERS.hare;
+  }
+
+  // =========================================================
+  // 10. CLASSIC TURN-BASED BATTLE ENGINE
+  // =========================================================
+  function beginBattle(template) {
+    SFX.encounter();
+    screenFlash = 14;
+    screenFlashColor = PAL.white;
+    G.mode = 'battle';
+    battle = {
+     enemy: Object.assign({}, template, { hp: template.maxHp, stunned: false }),
+     phase: 'log', // log -> command / spell / item -> enemyTurn -> win / lose
+     cmdCursor: 0,
+     subCursor: 0,
+     logs: [(template.isBoss ? `The earth splits! ` : `A wild `) + template.name + ` appears!`],
+     nextPhase: 'command',
+     enemyFlash: 0,
+     enemyShake: 0
+    };
+    updateHUD();
+    refreshQuickActions();
+  }
+
+  function getAvailableBattleItems() {
+   const list = [];
+   if (G.items.herb > 0) list.push({ id: 'herb', name: `Healing Herb`, qty: G.items.herb });
+   if (G.items.dew > 0) list.push({ id: 'dew', name: `Mana Dew`, qty: G.items.dew });
+   if (G.items.smoke > 0) list.push({ id: 'smoke', name: `Smoke Bomb`, qty: G.items.smoke });
+   return list;
+  }
+
+  function executeBattleCommand() {
+   const cmd = battle.cmdCursor;
+   if (cmd === 0) {
+     // FIGHT
+     SFX.slash();
+     let dmg = Math.max(1, getTotalAtk() - Math.floor(battle.enemy.def / 2) + randInt(-2, 3));
+     let crit = Math.random() < 0.12;
+     if (crit) dmg = Math.floor(dmg * 1.65);
+     battle.enemy.hp = Math.max(0, battle.enemy.hp - dmg);
+     battle.enemyFlash = 12;
+     battle.enemyShake = 10;
+     battle.logs = [
+       (crit ? `CRITICAL BLOW! ` : ``) + `Kaelen strikes ` + battle.enemy.name + ` for ` + dmg + ` damage!`
+     ];
+    battle.phase = 'log';
+    battle.nextPhase = battle.enemy.hp <= 0 ? 'win' : 'enemyTurn';
+    refreshQuickActions();
+   } else if (cmd === 1) {
+    // SPELL
+    SFX.confirm();
+    battle.phase = 'spell';
+    battle.subCursor = 0;
+    refreshQuickActions();
+   } else if (cmd === 2) {
+    // ITEM
+    const list = getAvailableBattleItems();
+    if (list.length === 0) {
+      SFX.cancel();
+      battle.logs = [`Your travel pack is empty!`];
+      battle.phase = 'log';
+      battle.nextPhase = 'command';
+      refreshQuickActions();
+      return;
+    }
+    SFX.confirm();
+    battle.phase = 'item';
+    battle.subCursor = 0;
+    refreshQuickActions();
+   } else if (cmd === 3) {
+    // RUN
+    if (battle.enemy.isBoss) {
+      SFX.cancel();
+      battle.logs = [`Malakor blocks the Spire gate! There is no escape!`];
+      battle.phase = 'log';
+      battle.nextPhase = 'enemyTurn';
+      refreshQuickActions();
+      return;
+    }
+    const chance = 0.55 + (G.agi - battle.enemy.agi) * 0.03;
+    if (Math.random() < chance) {
+      SFX.door();
+      battle.logs = [`Kaelen slipped away into the shadows!`];
+      battle.phase = 'log';
+      battle.nextPhase = 'fled';
+    } else {
+      SFX.cancel();
+      battle.logs = [`Couldn't escape! ` + battle.enemy.name + ` blocks the path.`];
+      battle.phase = 'log';
+      battle.nextPhase = 'enemyTurn';
+    }
+    refreshQuickActions();
+   }
+  }
+
+  function executeBattleSpell() {
+   const spells = getLearnedSpells();
+   const sp = spells[battle.subCursor];
+   if (!sp) return;
+   if (G.mp < sp.mp) {
+     SFX.cancel();
+     battle.logs = [`Not enough MP for ` + sp.name + ` (needs ` + sp.mp + ` MP).`];
+     battle.phase = 'log';
+     battle.nextPhase = 'command';
+     refreshQuickActions();
+     return;
+   }
+   G.mp -= sp.mp;
+   updateHUD();
+
+   if (sp.type === 'heal') {
+     SFX.heal();
+     const amt = randInt(sp.min, sp.max);
+     G.hp = Math.min(G.maxHp, G.hp + amt);
+     updateHUD();
+     battle.logs = [`Kaelen casts ` + sp.name + `! Restored ` + amt + ` HP.`];
+     battle.phase = 'log';
+     battle.nextPhase = 'enemyTurn';
+   } else {
+     SFX.spell();
+     let dmg = randInt(sp.min, sp.max) + Math.floor(G.lv * 1.5);
+     if (battle.enemy.isBoss && G.hasCrest && sp.id === 'flare') {
+       dmg += 14;
+    }
+    battle.enemy.hp = Math.max(0, battle.enemy.hp - dmg);
+    battle.enemyFlash = 14;
+    battle.enemyShake = 12;
+    const lines = [`Kaelen casts ` + sp.name + `! ` + dmg + ` arcane damage!`];
+    if (sp.type === 'stun' && battle.enemy.hp > 0 && Math.random() < 0.42) {
+      battle.enemy.stunned = true;
+      lines.push(battle.enemy.name + ` is frozen solid!`);
+    }
+    battle.logs = lines;
+    battle.phase = 'log';
+    battle.nextPhase = battle.enemy.hp <= 0 ? 'win' : 'enemyTurn';
+   }
+   refreshQuickActions();
+  }
+
+  function executeBattleItem() {
+   const list = getAvailableBattleItems();
+   const chosen = list[battle.subCursor];
+   if (!chosen) return;
+   G.items[chosen.id] -= 1;
+   if (chosen.id === 'herb') {
+     SFX.heal();
+     G.hp = Math.min(G.maxHp, G.hp + 28);
+     updateHUD();
+     battle.logs = [`Used Healing Herb! Restored 28 HP.`];
+     battle.phase = 'log';
+     battle.nextPhase = 'enemyTurn';
+   } else if (chosen.id === 'dew') {
+     SFX.heal();
+     G.mp = Math.min(G.maxMp, G.mp + 16);
+     updateHUD();
+     battle.logs = [`Drank Mana Dew! Restored 16 MP.`];
+     battle.phase = 'log';
+     battle.nextPhase = 'enemyTurn';
+   } else if (chosen.id === 'smoke') {
+     if (battle.enemy.isBoss) {
+       SFX.cancel();
+       battle.logs = [`The Smoke Bomb disperses harmlessly in Malakor's gale!`];
+       battle.phase = 'log';
+       battle.nextPhase = 'enemyTurn';
+     } else {
+       SFX.door();
+       battle.logs = [`Tossed a Smoke Bomb and vanished from sight!`];
+       battle.phase = 'log';
+       battle.nextPhase = 'fled';
+     }
+   }
+   refreshQuickActions();
+  }
+
+  function runEnemyTurn() {
+   if (battle.enemy.stunned) {
+     battle.enemy.stunned = false;
+     SFX.blip();
+     battle.logs = [battle.enemy.name + ` shatters the frost and recovers!`];
+     battle.phase = 'log';
+     battle.nextPhase = 'command';
+     refreshQuickActions();
+     return;
+   }
+
+   const sp = battle.enemy.special;
+   const useSpecial = sp && Math.random() < sp.chance;
+   const rawAtk = useSpecial ? Math.floor(battle.enemy.atk * sp.mult) : battle.enemy.atk;
+   const dmg = Math.max(1, rawAtk - Math.floor(getTotalDef() * 0.55) + randInt(-2, 2));
+
+   SFX.hit();
+   shakeTimer = 10;
+   screenFlash = 8;
+   screenFlashColor = PAL.red;
+   G.hp = Math.max(0, G.hp - dmg);
+   updateHUD();
+
+   const moveText = useSpecial
+    ? (battle.enemy.name + ` unleashes ` + sp.name + `! ` + dmg + ` damage!`)
+    : (battle.enemy.name + ` attacks Kaelen for ` + dmg + ` damage!`);
+
+   battle.logs = [moveText];
+   battle.phase = 'log';
+   battle.nextPhase = G.hp <= 0 ? 'lose' : 'command';
+   refreshQuickActions();
+  }
+
+  function handleBattleVictory() {
+   SFX.victory();
+   G.xp += battle.enemy.xp;
+   G.gold += battle.enemy.gold;
+   G.battlesWon += 1;
+   const lines = [
+     battle.enemy.name + ` defeated!`,
+     `Earned ` + battle.enemy.xp + ` XP and ` + battle.enemy.gold + ` Gold.`
+   ];
+
+   // Check Level Ups
+   while (true) {
+     const next = LEVEL_TABLE.find(function (l) { return l.lv === G.lv + 1; });
+     if (!next || G.xp < next.xp) break;
+     const oldHp = G.maxHp;
+     const oldMp = G.maxMp;
+     G.lv = next.lv;
+     G.maxHp = next.hp;
+     G.maxMp = next.mp;
+     G.str = next.str;
+     G.agi = next.agi;
+     G.hp = G.maxHp;
+     G.mp = G.maxMp;
+     SFX.levelUp();
+     lines.push(
+       `LEVEL UP! Reached Level ` + G.lv + `! (HP +` + (G.maxHp - oldHp) + `, MP +` + (G.maxMp - oldMp) + `)`
+     );
+     const newSpells = SPELLS.filter(function (s) { return s.minLv === G.lv; });
+     newSpells.forEach(function (ns) {
+       lines.push(`Learned new spell: ` + ns.name + `!`);
+     });
+   }
+
+   if (battle.enemy.isBoss) {
+     G.bossDefeated = true;
+     lines.push(`The Dragon Crest blazes across Valenis! Malakor is no more!`);
+   }
+
+   updateHUD();
+   persistSave(true);
+   battle.logs = lines;
+   battle.phase = 'win';
+   refreshQuickActions();
+  }
+
+  function handleBattleDefeat() {
+   SFX.defeat();
+   const lostGold = Math.floor(G.gold / 2);
+   G.gold -= lostGold;
+   G.hp = G.maxHp;
+   G.mp = G.maxMp;
+   G.location = 'town';
+   G.townX = 3;
+   G.townY = 6;
+   G.facing = 'up';
+   battle.logs = [
+     `Kaelen fell in battle...`,
+     `Travelers carried you back to Oakhaven Inn. Lost ` + lostGold + ` Gold.`
+   ];
+   battle.phase = 'lose';
+   updateHUD();
+   persistSave(true);
+   refreshQuickActions();
+  }
+
+  function advanceBattleLog() {
+   if (!battle) return;
+   SFX.blip();
+   battle.logs.shift();
+   if (battle.logs.length > 0) return;
+
+   if (battle.phase === 'win') {
+     const wasBoss = battle.enemy.isBoss;
+     battle = null;
+     if (wasBoss) {
+       G.mode = 'victory';
+     } else {
+       G.mode = 'field';
+     }
+     updateHUD();
+     refreshQuickActions();
+     return;
+   }
+   if (battle.phase === 'lose') {
+     battle = null;
+     G.mode = 'field';
+     updateHUD();
+     refreshQuickActions();
+     return;
+   }
+   if (battle.nextPhase === 'fled') {
+     battle = null;
+     G.mode = 'field';
+     updateHUD();
+     refreshQuickActions();
+     return;
+   }
+   if (battle.nextPhase === 'win') {
+     handleBattleVictory();
+     return;
+   }
+   if (battle.nextPhase === 'lose') {
+     handleBattleDefeat();
+     return;
+   }
+   if (battle.nextPhase === 'enemyTurn') {
+     runEnemyTurn();
+     return;
+   }
+   battle.phase = 'command';
+   refreshQuickActions();
+  }
+
+  // =========================================================
+  // 11. INPUT HANDLING (Keyboard, Touch D-Pad, A/B, Canvas Tap)
+  // =========================================================
+  function pressDir(dir) {
+    ensureAudio();
+    if (G.mode === 'title') {
+      if (hasSavedGame && (dir === 'up' || dir === 'down')) {
+        titleCursor = titleCursor === 0 ? 1 : 0;
+        SFX.blip();
+      }
+      return;
+    }
+    if (G.mode === 'field') {
+      moveHero(dir);
+      return;
+    }
+    if (G.mode === 'menu' || G.mode === 'shop') {
+      const top = menuStack[menuStack.length - 1];
+      if (!top) return;
+      if (dir === 'up') {
+        top.cursor = (top.cursor - 1 + top.options.length) % top.options.length;
+        SFX.blip();
+      } else if (dir === 'down') {
+        top.cursor = (top.cursor + 1) % top.options.length;
+        SFX.blip();
+      }
+      return;
+    }
+    if (G.mode === 'battle' && battle) {
+      if (battle.phase === 'command') {
+        if (dir === 'left' || dir === 'right') {
+          battle.cmdCursor ^= 1;
+          SFX.blip();
+        } else if (dir === 'up' || dir === 'down') {
+          battle.cmdCursor ^= 2;
+          SFX.blip();
+        }
+    } else if (battle.phase === 'spell') {
+     const sp = getLearnedSpells();
+     if (dir === 'up') {
+       battle.subCursor = (battle.subCursor - 1 + sp.length) % sp.length;
+       SFX.blip();
+     } else if (dir === 'down') {
+       battle.subCursor = (battle.subCursor + 1) % sp.length;
+       SFX.blip();
+     }
+    } else if (battle.phase === 'item') {
+     const it = getAvailableBattleItems();
+     if (it.length > 0) {
+       if (dir === 'up') {
+         battle.subCursor = (battle.subCursor - 1 + it.length) % it.length;
+         SFX.blip();
+       } else if (dir === 'down') {
+         battle.subCursor = (battle.subCursor + 1) % it.length;
+         SFX.blip();
+       }
+     }
+    }
+   }
+  }
+
+  function pressA() {
+   ensureAudio();
+   if (G.mode === 'title') {
+     SFX.confirm();
+     if (hasSavedGame && titleCursor === 0 && savedSnapshot) {
+       loadHeroSnapshot(savedSnapshot);
+       showToast(`Quest resumed!`);
+     } else {
+       G = makeDefaultState();
+       G.mode = 'field';
+       updateHUD();
+       refreshQuickActions();
+       startDialog([
+         `Darkness gathers over Valenis. Malakor, the Ash Wyrm, has shattered the Dragon Crest.`,
+         `Step north to speak with Elder Veyra in Oakhaven Plaza, then claim your destiny!`
+       ]);
+     }
+     return;
+   }
+   if (G.mode === 'map') {
+     closeWorldMap();
+     return;
+   }
+   if (G.mode === 'victory') {
+     SFX.confirm();
+     G.mode = 'field';
+     updateHUD();
+     refreshQuickActions();
+     return;
+   }
+   if (G.mode === 'dialog') {
+     advanceDialog();
+     return;
+   }
+   if (G.mode === 'field') {
+     interactField();
+     return;
+   }
+   if (G.mode === 'menu' || G.mode === 'shop') {
+     const top = menuStack[menuStack.length - 1];
+     if (top && top.options[top.cursor]) {
+       top.options[top.cursor].action();
+     }
+     return;
+   }
+   if (G.mode === 'battle' && battle) {
+     if (battle.phase === 'log' || battle.phase === 'win' || battle.phase === 'lose') {
+       advanceBattleLog();
+     } else if (battle.phase === 'command') {
+       executeBattleCommand();
+     } else if (battle.phase === 'spell') {
+       executeBattleSpell();
+     } else if (battle.phase === 'item') {
+       executeBattleItem();
+    }
+   }
+  }
+
+  function pressB() {
+   ensureAudio();
+   if (G.mode === 'map') {
+     closeWorldMap();
+     return;
+   }
+   if (G.mode === 'dialog') {
+     advanceDialog();
+     return;
+   }
+   if (G.mode === 'field') {
+     openFieldMenu();
+     return;
+   }
+   if (G.mode === 'menu' || G.mode === 'shop') {
+     SFX.cancel();
+     closeTopMenu();
+     return;
+   }
+   if (G.mode === 'battle' && battle) {
+     if (battle.phase === 'spell' || battle.phase === 'item') {
+       SFX.cancel();
+       battle.phase = 'command';
+       refreshQuickActions();
+     } else if (battle.phase === 'log' || battle.phase === 'win' || battle.phase === 'lose') {
+       advanceBattleLog();
+     }
+   }
+  }
+
+  // Keyboard events
+  window.addEventListener('keydown', function (e) {
+    const tag = document.activeElement ? document.activeElement.tagName : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+   const key = e.key;
+   if (key === 'ArrowUp' || key === 'w' || key === 'W') {
+     e.preventDefault();
+     pressDir('up');
+   } else if (key === 'ArrowDown' || key === 's' || key === 'S') {
+     e.preventDefault();
+     pressDir('down');
+   } else if (key === 'ArrowLeft' || key === 'a' || key === 'A') {
+     e.preventDefault();
+     pressDir('left');
+   } else if (key === 'ArrowRight' || key === 'd' || key === 'D') {
+     e.preventDefault();
+     pressDir('right');
+   } else if (key === 'Enter' || key === ' ' || key === 'z' || key === 'Z') {
+     e.preventDefault();
+     pressA();
+   } else if (key === 'Escape' || key === 'x' || key === 'X' || key === 'Backspace') {
+     e.preventDefault();
+     pressB();
+   } else if (key === 'm' || key === 'M') {
+     toggleAudio();
+   }
+  });
+
+  // Touch & Pointer D-pad / AB controls with press-and-hold repeat
+  let repeatInterval = null;
+  function stopRepeat() {
+    if (repeatInterval) {
+      clearInterval(repeatInterval);
+      repeatInterval = null;
+    }
+  }
+
+  document.querySelectorAll('.dpad-btn').forEach(function (btn) {
+   const dir = btn.dataset.dir;
+   btn.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    btn.classList.add('is-pressed');
+    pressDir(dir);
+     stopRepeat();
+     repeatInterval = setInterval(function () {
+      pressDir(dir);
+     }, 165);
+   });
+   const release = function () {
+     btn.classList.remove('is-pressed');
+     stopRepeat();
+   };
+   btn.addEventListener('pointerup', release);
+   btn.addEventListener('pointerleave', release);
+   btn.addEventListener('pointercancel', release);
+  });
+
+  document.querySelectorAll('.ab-btn').forEach(function (btn) {
+   const which = btn.dataset.btn;
+   btn.addEventListener('pointerdown', function (e) {
+     e.preventDefault();
+     btn.classList.add('is-pressed');
+     if (which === 'a') pressA();
+     else pressB();
+   });
+   const release = function () { btn.classList.remove('is-pressed'); };
+   btn.addEventListener('pointerup', release);
+   btn.addEventListener('pointerleave', release);
+   btn.addEventListener('pointercancel', release);
+  });
+
+  canvas.addEventListener('click', function () {
+   canvas.focus();
+   if (G.mode === 'title' || G.mode === 'dialog' || G.mode === 'victory' || G.mode === 'map') {
+     pressA();
+   } else if (G.mode === 'battle' && battle && (battle.phase === 'log' || battle.phase === 'win' || battle.phase === 'lose')) {
+     pressA();
+   }
+  });
+
+  // =========================================================
+  // 12. PIXEL-ART RENDERING ENGINE
+  // =========================================================
+  function drawWindowBox(x, y, w, h, borderColor) {
+    ctx.fillStyle = PAL.panelBg;
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = borderColor || PAL.panelBorder;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + 2, y + 2, w - 4, h - 4);
+    ctx.strokeStyle = PAL.panelInner;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 5, y + 5, w - 10, h - 10);
+  }
+
+  function drawText(text, x, y, color, size, align) {
+   ctx.fillStyle = color || PAL.white;
+   ctx.font = 'bold ' + (size || 11) + 'px "Space Mono", monospace';
+   ctx.textAlign = align || 'left';
+   ctx.textBaseline = 'top';
+   ctx.fillText(text, x, y);
+  }
+
+  function wrapLines(text, maxChars) {
+   const words = text.split(' ');
+   const lines = [];
+   let curr = '';
+   for (let i = 0; i < words.length; i++) {
+     const test = curr ? (curr + ' ' + words[i]) : words[i];
+     if (test.length > maxChars) {
+       if (curr) lines.push(curr);
+       curr = words[i];
+     } else {
+       curr = test;
+     }
+   }
+   if (curr) lines.push(curr);
+   return lines;
+  }
+
+  function drawTile(ch, px, py, owX, owY) {
+   const s = TILE;
+   if (ch === '.' || ch === 'C') {
+    ctx.fillStyle = PAL.grass1;
+    ctx.fillRect(px, py, s, s);
+    ctx.fillStyle = PAL.grass2;
+    ctx.fillRect(px + 3, py + 4, 3, 2);
+    ctx.fillRect(px + 14, py + 15, 3, 2);
+    if ((owX + owY) % 5 === 0) {
+      ctx.fillStyle = PAL.flower;
+      ctx.fillRect(px + 8, py + 10, 2, 2);
+      ctx.fillRect(px + 18, py + 6, 2, 2);
+    }
+    if (ch === 'C' && G.chestsOpened.indexOf(owX + ',' + owY) === -1) {
+      // Unopened treasure chest
+      ctx.fillStyle = PAL.black;
+      ctx.fillRect(px + 4, py + 6, 16, 12);
+      ctx.fillStyle = PAL.wood2;
+      ctx.fillRect(px + 5, py + 7, 14, 10);
+      ctx.fillStyle = PAL.gold;
+      ctx.fillRect(px + 5, py + 10, 14, 2);
+      ctx.fillRect(px + 10, py + 9, 4, 4);
+    }
+    return;
+  }
+  if (ch === ',') {
+    ctx.fillStyle = PAL.road1;
+    ctx.fillRect(px, py, s, s);
+    ctx.fillStyle = PAL.road2;
+    ctx.fillRect(px + 4, py + 5, 4, 3);
+    ctx.fillRect(px + 15, py + 14, 5, 3);
+    return;
+  }
+  if (ch === 'F') {
+    ctx.fillStyle = PAL.forest1;
+    ctx.fillRect(px, py, s, s);
+    ctx.fillStyle = PAL.forest2;
+    ctx.fillRect(px + 5, py + 3, 14, 8);
+    ctx.fillRect(px + 3, py + 9, 18, 7);
+    ctx.fillStyle = PAL.wood1;
+    ctx.fillRect(px + 10, py + 16, 4, 6);
+    return;
+  }
+  if (ch === 'W') {
+    ctx.fillStyle = PAL.water1;
+    ctx.fillRect(px, py, s, s);
+    const wave = Math.floor(animTick / 20) % 2;
+    ctx.fillStyle = PAL.water2;
+    ctx.fillRect(px + (wave ? 2 : 6), py + 6, 8, 2);
+    ctx.fillRect(px + (wave ? 12 : 8), py + 16, 8, 2);
+    return;
+  }
+  if (ch === '=') {
+    ctx.fillStyle = PAL.water1;
+    ctx.fillRect(px, py, s, s);
+    ctx.fillStyle = PAL.wood1;
+    ctx.fillRect(px, py + 4, s, 16);
+    ctx.fillStyle = PAL.wood2;
+    for (let i = 2; i < s; i += 6) {
+      ctx.fillRect(px + i, py + 5, 4, 14);
+    }
+    return;
+  }
+  if (ch === 'M') {
+    ctx.fillStyle = PAL.mtn1;
+    ctx.fillRect(px, py, s, s);
+    ctx.fillStyle = PAL.mtn2;
+    ctx.fillRect(px + 4, py + 8, 16, 14);
+    ctx.fillRect(px + 8, py + 4, 8, 10);
+    ctx.fillStyle = PAL.mtnPeak;
+    ctx.fillRect(px + 9, py + 3, 6, 4);
+    return;
+  }
+  if (ch === ':') {
+    ctx.fillStyle = PAL.ash1;
+    ctx.fillRect(px, py, s, s);
+    ctx.fillStyle = PAL.ash2;
+    ctx.fillRect(px + 4, py + 6, 4, 2);
+    ctx.fillRect(px + 14, py + 16, 5, 2);
+    return;
+  }
+  if (ch === 'L') {
+    ctx.fillStyle = PAL.lava1;
+    ctx.fillRect(px, py, s, s);
+    const pulse = Math.floor(animTick / 16) % 2;
+    ctx.fillStyle = PAL.lava2;
+    ctx.fillRect(px + (pulse ? 4 : 8), py + 5, 6, 4);
+    ctx.fillRect(px + (pulse ? 12 : 6), py + 15, 7, 3);
+    return;
+  }
+  if (ch === 'T') {
+    ctx.fillStyle = PAL.grass1;
+    ctx.fillRect(px, py, s, s);
+    ctx.fillStyle = PAL.roofBlue;
+    ctx.fillRect(px + 3, py + 4, 18, 7);
+    ctx.fillStyle = PAL.white;
+    ctx.fillRect(px + 5, py + 11, 14, 9);
+    ctx.fillStyle = PAL.wood1;
+    ctx.fillRect(px + 10, py + 14, 4, 6);
+    return;
+  }
+  if (ch === 'S') {
+    ctx.fillStyle = PAL.grass2;
+    ctx.fillRect(px, py, s, s);
+    ctx.fillStyle = PAL.stone2;
+    ctx.fillRect(px + 4, py + 14, 16, 6);
+    ctx.fillStyle = G.hasCrest ? PAL.cyan : PAL.gold;
+    ctx.fillRect(px + 9, py + 4, 6, 10);
+    ctx.fillStyle = PAL.white;
+    ctx.fillRect(px + 11, py + 6, 2, 4);
+    return;
+  }
+  if (ch === 'B') {
+    ctx.fillStyle = PAL.ash1;
+    ctx.fillRect(px, py, s, s);
+    ctx.fillStyle = PAL.black;
+    ctx.fillRect(px + 3, py + 2, 18, 20);
+    ctx.fillStyle = PAL.pink;
+    ctx.fillRect(px + 5, py + 4, 14, 16);
+    ctx.fillStyle = PAL.black;
+    ctx.fillRect(px + 8, py + 12, 8, 8);
+    return;
+  }
+  // Town tiles
+  if (ch === '#') {
+    ctx.fillStyle = PAL.stone1;
+    ctx.fillRect(px, py, s, s);
+    ctx.fillStyle = PAL.stone2;
+    ctx.fillRect(px + 1, py + 1, 10, 10);
+    ctx.fillRect(px + 13, py + 13, 10, 10);
+    return;
+  }
+  if (ch === '_') {
+    ctx.fillStyle = PAL.stone2;
+    ctx.fillRect(px, py, s, s);
+    ctx.fillStyle = PAL.stone1;
+    ctx.fillRect(px + 11, py, 1, s);
+    ctx.fillRect(px, py + 11, s, 1);
+    return;
+  }
+  if (ch === 'g') {
+    ctx.fillStyle = PAL.grass2;
+    ctx.fillRect(px, py, s, s);
+    ctx.fillStyle = PAL.flower;
+    ctx.fillRect(px + 6, py + 8, 2, 2);
+    return;
+  }
+  if (ch === 'w') {
+    ctx.fillStyle = PAL.wood1;
+    ctx.fillRect(px, py, s, s);
+    ctx.fillStyle = PAL.wood2;
+    ctx.fillRect(px + 2, py + 3, 20, 6);
+    return;
+  }
+  if (ch === 'D') {
+    ctx.fillStyle = PAL.roofRed;
+    ctx.fillRect(px, py, s, s);
+    ctx.fillStyle = PAL.gold;
+    ctx.fillRect(px + 4, py + 4, 16, 16);
+     return;
+   }
+   if (ch === '~') {
+     ctx.fillStyle = PAL.stone2;
+     ctx.fillRect(px, py, s, s);
+     ctx.fillStyle = PAL.water2;
+     ctx.fillRect(px + 3, py + 3, 18, 18);
+     ctx.fillStyle = PAL.waterFoam;
+     const shimmer = Math.floor(animTick / 15) % 2;
+     ctx.fillRect(px + (shimmer ? 7 : 10), py + 8, 5, 3);
+     return;
+   }
+   if (ch === 'E') {
+     ctx.fillStyle = PAL.road1;
+     ctx.fillRect(px, py, s, s);
+     ctx.fillStyle = PAL.gold;
+     ctx.fillRect(px + 8, py + 14, 8, 4);
+   }
+  }
+
+  function drawCharacterSprite(px, py, cloakColor, tunicColor, facing, step) {
+   const bob = step ? -1 : 0;
+   // Shadow
+   ctx.fillStyle = PAL.black;
+   ctx.fillRect(px + 6, py + 20, 12, 3);
+   // Boots
+   ctx.fillStyle = PAL.wood1;
+   ctx.fillRect(px + 7, py + 17 + (step ? 0 : 1), 4, 4);
+   ctx.fillRect(px + 13, py + 17 + (step ? 1 : 0), 4, 4);
+   // Tunic / armor
+   ctx.fillStyle = tunicColor;
+   ctx.fillRect(px + 6, py + 11 + bob, 12, 7);
+   // Cloak / crest trim
+   ctx.fillStyle = cloakColor;
+   ctx.fillRect(px + 5, py + 11 + bob, 3, 6);
+   ctx.fillRect(px + 16, py + 11 + bob, 3, 6);
+   // Head
+   ctx.fillStyle = PAL.skin;
+   ctx.fillRect(px + 7, py + 4 + bob, 10, 7);
+   // Hair / Helm
+   ctx.fillStyle = cloakColor;
+   ctx.fillRect(px + 6, py + 2 + bob, 12, 4);
+   // Eyes
+   if (facing !== 'up') {
+     ctx.fillStyle = PAL.black;
+     const eyeX = facing === 'left' ? 8 : (facing === 'right' ? 11 : 9);
+     ctx.fillRect(px + eyeX, py + 7 + bob, 2, 2);
+     ctx.fillRect(px + eyeX + 4, py + 7 + bob, 2, 2);
+   }
+  }
+
+  function renderFieldView() {
+   ctx.fillStyle = PAL.bg;
+   ctx.fillRect(0, 0, W, H);
+
+   const map = G.location === 'town' ? TOWN_MAP : OVERWORLD_MAP;
+   const mapH = map.length;
+   const mapW = map[0].length;
+   const hx = G.location === 'town' ? G.townX : G.owX;
+   const hy = G.location === 'town' ? G.townY : G.owY;
+
+   const colsVis = 13;
+   const rowsVis = 12;
+   const offX = Math.floor((W - colsVis * TILE) / 2);
+   const offY = 0;
+
+   let camX = hx - Math.floor(colsVis / 2);
+   let camY = hy - Math.floor(rowsVis / 2);
+   camX = Math.max(0, Math.min(mapW - colsVis, camX));
+   camY = Math.max(0, Math.min(mapH - rowsVis, camY));
+
+   for (let r = 0; r < rowsVis; r++) {
+    for (let c = 0; c < colsVis; c++) {
+      const mx = camX + c;
+      const my = camY + r;
+      const ch = (map[my] && map[my][mx]) ? map[my][mx] : 'M';
+      drawTile(ch, offX + c * TILE, offY + r * TILE, mx, my);
+    }
+    }
+
+    if (G.location === 'town') {
+      TOWN_NPCS.forEach(function (npc) {
+        const sx = offX + (npc.x - camX) * TILE;
+        const sy = offY + (npc.y - camY) * TILE;
+        if (sx >= 0 && sx < W && sy >= 0 && sy < H) {
+          drawCharacterSprite(sx, sy, npc.color, npc.robe, 'down', 0);
+        }
+      });
+      // Small town signs above Inn and Shop
+      const innSignX = offX + (3 - camX) * TILE;
+      const innSignY = offY + (2 - camY) * TILE;
+      if (innSignY >= 0 && innSignY < H - 12) {
+        drawText(`INN`, innSignX + 12, innSignY + 4, PAL.gold, 9, 'center');
+      }
+      const shopSignX = offX + (11 - camX) * TILE;
+      const shopSignY = offY + (2 - camY) * TILE;
+      if (shopSignY >= 0 && shopSignY < H - 12) {
+        drawText(`SHOP`, shopSignX + 12, shopSignY + 4, PAL.cyan, 9, 'center');
+      }
+    }
+
+    // Draw Hero Kaelen
+    const heroScreenX = offX + (hx - camX) * TILE;
+    const heroScreenY = offY + (hy - camY) * TILE;
+    drawCharacterSprite(heroScreenX, heroScreenY, PAL.pink, PAL.blueArmor, G.facing, G.walkStep);
+
+    // Mini field HUD strip at top
+    ctx.fillStyle = 'rgba(10, 10, 18, 0.82)';
+    ctx.fillRect(4, 4, 150, 22);
+    ctx.strokeStyle = PAL.cyan;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(4, 4, 150, 22);
+    drawText(`HP ` + G.hp + `/` + G.maxHp + ` MP ` + G.mp + `/` + G.maxMp, 10, 9, PAL.white, 10, 'left');
+   }
+
+   function renderTitleScreen() {
+    ctx.fillStyle = PAL.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Starry 8-bit sky
+    for (let i = 0; i < 36; i++) {
+      const sx = (i * 73 + 19) % W;
+      const sy = (i * 41 + 11) % 165;
+      const twinkle = ((animTick + i * 7) % 40) < 20;
+      ctx.fillStyle = twinkle ? PAL.white : PAL.muted;
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+
+    // Draw Malakor silhouette behind crest
+    drawPixelMatrix(MONSTER_ART.malakor, W / 2, 92, 4, false);
+
+    drawWindowBox(24, 18, W - 48, 52, PAL.pink);
+    drawText(`DRAGON CREST`, W / 2, 28, PAL.gold, 20, 'center');
+    drawText(`CHRONICLE OF VALENIS`, W / 2, 52, PAL.cyan, 10, 'center');
+
+    drawWindowBox(42, 180, W - 84, 88, PAL.white);
+    if (hasSavedGame) {
+      drawText((titleCursor === 0 ? '> ' : ' ') + `CONTINUE QUEST (LV ` + (savedSnapshot ? savedSnapshot.lv : 1) + `)`, 62, 198, titleCursor === 0 ? PAL.gold : PAL.white, 12, 'left');
+      drawText((titleCursor === 1 ? '> ' : ' ') + `NEW QUEST`, 62, 224, titleCursor === 1 ? PAL.gold : PAL.white, 12, 'left');
+    } else {
+      drawText(`> BEGIN QUEST`, 62, 202, PAL.gold, 13, 'left');
+      drawText(`Press A / Enter / Tap`, 62, 228, PAL.muted, 10, 'left');
+    }
+   }
+
+   function renderBattleScreen() {
+    ctx.fillStyle = PAL.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Battle Horizon & Arena Grid
+    ctx.fillStyle = PAL.panelBg;
+    ctx.fillRect(10, 38, W - 20, 140);
+    ctx.strokeStyle = battle.enemy.isBoss ? PAL.pink : PAL.outline;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, 38, W - 20, 140);
+
+   // Horizon lines
+   ctx.strokeStyle = PAL.panelInner;
+   ctx.lineWidth = 1;
+   for (let y = 132; y < 176; y += 11) {
+     ctx.beginPath();
+     ctx.moveTo(12, y);
+     ctx.lineTo(W - 12, y);
+     ctx.stroke();
+   }
+
+   // Top Enemy Name & HP Bar
+   drawWindowBox(10, 4, W - 20, 30, battle.enemy.isBoss ? PAL.pink : PAL.cyan);
+   drawText(battle.enemy.name.toUpperCase(), 20, 12, PAL.white, 11, 'left');
+   drawText(`HP ` + battle.enemy.hp + `/` + battle.enemy.maxHp, W - 20, 12, PAL.gold, 11, 'right');
+
+   // First-person Enemy Pixel Sprite
+   const spr = MONSTER_ART[battle.enemy.sprite] || MONSTER_ART.slime;
+   const bob = Math.round(Math.sin(animTick * 0.09) * 3);
+   const sxOffset = battle.enemyShake > 0 ? ((battle.enemyShake % 2 === 0) ? -4 : 4) : 0;
+   const scale = battle.enemy.isBoss ? 4 : 5;
+   drawPixelMatrix(spr, W / 2 + sxOffset, 108 + bob, scale, battle.enemyFlash > 0);
+   if (battle.enemyFlash > 0) battle.enemyFlash -= 1;
+   if (battle.enemyShake > 0) battle.enemyShake -= 1;
+
+   if (battle.enemy.stunned) {
+     drawText(`STUNNED`, W / 2, 46, PAL.cyan, 10, 'center');
+   }
+
+   // Bottom Battle Windows
+   // Left: Hero Status Box
+   drawWindowBox(10, 184, 112, 96, PAL.cyan);
+   drawText(`KAELEN`, 20, 194, PAL.gold, 11, 'left');
+   drawText(`LV ` + G.lv, 20, 212, PAL.white, 10, 'left');
+   drawText(`HP ` + G.hp + `/` + G.maxHp, 20, 230, G.hp <= G.maxHp * 0.25 ? PAL.red : PAL.white, 10, 'left');
+   drawText(`MP ` + G.mp + `/` + G.maxMp, 20, 248, PAL.cyan, 10, 'left');
+
+   // Right: Command / Submenu / Log Box
+   drawWindowBox(126, 184, W - 136, 96, PAL.white);
+
+   if (battle.phase === 'command') {
+     const cmds = [`FIGHT`, `SPELL`, `ITEM`, `RUN`];
+     const coords = [[142, 202], [224, 202], [142, 236], [224, 236]];
+     for (let i = 0; i < cmds.length; i++) {
+       const active = battle.cmdCursor === i;
+       drawText((active ? '>' : ' ') + cmds[i], coords[i][0], coords[i][1], active ? PAL.gold : PAL.white, 12, 'left');
+     }
+   } else if (battle.phase === 'spell') {
+     const spells = getLearnedSpells();
+     drawText(`CAST SPELL`, 138, 194, PAL.cyan, 10, 'left');
+     spells.forEach(function (sp, idx) {
+       const y = 212 + idx * 16;
+       const active = battle.subCursor === idx;
+       const ok = G.mp >= sp.mp;
+       drawText((active ? '>' : ' ') + sp.name + ` (` + sp.mp + `MP)`, 138, y, active ? PAL.gold : (ok ? PAL.white : PAL.muted), 10, 'left');
+     });
+   } else if (battle.phase === 'item') {
+     const items = getAvailableBattleItems();
+     drawText(`USE ITEM`, 138, 194, PAL.cyan, 10, 'left');
+     items.forEach(function (it, idx) {
+       const y = 214 + idx * 18;
+       const active = battle.subCursor === idx;
+       drawText((active ? '>' : ' ') + it.name + ` x` + it.qty, 138, y, active ? PAL.gold : PAL.white, 10, 'left');
+     });
+   } else {
+     // Battle Log
+     const msg = battle.logs[0] || '';
+     const lines = wrapLines(msg, 24);
+     for (let i = 0; i < Math.min(4, lines.length); i++) {
+       drawText(lines[i], 136, 196 + i * 17, PAL.white, 10, 'left');
+     }
+     if (Math.floor(animTick / 18) % 2 === 0) {
+       drawText(`▼`, W - 26, 260, PAL.gold, 10, 'right');
+     }
+   }
+  }
+
+  function renderDialogOverlay() {
+   const msg = dialogQueue[0] || '';
+   drawWindowBox(10, 196, W - 20, 84, PAL.white);
+   const lines = wrapLines(msg, 39);
+   for (let i = 0; i < Math.min(3, lines.length); i++) {
+     drawText(lines[i], 22, 208 + i * 19, PAL.white, 11, 'left');
+   }
+   if (Math.floor(animTick / 18) % 2 === 0) {
+     drawText(`▼`, W - 26, 260, PAL.gold, 11, 'right');
+   }
+  }
+
+  function renderMenuOverlay() {
+   const top = menuStack[menuStack.length - 1];
+   if (!top) return;
+   const maxRows = 7;
+   const startIdx = Math.max(0, Math.min(top.cursor - 3, top.options.length - maxRows));
+   const visible = top.options.slice(startIdx, startIdx + maxRows);
+   const boxH = 52 + visible.length * 22;
+
+   drawWindowBox(16, 24, W - 32, Math.min(H - 36, boxH), top.isShop ? PAL.cyan : PAL.white);
+   drawText(top.title.toUpperCase(), 28, 34, PAL.gold, 11, 'left');
+
+   visible.forEach(function (opt, i) {
+    const realIdx = startIdx + i;
+    const active = top.cursor === realIdx;
+    const y = 58 + i * 22;
+    const col = opt.disabled ? PAL.muted : (active ? PAL.gold : PAL.white);
+    drawText((active ? '> ' : ' ') + opt.label, 28, y, col, 10, 'left');
+   });
+  }
+
+  function renderWorldMap() {
+   ctx.fillStyle = PAL.bg;
+   ctx.fillRect(0, 0, W, H);
+   drawWindowBox(8, 6, W - 16, H - 12, PAL.cyan);
+   drawText(`REALM OF VALENIS — WORLD MAP`, W / 2, 14, PAL.gold, 11, 'center');
+
+   const mapH = OVERWORLD_MAP.length;
+   const mapW = OVERWORLD_MAP[0].length;
+   const cell = 9;
+   const ox = Math.floor((W - mapW * cell) / 2);
+   const oy = 34;
+
+   for (let r = 0; r < mapH; r++) {
+    for (let c = 0; c < mapW; c++) {
+      const ch = OVERWORLD_MAP[r][c];
+      let col = PAL.grass1;
+      if (ch === ',') col = PAL.road1;
+      else if (ch === 'F') col = PAL.forest2;
+      else if (ch === 'W') col = PAL.water2;
+      else if (ch === '=') col = PAL.wood2;
+      else if (ch === 'M') col = PAL.mtn2;
+      else if (ch === ':') col = PAL.ash1;
+      else if (ch === 'L') col = PAL.lava2;
+      else if (ch === 'T') col = PAL.cyan;
+      else if (ch === 'S') col = PAL.gold;
+      else if (ch === 'B') col = PAL.pink;
+      ctx.fillStyle = col;
+      ctx.fillRect(ox + c * cell, oy + r * cell, cell, cell);
+    }
+   }
+
+   // Blinking Hero dot
+   if (Math.floor(animTick / 14) % 2 === 0) {
+     ctx.fillStyle = PAL.white;
+     ctx.fillRect(ox + G.owX * cell + 1, oy + G.owY * cell + 1, cell - 2, cell - 2);
+   }
+
+   // Legend at bottom
+   drawText(`YOU (BLINK) T:OAKHAVEN S:SHRINE B:SPIRE`, W / 2, 244, PAL.white, 9, 'center');
+   drawText(`Tap or press A / B to return`, W / 2, 260, PAL.muted, 9, 'center');
+  }
+
+  function renderVictoryScreen() {
+   ctx.fillStyle = PAL.bg;
+   ctx.fillRect(0, 0, W, H);
+   for (let i = 0; i < 40; i++) {
+    const sx = (i * 59 + animTick) % W;
+    const sy = (i * 37 + Math.floor(animTick / 2)) % H;
+    ctx.fillStyle = i % 2 === 0 ? PAL.gold : PAL.cyan;
+    ctx.fillRect(sx, sy, 2, 2);
+   }
+   drawWindowBox(18, 32, W - 36, H - 64, PAL.gold);
+   drawText(`DRAGON CREST RESTORED`, W / 2, 54, PAL.gold, 15, 'center');
+   drawText(`VICTORY IN VALENIS`, W / 2, 82, PAL.cyan, 11, 'center');
+
+   const summary = [
+     `Malakor, the Ash Wyrm, has fallen.`,
+     `Kaelen stands victorious at Level ` + G.lv + `!`,
+     `Battles Won: ` + G.battlesWon + ` • Gold: ` + G.gold + ` G`,
+     ``,
+     `Press A or Tap to roam freely.`
+   ];
+   summary.forEach(function (line, i) {
+     drawText(line, W / 2, 120 + i * 22, i === 4 ? PAL.pink : PAL.white, 10, 'center');
+   });
+  }
+
+  function gameLoop() {
+   animTick += 1;
+   if (toastTimer > 0) {
+     toastTimer -= 1;
+     if (toastTimer === 0) {
+       const el = document.getElementById('save-toast');
+       if (el) el.textContent = '';
+     }
+   }
+
+   ctx.save();
+   if (shakeTimer > 0) {
+     shakeTimer -= 1;
+     ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
+   }
+
+   if (G.mode === 'title') {
+     renderTitleScreen();
+   } else if (G.mode === 'map') {
+     renderWorldMap();
+   } else if (G.mode === 'battle' && battle) {
+     renderBattleScreen();
+   } else if (G.mode === 'victory') {
+     renderVictoryScreen();
+   } else {
+     renderFieldView();
+     if (G.mode === 'dialog') renderDialogOverlay();
+     if (G.mode === 'menu' || G.mode === 'shop') renderMenuOverlay();
+   }
+
+   if (screenFlash > 0) {
+     ctx.fillStyle = screenFlashColor;
+     ctx.globalAlpha = Math.min(0.65, screenFlash * 0.05);
+     ctx.fillRect(0, 0, W, H);
+     ctx.globalAlpha = 1;
+     screenFlash -= 1;
+   }
+   ctx.restore();
+
+   requestAnimationFrame(gameLoop);
+  }
+
+  // =========================================================
+  // 13. UTILITY & GLOBAL BUTTON HANDLERS (HOISTED)
+  // =========================================================
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  window.toggleAudio = function () {
+   audioMuted = !audioMuted;
+   const btn = document.getElementById('btn-sound');
+   if (btn) {
+     btn.textContent = audioMuted ? `SFX: OFF` : `SFX: ON`;
+     btn.classList.toggle('is-muted', audioMuted);
+     btn.classList.toggle('is-cyan', !audioMuted);
+   }
+   if (!audioMuted) SFX.confirm();
+   };
+
+   window.saveProgressManual = function () {
+     ensureAudio();
+     SFX.confirm();
+     persistSave(false);
+   };
+
+   window.openFieldMenuFromBtn = function () {
+     pressB();
+   };
+
+   window.promptReset = function () {
+     const strip = document.getElementById('reset-confirm');
+     if (strip) strip.classList.add('is-open');
+   };
+
+   window.cancelResetPrompt = function () {
+     const strip = document.getElementById('reset-confirm');
+     if (strip) strip.classList.remove('is-open');
+   };
+
+   window.confirmResetGame = async function () {
+     const strip = document.getElementById('reset-confirm');
+     if (strip) strip.classList.remove('is-open');
+     G = makeDefaultState();
+     G.mode = 'field';
+     hasSavedGame = false;
+     savedSnapshot = null;
+     if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+       try {
+         await window.notebookAppApi.setAppState({});
+       } catch (e) {}
+     }
+     SFX.door();
+     updateHUD();
+     refreshQuickActions();
+     showToast(`New quest begun!`);
+     startDialog([
+       `Darkness gathers over Valenis. Malakor, the Ash Wyrm, has shattered the Dragon Crest.`,
+       `Speak with Elder Veyra in Oakhaven Plaza to begin your quest!`
+     ]);
+   };
+
+   // =========================================================
+   // 14. BOOTSTRAP & GEMINI NOTEBOOK SHIM INIT
+   // =========================================================
+   async function initGame() {
+     if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+       try {
+         const state = await window.notebookAppApi.getAppState();
+         if (state && state.hero && typeof state.hero.lv === 'number') {
+           hasSavedGame = true;
+           savedSnapshot = state.hero;
+         }
+       } catch (e) {}
+     }
+
+     updateHUD();
+     refreshQuickActions();
+
+     if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+       window.notebookAppApi.notifyAppReady();
+     }
+
+     requestAnimationFrame(gameLoop);
+   }
+
+   initGame();
+  })();
+</script>
+<script src="../backend/sovereign-arcade-bus.js"></script>
+<script src="../backend/sovereign-gamepad.js"></script>
+<script src="../backend/sovereign-wiring.js"></script>
+</body>
+</html>

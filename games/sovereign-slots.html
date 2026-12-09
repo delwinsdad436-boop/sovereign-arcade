@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="neon_noir">
+<title>Sovereign Slots — The Sovereign Arcade</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@100;200;300;400;500;600;700;800&family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js" defer></script>
+<style>
+  :root {
+    color-scheme: dark;
+
+    /* Neon Noir surfaces */
+    --background: #0a0a12;
+    --surface-container-low: #111118;
+    --surface-container: #141422;
+    --surface-container-high: #1e1e30;
+
+    /* Text */
+    --on-surface: #e8e0f0;
+    --on-surface-variant: #a098b0;
+
+    /* Lines */
+    --outline: #5a5068;
+    --outline-variant: #302840;
+
+    /* Neon accents */
+    --primary: #ff2d78;
+    --on-primary: #1a0010;
+    --primary-container: #b3004e;
+    --on-primary-container: #ffe0ec;
+    --secondary: #00ffcc;
+    --tertiary: #ffe04a;
+   --error: #ff4444;
+   --on-error: #1a0000;
+
+   /* Data series */
+   --data-1: #ff2d78;
+   --data-2: #00ffcc;
+   --data-3: #ffe04a;
+   --data-4: #b388ff;
+   --data-context: #6e6680;
+
+   /* Semantic */
+   --positive: #00ffcc;
+   --warning: #ffe04a;
+   --focus: #ff2d78;
+
+   /* Fonts */
+   --font-headline: 'Sora', sans-serif;
+   --font-body: 'Inter', sans-serif;
+   --font-label: 'Space Mono', monospace;
+
+   /* Type scale (Focused Tool) */
+   --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+   --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+   --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+   --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+   --label-size: 0.75rem;
+
+   /* Spacing scale (4pt base) */
+   --space-xs: 0.25rem;
+   --space-sm: 0.5rem;
+   --space-md: 1rem;
+   --space-lg: 1.5rem;
+   --space-xl: 2.5rem;
+   --space-2xl: 4rem;
+   --space-3xl: 6rem;
+
+   /* Shape */
+   --rounded: 0.125rem;
+   --rounded-lg: 0.25rem;
+   --rounded-full: 0.75rem;
+
+   /* Motion */
+   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+   --dur-micro: 120ms;
+   --dur-short: 220ms;
+   --dur-long: 420ms;
+
+   /* Neon Noir effects */
+   --glow-text: 0 0 8px currentColor;
+   --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+   --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+   --glow-tertiary: 0 0 16px color-mix(in srgb, var(--tertiary) 35%, transparent);
+   --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+   --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 50%, transparent);
+   --neon-border-cyan: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent);
+   --neon-border-cyan-lit: 1px solid color-mix(in srgb, var(--secondary) 55%, transparent);
+   --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+   --neon-inset-cyan: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+   --glow-line: drop-shadow(0 0 4px currentColor);
+   --scanlines: repeating-linear-gradient(
+     to bottom,
+     transparent 0 3px,
+     color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px
+   );
+   --reel-cell-h: 5.5rem;
+  }
+
+  /* Base reset */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { overflow-x: clip; margin: 0; padding: 0; }
+  header { position: static !important; }
+
+  body {
+   background-color: var(--background);
+   background-image: var(--scanlines);
+   color: var(--on-surface);
+   font-family: var(--font-body);
+   font-size: var(--body-size);
+   line-height: 1.55;
+   min-height: 100vh;
+  }
+
+  button, input, select, textarea {
+   font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .page-grid {
+    display: grid;
+    gap: var(--space-lg);
+    padding: var(--space-lg);
+    max-width: 1200px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+  .page-grid * { min-width: 0; }
+
+  /* Header */
+  .arcade-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+   gap: var(--space-md);
+   padding-bottom: var(--space-md);
+   border-bottom: 1px solid var(--outline-variant);
+  }
+
+  .header-left {
+    max-width: 65ch;
+  }
+
+  .kicker {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--secondary);
+    text-shadow: var(--glow-text);
+    margin: 0 0 var(--space-xs) 0;
+  }
+
+  .arcade-title {
+    font-family: var(--font-headline);
+    font-size: var(--display-size);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    color: var(--on-surface);
+    margin: 0 0 var(--space-xs) 0;
+  }
+
+  .arcade-lede {
+    color: var(--on-surface-variant);
+    margin: 0;
+    font-size: var(--body-size);
+    max-width: 62ch;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .badge-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--rounded);
+    border: 1px solid color-mix(in srgb, var(--secondary) 45%, transparent);
+    color: var(--secondary);
+    background: transparent;
+    white-space: nowrap;
+  }
+
+  .badge-tag.is-yellow {
+    border-color: color-mix(in srgb, var(--tertiary) 45%, transparent);
+    color: var(--tertiary);
+  }
+
+  /* Neon panels */
+  .neon-panel {
+    background: var(--surface-container);
+    border: var(--neon-border);
+    box-shadow: var(--neon-inset);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-lg);
+  }
+
+  .neon-panel.is-cyan {
+    border: var(--neon-border-cyan);
+    box-shadow: var(--neon-inset-cyan);
+  }
+
+  .neon-panel.is-neutral {
+    border: 1px solid var(--outline-variant);
+    box-shadow: none;
+  }
+
+  /* Asymmetric main HUD layout */
+  .arcade-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  .stack-col {
+    display: grid;
+    gap: var(--space-lg);
+  }
+
+  /* Section headings */
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--outline-variant);
+  }
+
+  .panel-title {
+    font-family: var(--font-headline);
+    font-size: var(--headline-size);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--on-surface);
+  }
+
+  .panel-meta {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+  }
+
+  /* Key figure HUD tiles */
+  .hud-stats-wrapper {
+    container-type: inline-size;
+  }
+
+  .hud-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+  }
+
+  @container (max-width: 460px) {
+   .hud-stats {
+     grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+   .hud-stat-wide {
+     grid-column: 1 / -1;
+   }
+  }
+
+  .stat-tile {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  .stat-tile.is-primary {
+    border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+
+  .stat-tile.is-cyan {
+    border-color: color-mix(in srgb, var(--secondary) 35%, transparent);
+  }
+
+  .stat-label {
+    display: block;
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+    margin-bottom: var(--space-xs);
+  }
+
+  .stat-value {
+    font-family: var(--font-headline);
+    font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--on-surface);
+  }
+
+  .stat-value.is-pink {
+    color: var(--primary);
+    text-shadow: var(--glow-text);
+  }
+
+  .stat-value.is-cyan {
+    color: var(--secondary);
+    text-shadow: var(--glow-text);
+  }
+
+  .stat-sub {
+    display: block;
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--on-surface-variant);
+    margin-top: var(--space-xs);
+  }
+
+  /* Refill Bar */
+  .refill-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-sm) var(--space-md);
+    margin-bottom: var(--space-md);
+  }
+
+  .refill-copy {
+    font-size: var(--label-size);
+    font-family: var(--font-label);
+    color: var(--on-surface-variant);
+   text-transform: uppercase;
+   letter-spacing: 0.06em;
+  }
+
+  .refill-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+
+  /* Buttons (Neon Noir: dark fill, neon border, uppercase monospace label) */
+  .btn-neon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 44px;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container);
+    color: var(--primary);
+    border: var(--neon-border-lit);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: box-shadow var(--dur-short) var(--ease-out),
+             border-color var(--dur-short) var(--ease-out),
+             background-color var(--dur-short) var(--ease-out),
+             transform var(--dur-micro) var(--ease-out);
+    white-space: nowrap;
+  }
+
+  .btn-neon:hover:not(:disabled) {
+   border-color: var(--primary);
+   box-shadow: var(--glow-primary);
+   text-shadow: var(--glow-text);
+   background: var(--surface-container-high);
+  }
+
+  .btn-neon:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn-neon:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+    text-shadow: none;
+  }
+
+  .btn-neon.is-cyan {
+    color: var(--secondary);
+    border: var(--neon-border-cyan-lit);
+  }
+
+  .btn-neon.is-cyan:hover:not(:disabled) {
+    border-color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+    text-shadow: var(--glow-text);
+  }
+
+  .btn-neon.is-yellow {
+    color: var(--tertiary);
+    border-color: color-mix(in srgb, var(--tertiary) 50%, transparent);
+  }
+
+  .btn-neon.is-yellow:hover:not(:disabled) {
+    border-color: var(--tertiary);
+    box-shadow: var(--glow-tertiary);
+   text-shadow: var(--glow-text);
+  }
+
+  .btn-neon.is-active {
+    background: var(--surface-container-high);
+    border-color: var(--secondary);
+    color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+
+  .btn-neon.is-spin {
+    width: 100%;
+    min-height: 52px;
+    font-size: 0.9rem;
+    letter-spacing: 0.12em;
+    border-width: 1px;
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary-container) 28%, var(--surface-container));
+  }
+
+  .btn-neon.is-spin:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--primary-container) 42%, var(--surface-container-high));
+  }
+
+  .btn-chip {
+    min-height: 44px;
+    min-width: 44px;
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--surface-container-low);
+    color: var(--on-surface-variant);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+    text-transform: uppercase;
+   letter-spacing: 0.06em;
+   cursor: pointer;
+   transition: border-color var(--dur-micro) var(--ease-out),
+           color var(--dur-micro) var(--ease-out),
+           background-color var(--dur-micro) var(--ease-out),
+           box-shadow var(--dur-micro) var(--ease-out);
+  }
+
+  .btn-chip:hover:not(:disabled) {
+    border-color: var(--outline);
+    color: var(--on-surface);
+  }
+
+  .btn-chip[aria-pressed="true"] {
+    background: var(--surface-container-high);
+    border-color: var(--secondary);
+    color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+
+  .btn-chip:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Mode Bar inside Cabinet */
+  .mode-switch-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+  }
+
+  .mode-tabs {
+   display: inline-flex;
+   gap: var(--space-sm);
+  }
+
+  .match-progress-pill {
+   font-family: var(--font-label);
+   font-size: var(--label-size);
+   text-transform: uppercase;
+   letter-spacing: 0.08em;
+   color: var(--tertiary);
+   border: 1px solid color-mix(in srgb, var(--tertiary) 45%, transparent);
+   border-radius: var(--rounded);
+   padding: var(--space-xs) var(--space-sm);
+  }
+
+  /* Slot Machine Cabinet Window */
+  .slot-cabinet-frame {
+    position: relative;
+    background: var(--background);
+    border: var(--neon-border-lit);
+    box-shadow: var(--neon-inset);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-md);
+    margin-bottom: var(--space-md);
+  }
+
+  .cabinet-top-markers {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-sm);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+  }
+
+  .reel-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.5rem repeat(3, minmax(0, 1fr)) 1.5rem;
+    gap: var(--space-sm);
+    align-items: stretch;
+  }
+
+  .payline-rail {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    padding: var(--space-xs) 0;
+  }
+
+  .line-pip {
+    width: 1.25rem;
+    height: 1.25rem;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-label);
+    font-size: 0.65rem;
+    font-weight: 700;
+    border-radius: var(--rounded);
+    border: 1px solid var(--outline-variant);
+    color: var(--on-surface-variant);
+    background: var(--surface-container-low);
+    transition: border-color var(--dur-micro) var(--ease-out),
+            color var(--dur-micro) var(--ease-out),
+            box-shadow var(--dur-micro) var(--ease-out);
+  }
+
+  .line-pip.is-enabled {
+    border-color: color-mix(in srgb, var(--secondary) 55%, transparent);
+    color: var(--secondary);
+  }
+
+  .line-pip.is-hit {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--surface-container-high);
+    box-shadow: var(--glow-primary);
+  }
+
+  .reel-viewport {
+    position: relative;
+    height: calc(var(--reel-cell-h) * 3);
+    overflow: hidden;
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+  }
+
+  .reel-viewport::before,
+  .reel-viewport::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1.1rem;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .reel-viewport::before {
+    top: 0;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--background) 85%, transparent), transparent);
+  }
+
+  .reel-viewport::after {
+    bottom: 0;
+    background: linear-gradient(to top, color-mix(in srgb, var(--background) 85%, transparent), transparent);
+  }
+
+  .reel-strip {
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
+  }
+
+  .reel-cell {
+    height: var(--reel-cell-h);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border-bottom: 1px solid color-mix(in srgb, var(--outline-variant) 45%, transparent);
+    padding: var(--space-xs);
+    position: relative;
+    transition: background-color var(--dur-short) var(--ease-out);
+  }
+
+  .reel-cell.is-win-cell {
+    background: color-mix(in srgb, var(--primary) 12%, var(--surface-container-high));
+  }
+
+  .symbol-svg {
+    width: 2.5rem;
+    height: 2.5rem;
+    display: block;
+  }
+
+  .symbol-tag {
+    font-family: var(--font-label);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+  }
+
+  .reel-cell.is-win-cell .symbol-tag {
+    color: var(--on-surface);
+  }
+
+  /* Payline SVG overlay */
+  .payline-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .payline-path {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    opacity: 0;
+    transition: opacity var(--dur-short) var(--ease-out);
+  }
+
+  .payline-path.is-active {
+    opacity: 0.9;
+    filter: var(--glow-line);
+  }
+
+  /* Result banner */
+  .result-banner {
+    min-height: 3.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-sm) var(--space-md);
+    margin-bottom: var(--space-md);
+  }
+
+  .result-banner.is-win {
+    border-color: color-mix(in srgb, var(--primary) 65%, transparent);
+    background: color-mix(in srgb, var(--primary) 8%, var(--surface-container));
+  }
+
+  .result-banner.is-jackpot {
+    border-color: color-mix(in srgb, var(--tertiary) 70%, transparent);
+    background: color-mix(in srgb, var(--tertiary) 8%, var(--surface-container));
+  }
+
+  .result-headline {
+    font-family: var(--font-headline);
+    font-weight: 700;
+    font-size: var(--subhead-size);
+    color: var(--on-surface);
+  }
+
+  .result-banner.is-win .result-headline {
+    color: var(--primary);
+    text-shadow: var(--glow-text);
+  }
+
+  .result-banner.is-jackpot .result-headline {
+    color: var(--tertiary);
+    text-shadow: var(--glow-text);
+  }
+
+  .result-detail {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--on-surface-variant);
+  }
+
+  /* Controls Deck */
+  .controls-deck {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+    align-items: end;
+    margin-bottom: var(--space-md);
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .control-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+  }
+
+  .chip-button-row {
+    display: flex;
+   flex-wrap: wrap;
+   gap: var(--space-sm);
+  }
+
+  .spin-action-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-sm);
+    align-items: end;
+  }
+
+  /* Inputs */
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    flex: 1 1 12rem;
+  }
+
+  .neon-input {
+    min-height: 44px;
+    width: 100%;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container-low);
+    color: var(--on-surface);
+    border: 1px solid var(--outline-variant);
+    border-bottom: 1px solid color-mix(in srgb, var(--secondary) 60%, transparent);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: 0.85rem;
+    transition: border-color var(--dur-short) var(--ease-out),
+            box-shadow var(--dur-short) var(--ease-out);
+  }
+
+  .neon-input:focus {
+    outline: none;
+   border-color: var(--secondary);
+   box-shadow: var(--glow-secondary);
+  }
+
+  .input-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: flex-end;
+  }
+
+  /* Inline feedback message */
+  .inline-msg {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--secondary);
+    min-height: 1.25rem;
+    margin-top: var(--space-xs);
+  }
+
+  .inline-msg.is-error {
+    color: var(--error);
+  }
+
+  .inline-msg.is-warn {
+    color: var(--tertiary);
+  }
+
+  /* Tables */
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+  }
+
+  .neon-table {
+   width: 100%;
+   border-collapse: collapse;
+   font-size: 0.875rem;
+  }
+
+  .neon-table th {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container-low);
+    border-bottom: 1px solid var(--outline-variant);
+    white-space: nowrap;
+  }
+
+  .neon-table td {
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--outline-variant);
+    color: var(--on-surface);
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+  }
+
+  .neon-table tbody tr:nth-child(even) {
+    background: var(--surface-container-low);
+  }
+
+  .neon-table tbody tr.is-you {
+    background: var(--surface-container-high);
+    box-shadow: inset 3px 0 0 var(--primary);
+  }
+
+  .mono-num {
+   font-family: var(--font-label);
+   font-variant-numeric: tabular-nums;
+  }
+
+  .text-pink { color: var(--primary); }
+  .text-cyan { color: var(--secondary); }
+  .text-yellow { color: var(--tertiary); }
+  .text-muted { color: var(--on-surface-variant); }
+
+  /* Paytable compact list */
+  .paytable-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: var(--space-sm);
+  }
+
+  .paytable-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  .paytable-sym {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .paytable-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+   flex-shrink: 0;
+  }
+
+  .paytable-name {
+    font-weight: 600;
+    font-size: 0.875rem;
+    display: block;
+  }
+
+  .paytable-odds {
+    font-family: var(--font-label);
+    font-size: 0.7rem;
+    color: var(--on-surface-variant);
+    display: block;
+  }
+
+  .paytable-mult {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: var(--secondary);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* Bankroll Trajectory SVG Chart */
+  .chart-box {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-md);
+    min-height: 150px;
+  }
+
+  .chart-svg {
+    width: 100%;
+   height: 120px;
+   display: block;
+   overflow: visible;
+  }
+
+  .chart-svg .series-key {
+    stroke: var(--data-1);
+    color: var(--data-1);
+    filter: var(--glow-line);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .chart-svg .series-context {
+    stroke: var(--data-context);
+    stroke-dasharray: 4 4;
+    fill: none;
+    stroke-width: 1;
+  }
+
+  /* Lower full-width transparency & ledger grid */
+  .lower-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  /* Challenge slip box */
+  .slip-box {
+    background: var(--surface-container-low);
+    border: 1px solid color-mix(in srgb, var(--secondary) 35%, transparent);
+    border-radius: var(--rounded);
+    padding: var(--space-sm) var(--space-md);
+    font-family: var(--font-label);
+    font-size: 0.78rem;
+    color: var(--secondary);
+    word-break: break-all;
+    margin-top: var(--space-sm);
+   }
+
+   .seed-box {
+     background: var(--surface-container-low);
+     border: 1px solid var(--outline-variant);
+     border-radius: var(--rounded);
+     padding: var(--space-sm) var(--space-md);
+     font-family: var(--font-label);
+     font-size: 0.78rem;
+     color: var(--on-surface-variant);
+     word-break: break-all;
+   }
+
+   .empty-state {
+     padding: var(--space-lg) var(--space-md);
+     text-align: left;
+     background: var(--surface-container-low);
+     border: 1px dashed var(--outline-variant);
+     border-radius: var(--rounded);
+     color: var(--on-surface-variant);
+     font-size: 0.875rem;
+   }
+
+   /* Footer */
+   .arcade-footer {
+    border-top: 1px solid var(--outline-variant);
+    padding-top: var(--space-md);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-md);
+   font-size: 0.85rem;
+   color: var(--on-surface-variant);
+  }
+
+  .arcade-footer p {
+    margin: 0;
+    max-width: 70ch;
+  }
+
+  /* Mobile breakpoint */
+  @media (max-width: 960px) {
+    .arcade-workspace,
+    .lower-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+   .page-grid {
+     grid-template-columns: minmax(0, 1fr);
+     padding: var(--space-sm);
+     gap: var(--space-md);
+   }
+   .neon-panel {
+     padding: var(--space-md);
+   }
+   .controls-deck {
+     grid-template-columns: minmax(0, 1fr);
+   }
+   .spin-action-row {
+     grid-template-columns: minmax(0, 1fr);
+   }
+   :root {
+     --reel-cell-h: 4.75rem;
+   }
+   .symbol-svg {
+     width: 2.1rem;
+     height: 2.1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+     animation-duration: 0.01ms !important;
+     transition-duration: 0.01ms !important;
+     scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="page-grid">
+  <header class="arcade-header">
+    <div class="header-left">
+     <p class="kicker">The Sovereign Arcade · @ThefiltylumexBot · Free-to-Play Telegram Cabinet</p>
+     <h1 class="arcade-title">Sovereign Slots</h1>
+     <p class="arcade-lede">
+       Free house chips, zero paywalls, and provably fair SHA-256 reels built for solo runs and head-to-head Telegram group matches.
+     </p>
+    </div>
+    <div class="header-actions">
+     <span class="badge-tag">No Paywalls · No Subscriptions</span>
+     <span class="badge-tag is-yellow" id="rtp-badge">RTP 96.32%</span>
+     <button type="button" class="btn-neon is-cyan" id="btn-mute" onclick="toggleMute()" aria-pressed="false">
+       <i data-lucide="volume-2" aria-hidden="true"></i>
+       <span id="mute-label">Sound On</span>
+     </button>
+    </div>
+  </header>
+
+  <main class="arcade-workspace">
+   <!-- LEFT PRIMARY COLUMN: THE SLOT CABINET -->
+   <section class="neon-panel" aria-labelledby="cabinet-heading">
+    <div class="panel-head">
+     <h2 class="panel-title" id="cabinet-heading">Arcade Cabinet</h2>
+     <span class="panel-meta" id="cabinet-mode-meta">Free Play · 3x3 Verified Reels</span>
+    </div>
+
+    <!-- Key Figure HUD Tiles -->
+    <div class="hud-stats-wrapper">
+     <div class="hud-stats">
+       <div class="stat-tile is-cyan">
+        <span class="stat-label">House Chips</span>
+        <span class="stat-value is-cyan" id="hud-chips">1,000</span>
+        <span class="stat-sub" id="hud-chips-sub">Always free · zero cash</span>
+       </div>
+       <div class="stat-tile is-primary">
+        <span class="stat-label">Last Win</span>
+        <span class="stat-value is-pink" id="hud-last-win">0</span>
+        <span class="stat-sub" id="hud-last-mult">Ready to spin</span>
+       </div>
+       <div class="stat-tile hud-stat-wide">
+        <span class="stat-label">Streak / Best</span>
+        <span class="stat-value" id="hud-streak">0 / 0</span>
+        <span class="stat-sub" id="hud-best-win">Best hit: 0 chips</span>
+       </div>
+     </div>
+    </div>
+
+    <!-- Free House Chip Refill Bar -->
+    <div class="refill-bar">
+     <span class="refill-copy" id="refill-status">Daily +250 ready · It is the only faucet — no instant refills</span>
+     <div class="refill-actions">
+       <button type="button" class="btn-neon is-cyan" id="btn-daily-bonus" onclick="claimDailyBonus()">
+        <i data-lucide="gift" aria-hidden="true"></i>
+        <span>Daily +250</span>
+       </button>
+       <button type="button" class="btn-neon is-yellow" id="btn-instant-refill" onclick="claimInstantRefill()" disabled>
+        <i data-lucide="zap" aria-hidden="true"></i>
+        <span>Daily Only</span>
+       </button>
+     </div>
+    </div>
+
+    <!-- Mode Switch (Free Play vs 10-Spin Friend Match) -->
+    <div class="mode-switch-row">
+     <div class="mode-tabs" role="group" aria-label="Game Mode">
+       <button type="button" class="btn-chip" id="mode-free-btn" aria-pressed="true" onclick="setGameMode('free')">Free Play</button>
+       <button type="button" class="btn-chip" id="mode-match-btn" aria-pressed="false" onclick="setGameMode('match')">10-Spin Friend Match</button>
+     </div>
+     <span class="match-progress-pill" id="match-pill" hidden>Match Spin 0 / 10 · Score 0</span>
+    </div>
+
+    <!-- 3x3 Reel Stage -->
+    <div class="slot-cabinet-frame">
+     <div class="cabinet-top-markers">
+       <span>Left-to-Right &amp; Diagonals</span>
+       <span id="seed-nonce-badge">Seed #0</span>
+     </div>
+     <div class="reel-stage">
+       <!-- Left Payline Pips -->
+       <div class="payline-rail" aria-hidden="true">
+        <span class="line-pip is-enabled" id="pip-l-1" title="Line 2: Top">2</span>
+        <span class="line-pip is-enabled" id="pip-l-0" title="Line 1: Center">1</span>
+        <span class="line-pip is-enabled" id="pip-l-2" title="Line 3: Bottom">3</span>
+        <span class="line-pip is-enabled" id="pip-l-3" title="Line 4: Diagonal Down">4</span>
+        <span class="line-pip is-enabled" id="pip-l-4" title="Line 5: Diagonal Up">5</span>
+       </div>
+
+       <!-- Reel 0 -->
+       <div class="reel-viewport" aria-label="Reel 1">
+        <div class="reel-strip" id="reel-strip-0"></div>
+       </div>
+       <!-- Reel 1 -->
+       <div class="reel-viewport" aria-label="Reel 2">
+        <div class="reel-strip" id="reel-strip-1"></div>
+       </div>
+       <!-- Reel 2 -->
+       <div class="reel-viewport" aria-label="Reel 3">
+        <div class="reel-strip" id="reel-strip-2"></div>
+       </div>
+
+       <!-- Right Payline Pips -->
+       <div class="payline-rail" aria-hidden="true">
+        <span class="line-pip is-enabled" id="pip-r-1">2</span>
+        <span class="line-pip is-enabled" id="pip-r-0">1</span>
+        <span class="line-pip is-enabled" id="pip-r-2">3</span>
+        <span class="line-pip is-enabled" id="pip-r-3">4</span>
+        <span class="line-pip is-enabled" id="pip-r-4">5</span>
+       </div>
+
+       <!-- Glowing Payline Vectors -->
+       <svg class="payline-overlay" viewBox="0 0 300 180" preserveAspectRatio="none" aria-hidden="true">
+        <!-- Line 0: Center -->
+        <line class="payline-path" id="line-svg-0" x1="18" y1="90" x2="282" y2="90" stroke="var(--primary)" />
+        <!-- Line 1: Top -->
+        <line class="payline-path" id="line-svg-1" x1="18" y1="30" x2="282" y2="30" stroke="var(--secondary)" />
+        <!-- Line 2: Bottom -->
+        <line class="payline-path" id="line-svg-2" x1="18" y1="150" x2="282" y2="150" stroke="var(--secondary)" />
+        <!-- Line 3: Diag Top-Left to Bottom-Right -->
+        <line class="payline-path" id="line-svg-3" x1="18" y1="30" x2="282" y2="150" stroke="var(--tertiary)" />
+        <!-- Line 4: Diag Bottom-Left to Top-Right -->
+        <line class="payline-path" id="line-svg-4" x1="18" y1="150" x2="282" y2="30" stroke="var(--data-4)" />
+       </svg>
+      </div>
+    </div>
+
+    <!-- Result Banner -->
+    <div class="result-banner" id="result-banner" aria-live="polite">
+      <div>
+       <div class="result-headline" id="result-headline">House Cabinet Open</div>
+       <div class="result-detail" id="result-detail">Select paylines and chip stake, then press Spin Reels or Spacebar.</div>
+      </div>
+      <span class="badge-tag" id="result-tag">Fair RNG Ready</span>
+    </div>
+
+    <!-- Controls Deck -->
+    <div class="controls-deck">
+      <div class="control-group">
+       <span class="control-label">Active Paylines</span>
+       <div class="chip-button-row" role="group" aria-label="Paylines">
+        <button type="button" class="btn-chip" id="lines-1" aria-pressed="false" onclick="setLines(1)">1 Line</button>
+        <button type="button" class="btn-chip" id="lines-3" aria-pressed="false" onclick="setLines(3)">3 Lines</button>
+        <button type="button" class="btn-chip" id="lines-5" aria-pressed="true" onclick="setLines(5)">5 Lines</button>
+       </div>
+      </div>
+      <div class="control-group">
+       <span class="control-label">Chips Per Line</span>
+       <div class="chip-button-row" role="group" aria-label="Chips per line">
+        <button type="button" class="btn-chip" id="bet-5" aria-pressed="false" onclick="setBetPerLine(5)">5</button>
+        <button type="button" class="btn-chip" id="bet-10" aria-pressed="true" onclick="setBetPerLine(10)">10</button>
+        <button type="button" class="btn-chip" id="bet-25" aria-pressed="false" onclick="setBetPerLine(25)">25</button>
+        <button type="button" class="btn-chip" id="bet-50" aria-pressed="false" onclick="setBetPerLine(50)">50</button>
+       </div>
+     </div>
+    </div>
+
+    <div class="spin-action-row">
+     <button type="button" class="btn-neon is-spin" id="btn-spin" onclick="spinReels()">
+       <i data-lucide="play" aria-hidden="true"></i>
+       <span id="spin-btn-text">Spin Reels · 50 Chips</span>
+     </button>
+     <button type="button" class="btn-neon is-cyan" id="btn-max-bet" onclick="setMaxBet()">
+       <span>Max Lines (250)</span>
+     </button>
+    </div>
+    <div class="inline-msg" id="spin-inline-msg" aria-live="polite"></div>
+   </section>
+
+   <!-- RIGHT SECONDARY COLUMN: SOCIAL COMPETITION & PAYTABLE -->
+   <div class="stack-col">
+    <!-- Social Competition Panel -->
+    <section class="neon-panel is-cyan" aria-labelledby="social-heading">
+     <div class="panel-head">
+       <h2 class="panel-title" id="social-heading">Play With Friends</h2>
+       <span class="panel-meta">Telegram Group &amp; Seed Match</span>
+     </div>
+
+     <div class="input-action-row" style="margin-bottom: var(--space-md);">
+       <div class="field-group">
+        <label class="control-label" for="player-handle">Your Telegram Handle</label>
+        <input type="text" class="neon-input" id="player-handle" maxlength="24" value="@PlayerOne" oninput="updateHandle(this.value)">
+       </div>
+       <button type="button" class="btn-neon is-cyan" onclick="copyLastMatchSlip()" id="btn-copy-slip">
+        <i data-lucide="share-2" aria-hidden="true"></i>
+        <span>Copy Challenge</span>
+       </button>
+      </div>
+
+      <div class="slip-box" id="challenge-slip-preview">
+       Finish a 10-Spin Friend Match to generate a verifiable Telegram Challenge Slip for your group chat.
+      </div>
+      <div class="inline-msg" id="social-inline-msg" aria-live="polite"></div>
+
+      <div class="input-action-row" style="margin-top: var(--space-md); margin-bottom: var(--space-sm);">
+       <div class="field-group">
+        <label class="control-label" for="friend-code-input">Accept Friend's Challenge Code</label>
+        <input type="text" class="neon-input" id="friend-code-input" placeholder="SOVSLOT|@Friend|seed|score|best">
+       </div>
+       <button type="button" class="btn-neon" onclick="loadFriendChallenge()">
+        <i data-lucide="swords" aria-hidden="true"></i>
+        <span>Load Match</span>
+       </button>
+      </div>
+
+      <div class="refill-actions" style="margin-bottom: var(--space-md);">
+       <button type="button" class="btn-chip" onclick="loadHouseBenchmark()">Load House Par Benchmark</button>
+       <button type="button" class="btn-chip" onclick="clearFriendScores()" id="btn-clear-rivals">ClearMatch List</button>
+      </div>
+
+      <div id="leaderboard-container"></div>
+     </section>
+
+    <!-- Paytable Panel -->
+    <section class="neon-panel is-neutral" aria-labelledby="paytable-heading">
+      <div class="panel-head">
+       <h2 class="panel-title" id="paytable-heading">Verified Paytable</h2>
+       <span class="panel-meta">32-Stop Equal Reel Strips</span>
+      </div>
+      <div class="paytable-grid" id="paytable-grid"></div>
+    </section>
+   </div>
+  </main>
+
+  <!-- LOWER SECTION: PROVABLY FAIR ENGINE & SPIN LEDGER -->
+  <section class="lower-grid" aria-label="Fairness Verification and Spin Ledger">
+   <div class="neon-panel is-cyan">
+    <div class="panel-head">
+      <h2 class="panel-title">Provably Fair Engine</h2>
+      <span class="panel-meta">SHA-256 Deterministic RNG</span>
+    </div>
+    <p class="text-muted" style="margin-top: 0; font-size: 0.9rem;">
+      Every reel stop is derived cleanly from <span class="mono-num text-cyan">SHA-256(seed + ":" + nonce) mod 32</span>. Because 32 divides 2³² evenly, there is zero modulo bias and zero hidden house adjustment.
+    </p>
+
+    <div class="input-action-row" style="margin-bottom: var(--space-sm);">
+      <div class="field-group">
+       <label class="control-label" for="client-seed-input">Active Client Seed</label>
+       <input type="text" class="neon-input" id="client-seed-input" maxlength="32" oninput="setClientSeed(this.value)">
+      </div>
+      <button type="button" class="btn-neon is-cyan" onclick="randomizeSeed()">
+       <i data-lucide="shuffle" aria-hidden="true"></i>
+       <span>New Seed</span>
+      </button>
+    </div>
+
+     <div class="seed-box" id="seed-hash-display">Seed Hash: —</div>
+
+     <div style="margin-top: var(--space-md);">
+      <span class="control-label" style="display: block; margin-bottom: var(--space-xs);">Session Chip Trajectory</span>
+      <div class="chart-box" id="trajectory-chart-box">
+       <svg class="chart-svg" id="trajectory-svg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-label="Chip balance trajectory chart"></svg>
+      </div>
+     </div>
+    </div>
+
+    <div class="neon-panel">
+     <div class="panel-head">
+      <h2 class="panel-title">The Ledger</h2>
+      <span class="panel-meta" id="ledger-summary-meta">0 Spins Recorded</span>
+     </div>
+
+     <div class="refill-actions" style="margin-bottom: var(--space-md);">
+      <button type="button" class="btn-neon is-cyan" onclick="exportLedgerCsv()">
+       <i data-lucide="download" aria-hidden="true"></i>
+       <span>Export CSV</span>
+      </button>
+      <button type="button" class="btn-neon" id="btn-reset-all" onclick="resetArcadeState(this)">
+       <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+       <span>Reset Stats</span>
+      </button>
+     </div>
+
+     <div id="ledger-container"></div>
+    </div>
+   </section>
+
+   <footer class="arcade-footer">
+    <p>
+     <strong>The Sovereign Arcade (@ThefiltylumexBot):</strong> Built for Telegram WebView and group play. 100% free house chips, zero paywalls, zero subscriptions, and zero real-money wagering.
+    </p>
+    <p class="mono-num">
+     No rigged odds · Every spin recorded in the ledger
+    </p>
+  </footer>
+</div>
+
+<api-shim></api-shim>
+<script>
+  /* =========================================================================
+     1. PURE-JS SHA-256 (Guaranteed offline/sandbox deterministic RNG)
+     ========================================================================= */
+  function sha256Hex(ascii) {
+    function rightRotate(value, amount) {
+     return (value >>> amount) | (value << (32 - amount));
+    }
+    var mathPow = Math.pow;
+    var maxWord = mathPow(2, 32);
+    var lengthProperty = 'length';
+    var i, j;
+    var result = '';
+    var words = [];
+    var asciiBitLength = ascii[lengthProperty] * 8;
+    var hash = sha256Hex.h = sha256Hex.h || [];
+    var k = sha256Hex.k = sha256Hex.k || [];
+    var primeCounter = k[lengthProperty];
+    var isComposite = {};
+    for (var candidate = 2; primeCounter < 64; candidate++) {
+     if (!isComposite[candidate]) {
+       for (i = 0; i < 313; i += candidate) {
+         isComposite[i] = candidate;
+       }
+       hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+       k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+    }
+   }
+   ascii += '\x80';
+   while (ascii[lengthProperty] % 64 - 56) ascii += '\x00';
+   for (i = 0; i < ascii[lengthProperty]; i++) {
+    j = ascii.charCodeAt(i);
+    if (j >> 8) return '';
+    words[i >> 2] |= j << ((3 - i) % 4) * 8;
+   }
+   words[words[lengthProperty]] = ((asciiBitLength / maxWord) | 0);
+   words[words[lengthProperty]] = (asciiBitLength);
+   for (j = 0; j < words[lengthProperty];) {
+    var w = words.slice(j, j += 16);
+    var oldHash = hash;
+    hash = hash.slice(0, 8);
+    for (i = 0; i < 64; i++) {
+      var w15 = w[i - 15], w2 = w[i - 2];
+      var a = hash[ 0], e = hash[ 4];
+      var temp1 = hash[ 7]
+        + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+        + ((e & hash[ 5]) ^ ((~e) & hash[ 6]))
+        + k[i]
+        + (w[i] = (i < 16) ? w[i] : (
+          w[i - 16]
+          + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+          + w[i - 7]
+          + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+        ) | 0);
+      var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+        + ((a & hash[ 1]) ^ (a & hash[ 2]) ^ (hash[ 1] & hash[ 2]));
+      hash = [(temp1 + temp2) | 0].concat(hash);
+      hash[ 4] = (hash[ 4] + temp1) | 0;
+    }
+    for (i = 0; i < 8; i++) {
+      hash[i] = (hash[i] + oldHash[i]) | 0;
+    }
+   }
+   for (i = 0; i < 8; i++) {
+    for (j = 3; j + 1; j--) {
+      var b = (hash[i] >> (j * 8)) & 255;
+      result += ((b < 16) ? '0' : '') + b.toString(16);
+    }
+   }
+   return result;
+  }
+
+  /* =========================================================================
+     2. SLOT DEFINITIONS, SYMBOLS & EXACT 32-STOP REEL MATH
+     ========================================================================= */
+  const SYMBOLS = {
+    CROWN: {
+     id: 'CROWN',
+     name: `Sovereign Crown`,
+     short: `CROWN`,
+     colorVar: `var(--tertiary)`,
+     mult3: 500,
+     mult2: 0
+    },
+    SEVEN: {
+     id: 'SEVEN',
+     name: `Neon 777`,
+     short: `777`,
+     colorVar: `var(--primary)`,
+     mult3: 160,
+     mult2: 0
+    },
+    DIAMOND: {
+     id: 'DIAMOND',
+     name: `TON Diamond`,
+     short: `TON`,
+     colorVar: `var(--secondary)`,
+     mult3: 60,
+     mult2: 0
+   },
+   BOT: {
+     id: 'BOT',
+     name: `Lumex Bot`,
+     short: `BOT`,
+     colorVar: `var(--data-4)`,
+     mult3: 25,
+     mult2: 0
+   },
+   CHIP: {
+     id: 'CHIP',
+     name: `House Chip`,
+     short: `CHIP`,
+     colorVar: `var(--secondary)`,
+     mult3: 12,
+     mult2: 0
+   },
+   CHERRY: {
+     id: 'CHERRY',
+     name: `Arcade Cherry`,
+     short: `CHERRY`,
+     colorVar: `var(--primary)`,
+     mult3: 7,
+     mult2: 2
+   }
+  };
+
+  // Exact 32-stop interleaved strip:
+  // 1 CROWN, 2 SEVEN, 4 DIAMOND, 6 BOT, 8 CHIP, 11 CHERRY = 32 stops
+  const REEL_STRIP = [
+    'CROWN', 'CHERRY', 'CHIP', 'BOT',
+    'CHERRY', 'DIAMOND','CHIP', 'CHERRY',
+    'SEVEN', 'CHIP', 'CHERRY', 'BOT',
+    'DIAMOND','CHERRY', 'CHIP', 'BOT',
+    'CHERRY', 'CHIP', 'CHERRY', 'DIAMOND',
+    'BOT', 'CHERRY', 'CHIP', 'SEVEN',
+    'CHERRY', 'BOT', 'CHIP', 'CHERRY',
+    'DIAMOND','BOT', 'CHIP', 'CHERRY'
+  ];
+
+  // Paylines as row indices [col0, col1, col2] (0=top, 1=center, 2=bottom)
+  const PAYLINES = [
+    { id: 0, name: `Line 1 (Center)`, rows: [ 1, 1, 1] },
+    { id: 1, name: `Line 2 (Top)`, rows: [ 0, 0, 0] },
+    { id: 2, name: `Line 3 (Bottom)`, rows: [ 2, 2, 2] },
+    { id: 3, name: `Line 4 (Diag ↘)`, rows: [ 0, 1, 2] },
+    { id: 4, name: `Line 5 (Diag ↗)`, rows: [ 2, 1, 0] }
+  ];
+
+  function symbolSvgMarkup(symId, extraClass) {
+    const cls = extraClass ? `symbol-svg ${extraClass}` : `symbol-svg`;
+    switch (symId) {
+      case 'CROWN':
+       return `<svg class="${cls}" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M8 34 L6 16 L16 24 L24 10 L32 24 L42 16 L40 34 Z" fill="none" stroke="var(--tertiary)" stroke-width="2.5" stroke-linejoin="round"/>
+        <line x1="8" y1="38" x2="40" y2="38" stroke="var(--tertiary)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="24" cy="8" r="2" fill="var(--tertiary)"/>
+        <circle cx="6" cy="14" r="2" fill="var(--tertiary)"/>
+        <circle cx="42" cy="14" r="2" fill="var(--tertiary)"/>
+       </svg>`;
+      case 'SEVEN':
+       return `<svg class="${cls}" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M12 12 H36 L20 38" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 24 H29" fill="none" stroke="var(--tertiary)" stroke-width="2.5" stroke-linecap="round"/>
+       </svg>`;
+      case 'DIAMOND':
+       return `<svg class="${cls}" viewBox="0 0 48 48" aria-hidden="true">
+        <polygon points="24,8 40,22 24,40 8,22" fill="none" stroke="var(--secondary)" stroke-width="2.5" stroke-linejoin="round"/>
+        <polyline points="8,22 40,22" fill="none" stroke="var(--secondary)" stroke-width="1.8"/>
+        <polyline points="17,14 24,40 31,14" fill="none" stroke="var(--secondary)" stroke-width="1.5"/>
+       </svg>`;
+     case 'BOT':
+       return `<svg class="${cls}" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="10" y="15" width="28" height="22" rx="4" fill="none" stroke="var(--data-4)" stroke-width="2.5"/>
+        <line x1="24" y1="8" x2="24" y2="15" stroke="var(--data-4)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="24" cy="7" r="2.2" fill="var(--secondary)"/>
+        <circle cx="18" cy="24" r="2.5" fill="var(--secondary)"/>
+        <circle cx="30" cy="24" r="2.5" fill="var(--secondary)"/>
+        <line x1="18" y1="31" x2="30" y2="31" stroke="var(--data-4)" stroke-width="2" stroke-linecap="round"/>
+       </svg>`;
+     case 'CHIP':
+       return `<svg class="${cls}" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="15" fill="none" stroke="var(--secondary)" stroke-width="2.5"/>
+        <circle cx="24" cy="24" r="9" fill="none" stroke="var(--primary)" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <line x1="24" y1="6" x2="24" y2="11" stroke="var(--secondary)" stroke-width="2.5"/>
+        <line x1="24" y1="37" x2="24" y2="42" stroke="var(--secondary)" stroke-width="2.5"/>
+        <line x1="6" y1="24" x2="11" y2="24" stroke="var(--secondary)" stroke-width="2.5"/>
+        <line x1="37" y1="24" x2="42" y2="24" stroke="var(--secondary)" stroke-width="2.5"/>
+       </svg>`;
+     default:
+       return `<svg class="${cls}" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 10 C21 16, 17 20, 15 26" fill="none" stroke="var(--secondary)" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M24 10 C28 16, 31 21, 33 26" fill="none" stroke="var(--secondary)" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="15" cy="31" r="6.5" fill="none" stroke="var(--primary)" stroke-width="2.5"/>
+        <circle cx="33" cy="31" r="6.5" fill="none" stroke="var(--primary)" stroke-width="2.5"/>
+       </svg>`;
+   }
+  }
+
+  function computeExactStripStats() {
+   const len = REEL_STRIP.length;
+   const counts = {};
+   Object.keys(SYMBOLS).forEach(function (k) { counts[k] = 0; });
+   REEL_STRIP.forEach(function (s) { counts[s] = (counts[s] || 0) + 1; });
+
+   const totalCombos = len * len * len;
+   let expectedReturn = 0;
+   let winCombos = 0;
+
+   Object.keys(SYMBOLS).forEach(function (k) {
+    const sym = SYMBOLS[k];
+    const c = counts[k];
+    const c3 = c * c * c;
+    winCombos += c3;
+    expectedReturn += c3 * sym.mult3;
+    if (sym.mult2 > 0) {
+      const c2 = c * c * (len - c);
+      winCombos += c2;
+      expectedReturn += c2 * sym.mult2;
+    }
+   });
+
+   return {
+    counts: counts,
+    rtpPct: (expectedReturn / totalCombos) * 100,
+    hitPct: (winCombos / totalCombos) * 100
+   };
+  }
+
+  /* =========================================================================
+    3. AUDIO SYNTHESIS (Pure Web Audio API, zero external files)
+    ========================================================================= */
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (state.muted) return null;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(function () {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, type, gainVal, delaySec) {
+   const ctx = getAudioCtx();
+   if (!ctx) return;
+   const startAt = ctx.currentTime + (delaySec || 0);
+   const osc = ctx.createOscillator();
+   const gain = ctx.createGain();
+   osc.type = type || 'triangle';
+   osc.frequency.setValueAtTime(freq, startAt);
+   gain.gain.setValueAtTime(gainVal || 0.06, startAt);
+   gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+   osc.connect(gain);
+   gain.connect(ctx.destination);
+   osc.start(startAt);
+   osc.stop(startAt + duration + 0.01);
+  }
+
+  function playSpinStartSound() {
+   playTone(220, 0.08, 'square', 0.04, 0);
+   playTone(330, 0.08, 'triangle', 0.05, 0.05);
+  }
+
+  function playReelLockSound(reelIdx) {
+   playTone(160 + reelIdx * 45, 0.07, 'triangle', 0.06, 0);
+   }
+
+   function playWinSound(isJackpot) {
+     if (isJackpot) {
+       [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) {
+         playTone(f, 0.22, 'triangle', 0.08, i * 0.08);
+       });
+     } else {
+       [440, 554.37, 659.25].forEach(function (f, i) {
+         playTone(f, 0.16, 'triangle', 0.06, i * 0.07);
+       });
+     }
+   }
+
+   /* =========================================================================
+      4. APPLICATION STATE & PERSISTENCE
+      ========================================================================= */
+   function todayDateKey() {
+     const d = new Date();
+     return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+   }
+
+   function generateRandomSeed() {
+     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+     let out = 'ARCADE-';
+     for (let i = 0; i < 6; i++) {
+       out += chars.charAt(Math.floor(Math.random() * chars.length));
+     }
+     return out;
+   }
+
+   const DEFAULT_STATE = {
+     chips: 1000,
+     handle: '@PlayerOne',
+     activeLines: 5,
+   betPerLine: 10,
+   clientSeed: 'ARCADE-7F3A9C',
+   nonce: 0,
+   dailyLastClaim: '',
+   totalSpins: 0,
+   totalWagered: 0,
+   totalWon: 0,
+   bestWin: 0,
+   winStreak: 0,
+   bestStreak: 0,
+   lastWin: 0,
+   lastMultLabel: 'Ready to spin',
+   reelStops: [ 0, 8, 12],
+   muted: false,
+   chipHistory: [ 1000],
+   ledger: [],
+   match: {
+     active: false,
+     seed: 'ARCADE-MATCH1',
+     spinsDone: 0,
+     totalSpins: 10,
+     scoreWon: 0,
+     bestHit: 0,
+     opponentHandle: '',
+     opponentScore: 0,
+     opponentBest: 0,
+     lastSlip: ''
+   },
+   friendBoard: []
+  };
+
+  let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  let isSpinning = false;
+
+  async function persistState() {
+   if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+    try {
+      await window.notebookAppApi.setAppState(state);
+    } catch (err) {
+      /* Ignore sandbox serialization errors silently */
+    }
+   }
+  }
+
+  function mergeSavedState(saved) {
+   if (!saved || typeof saved !== 'object') return;
+   state = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), saved);
+   if (!Array.isArray(state.reelStops) || state.reelStops.length !== 3) {
+     state.reelStops = [ 0, 8, 12];
+   }
+   if (!Array.isArray(state.chipHistory) || state.chipHistory.length === 0) {
+     state.chipHistory = [state.chips];
+   }
+   if (!Array.isArray(state.ledger)) state.ledger = [];
+   if (!Array.isArray(state.friendBoard)) state.friendBoard = [];
+   state.match = Object.assign({}, DEFAULT_STATE.match, saved.match || {});
+  }
+
+  /* =========================================================================
+     5. PROVABLY FAIR RNG & SPIN EVALUATION
+     ========================================================================= */
+  function deriveStopsFromSeed(seed, nonce) {
+    const digest = sha256Hex(`${seed}:${nonce}`);
+    const stops = [];
+    for (let i = 0; i < 3; i++) {
+     const hexChunk = digest.slice(i * 8, (i + 1) * 8);
+     const uint32 = parseInt(hexChunk, 16) >>> 0;
+     stops.push(uint32 % REEL_STRIP.length);
+    }
+    return { stops: stops, digest: digest };
+  }
+
+  function getVisibleGrid(stops) {
+   // Returns 3 columns, each with [top, center, bottom]
+   const len = REEL_STRIP.length;
+   return stops.map(function (centerIdx) {
+     const topIdx = (centerIdx - 1 + len) % len;
+     const botIdx = (centerIdx + 1) % len;
+     return [
+       REEL_STRIP[topIdx],
+       REEL_STRIP[centerIdx],
+       REEL_STRIP[botIdx]
+     ];
+   });
+  }
+
+  function evaluateGrid(grid, activeLines, betPerLine) {
+   const hits = [];
+   let totalWin = 0;
+   let maxMult = 0;
+
+   for (let i = 0; i < activeLines; i++) {
+    const line = PAYLINES[i];
+    const s0 = grid[ 0][line.rows[ 0]];
+    const s1 = grid[ 1][line.rows[ 1]];
+    const s2 = grid[ 2][line.rows[ 2]];
+
+    if (s0 === s1 && s1 === s2) {
+      const sym = SYMBOLS[s0];
+      const payout = betPerLine * sym.mult3;
+      totalWin += payout;
+      if (sym.mult3 > maxMult) maxMult = sym.mult3;
+      hits.push({
+        lineId: line.id,
+        lineName: line.name,
+        symbol: s0,
+        count: 3,
+        mult: sym.mult3,
+       payout: payout,
+       rows: line.rows
+     });
+    } else if (s0 === 'CHERRY' && s1 === 'CHERRY') {
+     const sym = SYMBOLS.CHERRY;
+     const payout = betPerLine * sym.mult2;
+     totalWin += payout;
+     if (sym.mult2 > maxMult) maxMult = sym.mult2;
+     hits.push({
+       lineId: line.id,
+       lineName: line.name,
+       symbol: 'CHERRY',
+       count: 2,
+       mult: sym.mult2,
+       payout: payout,
+       rows: line.rows
+     });
+    }
+   }
+
+   return {
+    hits: hits,
+    totalWin: totalWin,
+    maxMult: maxMult,
+    isJackpot: maxMult >= 60
+   };
+  }
+
+  /* =========================================================================
+     6. REEL RENDERING & SMOOTH SPIN ANIMATION
+     ========================================================================= */
+  function renderReelStatic(reelIdx, centerIdx, winRows) {
+    const stripEl = document.getElementById(`reel-strip-${reelIdx}`);
+    if (!stripEl) return;
+    const len = REEL_STRIP.length;
+    const rows = [
+     (centerIdx - 1 + len) % len,
+     centerIdx,
+     (centerIdx + 1) % len
+   ];
+   stripEl.style.transition = 'none';
+   stripEl.style.transform = 'translateY(0)';
+   let html = '';
+   rows.forEach(function (stopIdx, rowPos) {
+     const symId = REEL_STRIP[stopIdx];
+     const sym = SYMBOLS[symId];
+     const isWin = Array.isArray(winRows) && winRows.indexOf(rowPos) !== -1;
+     html += `<div class="reel-cell${isWin ? ' is-win-cell' : ''}">
+       ${symbolSvgMarkup(symId)}
+       <span class="symbol-tag">${sym.short}</span>
+     </div>`;
+   });
+   stripEl.innerHTML = html;
+ }
+
+ function animateReelToStop(reelIdx, startCenterIdx, targetCenterIdx, durationMs) {
+   return new Promise(function (resolve) {
+     const stripEl = document.getElementById(`reel-strip-${reelIdx}`);
+     if (!stripEl) {
+       resolve();
+       return;
+     }
+     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+     if (reducedMotion) {
+       renderReelStatic(reelIdx, targetCenterIdx, []);
+       playReelLockSound(reelIdx);
+       resolve();
+       return;
+     }
+
+     const len = REEL_STRIP.length;
+   const spinLoops = 10 + reelIdx * 4;
+   const cells = [];
+
+   // Initial 3 visible cells at top
+   cells.push((startCenterIdx - 1 + len) % len);
+   cells.push(startCenterIdx);
+   cells.push((startCenterIdx + 1) % len);
+
+   // Intermediate blur sequence
+   for (let i = 0; i < spinLoops; i++) {
+     cells.push((startCenterIdx + 2 + i) % len);
+   }
+
+   // Target 3 visible cells at bottom
+   cells.push((targetCenterIdx - 1 + len) % len);
+   cells.push(targetCenterIdx);
+   cells.push((targetCenterIdx + 1) % len);
+
+   stripEl.style.transition = 'none';
+   stripEl.style.transform = 'translateY(0)';
+
+   let html = '';
+   cells.forEach(function (stopIdx) {
+     const symId = REEL_STRIP[stopIdx];
+     const sym = SYMBOLS[symId];
+     html += `<div class="reel-cell">
+      ${symbolSvgMarkup(symId)}
+      <span class="symbol-tag">${sym.short}</span>
+     </div>`;
+   });
+   stripEl.innerHTML = html;
+
+   // Force layout reflow before transition
+   void stripEl.offsetHeight;
+
+   const targetOffsetCells = cells.length - 3;
+    stripEl.style.transition = `transform ${durationMs}ms cubic-bezier(0.16, 1, 0.3, 1)`;
+    stripEl.style.transform = `translateY(calc(-${targetOffsetCells} * var(--reel-cell-h)))`;
+
+    setTimeout(function () {
+      renderReelStatic(reelIdx, targetCenterIdx, []);
+      playReelLockSound(reelIdx);
+      resolve();
+    }, durationMs + 25);
+   });
+  }
+
+  /* =========================================================================
+     7. UI UPDATE & RENDERING FUNCTIONS
+     ========================================================================= */
+  function formatNum(n) {
+    return Number(n || 0).toLocaleString('en-US');
+  }
+
+  function escapeHtml(str) {
+   return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+  }
+
+  function clearPaylineHighlights() {
+   for (let i = 0; i < 5; i++) {
+    const path = document.getElementById(`line-svg-${i}`);
+    if (path) path.classList.remove('is-active');
+    const pipL = document.getElementById(`pip-l-${i}`);
+    const pipR = document.getElementById(`pip-r-${i}`);
+    if (pipL) pipL.classList.remove('is-hit');
+    if (pipR) pipR.classList.remove('is-hit');
+   }
+  }
+
+  function highlightWinningLines(hits) {
+   clearPaylineHighlights();
+   const winRowsByCol = [[], [], []];
+   hits.forEach(function (hit) {
+    const path = document.getElementById(`line-svg-${hit.lineId}`);
+    if (path) path.classList.add('is-active');
+    const pipL = document.getElementById(`pip-l-${hit.lineId}`);
+    const pipR = document.getElementById(`pip-r-${hit.lineId}`);
+    if (pipL) pipL.classList.add('is-hit');
+    if (pipR) pipR.classList.add('is-hit');
+
+    const colsToMark = hit.count === 2 ? 2 : 3;
+    for (let c = 0; c < colsToMark; c++) {
+      winRowsByCol[c].push(hit.rows[c]);
+    }
+   });
+
+   for (let c = 0; c < 3; c++) {
+    renderReelStatic(c, state.reelStops[c], winRowsByCol[c]);
+   }
+  }
+
+  function renderPaytable() {
+   const gridEl = document.getElementById('paytable-grid');
+   if (!gridEl) return;
+   const stats = computeExactStripStats();
+
+   const rtpBadge = document.getElementById('rtp-badge');
+   if (rtpBadge) {
+     rtpBadge.textContent = `RTP ${stats.rtpPct.toFixed(2)}%`;
+   }
+
+   let html = '';
+   Object.keys(SYMBOLS).forEach(function (key) {
+     const sym = SYMBOLS[key];
+      const count = stats.counts[key];
+      const multText = sym.mult2 > 0
+        ? `3x = ${sym.mult3}x · 2x = ${sym.mult2}x`
+        : `3x = ${sym.mult3}x`;
+      html += `<div class="paytable-item">
+        <div class="paytable-sym">
+          ${symbolSvgMarkup(sym.id, 'paytable-icon')}
+          <div>
+           <span class="paytable-name">${escapeHtml(sym.name)}</span>
+           <span class="paytable-odds">${count}/32 stops per reel</span>
+          </div>
+        </div>
+        <div class="paytable-mult">${multText}</div>
+      </div>`;
+    });
+    gridEl.innerHTML = html;
+  }
+
+  function renderTrajectoryChart() {
+    const svg = document.getElementById('trajectory-svg');
+    if (!svg) return;
+    const history = state.chipHistory.slice(-25);
+    if (history.length < 2) {
+      svg.innerHTML = `<line x1="0" y1="60" x2="400" y2="60" class="series-context" />
+        <text x="12" y="50" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">Spin reels to plot live chip trajectory</text>`;
+      return;
+    }
+
+    const minVal = Math.min.apply(null, history);
+    const maxVal = Math.max.apply(null, history);
+    const span = Math.max(100, maxVal - minVal);
+    const pad = span * 0.12;
+    const lo = Math.max(0, minVal - pad);
+    const hi = maxVal + pad;
+    const range = Math.max(1, hi - lo);
+
+    function toY(v) {
+      return 105 - ((v - lo) / range) * 90;
+    }
+
+    const baseLineY = toY(history[ 0]);
+    const points = history.map(function (val, idx) {
+      const x = (idx / (history.length - 1)) * 380 + 10;
+      const y = toY(val);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+
+    const lastVal = history[history.length - 1];
+    const lastY = toY(lastVal);
+
+    svg.innerHTML = `
+      <line x1="10" y1="${baseLineY.toFixed(1)}" x2="390" y2="${baseLineY.toFixed(1)}" class="series-context" />
+      <polyline points="${points}" class="series-key" />
+      <circle cx="390" cy="${lastY.toFixed(1)}" r="3.5" fill="var(--data-1)" />
+      <text x="10" y="14" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">HIGH ${formatNum(maxVal)}</text>
+      <text x="390" y="14" text-anchor="end" fill="var(--data-1)" font-family="var(--font-label)" font-size="10">NOW ${formatNum(lastVal)}</text>
+    `;
+  }
+
+  function renderLeaderboard() {
+    const container = document.getElementById('leaderboard-container');
+    if (!container) return;
+
+    const rows = [];
+    rows.push({
+      handle: state.handle || '@PlayerOne',
+      label: state.match.active ? `Active Match (${state.match.spinsDone}/10)` : `All-Time Best`,
+      score: state.match.active ? state.match.scoreWon : state.bestWin,
+     totalWon: state.totalWon,
+     isYou: true
+   });
+
+   state.friendBoard.forEach(function (entry) {
+     rows.push({
+       handle: entry.handle,
+       label: entry.tag || `Match Code`,
+       score: entry.score,
+       totalWon: entry.bestHit || entry.score,
+       isYou: false
+     });
+   });
+
+   rows.sort(function (a, b) { return b.score - a.score; });
+
+   if (rows.length === 1 && state.totalSpins === 0) {
+     container.innerHTML = `<div class="empty-state">
+       No friend challenges loaded yet. Run a <strong>10-Spin Friend Match</strong> to generate a Telegram Challenge Slip, or click <strong>Load House Par Benchmark</strong> above to test a seed-matched duel.
+     </div>`;
+     return;
+   }
+
+   let html = `<div class="table-scroll"><table class="neon-table">
+     <thead>
+       <tr>
+         <th>Player</th>
+         <th>Mode / Seed</th>
+         <th>Match / Best</th>
+       </tr>
+     </thead>
+     <tbody>`;
+
+   rows.forEach(function (r) {
+     html += `<tr class="${r.isYou ? 'is-you' : ''}">
+       <td><strong>${escapeHtml(r.handle)}</strong>${r.isYou ? ' <span class="text-pink mono-num">(YOU)</span>' : ''}</td>
+       <td class="text-muted">${escapeHtml(r.label)}</td>
+       <td class="mono-num text-cyan">${formatNum(r.score)}</td>
+     </tr>`;
+   });
+
+   html += `</tbody></table></div>`;
+   container.innerHTML = html;
+  }
+
+  function renderLedger() {
+   const container = document.getElementById('ledger-container');
+   const metaEl = document.getElementById('ledger-summary-meta');
+   if (metaEl) {
+     metaEl.textContent = `${formatNum(state.totalSpins)} Spins · ${formatNum(state.totalWon)} Won`;
+   }
+   if (!container) return;
+
+   if (state.ledger.length === 0) {
+     container.innerHTML = `<div class="empty-state">
+       The ledger is clean. Every spin you take records its exact bet, center symbols, chip payout, and deterministic SHA-256 nonce here.
+     </div>`;
+     return;
+   }
+
+   let html = `<div class="table-scroll"><table class="neon-table">
+     <thead>
+       <tr>
+        <th>#</th>
+        <th>Bet</th>
+        <th>Center Row</th>
+        <th>Won</th>
+        <th>Nonce</th>
+     </tr>
+    </thead>
+    <tbody>`;
+
+   state.ledger.slice(0, 12).forEach(function (entry) {
+    const wonClass = entry.won > 0 ? 'text-pink' : 'text-muted';
+    html += `<tr>
+      <td class="mono-num text-muted">${entry.spinNum}</td>
+      <td class="mono-num">${formatNum(entry.bet)}</td>
+      <td class="mono-num">${escapeHtml(entry.centerText)}</td>
+      <td class="mono-num ${wonClass}">${entry.won > 0 ? '+' + formatNum(entry.won) : '0'}</td>
+      <td class="mono-num text-muted">${escapeHtml(entry.seedShort)}:${entry.nonce}</td>
+    </tr>`;
+   });
+
+   html += `</tbody></table></div>`;
+   container.innerHTML = html;
+  }
+
+  function syncUI() {
+   const chipsEl = document.getElementById('hud-chips');
+   const lastWinEl = document.getElementById('hud-last-win');
+   const lastMultEl = document.getElementById('hud-last-mult');
+   const streakEl = document.getElementById('hud-streak');
+   const bestWinEl = document.getElementById('hud-best-win');
+
+   if (chipsEl) chipsEl.textContent = formatNum(state.chips);
+   if (lastWinEl) lastWinEl.textContent = formatNum(state.lastWin);
+   if (lastMultEl) lastMultEl.textContent = state.lastMultLabel;
+   if (streakEl) streakEl.textContent = `${state.winStreak} / ${state.bestStreak}`;
+   if (bestWinEl) bestWinEl.textContent = `Best hit: ${formatNum(state.bestWin)} chips`;
+
+   // Daily & Instant Refills
+   const dailyClaimed = state.dailyLastClaim === todayDateKey();
+   const dailyBtn = document.getElementById('btn-daily-bonus');
+   if (dailyBtn) {
+    dailyBtn.disabled = dailyClaimed || isSpinning;
+    const span = dailyBtn.querySelector('span');
+    if (span) span.textContent = dailyClaimed ? 'Daily Claimed' : 'Daily +250';
+   }
+
+   const instantBtn = document.getElementById('btn-instant-refill');
+   const canInstant = state.chips < 250;
+   if (instantBtn) {
+     instantBtn.disabled = true;
+   }
+
+   const refillStatus = document.getElementById('refill-status');
+   if (refillStatus) {
+     if (canInstant) {
+       refillStatus.textContent = `Low chips! The daily +250 is the house faucet — claim it here, or with /bonus in the bot`;
+     } else if (dailyClaimed) {
+       refillStatus.textContent = `Daily claimed · The next +250 lands tomorrow (the daily is the only faucet)`;
+     } else {
+       refillStatus.textContent = `Daily +250 ready · It is the only faucet — no instant refills`;
+     }
+   }
+
+   // Paylines & Bet buttons
+   [ 1, 3, 5].forEach(function (n) {
+     const btn = document.getElementById(`lines-${n}`);
+     if (btn) {
+       btn.setAttribute('aria-pressed', state.activeLines === n ? 'true' : 'false');
+       btn.disabled = isSpinning || state.match.active;
+     }
+   });
+   [ 5, 10, 25, 50].forEach(function (b) {
+     const btn = document.getElementById(`bet-${b}`);
+     if (btn) {
+       btn.setAttribute('aria-pressed', state.betPerLine === b ? 'true' : 'false');
+       btn.disabled = isSpinning || state.match.active;
+     }
+   });
+
+   // Payline side pips
+   for (let i = 0; i < 5; i++) {
+     const enabled = i < state.activeLines;
+     const pipL = document.getElementById(`pip-l-${i}`);
+     const pipR = document.getElementById(`pip-r-${i}`);
+     if (pipL) pipL.classList.toggle('is-enabled', enabled);
+     if (pipR) pipR.classList.toggle('is-enabled', enabled);
+   }
+
+   // Mode toggles & Match Pill
+   const freeBtn = document.getElementById('mode-free-btn');
+   const matchBtn = document.getElementById('mode-match-btn');
+   const matchPill = document.getElementById('match-pill');
+   const modeMeta = document.getElementById('cabinet-mode-meta');
+
+   if (freeBtn) freeBtn.setAttribute('aria-pressed', state.match.active ? 'false' : 'true');
+   if (matchBtn) matchBtn.setAttribute('aria-pressed', state.match.active ? 'true' : 'false');
+   if (matchPill) {
+     matchPill.hidden = !state.match.active;
+     if (state.match.active) {
+       const vsText = state.match.opponentHandle ? ` · vs ${state.match.opponentHandle} (${formatNum(state.match.opponentScore)})` : '';
+       matchPill.textContent = `Match Spin ${state.match.spinsDone} / ${state.match.totalSpins} · Score ${formatNum(state.match.scoreWon)}${vsText}`;
+     }
+   }
+   if (modeMeta) {
+     modeMeta.textContent = state.match.active
+       ? `10-Spin Match · Seed ${state.match.seed}`
+       : `Free Play · 3x3 Verified Reels`;
+   }
+
+   // Spin button
+   const totalCost = state.activeLines * state.betPerLine;
+   const spinBtn = document.getElementById('btn-spin');
+   const spinText = document.getElementById('spin-btn-text');
+   const maxBtn = document.getElementById('btn-max-bet');
+   if (spinBtn) spinBtn.disabled = isSpinning;
+   if (maxBtn) maxBtn.disabled = isSpinning || state.match.active;
+   if (spinText) {
+     spinText.textContent = isSpinning
+       ? `Spinning Reels…`
+       : `Spin Reels · ${formatNum(totalCost)} Chips`;
+   }
+
+   // Handle & Seed inputs
+   const handleInput = document.getElementById('player-handle');
+   if (handleInput && handleInput.value !== state.handle) {
+     handleInput.value = state.handle;
+   }
+
+   const activeSeed = state.match.active ? state.match.seed : state.clientSeed;
+   const activeNonce = state.match.active ? state.match.spinsDone : state.nonce;
+
+   const seedInput = document.getElementById('client-seed-input');
+   if (seedInput && document.activeElement !== seedInput) {
+     seedInput.value = state.clientSeed;
+   }
+
+   const seedBadge = document.getElementById('seed-nonce-badge');
+   if (seedBadge) seedBadge.textContent = `Nonce #${activeNonce}`;
+
+   const seedHashEl = document.getElementById('seed-hash-display');
+   if (seedHashEl) {
+     const hash = sha256Hex(activeSeed).slice(0, 24);
+     seedHashEl.textContent = `Active Seed: ${activeSeed} · SHA-256: ${hash}… · Next Nonce: ${activeNonce}`;
+   }
+
+   // Slip preview
+   const slipEl = document.getElementById('challenge-slip-preview');
+   if (slipEl && state.match.lastSlip) {
+     slipEl.textContent = state.match.lastSlip;
+   }
+
+   // Mute toggle
+   const muteBtn = document.getElementById('btn-mute');
+   const muteLabel = document.getElementById('mute-label');
+   if (muteBtn) muteBtn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+   if (muteLabel) muteLabel.textContent = state.muted ? 'Muted' : 'Sound On';
+
+   renderTrajectoryChart();
+   renderLeaderboard();
+   renderLedger();
+  }
+
+  /* =========================================================================
+     8. INTERACTIVE ACTIONS (Hoisted function declarations)
+     ========================================================================= */
+  function setInlineMessage(id, text, kind) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'inline-msg' + (kind === 'error' ? ' is-error' : kind === 'warn' ? ' is-warn' : '');
+  }
+
+  function toggleMute() {
+   state.muted = !state.muted;
+   syncUI();
+   persistState();
+  }
+
+  function setLines(n) {
+   if (isSpinning || state.match.active) return;
+   state.activeLines = n;
+   clearPaylineHighlights();
+   syncUI();
+   persistState();
+  }
+
+  function setBetPerLine(b) {
+   if (isSpinning || state.match.active) return;
+   state.betPerLine = b;
+   syncUI();
+   persistState();
+  }
+
+  function setMaxBet() {
+   if (isSpinning || state.match.active) return;
+   state.activeLines = 5;
+   state.betPerLine = 50;
+   syncUI();
+   persistState();
+  }
+
+  function claimDailyBonus() {
+   if (isSpinning) return;
+   const today = todayDateKey();
+   if (state.dailyLastClaim === today) {
+     setInlineMessage('spin-inline-msg', 'Daily +250 already claimed today. It is the only faucet — the next one lands tomorrow.', 'warn');
+     return;
+   }
+   state.chips += 250;
+   state.dailyLastClaim = today;
+   state.chipHistory.push(state.chips);
+   playWinSound(false);
+   setInlineMessage('spin-inline-msg', 'Added +250 Daily House Chips. Zero paywalls, pure play.', 'ok');
+   syncUI();
+   persistState();
+  }
+
+  function claimInstantRefill() {
+    if (isSpinning) return;
+    if (state.chips >= 250) {
+      setInlineMessage('spin-inline-msg', 'The house faucet is the daily +250 — one claim a day, here or with /bonus in the bot.', 'warn');
+      return;
+    }
+    setInlineMessage('spin-inline-msg', 'No instant refills — the daily +250 is the faucet (claim it above, or /bonus in the bot).', 'warn');
+    syncUI();
+    persistState();
+  }
+
+  function setGameMode(mode) {
+    if (isSpinning) return;
+    if (mode === 'match') {
+      state.match.active = true;
+      state.match.spinsDone = 0;
+      state.match.scoreWon = 0;
+      state.match.bestHit = 0;
+      if (!state.match.seed || state.match.seed === 'ARCADE-MATCH1') {
+        state.match.seed = generateRandomSeed();
+      }
+      state.activeLines = 5;
+      state.betPerLine = 10;
+      setInlineMessage('spin-inline-msg', `10-Spin Match armed (50 chips/spin, Seed ${state.match.seed}). Spin to compete!`, 'ok');
+    } else {
+      state.match.active = false;
+      state.match.opponentHandle = '';
+      state.match.opponentScore = 0;
+      setInlineMessage('spin-inline-msg', `Switched to Free Play mode.`, 'ok');
+    }
+   clearPaylineHighlights();
+   syncUI();
+   persistState();
+  }
+
+  function updateHandle(val) {
+   const cleaned = String(val || '').trim() || '@PlayerOne';
+   state.handle = cleaned.startsWith('@') ? cleaned : '@' + cleaned;
+   renderLeaderboard();
+   persistState();
+  }
+
+  function setClientSeed(val) {
+   const cleaned = String(val || '').trim();
+   if (cleaned) {
+     state.clientSeed = cleaned;
+     state.nonce = 0;
+     syncUI();
+     persistState();
+   }
+  }
+
+  function randomizeSeed() {
+   if (isSpinning) return;
+   state.clientSeed = generateRandomSeed();
+   state.nonce = 0;
+   setInlineMessage('spin-inline-msg', `Generated fresh seed ${state.clientSeed} at Nonce 0.`, 'ok');
+   syncUI();
+   persistState();
+  }
+
+  async function spinReels() {
+   if (isSpinning) return;
+   const betCost = state.activeLines * state.betPerLine;
+
+   if (state.chips < betCost) {
+     if (state.chips < 250) {
+       // Automatic friendly offer + instant unlock highlight
+       setInlineMessage('spin-inline-msg', `Need ${formatNum(betCost)} chips — click Instant +250 above (always free) or lower your bet.`, 'warn');
+     } else {
+       setInlineMessage('spin-inline-msg', `Need ${formatNum(betCost)} chips for this stake — lower lines or chip bet.`, 'warn');
+     }
+     return;
+   }
+
+   isSpinning = true;
+   setInlineMessage('spin-inline-msg', '', 'ok');
+   clearPaylineHighlights();
+   playSpinStartSound();
+
+   // Deduct bet
+   state.chips -= betCost;
+   state.totalSpins += 1;
+   state.totalWagered += betCost;
+
+   const useSeed = state.match.active ? `${state.match.seed}:${state.handle}` : state.clientSeed;
+   const useNonce = state.match.active ? state.match.spinsDone : state.nonce;
+
+   const outcome = deriveStopsFromSeed(useSeed, useNonce);
+   const targetStops = outcome.stops;
+
+   if (state.match.active) {
+     state.match.spinsDone += 1;
+   } else {
+     state.nonce += 1;
+   }
+
+   const banner = document.getElementById('result-banner');
+   const headlineEl = document.getElementById('result-headline');
+   const detailEl = document.getElementById('result-detail');
+   const tagEl = document.getElementById('result-tag');
+
+   if (banner) banner.className = 'result-banner';
+   if (headlineEl) headlineEl.textContent = 'Reels Spinning…';
+   if (detailEl) detailEl.textContent = `Verifying ${useSeed}:${useNonce}`;
+   if (tagEl) tagEl.textContent = 'Rolling';
+
+   syncUI();
+
+   // Staggered reel stops
+   const prevStops = state.reelStops.slice();
+   state.reelStops = targetStops;
+
+   await Promise.all([
+     animateReelToStop(0, prevStops[ 0], targetStops[ 0], 620),
+     animateReelToStop(1, prevStops[ 1], targetStops[ 1], 880),
+     animateReelToStop(2, prevStops[ 2], targetStops[ 2], 1140)
+   ]);
+
+   const grid = getVisibleGrid(targetStops);
+   const evalResult = evaluateGrid(grid, state.activeLines, state.betPerLine);
+   const winAmount = evalResult.totalWin;
+
+   state.chips += winAmount;
+   try { if (window.SovereignBus && SovereignBus.reportResult) SovereignBus.reportResult('Sovereign Slots', Math.round(Number(betCost) || 0), Math.round(Number(winAmount) || 0), 'Spin settled'); } catch (e) {}
+   try { if (evalResult.isJackpot && window.SovereignBus && SovereignBus.reportJackpot) SovereignBus.reportJackpot('Sovereign Slots', 'jackpot', Math.round(Number(winAmount) || 0)); } catch (e) {}
+   state.totalWon += winAmount;
+   state.lastWin = winAmount;
+   state.chipHistory.push(state.chips);
+   if (state.chipHistory.length > 60) state.chipHistory.shift();
+
+   if (winAmount > 0) {
+     state.winStreak += 1;
+     if (state.winStreak > state.bestStreak) state.bestStreak = state.winStreak;
+     if (winAmount > state.bestWin) state.bestWin = winAmount;
+     state.lastMultLabel = `${evalResult.hits.length} line${evalResult.hits.length > 1 ? 's' : ''} · up to ${evalResult.maxMult}x`;
+     highlightWinningLines(evalResult.hits);
+      playWinSound(evalResult.isJackpot);
+
+      if (banner) banner.className = evalResult.isJackpot ? 'result-banner is-jackpot' : 'result-banner is-win';
+      if (headlineEl) headlineEl.textContent = evalResult.isJackpot ? `Jackpot Hit · +${formatNum(winAmount)} Chips!` : `Line Win · +${formatNum(winAmount)} Chips`;
+      if (detailEl) {
+        detailEl.textContent = evalResult.hits.map(function (h) {
+          return `${h.lineName}: ${h.count}x ${SYMBOLS[h.symbol].short} (+${formatNum(h.payout)})`;
+        }).join(' · ');
+      }
+      if (tagEl) tagEl.textContent = `${evalResult.maxMult}x Multiplier`;
+    } else {
+      state.winStreak = 0;
+      state.lastMultLabel = 'No line hit';
+      if (banner) banner.className = 'result-banner';
+      if (headlineEl) headlineEl.textContent = 'No Payline Match';
+      if (detailEl) detailEl.textContent = `Center: ${SYMBOLS[grid[ 0][ 1]].short} · ${SYMBOLS[grid[ 1][ 1]].short} · ${SYMBOLS[grid[ 2][ 1]].short}`;
+      if (tagEl) tagEl.textContent = state.chips < 250 ? 'Refill Ready' : 'Spin Again';
+    }
+
+    // Append to Spin Ledger
+    state.ledger.unshift({
+      spinNum: state.totalSpins,
+      bet: betCost,
+      centerText: `${SYMBOLS[grid[ 0][ 1]].short} | ${SYMBOLS[grid[ 1][ 1]].short} | ${SYMBOLS[grid[ 2][ 1]].short}`,
+      won: winAmount,
+      seedShort: useSeed.slice(0, 10),
+      nonce: useNonce
+    });
+    if (state.ledger.length > 40) state.ledger.pop();
+
+    // Update Match Progression
+    if (state.match.active) {
+      state.match.scoreWon += winAmount;
+      if (winAmount > state.match.bestHit) state.match.bestHit = winAmount;
+
+      if (state.match.spinsDone >= state.match.totalSpins) {
+        const slip = `SOVSLOT|${state.handle}|${state.match.seed}|${state.match.scoreWon}|${state.match.bestHit}`;
+        state.match.lastSlip = slip;
+        let outcomeNote = `10-Spin Match Complete! Total Won: ${formatNum(state.match.scoreWon)} chips.`;
+        if (state.match.opponentHandle) {
+          if (state.match.scoreWon > state.match.opponentScore) {
+            outcomeNote += ` You beat ${state.match.opponentHandle} (${formatNum(state.match.opponentScore)})!`;
+          } else if (state.match.scoreWon < state.match.opponentScore) {
+            outcomeNote += ` ${state.match.opponentHandle} edged ahead (${formatNum(state.match.opponentScore)}).`;
+          } else {
+            outcomeNote += ` Dead tie with ${state.match.opponentHandle}!`;
+          }
+        }
+        setInlineMessage('social-inline-msg', outcomeNote + ' Copy your Challenge Slip to post in Telegram.', 'ok');
+        state.match.active = false;
+      }
+    }
+
+    isSpinning = false;
+    syncUI();
+    await persistState();
+  }
+
+  function copyLastMatchSlip() {
+    const slip = state.match.lastSlip;
+    if (!slip) {
+      setInlineMessage('social-inline-msg', 'Complete a 10-Spin Friend Match first to generate a Challenge Slip.', 'warn');
+      return;
+    }
+    const message = `The Sovereign Arcade — 10-Spin Slots Challenge!\nBeat my score (${formatNum(state.match.scoreWon)} chips) on Match Room Seed ${state.match.seed}:\n${slip}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(message).then(function () {
+        setInlineMessage('social-inline-msg', 'Challenge Slip copied! Paste it into your Telegram group chat.', 'ok');
+      }).catch(function () {
+        setInlineMessage('social-inline-msg', 'Select and copy the Challenge Slip box above to share in Telegram.', 'warn');
+      });
+    } else {
+      setInlineMessage('social-inline-msg', 'Select and copy the Challenge Slip box above to share in Telegram.', 'warn');
+    }
+  }
+
+  function loadFriendChallenge() {
+    if (isSpinning) return;
+    const inputEl = document.getElementById('friend-code-input');
+    const raw = inputEl ? inputEl.value.trim() : '';
+    const parts = raw.split('|');
+    if (parts.length < 4 || parts[ 0] !== 'SOVSLOT') {
+      setInlineMessage('social-inline-msg', 'Invalid code format. Expected: SOVSLOT|@Handle|SEED|Score|BestHit', 'error');
+      return;
+    }
+    const oppHandle = parts[ 1] || '@Friend';
+    const oppSeed = parts[ 2] || generateRandomSeed();
+    const oppScore = Math.max(0, parseInt(parts[ 3], 10) || 0);
+    const oppBest = Math.max(0, parseInt(parts[ 4] || '0', 10) || 0);
+
+    // Add or update in friendBoard
+    const existingIdx = state.friendBoard.findIndex(function (f) {
+      return f.handle === oppHandle && f.seed === oppSeed;
+    });
+   const entry = {
+     handle: oppHandle,
+     seed: oppSeed,
+     score: oppScore,
+     bestHit: oppBest,
+     tag: `Seed ${oppSeed}`
+   };
+   if (existingIdx >= 0) {
+     state.friendBoard[existingIdx] = entry;
+   } else {
+     state.friendBoard.push(entry);
+   }
+
+   // Arm 10-spin match on exact same seed
+   state.match.active = true;
+   state.match.seed = oppSeed;
+   state.match.spinsDone = 0;
+   state.match.scoreWon = 0;
+   state.match.bestHit = 0;
+   state.match.opponentHandle = oppHandle;
+   state.match.opponentScore = oppScore;
+   state.match.opponentBest = oppBest;
+   state.activeLines = 5;
+   state.betPerLine = 10;
+
+   if (inputEl) inputEl.value = '';
+   setInlineMessage('social-inline-msg', `Loaded ${oppHandle}'s seed (${oppSeed}). Spin 10 times to beat ${formatNum(oppScore)} chips!`, 'ok');
+   syncUI();
+   persistState();
+  }
+
+  function loadHouseBenchmark() {
+   if (isSpinning) return;
+   const benchSeed = 'HOUSE-PAR-01';
+   // Compute exact deterministic 10-spin sum for HOUSE-PAR-01:HousePar at 5 lines x 10 bet
+   let parTotal = 0;
+   let parBest = 0;
+   for (let n = 0; n < 10; n++) {
+     const res = deriveStopsFromSeed(`${benchSeed}:HousePar`, n);
+     const grid = getVisibleGrid(res.stops);
+     const ev = evaluateGrid(grid, 5, 10);
+     parTotal += ev.totalWin;
+     if (ev.totalWin > parBest) parBest = ev.totalWin;
+   }
+
+   const codeInput = document.getElementById('friend-code-input');
+   if (codeInput) {
+     codeInput.value = `SOVSLOT|HousePar|${benchSeed}|${parTotal}|${parBest}`;
+   }
+   loadFriendChallenge();
+  }
+
+  function clearFriendScores() {
+   state.friendBoard = [];
+   state.match.opponentHandle = '';
+   state.match.opponentScore = 0;
+   setInlineMessage('social-inline-msg', 'Cleared loaded match benchmarks.', 'ok');
+   syncUI();
+   persistState();
+  }
+
+  function exportLedgerCsv() {
+   if (state.ledger.length === 0) {
+     setInlineMessage('spin-inline-msg', 'Spin at least once before exporting the ledger.', 'warn');
+     return;
+   }
+   const header = 'Spin,BetChips,CenterRow,WonChips,Seed,Nonce';
+   const lines = state.ledger.map(function (row) {
+     return `${row.spinNum},${row.bet},"${row.centerText}",${row.won},${row.seedShort},${row.nonce}`;
+   });
+   const csv = [header].concat(lines).join('\n');
+   if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+     window.notebookAppApi.triggerFileDownload({
+       content: csv,
+       contentType: 'text/csv',
+       encoding: 'UTF-8',
+       filename: 'sovereign-slots-ledger.csv'
+     });
+     setInlineMessage('spin-inline-msg', 'Exported Sovereign Slots ledger CSV.', 'ok');
+   }
+  }
+
+  function resetArcadeState(btn) {
+   if (isSpinning) return;
+   if (btn && btn.dataset.armed !== 'true') {
+     btn.dataset.armed = 'true';
+     const span = btn.querySelector('span');
+     if (span) span.textContent = 'Confirm Reset';
+     setTimeout(function () {
+       if (btn.dataset.armed === 'true') {
+         btn.dataset.armed = 'false';
+         if (span) span.textContent = 'Reset Stats';
+       }
+     }, 4000);
+     return;
+   }
+   if (btn) {
+     btn.dataset.armed = 'false';
+     const span = btn.querySelector('span');
+     if (span) span.textContent = 'Reset Stats';
+   }
+   const savedHandle = state.handle;
+   state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+   state.handle = savedHandle;
+   state.clientSeed = generateRandomSeed();
+   clearPaylineHighlights();
+   for (let i = 0; i < 3; i++) {
+      renderReelStatic(i, state.reelStops[i], []);
+    }
+    setInlineMessage('spin-inline-msg', 'Arcade bankroll and ledger reset to 1,000 fresh free house chips.', 'ok');
+    syncUI();
+    persistState();
+  }
+
+  /* =========================================================================
+     9. BOOTSTRAP & KEYBOARD SHORTCUT
+     ========================================================================= */
+  async function initArcade() {
+    if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+      try {
+        const saved = await window.notebookAppApi.getAppState();
+        if (saved) mergeSavedState(saved);
+      } catch (err) {
+        /* Start with default free-play state */
+      }
+    }
+
+    renderPaytable();
+    for (let i = 0; i < 3; i++) {
+      renderReelStatic(i, state.reelStops[i], []);
+    }
+    syncUI();
+
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.code === 'Space') {
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'BUTTON') {
+          e.preventDefault();
+        spinReels();
+       }
+     }
+   });
+
+   if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+     window.notebookAppApi.notifyAppReady();
+   }
+  }
+
+  window.addEventListener('DOMContentLoaded', initArcade);
+</script>
+<script src="../backend/sovereign-arcade-bus.js"></script>
+<script src="../backend/sovereign-gamepad.js"></script>
+<script src="../backend/sovereign-wiring.js"></script>
+</body>
+</html>

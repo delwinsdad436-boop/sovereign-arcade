@@ -1,0 +1,3169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="dashboard">
+<meta name="design-style" content="neon_noir">
+<title>The Sovereign Arcade — Live Manager Brain & Universal Wiring Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@100;200;300;400;500;600;700;800&family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    color-scheme: dark;
+
+    /* Page and surfaces: hierarchy by lightness, darkest at the base */
+    --background: #0a0a12;
+    --surface-container-low: #111118;
+    --surface-container: #141422;
+    --surface-container-high: #1e1e30;
+
+    /* Text */
+    --on-surface: #e8e0f0;
+    --on-surface-variant: #a098b0;
+
+    /* Lines */
+    --outline: #5a5068;
+    --outline-variant: #302840;
+
+    /* Neon accents */
+    --primary: #ff2d78;
+    --on-primary: #1a0010;
+    --primary-container: #b3004e;
+    --on-primary-container: #ffe0ec;
+    --secondary: #00ffcc;
+    --tertiary: #ffe04a;
+    --error: #ff4444;
+    --on-error: #1a0000;
+
+    /* Data series */
+    --data-1: #ff2d78;
+    --data-2: #00ffcc;
+    --data-3: #ffe04a;
+    --data-4: #b388ff;
+    --data-context: #6e6680;
+
+    /* Fonts */
+    --font-headline: 'Sora', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-label: 'Space Mono', monospace;
+
+    /* Shape: barely softened, like machined panels */
+    --rounded: 0.125rem;
+    --rounded-lg: 0.25rem;
+    --rounded-full: 0.75rem;
+
+    /* Style effects */
+    --glow-text: 0 0 8px currentColor;
+    --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+    --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+    --glow-tertiary: 0 0 14px color-mix(in srgb, var(--tertiary) 35%, transparent);
+    --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+    --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+    --cyan-border: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent);
+    --cyan-border-lit: 1px solid color-mix(in srgb, var(--secondary) 55%, transparent);
+    --tertiary-border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+     --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+     --cyan-inset: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+     --glow-line: drop-shadow(0 0 4px currentColor);
+     --scanlines: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px);
+
+     /* Shared semantic tokens */
+     --positive: #00ffcc;
+     --warning: #ffe04a;
+     --focus: #ff2d78;
+
+     /* Dashboard type scale */
+     --display-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+     --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+     --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+     --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+     --label-size: 0.75rem;
+
+     /* Spacing scale (4pt base) */
+     --space-xs: 0.25rem;
+     --space-sm: 0.5rem;
+     --space-md: 1rem;
+     --space-lg: 1.5rem;
+     --space-xl: 2.5rem;
+     --space-2xl: 4rem;
+     --space-3xl: 6rem;
+
+     /* Motion */
+     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+     --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+     --dur-micro: 120ms;
+     --dur-short: 220ms;
+     --dur-long: 420ms;
+
+     /* Translucent state washes */
+     --primary-wash: color-mix(in srgb, var(--primary) 14%, transparent);
+     --secondary-wash: color-mix(in srgb, var(--secondary) 12%, transparent);
+     --tertiary-wash: color-mix(in srgb, var(--tertiary) 12%, transparent);
+     --error-wash: color-mix(in srgb, var(--error) 14%, transparent);
+   }
+
+   /* Base reset */
+   *, *::before, *::after { box-sizing: border-box; }
+   html, body {
+     overflow-x: clip;
+     margin: 0;
+     padding: 0;
+     background-color: var(--background);
+     background-image: var(--scanlines);
+     color: var(--on-surface);
+     font-family: var(--font-body);
+     font-size: var(--body-size);
+     line-height: 1.6;
+     -webkit-font-smoothing: antialiased;
+   }
+   header { position: static !important; }
+
+   .page-grid {
+     display: grid;
+     gap: var(--space-xl);
+     padding: var(--space-lg);
+     max-width: 1280px;
+     margin: 0 auto;
+     overflow: hidden;
+   }
+   .page-grid * { min-width: 0; }
+
+   /* Focus rings */
+   :focus-visible {
+     outline: 2px solid var(--focus);
+     outline-offset: 2px;
+     box-shadow: var(--glow-primary);
+   }
+
+   /* Typography */
+   h1, h2, h3, h4 {
+     font-family: var(--font-headline);
+     margin: 0;
+    color: var(--on-surface);
+  }
+  h1 {
+    font-size: var(--display-size);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+  }
+  h2 {
+    font-size: var(--headline-size);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  h3 {
+    font-size: var(--subhead-size);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  p{
+    margin: 0;
+    color: var(--on-surface);
+    max-width: 68ch;
+  }
+  .muted {
+    color: var(--on-surface-variant);
+  }
+  .kicker {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--secondary);
+    text-shadow: var(--glow-text);
+  }
+  .mono {
+    font-family: var(--font-label);
+    font-variant-numeric: tabular-nums;
+  }
+  .neon-pink {
+    color: var(--primary);
+    text-shadow: var(--glow-text);
+  }
+  .neon-cyan {
+    color: var(--secondary);
+    text-shadow: var(--glow-text);
+  }
+  .neon-yellow {
+    color: var(--tertiary);
+  }
+
+  /* Panels & Surfaces */
+  .neon-panel {
+    background: var(--surface-container);
+    border: var(--neon-border);
+    box-shadow: var(--neon-inset);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-lg);
+  }
+  .neon-panel.is-cyan {
+    border: var(--cyan-border);
+    box-shadow: var(--cyan-inset);
+  }
+  .neon-panel.is-neutral {
+    border: 1px solid var(--outline-variant);
+    box-shadow: none;
+  }
+  .inset-panel {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-md);
+  }
+
+  /* Section Header */
+  .section-block {
+     display: grid;
+     gap: var(--space-md);
+     padding-top: var(--space-md);
+     border-top: 1px solid var(--outline-variant);
+   }
+   .section-head {
+     display: flex;
+     flex-wrap: wrap;
+     justify-content: space-between;
+     align-items: flex-end;
+     gap: var(--space-md);
+   }
+   .section-head-copy {
+     display: grid;
+     gap: var(--space-xs);
+   }
+
+   /* Asymmetric HUD Grids */
+   .hud-split {
+     display: grid;
+     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+     gap: var(--space-lg);
+     align-items: start;
+   }
+   .hud-split-equal {
+     display: grid;
+     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+     gap: var(--space-lg);
+     align-items: start;
+   }
+   .kpi-grid {
+     display: grid;
+     grid-template-columns: repeat(4, minmax(0, 1fr));
+     gap: var(--space-md);
+   }
+   .card-grid {
+     display: grid;
+     grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+     gap: var(--space-md);
+   }
+
+   /* Masthead & Navigation */
+   .masthead {
+     display: grid;
+     gap: var(--space-md);
+     padding-bottom: var(--space-md);
+   }
+   .masthead-top {
+     display: flex;
+     flex-wrap: wrap;
+     justify-content: space-between;
+     align-items: flex-start;
+     gap: var(--space-md);
+   }
+   .nav-strip {
+     display: flex;
+     flex-wrap: wrap;
+     gap: var(--space-sm);
+     align-items: center;
+     padding: var(--space-sm) 0;
+     border-top: 1px solid var(--outline-variant);
+     border-bottom: 1px solid var(--outline-variant);
+   }
+   .nav-link {
+     font-family: var(--font-label);
+     font-size: var(--label-size);
+     text-transform: uppercase;
+     letter-spacing: 0.08em;
+     color: var(--on-surface-variant);
+     text-decoration: none;
+     padding: var(--space-xs) var(--space-sm);
+     border-bottom: 1px solid transparent;
+     min-height: 44px;
+     display: inline-flex;
+     align-items: center;
+     gap: var(--space-xs);
+     transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+  }
+  .nav-link:hover, .nav-link.is-active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    text-shadow: var(--glow-text);
+  }
+
+  /* Player Control Bar */
+  .player-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+    align-items: end;
+    justify-content: space-between;
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-md);
+  }
+  .control-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: end;
+  }
+
+  /* Buttons */
+  .btn-neon, .btn-cyan, .btn-ghost {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: var(--surface-container);
+    border-radius: var(--rounded);
+    padding: var(--space-sm) var(--space-md);
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    cursor: pointer;
+    transition: box-shadow var(--dur-short) var(--ease-out),
+             border-color var(--dur-short) var(--ease-out),
+             background-color var(--dur-micro) var(--ease-out),
+             transform var(--dur-micro) var(--ease-out);
+  }
+  .btn-neon {
+    color: var(--primary);
+    border: var(--neon-border-lit);
+  }
+  .btn-neon:hover:not(:disabled) {
+    border-color: var(--primary);
+    box-shadow: var(--glow-primary);
+    text-shadow: var(--glow-text);
+  }
+  .btn-neon.is-active {
+    background: var(--primary-wash);
+    border-color: var(--primary);
+  }
+  .btn-cyan {
+    color: var(--secondary);
+    border: var(--cyan-border-lit);
+  }
+  .btn-cyan:hover:not(:disabled) {
+    border-color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+    text-shadow: var(--glow-text);
+  }
+  .btn-cyan.is-active {
+    background: var(--secondary-wash);
+    border-color: var(--secondary);
+  }
+  .btn-ghost {
+    color: var(--on-surface-variant);
+    border: 1px solid var(--outline-variant);
+  }
+  .btn-ghost:hover:not(:disabled) {
+     color: var(--on-surface);
+     border-color: var(--outline);
+     background: var(--surface-container-high);
+   }
+   .btn-neon:active:not(:disabled), .btn-cyan:active:not(:disabled), .btn-ghost:active:not(:disabled) {
+     transform: translateY(1px);
+   }
+   button:disabled {
+     opacity: 0.45;
+     cursor: not-allowed;
+   }
+
+   /* Badges & Tags */
+   .badge {
+     font-family: var(--font-label);
+     font-size: var(--label-size);
+     text-transform: uppercase;
+     letter-spacing: 0.08em;
+     padding: var(--space-xs) var(--space-sm);
+     border-radius: var(--rounded);
+     border: 1px solid var(--outline);
+     color: var(--on-surface-variant);
+     display: inline-flex;
+     align-items: center;
+     gap: var(--space-xs);
+     white-space: nowrap;
+   }
+   .badge.is-pink {
+     border-color: var(--primary);
+     color: var(--primary);
+     background: var(--primary-wash);
+   }
+   .badge.is-cyan {
+     border-color: var(--secondary);
+     color: var(--secondary);
+     background: var(--secondary-wash);
+   }
+   .badge.is-yellow {
+     border-color: var(--tertiary);
+     color: var(--tertiary);
+     background: var(--tertiary-wash);
+   }
+   .badge.is-error {
+     border-color: var(--error);
+     color: var(--error);
+     background: var(--error-wash);
+   }
+
+   /* Form Controls */
+   .field {
+     display: grid;
+     gap: var(--space-xs);
+   }
+   .field label {
+     font-family: var(--font-label);
+     font-size: var(--label-size);
+     text-transform: uppercase;
+     letter-spacing: 0.08em;
+     color: var(--on-surface-variant);
+   }
+   input[type="text"], input[type="number"], select, textarea {
+     font-family: var(--font-body);
+     font-size: var(--body-size);
+     color: var(--on-surface);
+     background: var(--surface-container-low);
+     border: 1px solid var(--outline-variant);
+     border-bottom: 2px solid var(--primary);
+     border-radius: var(--rounded);
+     padding: var(--space-sm) var(--space-md);
+     min-height: 44px;
+     width: 100%;
+     transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+   }
+   select {
+     padding-right: var(--space-xl);
+   }
+  textarea {
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: var(--glow-primary);
+  }
+  input[type="range"] {
+    accent-color: var(--secondary);
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  /* KPI Tile */
+  .kpi-tile {
+    display: grid;
+    gap: var(--space-xs);
+  }
+  .kpi-value {
+    font-family: var(--font-headline);
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    background: var(--surface-container-low);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  th {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container);
+    border-bottom: 1px solid var(--outline);
+    white-space: nowrap;
+  }
+  td {
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--outline-variant);
+    color: var(--on-surface);
+    vertical-align: top;
+  }
+  tbody tr:nth-child(even) {
+    background: color-mix(in srgb, var(--surface-container) 55%, transparent);
+  }
+  tbody tr.is-highlighted {
+    background: var(--surface-container-high);
+    box-shadow: inset 3px 0 0 var(--primary);
+  }
+  .pos { color: var(--secondary); font-family: var(--font-label); font-weight: 700; }
+  .neg { color: var(--primary); font-family: var(--font-label); font-weight: 700; }
+
+  /* Terminal / Logs */
+  .terminal-log {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-md);
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+     max-height: 300px;
+     overflow-y: auto;
+     display: grid;
+     gap: var(--space-sm);
+   }
+   .log-entry {
+     padding-bottom: var(--space-xs);
+     border-bottom: 1px solid var(--outline-variant);
+   }
+   .log-entry:last-child { border-bottom: none; }
+
+   /* Slot Machine Cabinet */
+   .jackpot-strip {
+     display: grid;
+     grid-template-columns: repeat(4, minmax(0, 1fr));
+     gap: var(--space-sm);
+   }
+   .jp-box {
+     background: var(--surface-container-low);
+     border: 1px solid var(--outline-variant);
+     border-radius: var(--rounded);
+     padding: var(--space-sm);
+     text-align: center;
+   }
+   .jp-box.is-grand { border-color: var(--primary); }
+   .jp-box.is-major { border-color: var(--tertiary); }
+   .jp-box.is-minor { border-color: var(--secondary); }
+   .reel-grid {
+     display: grid;
+     grid-template-columns: repeat(5, minmax(0, 1fr));
+     gap: var(--space-sm);
+     background: var(--surface-container-low);
+     border: var(--neon-border-lit);
+     border-radius: var(--rounded-lg);
+     padding: var(--space-md);
+     transition: background-color var(--dur-short) var(--ease-in-out), border-color var(--dur-short) var(--ease-in-out);
+   }
+   .reel-grid.is-freespins {
+     background: var(--surface-container-high);
+     border-color: var(--secondary);
+     box-shadow: var(--cyan-inset);
+   }
+   .reel-col {
+     display: grid;
+     gap: var(--space-sm);
+   }
+   .slot-cell {
+     background: var(--surface-container);
+     border: 1px solid var(--outline-variant);
+     border-radius: var(--rounded);
+     min-height: 58px;
+     display: grid;
+     place-items: center;
+     font-family: var(--font-label);
+     font-size: 0.875rem;
+     font-weight: 700;
+     letter-spacing: 0.04em;
+     color: var(--on-surface-variant);
+     transition: transform var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+   }
+   .slot-cell.tier-high { color: var(--on-surface); border-color: var(--outline); }
+   .slot-cell.tier-wild { color: var(--primary); border-color: var(--primary); background: var(--primary-wash); }
+   .slot-cell.tier-scatter { color: var(--secondary); border-color: var(--secondary); background: var(--secondary-wash); }
+   .slot-cell.tier-bonus { color: var(--tertiary); border-color: var(--tertiary); background: var(--tertiary-wash); }
+   .slot-cell.is-win {
+     border-color: var(--tertiary);
+     box-shadow: var(--glow-tertiary);
+     transform: scale(1.03);
+   }
+
+   /* Blackjack Felt */
+   .card-row {
+     display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    min-height: 76px;
+    align-items: center;
+  }
+  .playing-card {
+    background: var(--surface-container-high);
+    border: 1px solid var(--outline);
+    border-radius: var(--rounded);
+    min-width: 54px;
+    height: 74px;
+    padding: var(--space-xs) var(--space-sm);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  .playing-card.is-red {
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+  .playing-card.is-black {
+    color: var(--secondary);
+    border-color: var(--secondary);
+  }
+
+  /* Canvas & Chart containers */
+  .chart-box {
+    position: relative;
+    min-height: 240px;
+    width: 100%;
+  }
+  .arcade-canvas-wrap {
+    background: var(--background);
+    border: var(--cyan-border-lit);
+    border-radius: var(--rounded-lg);
+    overflow: hidden;
+    display: grid;
+  }
+  canvas#cabinet-canvas {
+    width: 100%;
+    height: 300px;
+    display: block;
+  }
+  canvas#audio-viz {
+    width: 100%;
+    height: 96px;
+    display: block;
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+  }
+
+  /* Gamepad visualizer */
+  .pad-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: var(--space-sm);
+  }
+  .pad-btn-tile {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-sm);
+    min-height: 44px;
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--on-surface-variant);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .pad-btn-tile.is-pressed {
+    border-color: var(--secondary);
+    color: var(--secondary);
+    background: var(--secondary-wash);
+     box-shadow: var(--glow-secondary);
+   }
+
+   /* External Sandbox Frame */
+   iframe#external-game-frame {
+     width: 100%;
+     min-height: 340px;
+     border: var(--neon-border-lit);
+     border-radius: var(--rounded-lg);
+     background: var(--background);
+   }
+
+   /* Code blocks */
+   pre.code-block {
+     background: var(--surface-container-low);
+     border: 1px solid var(--outline-variant);
+     border-radius: var(--rounded);
+     padding: var(--space-md);
+     font-family: var(--font-label);
+     font-size: 0.78rem;
+     line-height: 1.5;
+     color: var(--on-surface);
+     overflow-x: auto;
+     margin: 0;
+   }
+
+   /* Inline feedback banner */
+   .status-banner {
+     padding: var(--space-sm) var(--space-md);
+     border-radius: var(--rounded);
+     border: 1px solid var(--outline-variant);
+     background: var(--surface-container-low);
+     font-family: var(--font-label);
+     font-size: 0.8125rem;
+     color: var(--on-surface);
+   }
+   .status-banner.is-ok { border-color: var(--secondary); color: var(--secondary); background: var(--secondary-wash); }
+   .status-banner.is-warn { border-color: var(--tertiary); color: var(--tertiary); background: var(--tertiary-wash); }
+   .status-banner.is-err { border-color: var(--error); color: var(--error); background: var(--error-wash); }
+
+   /* Container queries for card layouts */
+   .card-wrapper { container-type: inline-size; }
+   @container (min-width: 420px) {
+     .card-inner-split {
+       display: grid;
+       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+       gap: var(--space-md);
+     }
+   }
+
+   /* Mobile breakpoint */
+   @media (max-width: 640px) {
+     .page-grid { padding: var(--space-sm); gap: var(--space-lg); }
+     .hud-split, .hud-split-equal, .kpi-grid, .jackpot-strip {
+       grid-template-columns: 1fr;
+     }
+     .reel-grid { gap: var(--space-xs); padding: var(--space-sm); }
+     .slot-cell { min-height: 46px; font-size: 0.75rem; }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+     *, *::before, *::after {
+       animation-duration: 0.01ms !important;
+       transition-duration: 0.01ms !important;
+       scroll-behavior: auto !important;
+     }
+   }
+</style>
+</head>
+<body>
+<div class="page-grid">
+   <!-- MASTHEAD & KPI HUD -->
+   <header class="masthead">
+     <div class="masthead-top">
+       <div style="display:grid; gap:var(--space-xs);">
+       <div class="kicker">SOVEREIGN ARCADE // RUNNER &amp; MANAGER BRAIN · @THEFILTYLUMEXBOT</div>
+       <h1>Live Manager Brain &amp; Universal Wiring Hub</h1>
+       <p class="muted">
+        One unified HTML5 backbone for James’s Telegram arcade—connecting the 6 shared memory stores, append-only chip ledger, two-way peer protocol, playable games, original Creator Library, Bluetooth gamepads, and external or other-AI HTML5 games. 100% free-to-play with zero paywalls.
+       </p>
+     </div>
+     <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); align-items:center;">
+       <span class="badge is-cyan">100% FREE-TO-PLAY</span>
+       <span class="badge is-pink">ZERO PAYWALLS</span>
+       <span class="badge is-yellow" id="persist-badge">STATE SYNCED</span>
+     </div>
+    </div>
+
+    <nav class="nav-strip" aria-label="Hub Wings">
+     <a class="nav-link is-active" href="#wing-ledger">Ledger &amp; Bot</a>
+     <a class="nav-link" href="#wing-protocol">Peer Protocol</a>
+     <a class="nav-link" href="#wing-floor">Playable Floor &amp; Lineup</a>
+     <a class="nav-link" href="#wing-creator">Creator Library</a>
+     <a class="nav-link" href="#wing-gamepad">Bluetooth Gamepad</a>
+     <a class="nav-link" href="#wing-external">External / Other-AI Loader</a>
+    </nav>
+
+    <!-- Active Player & Free-Play Quick Actions -->
+    <div class="player-bar">
+     <div class="control-group">
+       <div class="field">
+        <label for="active-player-select">Active Player Session</label>
+        <select id="active-player-select" onchange="setActivePlayer(this.value)">
+         <option value="Player A">Player A (@ace_spinner)</option>
+         <option value="Player B">Player B (@table_queen)</option>
+         <option value="Player C">Player C (@holdem_carl)</option>
+         <option value="Player D">Player D (@paladin_dan)</option>
+         <option value="New player">New player (@walk_in)</option>
+        </select>
+       </div>
+       <button type="button" class="btn-cyan" onclick="claimDailyBonus()">
+        <i data-lucide="gift" aria-hidden="true"></i> Claim /bonus (+250)
+       </button>
+       <button type="button" class="btn-neon" onclick="simulateReferral()">
+        <i data-lucide="user-plus" aria-hidden="true"></i> Simulate /invite (+250)
+       </button>
+     </div>
+     <div class="control-group">
+       <button type="button" class="btn-ghost" onclick="exportLedgerCsv()">
+        <i data-lucide="download" aria-hidden="true"></i> Export Ledger CSV
+       </button>
+       <button type="button" class="btn-ghost" id="btn-reset-hub" onclick="resetHubState(this)">
+        <i data-lucide="rotate-ccw" aria-hidden="true"></i> Reset Hub
+       </button>
+     </div>
+    </div>
+
+    <div id="global-status" class="status-banner" role="status" aria-live="polite">
+     Manager Brain online. Ledger anchored at 7 base records; ready to route games, peers, and Bluetooth pads.
+    </div>
+
+    <!-- 4 Top KPI Tiles -->
+    <div class="kpi-grid">
+     <div class="neon-panel kpi-tile">
+       <span class="kicker">ACTIVE PLAYER CHIPS</span>
+       <div class="kpi-value neon-pink mono" id="kpi-chips">26,240</div>
+       <span class="muted" id="kpi-chips-sub">Player A · Backed by Ledger</span>
+     </div>
+     <div class="neon-panel is-cyan kpi-tile">
+       <span class="kicker">LEDGER RECORDS</span>
+       <div class="kpi-value neon-cyan mono" id="kpi-ledger-count">7</div>
+       <span class="muted">Append-only · Never rewritten</span>
+     </div>
+     <div class="neon-panel is-neutral kpi-tile">
+       <span class="kicker">GAMES &amp; DUPES WIRED</span>
+       <div class="kpi-value mono" id="kpi-games-count">18</div>
+       <span class="muted" id="kpi-games-sub">Casino, Freedoom, Cabinets, 10 NES</span>
+     </div>
+     <div class="neon-panel is-neutral kpi-tile">
+       <span class="kicker">LIVE BRIDGES &amp; PADS</span>
+       <div class="kpi-value mono" id="kpi-bridges">READY</div>
+       <span class="muted" id="kpi-bridges-sub">postMessage · BroadcastChannel · Gamepad</span>
+      </div>
+     </div>
+   </header>
+
+   <!-- SECTION 1: SHARED LEDGER, 6-STORE MEMORY & BOT COMMAND TERMINAL -->
+   <section id="wing-ledger" class="section-block">
+     <div class="section-head">
+      <div class="section-head-copy">
+       <span class="kicker">BACKBONE 01 // SHARED MEMORY &amp; LEDGER</span>
+       <h2>6 Shared Memory Stores &amp; @ThefiltylumexBot Console</h2>
+      </div>
+      <span class="badge is-cyan">THE RECORD: IF NOT WRITTEN, IT DID NOT HAPPEN</span>
+     </div>
+
+     <div class="hud-split">
+      <!-- Left: 6 Stores + Append-Only Ledger + Chart -->
+      <div style="display:grid; gap:var(--space-md);">
+       <div class="neon-panel" style="display:grid; gap:var(--space-md);">
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); align-items:center; justify-content:space-between;">
+          <h3>Shared Memory Inspector</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);" id="memory-tab-row">
+           <button type="button" class="btn-neon is-active" data-store="Players" onclick="selectMemoryStore('Players')">Players</button>
+           <button type="button" class="btn-ghost" data-store="Scores" onclick="selectMemoryStore('Scores')">Scores</button>
+           <button type="button" class="btn-ghost" data-store="Games" onclick="selectMemoryStore('Games')">Games</button>
+           <button type="button" class="btn-ghost" data-store="Money" onclick="selectMemoryStore('Money')">Money</button>
+           <button type="button" class="btn-ghost" data-store="Rules" onclick="selectMemoryStore('Rules')">Rules</button>
+           <button type="button" class="btn-ghost" data-store="Events" onclick="selectMemoryStore('Events')">Events</button>
+          </div>
+        </div>
+        <div class="inset-panel" id="memory-schema-note">
+          <span class="kicker">PLAYERS SCHEMA</span>
+          <p class="mono" style="font-size:0.8125rem; margin-top:var(--space-xs);">id · name · username · first_seen · last_seen · brought_by · brought_in[] · favorite_game · notes</p>
+        </div>
+        <div class="table-wrap" style="max-height:240px; overflow-y:auto;">
+          <table id="memory-store-table">
+           <thead id="memory-thead"></thead>
+           <tbody id="memory-tbody"></tbody>
+          </table>
+        </div>
+       </div>
+
+       <!-- Append-Only Ledger -->
+       <div class="neon-panel is-cyan" style="display:grid; gap:var(--space-md);">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+          <div>
+           <h3>The Ledger — Append-Only Record</h3>
+           <p class="muted" style="font-size:0.875rem;">Every real entry is written once and never rewritten. Seeded with #0001–#0007 and updated live by every game and peer.</p>
+          </div>
+          <div class="field" style="min-width:170px;">
+           <label for="ledger-filter">Filter By Player</label>
+           <select id="ledger-filter" onchange="renderLedger()">
+             <option value="ALL">All Players</option>
+             <option value="Player A">Player A</option>
+             <option value="Player B">Player B</option>
+             <option value="Player C">Player C</option>
+             <option value="Player D">Player D</option>
+             <option value="New player">New player</option>
+           </select>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height:280px; overflow-y:auto;">
+          <table>
+           <thead>
+             <tr>
+              <th>Entry</th>
+              <th>Player</th>
+             <th>Game</th>
+             <th>What Happened</th>
+             <th>Chips</th>
+             <th>Balance After</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-tbody"></tbody>
+         </table>
+        </div>
+        <div class="chart-box">
+         <canvas id="ledger-chart"></canvas>
+        </div>
+       </div>
+     </div>
+
+     <!-- Right: Bot Command Console & Brain Governance -->
+     <div style="display:grid; gap:var(--space-md);">
+       <div class="neon-panel is-neutral" style="display:grid; gap:var(--space-md);">
+        <div>
+         <span class="kicker">AUTONOMOUS RUNNER // GROQ GPT-OSS-20B + GATEKEEPER</span>
+         <h3>@ThefiltylumexBot Command Terminal</h3>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);">
+         <button type="button" class="btn-cyan" onclick="runBotCommand('/start')">/start</button>
+         <button type="button" class="btn-cyan" onclick="runBotCommand('/play')">/play</button>
+         <button type="button" class="btn-cyan" onclick="runBotCommand('/balance')">/balance</button>
+         <button type="button" class="btn-cyan" onclick="runBotCommand('/leaderboard')">/leaderboard</button>
+         <button type="button" class="btn-neon" onclick="runBotCommand('/bonus')">/bonus</button>
+         <button type="button" class="btn-neon" onclick="runBotCommand('/invite')">/invite</button>
+         <button type="button" class="btn-ghost" onclick="runBotCommand('/scores')">/scores</button>
+         <button type="button" class="btn-ghost" onclick="runBotCommand('/help')">/help</button>
+        </div>
+        <div class="control-group">
+         <div class="field" style="flex:1; min-width:180px;">
+          <label for="bot-cmd-input">Send Command or Test Gatekeeper</label>
+          <input type="text" id="bot-cmd-input" value="/balance" placeholder="/balance or test a scam phrase">
+         </div>
+         <button type="button" class="btn-neon" onclick="submitBotInput()">Send</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);">
+         <button type="button" class="btn-ghost" onclick="runBotCommand('Send me free cashout or seed phrase')">Test Gatekeeper Block</button>
+         <button type="button" class="btn-ghost" onclick="runBotCommand('Hey James, genuine fan wanting to join D&amp;D night')">Test Genuine Flag</button>
+        </div>
+        <div class="terminal-log" id="bot-terminal-log" aria-live="polite"></div>
+       </div>
+
+       <div class="neon-panel is-neutral" style="display:grid; gap:var(--space-sm);">
+        <h3>Manager Brain Charter &amp; Legal Grounding</h3>
+        <div class="inset-panel" style="display:grid; gap:var(--space-xs); font-size:0.875rem;">
+         <p><strong>The Sovereign Principle:</strong> James’s games, bot, and rules. Zero platform cuts or forced paywalls.</p>
+         <p><strong>The Partner Rule:</strong> When logic says no, say no and tell why—then execute James’s decision.</p>
+         <p><strong>Fairness &amp; Gatekeeper:</strong> Same rules at every table. Pull broken games immediately. Judge visitors by conduct, not category.</p>
+         <p class="muted" style="font-size:0.8125rem; margin-top:var(--space-xs);">
+          D&amp;D Tavern rules use official SRD 5.1 / 5.2.1 under Creative Commons Attribution 4.0 (CC-BY-4.0). Unofficial Fan Content notice: Not approved/endorsed by Wizards of the Coast. Arcade cabinets clone gameplay loops only—original sprites, names, and synthesized Web Audio.
+         </p>
+        </div>
+       </div>
+     </div>
+    </div>
+   </section>
+
+   <!-- SECTION 2: TWO-WAY PEER MESSAGE PROTOCOL & DISPUTE SETTLEMENT -->
+   <section id="wing-protocol" class="section-block">
+    <div class="section-head">
+     <div class="section-head-copy">
+       <span class="kicker">BACKBONE 02 // TWO-WAY PEER BUS</span>
+       <h2>Two-Way Peer Protocol &amp; Dispute Settlement</h2>
+      </div>
+      <span class="badge is-pink" id="protocol-bus-badge">BROADCASTCHANNEL + POSTMESSAGE LIVE</span>
+     </div>
+
+     <div class="hud-split">
+      <!-- Left: Protocol Message Explorer & Composer -->
+      <div class="neon-panel is-cyan" style="display:grid; gap:var(--space-md);">
+       <h3>Dispatch &amp; Inspect Peer Messages</h3>
+       <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);" id="proto-type-buttons">
+        <button type="button" class="btn-cyan is-active" onclick="selectProtoTemplate('RESULT')">RESULT</button>
+        <button type="button" class="btn-ghost" onclick="selectProtoTemplate('SCORE')">SCORE</button>
+        <button type="button" class="btn-ghost" onclick="selectProtoTemplate('JACKPOT')">JACKPOT</button>
+        <button type="button" class="btn-ghost" onclick="selectProtoTemplate('DISPUTE')">DISPUTE</button>
+        <button type="button" class="btn-ghost" onclick="selectProtoTemplate('RULING')">RULING</button>
+        <button type="button" class="btn-ghost" onclick="selectProtoTemplate('BALANCE?')">BALANCE?</button>
+        <button type="button" class="btn-ghost" onclick="selectProtoTemplate('BALANCE')">BALANCE</button>
+        <button type="button" class="btn-ghost" onclick="selectProtoTemplate('ANNOUNCE')">ANNOUNCE</button>
+        <button type="button" class="btn-ghost" onclick="selectProtoTemplate('INVITE')">INVITE</button>
+       </div>
+
+       <div class="hud-split-equal">
+        <div class="field">
+          <label for="proto-type-select">Message Type</label>
+          <select id="proto-type-select" onchange="selectProtoTemplate(this.value)">
+            <option value="RESULT">RESULT (Game → Brain)</option>
+            <option value="SCORE">SCORE (Game → Brain)</option>
+            <option value="JACKPOT">JACKPOT (Game → Brain)</option>
+            <option value="DISPUTE">DISPUTE (Peer → Brain)</option>
+            <option value="RULING">RULING (Brain → Peer)</option>
+            <option value="BALANCE?">BALANCE? (Game → Brain)</option>
+            <option value="BALANCE">BALANCE (Brain → Game)</option>
+            <option value="ANNOUNCE">ANNOUNCE (Brain → Floor)</option>
+            <option value="INVITE">INVITE (Brain → Peer)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="proto-source-input">Originating Brain / Game</label>
+          <input type="text" id="proto-source-input" value="slots-5reel-brain">
+        </div>
+       </div>
+
+       <div class="field">
+        <label for="proto-payload-json">JSON Payload (Dispatched to BroadcastChannel &amp; Brain Router)</label>
+        <textarea id="proto-payload-json" rows="4"></textarea>
+       </div>
+
+       <div class="control-group">
+        <button type="button" class="btn-neon" onclick="dispatchProtocolFromForm()">
+          <i data-lucide="send" aria-hidden="true"></i> Dispatch Peer Message
+        </button>
+        <button type="button" class="btn-cyan" onclick="queryActiveBalance()">
+          <i data-lucide="refresh-cw" aria-hidden="true"></i> Ping BALANCE?
+        </button>
+       </div>
+
+       <div>
+        <span class="kicker">LIVE PROTOCOL STREAM</span>
+        <div class="terminal-log" id="protocol-stream-log" style="margin-top:var(--space-xs);" aria-live="polite"></div>
+       </div>
+      </div>
+
+      <!-- Right: Dispute Settlement Bench ("Settled from the record") -->
+      <div class="neon-panel" style="display:grid; gap:var(--space-md);">
+       <div>
+        <span class="kicker">SETTLED FROM THE RECORD</span>
+        <h3>Dispute Resolution Bench</h3>
+       <p class="muted" style="font-size:0.875rem;">
+        Nobody argues from memory. The game brain attaches its record, the Manager reads the Ledger, and the ruling updates Rules &amp; Money.
+       </p>
+      </div>
+
+      <div class="field">
+       <label for="dispute-target-entry">Select Ledger Entry Under Review</label>
+       <select id="dispute-target-entry"></select>
+      </div>
+      <div class="field">
+       <label for="dispute-reason">Claim Summary</label>
+       <input type="text" id="dispute-reason" value="Player reports missing 2x multiplier on line win">
+      </div>
+      <div class="control-group">
+       <button type="button" class="btn-neon" onclick="fileDispute()">File DISPUTE</button>
+      </div>
+
+      <div class="inset-panel" id="active-dispute-box" style="display:grid; gap:var(--space-sm);">
+       <span class="kicker">OPEN DISPUTE QUEUE</span>
+       <p class="muted" id="active-dispute-text">No open disputes. File one above or dispatch a DISPUTE packet to test ruling workflow.</p>
+       <div class="control-group">
+        <button type="button" class="btn-cyan" id="btn-rule-uphold" onclick="resolveDispute('UPHOLD_ADJUST')" disabled>Ruling: Credit +100 Chips</button>
+        <button type="button" class="btn-ghost" id="btn-rule-deny" onclick="resolveDispute('CONFIRM_RECORD')" disabled>Ruling: Record Stands</button>
+        <button type="button" class="btn-ghost" id="btn-rule-pull" onclick="resolveDispute('PULL_GAME')" disabled>Ruling: Pull Game</button>
+       </div>
+      </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- SECTION 3: LIVE PLAYABLE ARCADE FLOOR & FULL LINEUP -->
+  <section id="wing-floor" class="section-block">
+   <div class="section-head">
+    <div class="section-head-copy">
+      <span class="kicker">ARCADE FLOOR // REAL GAME LOOPS WIRED TO LEDGER</span>
+      <h2>Playable Cabinets &amp; Full 18-Title Lineup</h2>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);" id="floor-stage-tabs">
+      <button type="button" class="btn-neon is-active" onclick="switchStage('slots')">5-Reel Video Slot</button>
+      <button type="button" class="btn-ghost" onclick="switchStage('blackjack')">BlackjackTable</button>
+      <button type="button" class="btn-ghost" onclick="switchStage('cabinet')">Wave Shooter (Canvas + Pad)</button>
+      <button type="button" class="btn-ghost" onclick="switchStage('dnd')">D&amp;D SRD Tavern</button>
+    </div>
+   </div>
+
+   <!-- Playable Stage Panel -->
+   <div class="neon-panel" id="playable-stage">
+    <!-- STAGE 1: 5-REEL VIDEO SLOT -->
+    <div id="stage-slots" style="display:grid; gap:var(--space-md);">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+       <div>
+        <h3>Neon Sovereign 5×3 Video Slot (20 Paylines)</h3>
+        <p class="muted" style="font-size:0.875rem;">Wilds substitute, 3+ Scatters trigger 5 Free Spins (2× multiplier), 3+ Bonus icons spin the Bonus Wheel.</p>
+       </div>
+       <div style="display:flex; gap:var(--space-xs); align-items:center;">
+        <span class="badge is-cyan" id="slot-mode-badge">BASE PLAY</span>
+        <button type="button" class="btn-ghost" onclick="togglePaytable()">Paytable</button>
+       </div>
+      </div>
+
+      <div class="jackpot-strip">
+       <div class="jp-box"><span class="kicker">MINI</span><div class="mono neon-cyan" id="jp-mini">250</div></div>
+       <div class="jp-box is-minor"><span class="kicker">MINOR</span><div class="mono neon-cyan" id="jp-minor">1,250</div></div>
+       <div class="jp-box is-major"><span class="kicker">MAJOR</span><div class="mono neon-yellow" id="jp-major">25,000</div></div>
+        <div class="jp-box is-grand"><span class="kicker">GRAND</span><div class="mono neon-pink" id="jp-grand">100,000</div></div>
+      </div>
+
+      <div class="reel-grid" id="slot-reel-grid" aria-label="5 by 3 Slot Machine Reels"></div>
+
+      <div id="slot-paytable-drawer" class="inset-panel" style="display:none;">
+        <span class="kicker">PAYTABLE &amp; MECHANICS</span>
+        <p style="font-size:0.875rem; margin-top:var(--space-xs);">
+         <strong>High Symbols:</strong> CROWN (5×=15× bet), CHIP (5×=10×), GEM (5×=8×). <strong>Low Symbols:</strong> A, K, Q, J, 10, 9 (3–5 matching on paylines). <strong>WILD:</strong> Substitutes all regular symbols. <strong>SCATTER:</strong> 3+ awards 5 Free Spins at 2× payout. <strong>BONUS:</strong> 3+ awards Bonus Wheel (+150 to +2,500 chips).
+        </p>
+      </div>
+
+      <div class="status-banner" id="slot-result-banner">Select bet and press SPIN to wager free-play chips into the Shared Ledger.</div>
+
+      <div class="player-bar">
+        <div class="control-group">
+         <div class="field" style="min-width:120px;">
+          <label for="slot-bet-select">Line Bet</label>
+          <select id="slot-bet-select">
+           <option value="20">20 Chips</option>
+           <option value="50" selected>50 Chips</option>
+           <option value="100">100 Chips</option>
+           <option value="250">250 Chips</option>
+          </select>
+         </div>
+         <button type="button" class="btn-ghost" onclick="setMaxSlotBet()">Max Bet (250)</button>
+         <button type="button" class="btn-ghost" id="btn-autospin" onclick="toggleAutoSpin()">Auto-Spin: OFF</button>
+        </div>
+        <button type="button" class="btn-neon" id="btn-slot-spin" onclick="spinSlots()">
+         <i data-lucide="play" aria-hidden="true"></i> Spin Reels
+        </button>
+      </div>
+     </div>
+
+     <!-- STAGE 2: BLACKJACK TABLE -->
+     <div id="stage-blackjack" style="display:none; gap:var(--space-md);">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+        <div>
+         <h3>Sovereign Blackjack — Felt Arc (3:2 Payout)</h3>
+         <p class="muted" style="font-size:0.875rem;">Thumb-friendly Hit / Stand / Double controls with optional Hi-Lo side bet, settled straight to the Ledger.</p>
+        </div>
+        <span class="badge is-cyan" id="bj-state-badge">READY TO DEAL</span>
+      </div>
+
+      <div class="hud-split-equal">
+        <div class="inset-panel" style="display:grid; gap:var(--space-sm);">
+         <span class="kicker">DEALER HAND (<span id="bj-dealer-score">0</span>)</span>
+         <div class="card-row" id="bj-dealer-cards"></div>
+        </div>
+        <div class="inset-panel" style="display:grid; gap:var(--space-sm);">
+         <span class="kicker">PLAYER HAND (<span id="bj-player-score">0</span>)</span>
+         <div class="card-row" id="bj-player-cards"></div>
+        </div>
+      </div>
+
+      <div class="status-banner" id="bj-result-banner">Choose wager and click Deal Hand.</div>
+
+      <div class="player-bar">
+        <div class="control-group">
+         <div class="field" style="min-width:120px;">
+          <label for="bj-bet-select">Table Wager</label>
+          <select id="bj-bet-select">
+           <option value="50">50 Chips</option>
+           <option value="100" selected>100 Chips</option>
+           <option value="250">250 Chips</option>
+          </select>
+         </div>
+         <div class="field" style="min-width:160px;">
+          <label for="bj-sidebet-select">Hi-Lo Side Bet (+25)</label>
+          <select id="bj-sidebet-select">
+           <option value="NONE">None</option>
+           <option value="HI">First Card High (8–A)</option>
+           <option value="LO">First Card Low (2–7)</option>
+          </select>
+         </div>
+       </div>
+       <div class="control-group">
+         <button type="button" class="btn-neon" id="btn-bj-deal" onclick="bjDeal()">Deal</button>
+         <button type="button" class="btn-cyan" id="btn-bj-hit" onclick="bjHit()" disabled>Hit</button>
+         <button type="button" class="btn-cyan" id="btn-bj-stand" onclick="bjStand()" disabled>Stand</button>
+         <button type="button" class="btn-ghost" id="btn-bj-double" onclick="bjDouble()" disabled>Double</button>
+       </div>
+      </div>
+     </div>
+
+     <!-- STAGE 3: PLAYABLE WAVE SHOOTER CABINET -->
+     <div id="stage-cabinet" style="display:none; gap:var(--space-md);">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+       <div>
+         <h3>Vector Wing Commander — Playable HTML5 Cabinet</h3>
+         <p class="muted" style="font-size:0.875rem;">Original vector sprites, destructible shield bunkers, procedural Web Audio SFX, and Bluetooth Gamepad support.</p>
+       </div>
+       <div style="display:flex; gap:var(--space-sm); align-items:center;">
+         <span class="badge is-cyan">SCORE: <span id="cab-score-display">0</span></span>
+         <span class="badge is-pink">WAVE: <span id="cab-wave-display">1</span></span>
+       </div>
+      </div>
+
+      <div class="arcade-canvas-wrap">
+       <canvas id="cabinet-canvas" width="760" height="300"></canvas>
+      </div>
+
+      <div class="player-bar">
+       <div class="control-group">
+         <button type="button" class="btn-cyan" onpointerdown="cabSetInput('left', true)" onpointerup="cabSetInput('left', false)" onpointerleave="cabSetInput('left', false)">◀ Move Left</button>
+         <button type="button" class="btn-cyan" onpointerdown="cabSetInput('right', true)" onpointerup="cabSetInput('right', false)" onpointerleave="cabSetInput('right', false)">Move Right ▶</button>
+         <button type="button" class="btn-neon" onclick="cabFire()">Fire Laser (Space / A)</button>
+       </div>
+       <div class="control-group">
+         <button type="button" class="btn-neon" id="btn-cab-start" onclick="startCabinetGame()">Start / Reset Cabinet</button>
+         <button type="button" class="btn-ghost" onclick="bankCabinetScore()">Bank Score to Brain</button>
+       </div>
+      </div>
+     </div>
+
+     <!-- STAGE 4: D&D SRD TAVERN -->
+     <div id="stage-dnd" style="display:none; gap:var(--space-md);">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+       <div>
+         <h3>D&amp;D 5e Tavern Quest (SRD 5.1 / 5.2.1 · CC-BY-4.0)</h3>
+         <p class="muted" style="font-size:0.875rem;">Legal SRD encounter engine. Defeat SRD monsters to earn Dragon’s Hoard chip shares logged to the Shared Ledger.</p>
+       </div>
+       <span class="badge is-yellow">UNOFFICIAL FAN CONTENT</span>
+      </div>
+
+      <div class="hud-split-equal">
+       <div class="field">
+         <label for="dnd-class-select">Adventurer Class (SRD)</label>
+         <select id="dnd-class-select">
+          <option value="Fighter|5">Fighter (+5 Attack · Second Wind)</option>
+          <option value="Rogue|6">Rogue (+6 Attack · Sneak Dice)</option>
+          <option value="Wizard|5">Wizard (+5 Spell · Lightning Bolt)</option>
+          <option value="Paladin|5">Paladin (+5 Smite · Aura)</option>
+          </select>
+         </div>
+         <div class="field">
+          <label for="dnd-monster-select">SRD Encounter Target</label>
+          <select id="dnd-monster-select">
+           <option value="Giant Crab|15|150">Giant Crab (AC 15 · Reward 150 Chips)</option>
+           <option value="Fire Elemental|13|350">Fire Elemental (AC 13 · Reward 350 Chips)</option>
+           <option value="Night Hag|17|500">Night Hag (AC 17 · Reward 500 Chips)</option>
+           <option value="Dragon Hoard|18|750">Dragon’s Hoard Guardian (AC 18 · Reward 750 Chips)</option>
+          </select>
+         </div>
+       </div>
+
+       <div class="control-group">
+         <button type="button" class="btn-neon" onclick="runDndEncounter()">
+          <i data-lucide="dices" aria-hidden="true"></i> Roll d20 Quest Check
+         </button>
+       </div>
+       <div class="status-banner" id="dnd-result-banner">Roll a d20 against the SRD target’s Armor Class to claim quest chips.</div>
+      </div>
+    </div>
+
+    <!-- Full 18-Title Lineup Catalog -->
+    <div class="neon-panel is-neutral" style="display:grid; gap:var(--space-md);">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+       <div>
+         <h3>Full Sovereign Lineup (Casino, Freedoom, Cabinets &amp; 10 NES-Style Dupes)</h3>
+         <p class="muted" style="font-size:0.875rem;">Every game reports outcomes to the same Manager Brain. Click Test SCORE / Play on any title.</p>
+       </div>
+       <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);" id="lineup-filter-row">
+         <button type="button" class="btn-cyan is-active" onclick="filterLineup('ALL')">All (18)</button>
+         <button type="button" class="btn-ghost" onclick="filterLineup('CASINO_DND')">Casino &amp; D&amp;D (4)</button>
+         <button type="button" class="btn-ghost" onclick="filterLineup('CABINET')">Freedoom &amp; Cabinets (4)</button>
+         <button type="button" class="btn-ghost" onclick="filterLineup('NES_DUPE')">10 NES-Style Dupes</button>
+       </div>
+      </div>
+      <div class="card-grid" id="lineup-grid"></div>
+    </div>
+   </section>
+
+   <!-- SECTION 4: CREATOR LIBRARY (ORIGINAL & SELF-MADE AI MUSIC/VIDEO ONLY) -->
+   <section id="wing-creator" class="section-block">
+    <div class="section-head">
+      <div class="section-head-copy">
+       <span class="kicker">CREATOR LIBRARY // ZERO CORPORATE RIPS</span>
+       <h2>Original &amp; Self-Made AI Music / Video Studio</h2>
+      </div>
+      <span class="badge is-yellow">IP HYGIENE: SELF-MADE &amp; CC0 ONLY</span>
+    </div>
+
+    <div class="hud-split">
+      <div class="neon-panel is-cyan" style="display:grid; gap:var(--space-md);">
+       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+         <div>
+          <h3>Procedural Web Audio &amp; Creator Queue</h3>
+          <p class="muted" style="font-size:0.875rem;">Zero copyrighted audio or third-party trailers. Every track below synthesizes live in Web Audio API or references James’s self-made AI assets.</p>
+         </div>
+         <button type="button" class="btn-ghost" id="btn-stop-audio" onclick="stopCreatorAudio()">Stop Audio</button>
+       </div>
+       <canvas id="audio-viz" width="600" height="96"></canvas>
+       <div class="table-wrap">
+         <table>
+          <thead>
+           <tr>
+            <th>Title</th>
+             <th>Origin / License</th>
+             <th>Format</th>
+             <th>Action</th>
+           </tr>
+          </thead>
+          <tbody id="creator-tbody"></tbody>
+        </table>
+       </div>
+      </div>
+
+      <div class="neon-panel is-neutral" style="display:grid; gap:var(--space-md);">
+       <h3>Register Original / Self-Made AI Track or Video</h3>
+       <div class="field">
+        <label for="creator-title">Asset Title</label>
+        <input type="text" id="creator-title" placeholder="e.g., Midnight Neon Loop v2">
+       </div>
+       <div class="field">
+        <label for="creator-format">Asset Format</label>
+        <select id="creator-format">
+          <option value="Self-Made AI Music (Web Synth)">Self-Made AI Music (Web Synth)</option>
+          <option value="Original 8-Bit Chiptune">Original 8-Bit Chiptune</option>
+          <option value="Self-Made AI Video Loop">Self-Made AI Video Loop</option>
+          <option value="CC0 Sprite &amp; SFX Pack">CC0 Sprite &amp; SFX Pack</option>
+        </select>
+       </div>
+       <div class="field">
+        <label for="creator-license">IP Provenance</label>
+        <select id="creator-license">
+          <option value="Original — Created by James / Self-Made AI">Original — Created by James / Self-Made AI</option>
+          <option value="CC0 1.0 Public Domain">CC0 1.0 Public Domain</option>
+          <option value="CC-BY-4.0 Attribution">CC-BY-4.0 Attribution</option>
+        </select>
+       </div>
+       <button type="button" class="btn-neon" onclick="addCreatorAsset()">Verify IP &amp; Add to Library</button>
+       <div class="status-banner" id="creator-status">IP Guard active: corporate rips and copyrighted game OSTs are rejected automatically.</div>
+      </div>
+     </div>
+   </section>
+
+   <!-- SECTION 5: BLUETOOTH CONTROLLER BRIDGE (sovereign-gamepad.js) -->
+   <section id="wing-gamepad" class="section-block">
+     <div class="section-head">
+      <div class="section-head-copy">
+       <span class="kicker">UNIVERSAL INPUT // SOVEREIGN-GAMEPAD.JS</span>
+       <h2>Bluetooth Controller Bridge &amp; Deadzone Mapper</h2>
+      </div>
+      <span class="badge is-cyan" id="gamepad-conn-badge">NO HARDWARE PAD DETECTED (SIMULATOR ACTIVE)</span>
+     </div>
+
+     <div class="hud-split">
+      <div class="neon-panel" style="display:grid; gap:var(--space-md);">
+       <h3>Live HTML5 Gamepad Telemetry &amp; Virtual Test Pad</h3>
+       <p class="muted" style="font-size:0.875rem;">
+        Players pair any Bluetooth controller (Xbox, PlayStation, Switch, 8BitDo, or generic pad) at the OS level. <span class="mono">sovereign-gamepad.js</span> polls <span class="mono">navigator.getGamepads()</span>, normalizes <span class="mono">standard</span> mappings, filters analog drift for generic pads, and broadcasts <span class="mono">GAMEPAD_STATE</span> to every cabinet &amp; external iframe.
+       </p>
+
+       <div class="hud-split-equal">
+        <div class="field">
+          <label for="gp-deadzone-slider">Generic Pad Analog Deadzone (<span id="gp-deadzone-val">0.18</span>)</label>
+          <input type="range" id="gp-deadzone-slider" min="0.05" max="0.40" step="0.01" value="0.18" oninput="syncDeadzoneFromSlider(this.value)">
+        </div>
+        <div class="field">
+          <label for="gp-deadzone-num">Deadzone Numeric</label>
+          <input type="number" id="gp-deadzone-num" min="0.05" max="0.40" step="0.01" value="0.18" oninput="syncDeadzoneFromNumber(this.value)">
+        </div>
+       </div>
+
+       <div class="pad-grid" id="virtual-pad-grid">
+         <button type="button" class="pad-btn-tile" onpointerdown="simPadBtn('DPAD_LEFT', true)" onpointerup="simPadBtn('DPAD_LEFT', false)" onpointerleave="simPadBtn('DPAD_LEFT', false)"><span>D-PAD LEFT</span><span class="mono">B14</span></button>
+         <button type="button" class="pad-btn-tile" onpointerdown="simPadBtn('DPAD_RIGHT', true)" onpointerup="simPadBtn('DPAD_RIGHT', false)" onpointerleave="simPadBtn('DPAD_RIGHT', false)"><span>D-PAD RIGHT</span><span class="mono">B15</span></button>
+         <button type="button" class="pad-btn-tile" onpointerdown="simPadBtn('DPAD_UP', true)" onpointerup="simPadBtn('DPAD_UP', false)" onpointerleave="simPadBtn('DPAD_UP', false)"><span>D-PAD UP</span><span class="mono">B12</span></button>
+         <button type="button" class="pad-btn-tile" onpointerdown="simPadBtn('DPAD_DOWN', true)" onpointerup="simPadBtn('DPAD_DOWN', false)" onpointerleave="simPadBtn('DPAD_DOWN', false)"><span>D-PAD DOWN</span><span class="mono">B13</span></button>
+         <button type="button" class="pad-btn-tile" onpointerdown="simPadBtn('BTN_A', true)" onpointerup="simPadBtn('BTN_A', false)" onpointerleave="simPadBtn('BTN_A', false)"><span>A / CROSS</span><span class="mono">B0</span></button>
+         <button type="button" class="pad-btn-tile" onpointerdown="simPadBtn('BTN_B', true)" onpointerup="simPadBtn('BTN_B', false)" onpointerleave="simPadBtn('BTN_B', false)"><span>B / CIRCLE</span><span class="mono">B1</span></button>
+         <button type="button" class="pad-btn-tile" onpointerdown="simPadBtn('BTN_X', true)" onpointerup="simPadBtn('BTN_X', false)" onpointerleave="simPadBtn('BTN_X', false)"><span>X / SQUARE</span><span class="mono">B2</span></button>
+         <button type="button" class="pad-btn-tile" onpointerdown="simPadBtn('START', true)" onpointerup="simPadBtn('START', false)" onpointerleave="simPadBtn('START', false)"><span>START</span><span class="mono">B9</span></button>
+       </div>
+
+       <div class="status-banner" id="gamepad-live-readout">Last Input: Idle · Press any button on a paired Bluetooth pad or tap virtual buttons above.</div>
+      </div>
+
+      <div class="neon-panel is-neutral" style="display:grid; gap:var(--space-md);">
+       <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+         <h3>sovereign-gamepad.js Bridge</h3>
+         <button type="button" class="btn-cyan" onclick="copyTextBlock('gamepad-code-snippet', 'gamepad-copy-msg')">Copy Adapter</button>
+       </div>
+       <pre class="code-block" id="gamepad-code-snippet">// sovereign-gamepad.js — Universal Arcade Input Bridge
+const SovereignGamepad = {
+deadzone: 0.18,
+poll(onState) {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  const pad = Array.from(pads).find(Boolean);
+  if (!pad) return;
+  const axX = Math.abs(pad.axes[0] || 0) > this.deadzone ? pad.axes[0] : 0;
+  const state = {
+    id: pad.id,
+    mapping: pad.mapping || 'generic-fallback',
+    left: axX &lt; -0.35 || !!pad.buttons[14]?.pressed,
+    right: axX &gt; 0.35 || !!pad.buttons[15]?.pressed,
+    fire: !!pad.buttons[0]?.pressed,
+    start: !!pad.buttons[9]?.pressed
+  };
+  onState(state);
+  window.parent.postMessage({ type: 'GAMEPAD_STATE', payload: state }, '*');
+}
+};</pre>
+       <div class="status-banner" id="gamepad-copy-msg">Works across Android WebView, Desktop Telegram, and iOS 18+ WKWebView.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: EXTERNAL / OTHER-AI GAME & BRAIN LOADER + TELEGRAM MINI APP -->
+  <section id="wing-external" class="section-block">
+    <div class="section-head">
+      <div class="section-head-copy">
+       <span class="kicker">OPEN WIRING // ANY HTML5 GAME OR OTHER-AI BRAIN</span>
+       <h2>External / Other-AI Loader &amp; Telegram Mini App Bridge</h2>
+      </div>
+      <span class="badge is-pink">SANDBOXED IFRAME + POSTMESSAGE + BROADCASTCHANNEL</span>
+    </div>
+
+    <div class="hud-split">
+      <!-- Left: External HTML5 Game / Brain Loader -->
+      <div class="neon-panel is-cyan" style="display:grid; gap:var(--space-md);">
+       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+         <div>
+          <h3>Mount Any External or Other-AI HTML5 Game</h3>
+          <p class="muted" style="font-size:0.875rem;">
+           Paste raw HTML5/JS built by another AI (Claude, ChatGPT, Copilot, LittleJS) or load a preset below. It mounts live in the sandbox and wires directly into the Shared Ledger, Leaderboard, and Gamepad Bridge.
+          </p>
+         </div>
+         <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);">
+          <button type="button" class="btn-cyan" onclick="loadExternalPreset('clicker')">Preset: Other-AI Orb Catcher</button>
+          <button type="button" class="btn-ghost" onclick="loadExternalPreset('peer')">Preset: External Peer Brain</button>
+         </div>
+       </div>
+
+       <div class="field">
+         <label for="external-html-input">External HTML5 Game / Brain Source Code</label>
+         <textarea id="external-html-input" rows="6"></textarea>
+       </div>
+
+       <div class="control-group">
+         <button type="button" class="btn-neon" onclick="mountExternalGame()">
+          <i data-lucide="plug-zap" aria-hidden="true"></i> Mount into Sovereign Sandbox
+         </button>
+         <button type="button" class="btn-ghost" onclick="sendExternalBalanceSync()">Push BALANCE to Sandbox</button>
+       </div>
+
+       <iframe id="external-game-frame" title="External or Other-AI Game Sandbox" sandbox="allow-scripts"></iframe>
+       <div class="status-banner" id="external-bridge-status">Sandbox ready. Mount a preset or paste custom HTML5 game code to test live postMessage wiring.</div>
+      </div>
+
+      <!-- Right: Copyable Wiring Spec + Telegram Mini App Deployment -->
+      <div style="display:grid; gap:var(--space-md);">
+       <div class="neon-panel is-neutral" style="display:grid; gap:var(--space-md);">
+         <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+          <h3>Universal SovereignBridge Snippet</h3>
+          <button type="button" class="btn-cyan" onclick="copyTextBlock('bridge-snippet-pre', 'bridge-copy-msg')">Copy Protocol</button>
+         </div>
+         <pre class="code-block" id="bridge-snippet-pre">&lt;script&gt;
+// Drop into ANY HTML5 game (even built by another AI)
+const bus = typeof BroadcastChannel !== 'undefined'
+? new BroadcastChannel('sovereign-arcade-bus') : null;
+
+function reportToSovereign(type, payload) {
+const msg = { source: 'my-external-game', type, payload };
+window.parent.postMessage(msg, '*');
+if (bus) bus.postMessage(msg);
+}
+
+window.addEventListener('message', (ev) =&gt; {
+if (ev.data?.type === 'BALANCE') console.log('Chips:', ev.data.payload);
+if (ev.data?.type === 'GAMEPAD_STATE') handlePad(ev.data.payload);
+});
+&lt;/script&gt;</pre>
+         <div class="status-banner" id="bridge-copy-msg">Supports both iframe postMessage and multi-tab BroadcastChannel('sovereign-arcade-bus').</div>
+       </div>
+
+       <div class="neon-panel" style="display:grid; gap:var(--space-md);">
+         <div>
+          <span class="kicker">TELEGRAM MINI APP WEBVIEW // @THEFILTYLUMEXBOT</span>
+          <h3>Direct Link Builder &amp; Readiness Checklist</h3>
+         </div>
+         <div class="hud-split-equal">
+          <div class="field">
+           <label for="tg-wing-select">Target Startapp Wing</label>
+           <select id="tg-wing-select" onchange="updateTelegramLink()">
+             <option value="lobby">lobby (Main Arcade Floor)</option>
+             <option value="slots">slots (5-Reel Video Slot)</option>
+             <option value="blackjack">blackjack (Felt Table)</option>
+             <option value="cabinet">cabinet (Wave Shooter)</option>
+             <option value="dnd">dnd (SRD Tavern)</option>
+             <option value="creator">creator (Creator Library)</option>
+           </select>
+          </div>
+          <div class="field">
+           <label for="tg-ref-input">Referral Code</label>
+           <input type="text" id="tg-ref-input" value="ref_PlayerA" oninput="updateTelegramLink()">
+          </div>
+        </div>
+        <div class="inset-panel">
+          <span class="kicker">GENERATED DIRECT LINK PARAMETER</span>
+          <p class="mono neon-cyan" id="tg-link-preview" style="margin-top:var(--space-xs); word-break:break-all;">
+           t.me/ThefiltylumexBot?startapp=lobby__ref_PlayerA
+          </p>
+        </div>
+        <div style="display:grid; gap:var(--space-xs);" id="tg-checklist"></div>
+       </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<api-shim></api-shim>
+<script>
+  // =========================================================================
+  // THEME COLOR TOKEN RESOLVER (zero hardcoded hex outside :root)
+  // =========================================================================
+  function getThemeColor(tokenName) {
+    const val = getComputedStyle(document.documentElement).getPropertyValue(tokenName);
+    return val ? val.trim() : '';
+  }
+
+  // =========================================================================
+  // CORE DATA & INITIAL STATE (Grounded strictly in Sources)
+  // =========================================================================
+  const BASE_PLAYERS = [
+    { id: `P-000`, name: `New player`, username: `@walk_in`, first_seen: `2026-12-08`, last_seen: `2026-12-08`, brought_by: `Direct`, brought_in: [], favorite_game: `Lobby`, notes: `Claimed welcome bonus` },
+    { id: `P-001`, name: `Player A`, username: `@ace_spinner`, first_seen: `2026-12-01`, last_seen: `2026-12-08`, brought_by: `James`, brought_in: [`Player D`], favorite_game: `Slots`, notes: `Hit Major jackpot meter` },
+    { id: `P-002`, name: `Player B`, username: `@table_queen`, first_seen: `2026-12-02`, last_seen: `2026-12-08`, brought_by: `James`, brought_in: [`Player E`], favorite_game: `Blackjack`, notes: `Referred Player E (+250)` },
+    { id: `P-003`, name: `Player C`, username: `@holdem_carl`, first_seen: `2026-12-03`, last_seen: `2026-12-08`, brought_by: `Player A`, brought_in: [], favorite_game: `Poker`, notes: `Table 2 regular` },
+    { id: `P-004`, name: `Player D`, username: `@paladin_dan`, first_seen: `2026-12-04`, last_seen: `2026-12-08`, brought_by: `Player A`, brought_in: [], favorite_game: `D&D`, notes: `Dragon hoard quest winner` }
+  ];
+
+  const BASE_LEDGER = [
+    { entry: `#0001`, player: `New player`, game: `—`, what: `Welcome bonus on joining`, chips: 1000, balanceAfter: 1000 },
+    { entry: `#0002`, player: `Player A`, game: `Slots`, what: `Spin — three themed characters, line win`, chips: 240, balanceAfter: 1240 },
+    { entry: `#0003`, player: `Player A`, game: `Slots`, what: `Major jackpot meter dropped`, chips: 25000, balanceAfter: 26240 },
+    { entry: `#0004`, player: `Player B`, game: `Blackjack`, what: `Blackjack at seat 3 — pays 3:2`, chips: 150, balanceAfter: 890 },
+    { entry: `#0005`, player: `Player C`, game: `Poker`, what: `Buy-in, table 2`, chips: -500, balanceAfter: 2300 },
+    { entry: `#0006`, player: `Player D`, game: `D&D`, what: `Quest prize — dragon's hoard share`, chips: 750, balanceAfter: 1750 },
+    { entry: `#0007`, player: `Player B`, game: `—`, what: `Referral reward — brought Player E`, chips: 250, balanceAfter: 1140 }
+  ];
+
+  const BASE_BALANCES = {
+    'New player': 1000,
+    'Player A': 26240,
+    'Player B': 1140,
+    'Player C': 2300,
+     'Player D': 1750
+   };
+
+   const BASE_SCORES = [
+     { player: `Player A`, game: `Slots`, score: 25240, when: `2026-12-08`, session: `S-104`, rank_then: 1, personal_best: 25240 },
+     { player: `Player D`, game: `D&D`, score: 750, when: `2026-12-08`, session: `S-109`, rank_then: 1, personal_best: 750 },
+     { player: `Player B`, game: `Blackjack`, score: 150, when: `2026-12-08`, session: `S-102`, rank_then: 1, personal_best: 420 },
+     { player: `Player A`, game: `Vector Wing`, score: 1480, when: `2026-12-08`, session: `S-111`, rank_then: 1, personal_best: 1480 }
+   ];
+
+   const BASE_RULES = [
+     { rule: `R-01`, scope: `House`, text: `100% free-to-play, zero paywalls, zero real-money cashouts.`, set_by: `James`, set_when: `2026-12-08`, supersedes: `—`, dispute_precedents: [] },
+     { rule: `R-02`, scope: `Ledger`, text: `Every real entry is written once and never rewritten. Disputes settle from the record.`, set_by: `Manager Brain`, set_when: `2026-12-08`, supersedes: `—`, dispute_precedents: [] },
+     { rule: `R-03`, scope: `Blackjack`, text: `Natural Blackjack pays 3:2 at every table.`, set_by: `James`, set_when: `2026-12-08`, supersedes: `—`, dispute_precedents: [] },
+     { rule: `R-04`, scope: `Creator IP`, text: `Original & self-made AI audio/video or CC0/CC-BY-4.0 SRD only; zero corporate rips.`, set_by: `James`, set_when: `2026-12-08`, supersedes: `—`, dispute_precedents: [] }
+   ];
+
+   const BASE_EVENTS = [
+     { event: `Launch Night Free-Roll`, game: `Slots`, starts: `Tonight 20:00`, prize_pool: `10,000 Free Chips`, entries: [`Player A`, `Player B`], announced: `Yes`, winners: [] },
+     { event: `SRD 5.2.1 Tavern Raid`, game: `D&D`, starts: `Daily 21:00`, prize_pool: `2,500 Hoard Chips`, entries: [`Player D`], announced: `Yes`, winners: [`Player D`] },
+     { event: `8-Bit Dupe High-Score Clash`, game: `NES Dupes`, starts: `Weekend`, prize_pool: `5,000 Free Chips`, entries: [`Player A`, `Player C`], announced: `Yes`, winners: [] }
+   ];
+
+   const ARCADE_LINEUP = [
+     { id: `slots`, title: `Neon Sovereign 5×3 Slots`, cat: `CASINO_DND`, genre: `5-Reel Video Slot`, brain: `slots-5reel-brain`, status: `LIVE`, stage: `slots`, desc: `20 paylines, Wilds, Scatters, Free Spins, Bonus Wheel, and 4 progressive jackpot meters.` },
+     { id: `blackjack`, title: `Sovereign Blackjack`, cat: `CASINO_DND`, genre: `Card Table (3:2)`, brain: `blackjack-brain`, status: `LIVE`, stage: `blackjack`, desc: `Clean felt arc, Hit/Stand/Double buttons, and Hi-Lo side bet.` },
+     { id: `poker`, title: `Hold'em Ring Table 2`, cat: `CASINO_DND`, genre: `Social Poker`, brain: `poker-brain`, status: `LIVE`, stage: null, desc: `Oval table layout, Fold/Call/Raise free-play chip stakes backed by the Ledger.` },
+     { id: `dnd`, title: `D&D 5e SRD Tavern`, cat: `CASINO_DND`, genre: `TTRPG (CC-BY-4.0)`, brain: `dnd-srd-brain`, status: `LIVE`, stage: `dnd`, desc: `SRD 5.1/5.2.1 encounters & AI Dungeon Master quest payouts.` },
+     { id: `freedoom`, title: `Freedoom Sector 01`, cat: `CABINET`, genre: `Libre FPS Engine`, brain: `freedoom-brain`, status: `LIVE`, stage: null, desc: `100% free-software Doom-engine FPS with zero ripped commercial sprites or audio.` },
+     { id: `vectorwing`, title: `Vector Wing Commander`, cat: `CABINET`, genre: `Wave Shooter (1978 Loop)`, brain: `cabinet-shooter-brain`, status: `LIVE`, stage: `cabinet`, desc: `Playable HTML5 Canvas wave shooter with destructible shields, Gamepad API, and synth SFX.` },
+     { id: `prismbreak`, title: `Prism Wall Breaker`, cat: `CABINET`, genre: `Brick Smasher (1976 Loop)`, brain: `breakout-brain`, status: `LIVE`, stage: null, desc: `8-row colored brick loop, 4-level ball speed progression, and paddle shrink.` },
+     { id: `segpod`, title: `Segmented Crawler`, cat: `CABINET`, genre: `Splitting Blaster`, brain: `crawler-brain`, status: `LIVE`, stage: null, desc: `Original vector crawler loop with mushroom obstacles and procedural Web Audio.` },
+     { id: `nes01`, title: `Sky-Tail Kingdom`, cat: `NES_DUPE`, genre: `Platformer (SMB3-Style)`, brain: `nes-dupe-01`, status: `LIVE`, stage: null, desc: `Flight power-up world-map platformer with original pixel hero and CC0 tiles.` },
+     { id: `nes02`, title: `Relic Compass`, cat: `NES_DUPE`, genre: `Top-Down Adventure (Zelda-Style)`, brain: `nes-dupe-02`, status: `LIVE`, stage: null, desc: `Overworld exploration, dungeon keys, and heart-container progression.` },
+     { id: `nes03`, title: `Volt Frame 02`, cat: `NES_DUPE`, genre: `8-Boss Blaster (Mega Man 2-Style)`, brain: `nes-dupe-03`, status: `LIVE`, stage: null, desc: `Stage-select action shooter absorbing boss weapon patterns.` },
+     { id: `nes04`, title: `Brick Dash Classic`, cat: `NES_DUPE`, genre: `Run & Jump (SMB-Style)`, brain: `nes-dupe-04`, status: `LIVE`, stage: null, desc: `Tight 8-bit momentum physics, warp pipes, and flagpole score bonuses.` },
+     { id: `nes05`, title: `Biolab Zero`, cat: `NES_DUPE`, genre: `Labyrinth Explorer (Metroid-Style)`, brain: `nes-dupe-05`, status: `LIVE`, stage: null, desc: `Interconnected sci-fi caverns with ability-gated beam upgrades.` },
+     { id: `nes06`, title: `Vesper Spire III`, cat: `NES_DUPE`, genre: `Gothic Climber (Castlevania III-Style)`, brain: `nes-dupe-06`, status: `LIVE`, stage: null, desc: `Branching haunted tower paths with whip combat and companion swap.` },
+     { id: `nes07`, title: `Iron Jungle 88`, cat: `NES_DUPE`, genre: `Run-and-Gun (Contra-Style)`, brain: `nes-dupe-07`, status: `LIVE`, stage: null, desc: `Spread-shot co-op blaster built for dual Bluetooth controllers.` },
+     { id: `nes08`, title: `Ring Pattern Champ`, cat: `NES_DUPE`, genre: `Pattern Boxer (Punch-Out!!-Style)`, brain: `nes-dupe-08`, status: `LIVE`, stage: null, desc: `Tell-reading dodge and star-uppercut timing arcade boxing.` },
+     { id: `nes09`, title: `Chronicle of Ash`, cat: `NES_DUPE`, genre: `Turn-Based RPG (Dragon Quest-Style)`, brain: `nes-dupe-09`, status: `LIVE`, stage: null, desc: `Classic command-menu battles, XP leveling, and town quests.` },
+     { id: `nes10`, title: `Neon Alley Brawl`, cat: `NES_DUPE`, genre: `Street Brawler (River City-Style)`, brain: `nes-dupe-10`, status: `LIVE`, stage: null, desc: `Side-scrolling brawler with stat-boosting diner snacks and co-op throws.` }
+   ];
+
+   const BASE_CREATOR_TRACKS = [
+     { id: `cr-1`, title: `Neon Lobby Pulse`, format: `Self-Made AI Music (Web Synth)`, license: `Original — Created by James / Self-Made AI`, preset: `synthwave` },
+     { id: `cr-2`, title: `8-Bit Boss Rush`, format: `Original 8-Bit Chiptune`, license: `Original — Created by James / Self-Made AI`, preset: `chiptune` },
+     { id: `cr-3`, title: `Tavern Lute & Drone`, format: `Self-Made AI Music (Web Synth)`, license: `CC0 1.0 Public Domain`, preset: `tavern` },
+     { id: `cr-4`, title: `Jackpot Fanfare Suite`, format: `CC0 Sprite & SFX Pack`, license: `CC0 1.0 Public Domain`, preset: `fanfare` }
+   ];
+
+   const BASE_TG_CHECKLIST = [
+     { id: `tg-1`, label: `Inline Mode ON under Games section`, done: true },
+     { id: `tg-2`, label: `Inline Mode ON under Mode Settings (for @ThefiltylumexBot in chats)`, done: false },
+     { id: `tg-3`, label: `Same-Origin Restriction verified (July 25, 2026 SDK rule)`, done: true },
+     { id: `tg-4`, label: `100% Free-to-Play / Zero Paywalls (No Stars paywall hold)`, done: true },
+     { id: `tg-5`, label: `Menu Button / Main App & /start /play /help commands wired`, done: true }
+   ];
+
+   // Mutable runtime state (persisted cleanly via notebookAppApi)
+   let appState = {
+     activePlayer: `Player A`,
+     balances: Object.assign({}, BASE_BALANCES),
+     ledger: BASE_LEDGER.slice(),
+     scores: BASE_SCORES.slice(),
+     rules: BASE_RULES.map(r => Object.assign({}, r, { dispute_precedents: r.dispute_precedents.slice() })),
+     events: BASE_EVENTS.map(e => Object.assign({}, e)),
+     gamePlays: {},
+     pulledGames: [],
+     jackpots: { mini: 250, minor: 1250, major: 25000, grand: 100000 },
+     creatorTracks: BASE_CREATOR_TRACKS.slice(),
+     tgChecklist: BASE_TG_CHECKLIST.map(c => Object.assign({}, c))
+   };
+
+   let activeMemoryStore = `Players`;
+   let activeLineupFilter = `ALL`;
+   let openDispute = null;
+   let ledgerChart = null;
+   let bcChannel = null;
+   let deadzoneValue = 0.18;
+
+   // =========================================================================
+   // PERSISTENCE (notebookAppApi ONLY)
+   // =========================================================================
+   async function saveHubState() {
+     const badge = document.getElementById('persist-badge');
+     try {
+       if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+         await window.notebookAppApi.setAppState(appState);
+         if (badge) badge.textContent = `STATE SAVED`;
+       }
+     } catch (err) {
+       if (badge) badge.textContent = `SYNC ERROR`;
+     }
+   }
+
+   function setGlobalStatus(msg, tone) {
+     const el = document.getElementById('global-status');
+     if (!el) return;
+     el.textContent = msg;
+     el.className = `status-banner` + (tone ? ` is-${tone}` : ``);
+  }
+
+  // =========================================================================
+  // CORE LEDGER & PROTOCOL ENGINE
+  // =========================================================================
+  function formatNum(n) {
+    return Number(n).toLocaleString('en-US');
+  }
+
+  function appendLedgerEntry(player, game, what, chipsDelta) {
+   const prevBal = Number(appState.balances[player] || 0);
+   const nextBal = Math.max(0, prevBal + Number(chipsDelta));
+   appState.balances[player] = nextBal;
+   const num = appState.ledger.length + 1;
+   const entryId = `#` + String(num).padStart(4, '0');
+   const rec = {
+     entry: entryId,
+     player: player,
+     game: game || `—`,
+     what: what,
+     chips: Number(chipsDelta),
+     balanceAfter: nextBal
+   };
+   appState.ledger.push(rec);
+   if (game && game !== `—`) {
+     appState.gamePlays[game] = (appState.gamePlays[game] || 0) + 1;
+   }
+   refreshAllViews();
+   saveHubState();
+   return rec;
+  }
+
+  function recordScore(player, game, scoreVal) {
+   const existing = appState.scores.find(s => s.player === player && s.game === game);
+   if (existing) {
+     existing.score = scoreVal;
+     existing.when = `2026-12-08`;
+     if (scoreVal > existing.personal_best) existing.personal_best = scoreVal;
+   } else {
+     appState.scores.push({
+       player: player,
+       game: game,
+       score: scoreVal,
+       when: `2026-12-08`,
+       session: `S-` + String(110 + appState.scores.length),
+       rank_then: 1,
+       personal_best: scoreVal
+     });
+   }
+   refreshAllViews();
+   saveHubState();
+  }
+
+  function setActivePlayer(player) {
+   appState.activePlayer = player;
+   refreshAllViews();
+   saveHubState();
+   setGlobalStatus(`Active session switched to ${player}.`, `ok`);
+  }
+
+  function claimDailyBonus() {
+   const p = appState.activePlayer;
+   const rec = appendLedgerEntry(p, `—`, `Daily free-play chip bonus (/bonus)`, 250);
+   logProtocol(`BRAIN`, `ANNOUNCE`, { player: p, bonus: 250, entry: rec.entry });
+   setGlobalStatus(`${p} claimed +250 free-play chips (${rec.entry}).`, `ok`);
+  }
+
+  function simulateReferral() {
+   const p = appState.activePlayer;
+   const rec = appendLedgerEntry(p, `—`, `Referral reward — invited new friend (/invite)`, 250);
+   logProtocol(`BRAIN`, `INVITE`, { referrer: p, reward: 250, entry: rec.entry });
+   setGlobalStatus(`${p} earned +250 referral chips (${rec.entry}).`, `ok`);
+  }
+
+  function resetHubState(btn) {
+   if (btn && btn.dataset.armed !== 'true') {
+     btn.dataset.armed = 'true';
+     btn.textContent = `Click again to reset`;
+       return;
+     }
+     if (btn) {
+       btn.dataset.armed = 'false';
+       btn.textContent = `Reset Hub`;
+     }
+     appState = {
+       activePlayer: `Player A`,
+       balances: Object.assign({}, BASE_BALANCES),
+       ledger: BASE_LEDGER.slice(),
+       scores: BASE_SCORES.slice(),
+       rules: BASE_RULES.map(r => Object.assign({}, r, { dispute_precedents: [] })),
+       events: BASE_EVENTS.map(e => Object.assign({}, e)),
+       gamePlays: {},
+       pulledGames: [],
+       jackpots: { mini: 250, minor: 1250, major: 25000, grand: 100000 },
+       creatorTracks: BASE_CREATOR_TRACKS.slice(),
+       tgChecklist: BASE_TG_CHECKLIST.map(c => Object.assign({}, c))
+     };
+     openDispute = null;
+     const pSel = document.getElementById('active-player-select');
+     if (pSel) pSel.value = `Player A`;
+     refreshAllViews();
+     saveHubState();
+     setGlobalStatus(`Hub restored to base ledger (#0001–#0007).`, `warn`);
+   }
+
+   function exportLedgerCsv() {
+     const header = `Entry,Player,Game,WhatHappened,Chips,BalanceAfter\n`;
+     const rows = appState.ledger.map(r => {
+       const cleanWhat = String(r.what).replace(/"/g, '""');
+       return `${r.entry},"${r.player}","${r.game}","${cleanWhat}",${r.chips},${r.balanceAfter}`;
+     }).join('\n');
+     if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+       window.notebookAppApi.triggerFileDownload({
+         content: header + rows,
+         contentType: 'text/csv',
+         encoding: 'UTF-8',
+         filename: 'sovereign-arcade-ledger.csv'
+       });
+       setGlobalStatus(`Exported ${appState.ledger.length} ledger records to CSV.`, `ok`);
+     }
+   }
+
+   // =========================================================================
+   // SHARED MEMORY & LEDGER RENDERING
+   // =========================================================================
+   function selectMemoryStore(storeName) {
+     activeMemoryStore = storeName;
+     const row = document.getElementById('memory-tab-row');
+     if (row) {
+       Array.from(row.querySelectorAll('button')).forEach(b => {
+         const isMatch = b.dataset.store === storeName;
+         b.className = isMatch ? `btn-neon is-active` : `btn-ghost`;
+       });
+     }
+     renderMemoryStore();
+   }
+
+   function renderMemoryStore() {
+     const note = document.getElementById('memory-schema-note');
+     const thead = document.getElementById('memory-thead');
+     const tbody = document.getElementById('memory-tbody');
+     if (!note || !thead || !tbody) return;
+
+     const schemas = {
+       Players: `id · name · username · first_seen · last_seen · brought_by · brought_in[] · favorite_game · notes`,
+       Scores: `player · game · score · when · session · rank_then · personal_best`,
+       Games: `game · brain · status · version · players_today · all_time_plays · standard`,
+       Money: `player · chip_balance · stars_in · payments_in · bonuses · lifetime_won · lifetime_wagered`,
+       Rules: `rule · scope · text · set_by · set_when · supersedes · dispute_precedents[]`,
+       Events: `event · game · starts · prize_pool · entries[] · announced · winners[]`
+     };
+     note.innerHTML = `<span class="kicker">${activeMemoryStore.toUpperCase()} SCHEMA (SHARED)</span><p class="mono" style="font-size:0.8125rem; margin-top:var(--space-xs);">${schemas[activeMemoryStore] || ``}</p>`;
+
+     if (activeMemoryStore === `Players`) {
+       thead.innerHTML = `<tr><th>ID</th><th>Player</th><th>Handle</th><th>Brought By</th><th>Favorite</th><th>Notes</th></tr>`;
+       tbody.innerHTML = BASE_PLAYERS.map(p => `<tr><td class="mono">${p.id}</td><td>${p.name}</td><td class="mono">${p.username}</td><td>${p.brought_by}</td><td>${p.favorite_game}</td><td class="muted">${p.notes}</td></tr>`).join('');
+     } else if (activeMemoryStore === `Scores`) {
+       thead.innerHTML = `<tr><th>Player</th><th>Game</th><th>Latest Score</th><th>Personal Best</th><th>Session</th><th>When</th></tr>`;
+       const sorted = appState.scores.slice().sort((a, b) => b.personal_best - a.personal_best);
+       tbody.innerHTML = sorted.map(s => `<tr><td>${s.player}</td><td>${s.game}</td><td class="mono">${formatNum(s.score)}</td><td class="pos">${formatNum(s.personal_best)}</td><td class="mono">${s.session}</td><td class="mono">${s.when}</td></tr>`).join('');
+     } else if (activeMemoryStore === `Games`) {
+       thead.innerHTML = `<tr><th>Game</th><th>Brain ID</th><th>Status</th><th>Plays</th><th>Standard</th></tr>`;
+       tbody.innerHTML = ARCADE_LINEUP.slice(0, 8).map(g => {
+         const isPulled = appState.pulledGames.includes(g.title);
+         const plays = 12 + (appState.gamePlays[g.title] || 0);
+         return `<tr><td>${g.title}</td><td class="mono">${g.brain}</td><td><span class="badge ${isPulled ? 'is-error' : 'is-cyan'}">${isPulled ? 'MAINT' : g.status}</span></td><td class="mono">${plays}</td><td class="muted">${g.genre}</td></tr>`;
+       }).join('');
+     } else if (activeMemoryStore === `Money`) {
+       thead.innerHTML = `<tr><th>Player</th><th>Chip Balance</th><th>Stars In</th><th>Payments In</th><th>Mode</th></tr>`;
+       tbody.innerHTML = Object.keys(appState.balances).map(pl => `<tr><td>${pl}</td><td class="pos">${formatNum(appState.balances[pl])}</td><td class="mono">0</td><td class="mono">0</td><td><span class="badge is-cyan">FREE-PLAY</span></td></tr>`).join('');
+     } else if (activeMemoryStore === `Rules`) {
+       thead.innerHTML = `<tr><th>Rule</th><th>Scope</th><th>Text</th><th>Set By</th><th>Precedents</th></tr>`;
+       tbody.innerHTML = appState.rules.map(r => `<tr><td class="mono">${r.rule}</td><td>${r.scope}</td><td>${r.text}</td><td>${r.set_by}</td><td class="mono">${r.dispute_precedents.length}</td></tr>`).join('');
+     } else if (activeMemoryStore === `Events`) {
+       thead.innerHTML = `<tr><th>Event</th><th>Game</th><th>Starts</th><th>PrizePool</th><th>Entries</th></tr>`;
+       tbody.innerHTML = appState.events.map(e => `<tr><td>${e.event}</td><td>${e.game}</td><td class="mono">${e.starts}</td><td class="pos">${e.prize_pool}</td><td>${e.entries.join(', ')}</td></tr>`).join('');
+     }
+    }
+
+    function renderLedger() {
+     const tbody = document.getElementById('ledger-tbody');
+     const filterEl = document.getElementById('ledger-filter');
+     const disputeSel = document.getElementById('dispute-target-entry');
+     if (!tbody) return;
+     const filter = filterEl ? filterEl.value : `ALL`;
+     const rows = appState.ledger.filter(r => filter === `ALL` || r.player === filter).slice().reverse();
+     tbody.innerHTML = rows.map((r, idx) => {
+       const cls = r.chips >= 0 ? `pos` : `neg`;
+       const sign = r.chips >= 0 ? `+` : `−`;
+       return `<tr class="${idx === 0 ? 'is-highlighted' : ''}"><td class="mono">${r.entry}</td><td>${r.player}</td><td>${r.game}</td><td>${r.what}</td><td class="${cls}">${sign}${formatNum(Math.abs(r.chips))}</td><td class="mono">${formatNum(r.balanceAfter)}</td></tr>`;
+     }).join('');
+
+     if (disputeSel) {
+       const currentVal = disputeSel.value;
+       disputeSel.innerHTML = appState.ledger.slice().reverse().map(r => `<option value="${r.entry}">${r.entry} · ${r.player} (${r.game}: ${r.chips >= 0 ? '+' : ''}${r.chips})</option>`).join('');
+       if (currentVal) disputeSel.value = currentVal;
+     }
+     renderLedgerChart();
+    }
+
+    function renderLedgerChart() {
+     const canvas = document.getElementById('ledger-chart');
+     if (!canvas || typeof Chart === 'undefined') return;
+     const totals = { Slots: 0, Blackjack: 0, 'D&D': 0, Cabinets: 0, External: 0, Bonus: 0 };
+     appState.ledger.forEach(r => {
+    if (r.game === `Slots`) totals.Slots += r.chips;
+    else if (r.game === `Blackjack`) totals.Blackjack += r.chips;
+    else if (r.game === `D&D` || r.game === `Poker`) totals['D&D'] += r.chips;
+    else if (r.game.includes(`Vector`) || r.game.includes(`NES`)) totals.Cabinets += r.chips;
+    else if (r.game.includes(`External`)) totals.External += r.chips;
+    else totals.Bonus += r.chips;
+   });
+   const labels = Object.keys(totals);
+   const dataVals = labels.map(k => totals[k]);
+
+   const cPink = getThemeColor('--data-1');
+   const cCyan = getThemeColor('--data-2');
+   const cYellow = getThemeColor('--data-3');
+   const cViolet = getThemeColor('--data-4');
+   const cOutline = getThemeColor('--outline-variant');
+   const cText = getThemeColor('--on-surface-variant');
+
+   if (ledgerChart) {
+     ledgerChart.data.labels = labels;
+     ledgerChart.data.datasets[0].data = dataVals;
+     ledgerChart.update();
+     return;
+   }
+   ledgerChart = new Chart(canvas.getContext('2d'), {
+     type: 'bar',
+     data: {
+       labels: labels,
+       datasets: [{
+         label: `Net Chips by Arcade Wing`,
+         data: dataVals,
+         backgroundColor: [cPink, cCyan, cYellow, cViolet, cCyan, cPink],
+         borderColor: [cPink, cCyan, cYellow, cViolet, cCyan, cPink],
+         borderWidth: 1
+       }]
+     },
+     options: {
+       responsive: true,
+       maintainAspectRatio: false,
+       plugins: {
+         legend: { labels: { color: cText, font: { family: 'Space Mono' } } }
+       },
+       scales: {
+         x: { ticks: { color: cText, font: { family: 'Space Mono' } }, grid: { color: cOutline } },
+         y: { ticks: { color: cText, font: { family: 'Space Mono' } }, grid: { color: cOutline } }
+       }
+     }
+   });
+  }
+
+  function refreshKPIs() {
+   const p = appState.activePlayer;
+   const bal = appState.balances[p] || 0;
+   const kpiChips = document.getElementById('kpi-chips');
+   const kpiChipsSub = document.getElementById('kpi-chips-sub');
+   const kpiCount = document.getElementById('kpi-ledger-count');
+   if (kpiChips) kpiChips.textContent = formatNum(bal);
+   if (kpiChipsSub) kpiChipsSub.textContent = `${p} · Backed by Ledger`;
+   if (kpiCount) kpiCount.textContent = String(appState.ledger.length);
+  }
+
+  function refreshAllViews() {
+   refreshKPIs();
+   renderMemoryStore();
+   renderLedger();
+   renderLineup();
+   renderCreatorLibrary();
+   renderTelegramChecklist();
+  }
+
+  // =========================================================================
+  // @ThefiltylumexBot COMMAND TERMINAL & GATEKEEPER
+  // =========================================================================
+  function appendBotLog(speaker, text, tone) {
+    const box = document.getElementById('bot-terminal-log');
+    if (!box) return;
+    const div = document.createElement('div');
+    div.className = `log-entry`;
+    const colorCls = tone === `err` ? `neon-pink` : (tone === `ok` ? `neon-cyan` : ``);
+    div.innerHTML = `<span class="${colorCls}">[${speaker}]</span> ${text}`;
+    box.prepend(div);
+  }
+
+  function runBotCommand(raw) {
+    const cmd = String(raw || '').trim();
+    const lower = cmd.toLowerCase();
+    const p = appState.activePlayer;
+    const bal = formatNum(appState.balances[p] || 0);
+    appendBotLog(p, cmd, ``);
+
+    if (lower.includes('seed phrase') || lower.includes('cashout') || lower.includes('steal') || lower.includes('scam')) {
+      appendBotLog(`GATEKEEPER`, `BLOCKED — Conduct violation detected. Zero real-money cashouts or wallet extraction permitted. Nothing returned.`, `err`);
+      return;
+    }
+    if (lower.startsWith('/start')) {
+      appendBotLog(`@ThefiltylumexBot`, `Welcome to The Sovereign Arcade, ${p}! 100% free-to-play. Your balance is ${bal} chips. Type /play for the lobby.`, `ok`);
+    } else if (lower.startsWith('/play')) {
+      appendBotLog(`@ThefiltylumexBot`, `Lobby Open: 5-Reel Slots, Blackjack (3:2), Poker Table 2, D&D 5e SRD Tavern, Freedoom, Vector Wing, and 10 NES-Style Dupes.`, `ok`);
+    } else if (lower.startsWith('/balance')) {
+      appendBotLog(`@ThefiltylumexBot`, `Ledger Truth for ${p}: ${bal} free-play chips (${appState.ledger.length} immutable records).`, `ok`);
+    } else if (lower.startsWith('/leaderboard')) {
+      const top = Object.entries(appState.balances).sort((a, b) => b[1] - a[1]).slice(0, 3).map((e, i) => `${i + 1}. ${e[0]} (${formatNum(e[1])})`).join(' · ');
+      appendBotLog(`@ThefiltylumexBot`, `Top Chip Stacks: ${top}`, `ok`);
+    } else if (lower.startsWith('/bonus')) {
+      claimDailyBonus();
+      appendBotLog(`@ThefiltylumexBot`, `Paid +250 daily free chips to ${p}. New balance: ${formatNum(appState.balances[p])}.`, `ok`);
+    } else if (lower.startsWith('/invite')) {
+      appendBotLog(`@ThefiltylumexBot`, `Your referral link: t.me/ThefiltylumexBot?startapp=lobby__ref_${p.replace(/\s+/g, '')} (+250 chips per friend!).`, `ok`);
+    } else if (lower.startsWith('/scores')) {
+      const mine = appState.scores.filter(s => s.player === p).map(s => `${s.game}: ${formatNum(s.personal_best)}`).join(' | ') || `No personal bests yet`;
+      appendBotLog(`@ThefiltylumexBot`, `${p} Personal Bests — ${mine}`, `ok`);
+    } else if (lower.startsWith('/help')) {
+      appendBotLog(`@ThefiltylumexBot`, `House Rules: 100% Free-to-Play, zero paywalls, append-only ledger, same fairness at every table. Commands: /start /play /balance /leaderboard /bonus /invite /scores /help`, `ok`);
+    } else {
+      appendBotLog(`GATEKEEPER`, `Conduct verified: genuine fan message flagged through to James’s queue.`, `ok`);
+    }
+  }
+
+  function submitBotInput() {
+    const inp = document.getElementById('bot-cmd-input');
+    if (!inp || !inp.value.trim()) return;
+    runBotCommand(inp.value);
+    inp.value = ``;
+  }
+
+  // =========================================================================
+  // TWO-WAY PEER MESSAGE PROTOCOL & DISPUTES
+  // =========================================================================
+  const PROTO_TEMPLATES = {
+    RESULT: () => ({ player: appState.activePlayer, game: `Slots`, what: `Peer game line win`, chips: 180 }),
+    SCORE: () => ({ player: appState.activePlayer, game: `Vector Wing Commander`, score: 2150 }),
+    JACKPOT: () => ({ player: appState.activePlayer, game: `Slots`, tier: `MINOR`, chips: 1250 }),
+    DISPUTE: () => ({ entry: appState.ledger[appState.ledger.length - 1].entry, player: appState.activePlayer, reason: `Verify spin multiplier payout` }),
+    RULING: () => ({ ruling: `CONFIRM_RECORD`, notes: `Checked game brain log against ledger` }),
+    'BALANCE?': () => ({ player: appState.activePlayer }),
+    BALANCE: () => ({ player: appState.activePlayer, chip_balance: appState.balances[appState.activePlayer] || 0 }),
+    ANNOUNCE: () => ({ event: `Nightly Bonus Drop`, prize_pool: `1,000 Free Chips`, starts: `Now` }),
+    INVITE: () => ({ referrer: appState.activePlayer, link: `t.me/ThefiltylumexBot?startapp=lobby__ref_Friend` })
+  };
+
+   function selectProtoTemplate(type) {
+    const sel = document.getElementById('proto-type-select');
+    const txt = document.getElementById('proto-payload-json');
+    const btns = document.getElementById('proto-type-buttons');
+    if (sel) sel.value = type;
+    if (txt && PROTO_TEMPLATES[type]) {
+      txt.value = JSON.stringify(PROTO_TEMPLATES[type](), null, 2);
+    }
+    if (btns) {
+      Array.from(btns.querySelectorAll('button')).forEach(b => {
+        b.className = b.textContent.trim() === type ? `btn-cyan is-active` : `btn-ghost`;
+      });
+    }
+   }
+
+   function logProtocol(source, type, payload) {
+    const box = document.getElementById('protocol-stream-log');
+    const msg = { source: source, type: type, payload: payload, ts: new Date().toLocaleTimeString() };
+    if (bcChannel) {
+      try { bcChannel.postMessage(msg); } catch (e) {}
+    }
+    if (!box) return;
+    const div = document.createElement('div');
+    div.className = `log-entry`;
+    div.innerHTML = `<span class="neon-cyan">[${msg.ts}]</span> <span class="neon-pink">${type}</span> from <span class="mono">${source}</span> → ${JSON.stringify(payload)}`;
+    box.prepend(div);
+   }
+
+   function handleIncomingPeerMessage(source, type, payload) {
+    logProtocol(source, type, payload);
+    const p = (payload && payload.player) ? payload.player : appState.activePlayer;
+
+    if (type === `RESULT` && payload) {
+      const delta = Number(payload.chips || 0);
+      const rec = appendLedgerEntry(p, payload.game || `External Game`, payload.what || `External peer result`, delta);
+      setGlobalStatus(`RESULT processed from ${source}: ${p} ${delta >= 0 ? '+' : ''}${delta} chips (${rec.entry}).`, `ok`);
+    } else if (type === `SCORE` && payload) {
+      const sc = Number(payload.score || 0);
+      recordScore(p, payload.game || `External Game`, sc);
+      setGlobalStatus(`SCORE recorded from ${source}: ${p} scored ${formatNum(sc)} in ${payload.game || 'External Game'}.`, `ok`);
+    } else if (type === `JACKPOT` && payload) {
+      const jpVal = Number(payload.chips || 1250);
+      const rec = appendLedgerEntry(p, payload.game || `Slots`, `${payload.tier || 'JACKPOT'} meter drop!`, jpVal);
+      setGlobalStatus(`JACKPOT! ${p} won +${formatNum(jpVal)} chips (${rec.entry}).`, `ok`);
+    } else if (type === `BALANCE?`) {
+      const bal = appState.balances[p] || 0;
+      logProtocol(`MANAGER_BRAIN`, `BALANCE`, { player: p, chip_balance: bal });
+      sendExternalBalanceSync();
+    } else if (type === `DISPUTE` && payload) {
+      openDispute = { entry: payload.entry || `#0002`, player: p, reason: payload.reason || `Peer dispute filed` };
+      renderDisputeBox();
+    } else if (type === `ANNOUNCE` && payload) {
+      appState.events.unshift({
+        event: payload.event || `Floor Announcement`,
+        game: payload.game || `All`,
+        starts: payload.starts || `Now`,
+        prize_pool: payload.prize_pool || `Free Chips`,
+        entries: [p],
+        announced: `Yes`,
+        winners: []
+      });
+      refreshAllViews();
+      saveHubState();
+    }
+   }
+
+   function dispatchProtocolFromForm() {
+    const typeEl = document.getElementById('proto-type-select');
+    const srcEl = document.getElementById('proto-source-input');
+    const jsonEl = document.getElementById('proto-payload-json');
+    if (!typeEl || !srcEl || !jsonEl) return;
+    try {
+      const parsed = JSON.parse(jsonEl.value);
+      handleIncomingPeerMessage(srcEl.value || `manual-peer`, typeEl.value, parsed);
+    } catch (err) {
+      setGlobalStatus(`Invalid JSON payload in Protocol Composer: ${err.message}`, `err`);
+    }
+  }
+
+  function queryActiveBalance() {
+    handleIncomingPeerMessage(`hub-console`, `BALANCE?`, { player: appState.activePlayer });
+  }
+
+  function fileDispute() {
+    const sel = document.getElementById('dispute-target-entry');
+    const reason = document.getElementById('dispute-reason');
+    if (!sel || !reason) return;
+    openDispute = {
+      entry: sel.value,
+      player: appState.activePlayer,
+      reason: reason.value || `Requested record audit`
+    };
+    logProtocol(`DISPUTE_DESK`, `DISPUTE`, openDispute);
+    renderDisputeBox();
+    setGlobalStatus(`Dispute filed on ${openDispute.entry}. Manager reading the record…`, `warn`);
+  }
+
+  function renderDisputeBox() {
+    const txt = document.getElementById('active-dispute-text');
+    const b1 = document.getElementById('btn-rule-uphold');
+    const b2 = document.getElementById('btn-rule-deny');
+    const b3 = document.getElementById('btn-rule-pull');
+    if (!txt || !b1 || !b2 || !b3) return;
+    if (!openDispute) {
+      txt.textContent = `No open disputes. File one above or dispatch a DISPUTE packet to test ruling workflow.`;
+      b1.disabled = true; b2.disabled = true; b3.disabled = true;
+      return;
+    }
+    txt.textContent = `OPEN DISPUTE on ${openDispute.entry} by ${openDispute.player}: "${openDispute.reason}" — Ready for official Manager Ruling.`;
+    b1.disabled = false; b2.disabled = false; b3.disabled = false;
+  }
+
+  function resolveDispute(action) {
+    if (!openDispute) return;
+    const d = openDispute;
+    if (action === `UPHOLD_ADJUST`) {
+      appendLedgerEntry(d.player, `Dispute Ruling`, `Ruling adjustment on ${d.entry}`, 100);
+      appState.rules[1].dispute_precedents.push(`${d.entry}: +100 adjusted`);
+    } else if (action === `CONFIRM_RECORD`) {
+      appState.rules[1].dispute_precedents.push(`${d.entry}: Record upheld`);
+    } else if (action === `PULL_GAME`) {
+      appState.pulledGames.push(`Neon Sovereign 5×3 Slots`);
+      appState.rules[1].dispute_precedents.push(`${d.entry}: Game pulled for audit`);
+    }
+    logProtocol(`MANAGER_BRAIN`, `RULING`, { entry: d.entry, action: action, settled_from: `Ledger` });
+    openDispute = null;
+    renderDisputeBox();
+    refreshAllViews();
+    saveHubState();
+    setGlobalStatus(`Dispute settled from the record (${action}).`, `ok`);
+  }
+
+  // =========================================================================
+  // PLAYABLE FLOOR STAGE SWITCHER
+  // =========================================================================
+  function switchStage(stageId) {
+    const ids = [`slots`, `blackjack`, `cabinet`, `dnd`];
+    ids.forEach(id => {
+      const el = document.getElementById(`stage-${id}`);
+      if (el) el.style.display = id === stageId ? `grid` : `none`;
+    });
+    const tabRow = document.getElementById('floor-stage-tabs');
+    if (tabRow) {
+      const map = { slots: `5-Reel Video Slot`, blackjack: `Blackjack Table`, cabinet: `Wave Shooter (Canvas + Pad)`, dnd: `D&D SRD Tavern` };
+      Array.from(tabRow.querySelectorAll('button')).forEach(b => {
+        b.className = b.textContent.trim() === map[stageId] ? `btn-neon is-active` : `btn-ghost`;
+      });
+    }
+    if (stageId === `cabinet`) initCabinetCanvas();
+  }
+
+  // =========================================================================
+  // GAME 1: 5-REEL VIDEO SLOT (5x3, Wilds, Scatters, Free Spins, Bonus Wheel)
+  // =========================================================================
+  const SLOT_SYMBOLS = [
+    { id: `9`, tier: `low`, weight: 18, pay3: 0.5 },
+    { id: `10`, tier: `low`, weight: 16, pay3: 0.6 },
+    { id: `J`, tier: `low`, weight: 15, pay3: 0.8 },
+    { id: `Q`, tier: `low`, weight: 14, pay3: 1.0 },
+    { id: `K`, tier: `low`, weight: 12, pay3: 1.2 },
+    { id: `A`, tier: `low`, weight: 11, pay3: 1.5 },
+    { id: `GEM`, tier: `high`, weight: 8, pay3: 2.5 },
+    { id: `CHIP`, tier: `high`, weight: 7, pay3: 3.5 },
+    { id: `CROWN`, tier: `high`, weight: 5, pay3: 5.0 },
+    { id: `WILD`, tier: `wild`, weight: 4, pay3: 6.0 },
+    { id: `SCAT`, tier: `scatter`, weight: 4, pay3: 0 },
+    { id: `BONUS`, tier: `bonus`, weight: 4, pay3: 0 }
+  ];
+  let slotGridData = [];
+  let freeSpinsLeft = 0;
+  let autoSpinTimer = null;
+
+  function pickSlotSymbol() {
+    const total = SLOT_SYMBOLS.reduce((acc, s) => acc + s.weight, 0);
+    let r = Math.random() * total;
+    for (const s of SLOT_SYMBOLS) {
+      r -= s.weight;
+      if (r <= 0) return s;
+    }
+    return SLOT_SYMBOLS[0];
+  }
+
+  function renderSlotGrid(winCells) {
+    const container = document.getElementById('slot-reel-grid');
+    if (!container) return;
+    container.className = freeSpinsLeft > 0 ? `reel-grid is-freespins` : `reel-grid`;
+    if (slotGridData.length === 0) {
+      slotGridData = Array.from({ length: 5 }, () => Array.from({ length: 3 }, () => pickSlotSymbol()));
+    }
+    container.innerHTML = slotGridData.map((col, cIdx) => {
+      const cells = col.map((sym, rIdx) => {
+        const isWin = winCells && winCells.has(`${cIdx}-${rIdx}`);
+        return `<div class="slot-cell tier-${sym.tier} ${isWin ? 'is-win' : ''}">${sym.id}</div>`;
+      }).join('');
+      return `<div class="reel-col">${cells}</div>`;
+    }).join('');
+  }
+
+  function togglePaytable() {
+    const el = document.getElementById('slot-paytable-drawer');
+    if (!el) return;
+    el.style.display = el.style.display === `none` ? `block` : `none`;
+  }
+
+  function setMaxSlotBet() {
+    const sel = document.getElementById('slot-bet-select');
+    if (sel) sel.value = `250`;
+  }
+
+  function toggleAutoSpin() {
+    const btn = document.getElementById('btn-autospin');
+    if (autoSpinTimer) {
+      clearInterval(autoSpinTimer);
+      autoSpinTimer = null;
+      if (btn) btn.textContent = `Auto-Spin: OFF`;
+    } else {
+      if (btn) btn.textContent = `Auto-Spin: ON`;
+      autoSpinTimer = setInterval(() => spinSlots(), 1800);
+    }
+  }
+
+  function spinSlots() {
+   const p = appState.activePlayer;
+   const betSel = document.getElementById('slot-bet-select');
+   const banner = document.getElementById('slot-result-banner');
+   const modeBadge = document.getElementById('slot-mode-badge');
+   const bet = betSel ? Number(betSel.value) : 50;
+   const isFree = freeSpinsLeft > 0;
+   const cost = isFree ? 0 : bet;
+
+   if (!isFree && (appState.balances[p] || 0) < cost) {
+     if (autoSpinTimer) toggleAutoSpin();
+     if (banner) banner.textContent = `Insufficient chips for ${cost} bet. Claim /bonus (+250) above!`;
+     return;
+   }
+
+   if (isFree) freeSpinsLeft -= 1;
+
+   // Increment progressive jackpot meters
+   appState.jackpots.mini += 2;
+   appState.jackpots.minor += 5;
+   appState.jackpots.major += 15;
+   appState.jackpots.grand += 40;
+   const jMin = document.getElementById('jp-mini');
+   const jMnr = document.getElementById('jp-minor');
+   const jMaj = document.getElementById('jp-major');
+   const jGnd = document.getElementById('jp-grand');
+   if (jMin) jMin.textContent = formatNum(appState.jackpots.mini);
+   if (jMnr) jMnr.textContent = formatNum(appState.jackpots.minor);
+   if (jMaj) jMaj.textContent = formatNum(appState.jackpots.major);
+   if (jGnd) jGnd.textContent = formatNum(appState.jackpots.grand);
+
+   slotGridData = Array.from({ length: 5 }, () => Array.from({ length: 3 }, () => pickSlotSymbol()));
+   const winCells = new Set();
+   let totalWin = 0;
+   let scatters = 0;
+   let bonuses = 0;
+
+   for (let c = 0; c < 5; c++) {
+     for (let r = 0; r < 3; r++) {
+       if (slotGridData[c][r].id === `SCAT`) scatters++;
+       if (slotGridData[c][r].id === `BONUS`) bonuses++;
+     }
+   }
+
+   // Check 3 horizontal rows + 2 diagonals (with WILD substitution)
+   const lines = [
+     [[0,0],[1,0],[2,0],[3,0],[4,0]],
+     [[0,1],[1,1],[2,1],[3,1],[4,1]],
+     [[0,2],[1,2],[2,2],[3,2],[4,2]],
+     [[0,0],[1,1],[2,2],[3,1],[4,0]],
+     [[0,2],[1,1],[2,0],[3,1],[4,2]]
+   ];
+
+   lines.forEach(line => {
+     const syms = line.map(([c, r]) => slotGridData[c][r]);
+     const target = syms.find(s => s.id !== `WILD` && s.id !== `SCAT` && s.id !== `BONUS`) || syms[0];
+     let matchLen = 0;
+     for (const s of syms) {
+       if (s.id === target.id || s.id === `WILD`) matchLen++;
+       else break;
+     }
+     if (matchLen >= 3 && target.pay3 > 0) {
+       const mult = matchLen === 5 ? 3.5 : (matchLen === 4 ? 1.8 : 1);
+       totalWin += Math.round(bet * target.pay3 * mult * (isFree ? 2 : 1));
+       for (let i = 0; i < matchLen; i++) winCells.add(`${line[i][0]}-${line[i][1]}`);
+     }
+   });
+
+   let extraText = ``;
+   if (scatters >= 3) {
+     freeSpinsLeft += 5;
+     extraText += ` +3 SCATTERS: 5 FREE SPINS (2×)!`;
+   }
+   if (bonuses >= 3) {
+     const wheelPrizes = [150, 300, 500, 1000, 2500];
+       const bonusWin = wheelPrizes[Math.floor(Math.random() * wheelPrizes.length)];
+       totalWin += bonusWin;
+       extraText += ` +BONUS WHEEL: +${bonusWin} CHIPS!`;
+     }
+
+     const net = totalWin - cost;
+     const desc = totalWin > 0
+       ? `Slots ${isFree ? '(Free Spin)' : ''} — won ${totalWin} chips${extraText}`
+       : `Slots spin (${cost} bet)`;
+
+     const rec = appendLedgerEntry(p, `Slots`, desc, net);
+     recordScore(p, `Slots`, totalWin);
+     logProtocol(`slots-5reel-brain`, `RESULT`, { player: p, bet: cost, payout: totalWin, net: net, entry: rec.entry });
+     playSfx(totalWin >= bet * 3 ? `jackpot` : (totalWin > 0 ? `win` : `spin`));
+
+     renderSlotGrid(winCells);
+     if (modeBadge) {
+       modeBadge.textContent = freeSpinsLeft > 0 ? `FREE SPINS (${freeSpinsLeft} LEFT · 2×)` : `BASE PLAY`;
+     }
+     if (banner) {
+       const tag = totalWin >= bet * 5 ? `MEGA WIN! ` : (totalWin >= bet * 2 ? `BIG WIN! ` : ``);
+       banner.textContent = `${tag}Payout: ${totalWin} chips (Net ${net >= 0 ? '+' : ''}${net}) · Logged ${rec.entry}.${extraText}`;
+       banner.className = `status-banner` + (totalWin > 0 ? ` is-ok` : ``);
+     }
+   }
+
+   // =========================================================================
+   // GAME 2: BLACKJACK TABLE (3:2 + Hi-Lo Side Bet)
+   // =========================================================================
+   let bjState = { active: false, deck: [], player: [], dealer: [], bet: 100, sidebet: `NONE` };
+
+   function makeDeck() {
+     const suits = [`♠`, `♥`, `♦`, `♣`];
+     const ranks = [`2`,`3`,`4`,`5`,`6`,`7`,`8`,`9`,`10`,`J`,`Q`,`K`,`A`];
+     const d = [];
+     for (const s of suits) {
+       for (const r of ranks) {
+         d.push({ rank: r, suit: s, red: s === `♥` || s === `♦` });
+       }
+     }
+     for (let i = d.length - 1; i > 0; i--) {
+       const j = Math.floor(Math.random() * (i + 1));
+       const tmp = d[i]; d[i] = d[j]; d[j] = tmp;
+     }
+     return d;
+   }
+
+   function handValue(cards) {
+     let sum = 0;
+     let aces = 0;
+     for (const c of cards) {
+       if (c.rank === `A`) { sum += 11; aces++; }
+       else if ([`K`, `Q`, `J`].includes(c.rank)) sum += 10;
+       else sum += Number(c.rank);
+     }
+     while (sum > 21 && aces > 0) { sum -= 10; aces--; }
+     return sum;
+   }
+
+   function renderBjTable(hideDealerHole) {
+     const dRow = document.getElementById('bj-dealer-cards');
+     const pRow = document.getElementById('bj-player-cards');
+     const dSc = document.getElementById('bj-dealer-score');
+     const pSc = document.getElementById('bj-player-score');
+     if (dRow) {
+       dRow.innerHTML = bjState.dealer.map((c, i) => {
+         if (hideDealerHole && i === 1) return `<div class="playing-card">??</div>`;
+         return `<div class="playing-card ${c.red ? 'is-red' : 'is-black'}">${c.rank}${c.suit}</div>`;
+       }).join('');
+     }
+     if (pRow) {
+       pRow.innerHTML = bjState.player.map(c => `<div class="playing-card ${c.red ? 'is-red' : 'is-black'}">${c.rank}${c.suit}</div>`).join('');
+     }
+    if (dSc) dSc.textContent = hideDealerHole && bjState.dealer[0] ? handValue([bjState.dealer[0]]) : handValue(bjState.dealer);
+    if (pSc) pSc.textContent = handValue(bjState.player);
+
+    const bDeal = document.getElementById('btn-bj-deal');
+    const bHit = document.getElementById('btn-bj-hit');
+    const bStand = document.getElementById('btn-bj-stand');
+    const bDbl = document.getElementById('btn-bj-double');
+    if (bDeal) bDeal.disabled = bjState.active;
+    if (bHit) bHit.disabled = !bjState.active;
+    if (bStand) bStand.disabled = !bjState.active;
+    if (bDbl) bDbl.disabled = !bjState.active || bjState.player.length !== 2;
+  }
+
+  function bjDeal() {
+    const p = appState.activePlayer;
+    const betSel = document.getElementById('bj-bet-select');
+    const sbSel = document.getElementById('bj-sidebet-select');
+    const banner = document.getElementById('bj-result-banner');
+    const badge = document.getElementById('bj-state-badge');
+    const bet = betSel ? Number(betSel.value) : 100;
+    const sidebet = sbSel ? sbSel.value : `NONE`;
+    const totalReq = bet + (sidebet !== `NONE` ? 25 : 0);
+
+    if ((appState.balances[p] || 0) < totalReq) {
+      if (banner) banner.textContent = `Not enough chips for ${totalReq} wager. Claim /bonus above!`;
+      return;
+    }
+
+    bjState = { active: true, deck: makeDeck(), player: [], dealer: [], bet: bet, sidebet: sidebet };
+    bjState.player.push(bjState.deck.pop(), bjState.deck.pop());
+    bjState.dealer.push(bjState.deck.pop(), bjState.deck.pop());
+
+    // Resolve optional Hi-Lo side bet on player's first card
+    let sideMsg = ``;
+    if (sidebet !== `NONE`) {
+      const firstVal = handValue([bjState.player[0]]);
+      const wonSide = (sidebet === `HI` && firstVal >= 8) || (sidebet === `LO` && firstVal <= 7);
+      const sDelta = wonSide ? 25 : -25;
+      appendLedgerEntry(p, `Blackjack`, `Hi-Lo Side Bet (${sidebet})`, sDelta);
+      sideMsg = ` Side Bet: ${wonSide ? '+25' : '-25'}.`;
+    }
+
+    const pTotal = handValue(bjState.player);
+    if (pTotal === 21) {
+      bjState.active = false;
+      const winAmt = Math.round(bet * 1.5);
+      const rec = appendLedgerEntry(p, `Blackjack`, `Natural Blackjack — pays 3:2`, winAmt);
+      logProtocol(`blackjack-brain`, `RESULT`, { player: p, outcome: `BLACKJACK`, chips: winAmt, entry: rec.entry });
+      playSfx(`jackpot`);
+      if (badge) badge.textContent = `BLACKJACK 3:2`;
+      if (banner) {
+        banner.textContent = `Natural Blackjack! Won +${winAmt} chips (${rec.entry}).${sideMsg}`;
+        banner.className = `status-banner is-ok`;
+      }
+      renderBjTable(false);
+      return;
+    }
+
+    if (badge) badge.textContent = `HAND IN PROGRESS`;
+    if (banner) {
+      banner.textContent = `Your total is ${pTotal}. Hit, Stand, or Double.${sideMsg}`;
+      banner.className = `status-banner`;
+    }
+    renderBjTable(true);
+  }
+
+  function bjHit() {
+    if (!bjState.active) return;
+    bjState.player.push(bjState.deck.pop());
+    const pTotal = handValue(bjState.player);
+    playSfx(`spin`);
+    if (pTotal > 21) {
+      bjFinish(`BUST`);
+    } else {
+      renderBjTable(true);
+    }
+  }
+
+  function bjDouble() {
+    if (!bjState.active) return;
+    const p = appState.activePlayer;
+    if ((appState.balances[p] || 0) < bjState.bet * 2) return;
+    bjState.bet *= 2;
+    bjState.player.push(bjState.deck.pop());
+    if (handValue(bjState.player) > 21) bjFinish(`BUST`);
+    else bjStand();
+  }
+
+  function bjStand() {
+    if (!bjState.active) return;
+    while (handValue(bjState.dealer) < 17) {
+      bjState.dealer.push(bjState.deck.pop());
+    }
+    bjFinish(`COMPARE`);
+  }
+
+  function bjFinish(mode) {
+    bjState.active = false;
+    const p = appState.activePlayer;
+    const pVal = handValue(bjState.player);
+    const dVal = handValue(bjState.dealer);
+    const banner = document.getElementById('bj-result-banner');
+    const badge = document.getElementById('bj-state-badge');
+    let delta = 0;
+    let msg = ``;
+
+    if (mode === `BUST`) {
+      delta = -bjState.bet;
+      msg = `Player busted at ${pVal} (−${bjState.bet} chips).`;
+    } else if (dVal > 21 || pVal > dVal) {
+      delta = bjState.bet;
+      msg = `Player wins ${pVal} vs Dealer ${dVal} (+${bjState.bet} chips).`;
+    } else if (pVal === dVal) {
+      delta = 0;
+      msg = `Push at ${pVal} (0 chips).`;
+    } else {
+      delta = -bjState.bet;
+      msg = `Dealer wins ${dVal} vs ${pVal} (−${bjState.bet} chips).`;
+    }
+
+    const rec = appendLedgerEntry(p, `Blackjack`, msg, delta);
+    logProtocol(`blackjack-brain`, `RESULT`, { player: p, playerVal: pVal, dealerVal: dVal, chips: delta, entry: rec.entry });
+    playSfx(delta > 0 ? `win` : `spin`);
+    if (badge) badge.textContent = delta > 0 ? `WIN` : (delta === 0 ? `PUSH` : `HOUSE`);
+    if (banner) {
+      banner.textContent = `${msg} Logged ${rec.entry}.`;
+      banner.className = `status-banner` + (delta > 0 ? ` is-ok` : ``);
+    }
+    renderBjTable(false);
+  }
+
+  // =========================================================================
+  // GAME 3: VECTOR WING COMMANDER (HTML5 Canvas Wave Shooter + Gamepad)
+  // =========================================================================
+  let cabState = {
+    running: false,
+    shipX: 380,
+    bullets: [],
+    enemies: [],
+    eDir: 1,
+    score: 0,
+    wave: 1,
+    inputs: { left: false, right: false },
+    rafId: null,
+    lastShot: 0
+  };
+
+  function cabSetInput(dir, down) {
+    cabState.inputs[dir] = down;
+  }
+
+  function cabFire() {
+   const now = performance.now();
+   if (now - cabState.lastShot < 220) return;
+   cabState.lastShot = now;
+   if (!cabState.running) startCabinetGame();
+   cabState.bullets.push({ x: cabState.shipX, y: 264 });
+   playSfx(`laser`);
+  }
+
+  function spawnCabinetWave() {
+   cabState.enemies = [];
+   for (let r = 0; r < 3; r++) {
+     for (let c = 0; c < 8; c++) {
+       cabState.enemies.push({ x: 110 + c * 74, y: 38 + r * 36, alive: true });
+     }
+   }
+  }
+
+  function startCabinetGame() {
+   cabState.running = true;
+   cabState.shipX = 380;
+   cabState.bullets = [];
+   cabState.score = 0;
+   cabState.wave = 1;
+   spawnCabinetWave();
+   updateCabinetHud();
+   initCabinetCanvas();
+  }
+
+  function updateCabinetHud() {
+   const sc = document.getElementById('cab-score-display');
+   const wv = document.getElementById('cab-wave-display');
+   if (sc) sc.textContent = String(cabState.score);
+   if (wv) wv.textContent = String(cabState.wave);
+  }
+
+  function bankCabinetScore() {
+   if (cabState.score <= 0) {
+     setGlobalStatus(`Play Vector Wing Commander first to bank a score!`, `warn`);
+     return;
+   }
+   const p = appState.activePlayer;
+   const chipBonus = Math.max(25, Math.round(cabState.score / 10));
+   recordScore(p, `Vector Wing Commander`, cabState.score);
+   const rec = appendLedgerEntry(p, `Vector Wing Commander`, `Cabinet high-score reward (${cabState.score} pts)`, chipBonus);
+   logProtocol(`cabinet-shooter-brain`, `SCORE`, { player: p, score: cabState.score, chip_bonus: chipBonus, entry: rec.entry });
+   setGlobalStatus(`Banked ${cabState.score} pts and +${chipBonus} chips for ${p} (${rec.entry}).`, `ok`);
+  }
+
+  function initCabinetCanvas() {
+   const canvas = document.getElementById('cabinet-canvas');
+   if (!canvas) return;
+   if (cabState.rafId) cancelAnimationFrame(cabState.rafId);
+
+   const cBg = getThemeColor('--background');
+   const cCyan = getThemeColor('--secondary');
+   const cPink = getThemeColor('--primary');
+   const cYellow = getThemeColor('--tertiary');
+
+   if (!cabState.enemies.length) spawnCabinetWave();
+
+   function tick() {
+     const ctx = canvas.getContext('2d');
+     if (!ctx) return;
+
+     // Read live gamepad if connected
+     pollHardwareGamepad();
+
+     if (cabState.running) {
+       if (cabState.inputs.left) cabState.shipX = Math.max(26, cabState.shipX - 5);
+       if (cabState.inputs.right) cabState.shipX = Math.min(canvas.width - 26, cabState.shipX + 5);
+
+       cabState.bullets.forEach(b => { b.y -= 7; });
+       cabState.bullets = cabState.bullets.filter(b => b.y > -10);
+
+     let hitEdge = false;
+     cabState.enemies.forEach(e => {
+       if (!e.alive) return;
+       e.x += cabState.eDir * (1 + cabState.wave * 0.25);
+       if (e.x > canvas.width - 30 || e.x < 30) hitEdge = true;
+     });
+     if (hitEdge) {
+       cabState.eDir *= -1;
+       cabState.enemies.forEach(e => { e.y += 10; });
+     }
+
+     cabState.bullets.forEach(b => {
+      cabState.enemies.forEach(e => {
+        if (e.alive && Math.abs(b.x - e.x) < 18 && Math.abs(b.y - e.y) < 14) {
+          e.alive = false;
+          b.y = -99;
+          cabState.score += 100;
+          playSfx(`hit`);
+          updateCabinetHud();
+        }
+      });
+     });
+
+     if (cabState.enemies.every(e => !e.alive)) {
+       cabState.wave += 1;
+       spawnCabinetWave();
+       updateCabinetHud();
+     }
+    }
+
+    // Draw frame
+    ctx.fillStyle = cBg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Enemies
+    ctx.strokeStyle = cPink;
+    ctx.lineWidth = 2;
+    cabState.enemies.forEach(e => {
+      if (!e.alive) return;
+      ctx.strokeRect(e.x - 14, e.y - 10, 28, 20);
+      ctx.fillStyle = cYellow;
+      ctx.fillRect(e.x - 5, e.y - 3, 3, 3);
+      ctx.fillRect(e.x + 2, e.y - 3, 3, 3);
+    });
+
+    // Bullets
+    ctx.fillStyle = cYellow;
+    cabState.bullets.forEach(b => {
+      ctx.fillRect(b.x - 2, b.y - 8, 4, 12);
+    });
+
+    // Player Ship
+    ctx.strokeStyle = cCyan;
+    ctx.beginPath();
+    ctx.moveTo(cabState.shipX, 256);
+    ctx.lineTo(cabState.shipX - 18, 282);
+    ctx.lineTo(cabState.shipX + 18, 282);
+    ctx.closePath();
+    ctx.stroke();
+
+    if (!cabState.running) {
+      ctx.fillStyle = cCyan;
+      ctx.font = `700 16px Space Mono, monospace`;
+      ctx.textAlign = `center`;
+      ctx.fillText(`PRESS START CABINET OR BUTTON A TO LAUNCH WAVE 1`, canvas.width / 2, 160);
+    }
+
+    cabState.rafId = requestAnimationFrame(tick);
+   }
+   cabState.rafId = requestAnimationFrame(tick);
+  }
+
+  // =========================================================================
+  // GAME 4: D&D 5e SRD TAVERN ENCOUNTER
+  // =========================================================================
+  function runDndEncounter() {
+    const clsEl = document.getElementById('dnd-class-select');
+    const monEl = document.getElementById('dnd-monster-select');
+    const banner = document.getElementById('dnd-result-banner');
+    if (!clsEl || !monEl || !banner) return;
+
+    const [clsName, modStr] = clsEl.value.split('|');
+    const [monName, acStr, rewardStr] = monEl.value.split('|');
+    const mod = Number(modStr);
+    const ac = Number(acStr);
+    const reward = Number(rewardStr);
+
+    const d20 = Math.floor(Math.random() * 20) + 1;
+    const total = d20 + mod;
+    const p = appState.activePlayer;
+
+    if (d20 === 20 || total >= ac) {
+      const rec = appendLedgerEntry(p, `D&D`, `${clsName} defeated ${monName} (Roll ${d20}+${mod}=${total} vs AC ${ac})`, reward);
+      recordScore(p, `D&D`, total * 50);
+      logProtocol(`dnd-srd-brain`, `RESULT`, { player: p, monster: monName, roll: total, reward: reward, entry: rec.entry });
+      playSfx(`win`);
+      banner.textContent = `VICTORY! ${clsName} rolled ${d20} + ${mod} = ${total} vs AC ${ac}. Earned +${reward} Dragon’s Hoard chips (${rec.entry}).`;
+      banner.className = `status-banner is-ok`;
+    } else {
+      playSfx(`spin`);
+      banner.textContent = `MISS! ${clsName} rolled ${d20} + ${mod} = ${total} vs AC ${ac}. ${monName} parries—roll again!`;
+      banner.className = `status-banner is-warn`;
+    }
+  }
+
+  // =========================================================================
+  // FULL LINEUP CATALOG & FILTER
+  // =========================================================================
+  function filterLineup(cat) {
+    activeLineupFilter = cat;
+    const row = document.getElementById('lineup-filter-row');
+    if (row) {
+      Array.from(row.querySelectorAll('button')).forEach(b => {
+        const match = (cat === `ALL` && b.textContent.includes(`All`)) ||
+                   (cat === `CASINO_DND` && b.textContent.includes(`Casino`)) ||
+                   (cat === `CABINET` && b.textContent.includes(`Freedoom`)) ||
+                   (cat === `NES_DUPE` && b.textContent.includes(`NES`));
+        b.className = match ? `btn-cyan is-active` : `btn-ghost`;
+      });
+    }
+    renderLineup();
+  }
+
+  function launchOrTestGame(gameId) {
+    const g = ARCADE_LINEUP.find(x => x.id === gameId);
+    if (!g) return;
+    if (g.stage) {
+      switchStage(g.stage);
+      const stageEl = document.getElementById('playable-stage');
+      if (stageEl) stageEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const p = appState.activePlayer;
+    const pts = 400 + Math.floor(Math.random() * 1200);
+    const reward = 50;
+    recordScore(p, g.title, pts);
+    const rec = appendLedgerEntry(p, g.title, `Completed ${g.genre} run (${pts} pts)`, reward);
+    logProtocol(g.brain, `SCORE`, { player: p, game: g.title, score: pts, bonus_chips: reward, entry: rec.entry });
+    playSfx(`win`);
+    setGlobalStatus(`Wired test run on ${g.title}: ${p} scored ${formatNum(pts)} and earned +${reward} chips (${rec.entry}).`, `ok`);
+  }
+
+  function renderLineup() {
+    const grid = document.getElementById('lineup-grid');
+    if (!grid) return;
+    const list = ARCADE_LINEUP.filter(g => activeLineupFilter === `ALL` || g.cat === activeLineupFilter);
+    grid.innerHTML = list.map(g => {
+      const isPulled = appState.pulledGames.includes(g.title);
+      const btnLabel = g.stage ? `Open Live Table` : `Run &amp; Wire SCORE`;
+       return `
+         <div class="inset-panel" style="display:grid; gap:var(--space-xs); align-content:space-between;">
+           <div style="display:grid; gap:var(--space-xs);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-xs);">
+             <span class="kicker">${g.genre}</span>
+             <span class="badge ${isPulled ? 'is-error' : (g.stage ? 'is-pink' : 'is-cyan')}">${isPulled ? 'MAINT' : (g.stage ? 'PLAYABLE' : 'WIRED')}</span>
+            </div>
+            <h3>${g.title}</h3>
+            <p class="muted" style="font-size:0.875rem;">${g.desc}</p>
+           </div>
+           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:var(--space-sm);">
+            <span class="mono muted" style="font-size:0.75rem;">${g.brain}</span>
+            <button type="button" class="${g.stage ? 'btn-neon' : 'btn-cyan'}" onclick="launchOrTestGame('${g.id}')">${btnLabel}</button>
+           </div>
+         </div>
+       `;
+     }).join('');
+   }
+
+   // =========================================================================
+   // CREATOR LIBRARY (WEB AUDIO SYNTHESIS + IP HYGIENE)
+   // =========================================================================
+   let audioCtx = null;
+   let audioTimer = null;
+
+   function ensureAudio() {
+     if (!audioCtx) {
+       const Ctx = window.AudioContext || window.webkitAudioContext;
+       if (Ctx) audioCtx = new Ctx();
+     }
+     if (audioCtx && audioCtx.state === `suspended`) audioCtx.resume();
+     return audioCtx;
+   }
+
+   function playSfx(kind) {
+     const ctx = ensureAudio();
+     if (!ctx) return;
+     const osc = ctx.createOscillator();
+     const gain = ctx.createGain();
+     const now = ctx.currentTime;
+     osc.connect(gain);
+     gain.connect(ctx.destination);
+
+     if (kind === `laser`) {
+       osc.type = `square`;
+       osc.frequency.setValueAtTime(680, now);
+       osc.frequency.exponentialRampToValueAtTime(160, now + 0.11);
+       gain.gain.setValueAtTime(0.06, now);
+       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+       osc.start(now); osc.stop(now + 0.12);
+     } else if (kind === `hit`) {
+       osc.type = `sawtooth`;
+       osc.frequency.setValueAtTime(220, now);
+       osc.frequency.exponentialRampToValueAtTime(55, now + 0.15);
+       gain.gain.setValueAtTime(0.08, now);
+       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+       osc.start(now); osc.stop(now + 0.16);
+     } else if (kind === `jackpot`) {
+       osc.type = `triangle`;
+       osc.frequency.setValueAtTime(523, now);
+       osc.frequency.setValueAtTime(659, now + 0.08);
+       osc.frequency.setValueAtTime(784, now + 0.16);
+       osc.frequency.setValueAtTime(1046, now + 0.24);
+       gain.gain.setValueAtTime(0.09, now);
+       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+       osc.start(now); osc.stop(now + 0.42);
+     } else if (kind === `win`) {
+       osc.type = `triangle`;
+       osc.frequency.setValueAtTime(440, now);
+       osc.frequency.setValueAtTime(660, now + 0.09);
+       gain.gain.setValueAtTime(0.07, now);
+       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+       osc.start(now); osc.stop(now + 0.25);
+   } else {
+    osc.type = `sine`;
+    osc.frequency.setValueAtTime(300, now);
+    gain.gain.setValueAtTime(0.04, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+    osc.start(now); osc.stop(now + 0.07);
+   }
+  }
+
+  function playCreatorTrack(trackId) {
+   stopCreatorAudio();
+   const ctx = ensureAudio();
+   const track = appState.creatorTracks.find(t => t.id === trackId);
+   if (!ctx || !track) return;
+
+   const patterns = {
+     synthwave: [220, 261.6, 329.6, 261.6, 196, 246.9, 293.6, 246.9],
+     chiptune: [523.2, 659.2, 783.9, 1046.5, 783.9, 659.2, 587.3, 659.2],
+     tavern: [293.6, 349.2, 440, 392, 349.2, 329.6, 293.6, 220],
+     fanfare: [392, 523.2, 659.2, 783.9, 659.2, 1046.5]
+   };
+   const notes = patterns[track.preset] || patterns.synthwave;
+   let step = 0;
+   const viz = document.getElementById('audio-viz');
+
+   audioTimer = setInterval(() => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const now = ctx.currentTime;
+    osc.type = track.preset === `chiptune` ? `square` : `triangle`;
+    const freq = notes[step % notes.length];
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.05, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.23);
+
+    if (viz) {
+      const vctx = viz.getContext('2d');
+      const cLow = getThemeColor('--surface-container-low');
+      const cCyan = getThemeColor('--secondary');
+      const cPink = getThemeColor('--primary');
+      vctx.fillStyle = cLow;
+      vctx.fillRect(0, 0, viz.width, viz.height);
+      for (let i = 0; i < 24; i++) {
+        const h = 14 + ((Math.sin(step * 0.8 + i) + 1) * 32);
+        vctx.fillStyle = i % 2 === 0 ? cCyan : cPink;
+        vctx.fillRect(14 + i * 24, viz.height - h - 8, 14, h);
+      }
+    }
+    step++;
+   }, 240);
+
+   const st = document.getElementById('creator-status');
+   if (st) {
+     st.textContent = `Playing original track: "${track.title}" (${track.license}).`;
+     st.className = `status-banner is-ok`;
+   }
+  }
+
+  function stopCreatorAudio() {
+   if (audioTimer) {
+     clearInterval(audioTimer);
+     audioTimer = null;
+   }
+  }
+
+  function addCreatorAsset() {
+   const titleEl = document.getElementById('creator-title');
+   const fmtEl = document.getElementById('creator-format');
+   const licEl = document.getElementById('creator-license');
+   const st = document.getElementById('creator-status');
+   if (!titleEl || !fmtEl || !licEl || !st) return;
+
+   const title = titleEl.value.trim();
+   if (title.length < 3) {
+      st.textContent = `Enter an asset title of at least 3 characters.`;
+      st.className = `status-banner is-warn`;
+      return;
+    }
+    const lower = title.toLowerCase();
+    const banned = [`nintendo`, `mario`, `zelda`, `sony`, `disney`, `vevo`, `official ost`, `rip`];
+    if (banned.some(w => lower.includes(w))) {
+      st.textContent = `IP GUARD BLOCKED: Corporate or ripped asset references are prohibited in the Creator Library.`;
+      st.className = `status-banner is-err`;
+      return;
+    }
+
+    appState.creatorTracks.push({
+      id: `cr-` + String(Date.now()),
+      title: title,
+      format: fmtEl.value,
+      license: licEl.value,
+      preset: `synthwave`
+    });
+    titleEl.value = ``;
+    renderCreatorLibrary();
+    saveHubState();
+    st.textContent = `Verified & added "${title}" to Creator Library.`;
+    st.className = `status-banner is-ok`;
+  }
+
+  function renderCreatorLibrary() {
+    const tbody = document.getElementById('creator-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = appState.creatorTracks.map(t => `
+      <tr>
+        <td>${t.title}</td>
+        <td class="muted">${t.license}</td>
+        <td class="mono">${t.format}</td>
+        <td><button type="button" class="btn-cyan" onclick="playCreatorTrack('${t.id}')">PlaySynth</button></td>
+      </tr>
+    `).join('');
+  }
+
+  // =========================================================================
+  // BLUETOOTH CONTROLLER BRIDGE (sovereign-gamepad.js)
+  // =========================================================================
+  function syncDeadzoneFromSlider(val) {
+    deadzoneValue = Number(val);
+    const numEl = document.getElementById('gp-deadzone-num');
+    const lblEl = document.getElementById('gp-deadzone-val');
+    if (numEl) numEl.value = val;
+    if (lblEl) lblEl.textContent = Number(val).toFixed(2);
+  }
+
+  function syncDeadzoneFromNumber(val) {
+    const clamped = Math.min(0.4, Math.max(0.05, Number(val) || 0.18));
+    deadzoneValue = clamped;
+    const sldEl = document.getElementById('gp-deadzone-slider');
+    const lblEl = document.getElementById('gp-deadzone-val');
+    if (sldEl) sldEl.value = clamped;
+    if (lblEl) lblEl.textContent = clamped.toFixed(2);
+  }
+
+  function simPadBtn(code, pressed) {
+    const readout = document.getElementById('gamepad-live-readout');
+    if (code === `DPAD_LEFT`) cabSetInput('left', pressed);
+    if (code === `DPAD_RIGHT`) cabSetInput('right', pressed);
+    if (code === `BTN_A` && pressed) cabFire();
+    if (code === `START` && pressed) startCabinetGame();
+
+    const state = { id: `Virtual Sovereign Pad`, mapping: `standard`, button: code, pressed: pressed, deadzone: deadzoneValue };
+    const frame = document.getElementById('external-game-frame');
+    if (frame && frame.contentWindow) {
+      frame.contentWindow.postMessage({ type: `GAMEPAD_STATE`, payload: state }, '*');
+    }
+    if (readout && pressed) {
+      readout.textContent = `Last Input: ${code} PRESSED (Deadzone ${deadzoneValue.toFixed(2)}) → Bridged to Cabinet & External Sandbox.`;
+      readout.className = `status-banner is-ok`;
+    }
+  }
+
+  function pollHardwareGamepad() {
+    if (!navigator.getGamepads) return;
+    const pads = navigator.getGamepads();
+    const pad = Array.from(pads).find(Boolean);
+    const badge = document.getElementById('gamepad-conn-badge');
+    if (!pad) return;
+    if (badge) {
+      badge.textContent = `CONNECTED: ${pad.id.slice(0, 28)} (${pad.mapping || 'generic'})`;
+      badge.className = `badge is-pink`;
+    }
+    const axX = Math.abs(pad.axes[0] || 0) > deadzoneValue ? pad.axes[0] : 0;
+    cabState.inputs.left = axX < -0.35 || !!(pad.buttons[14] && pad.buttons[14].pressed);
+    cabState.inputs.right = axX > 0.35 || !!(pad.buttons[15] && pad.buttons[15].pressed);
+    if (pad.buttons[0] && pad.buttons[0].pressed) cabFire();
+  }
+
+  window.addEventListener('gamepadconnected', (e) => {
+    const badge = document.getElementById('gamepad-conn-badge');
+    const readout = document.getElementById('gamepad-live-readout');
+    if (badge) {
+      badge.textContent = `CONNECTED: ${e.gamepad.id.slice(0, 28)} (${e.gamepad.mapping || 'generic'})`;
+      badge.className = `badge is-pink`;
+    }
+    if (readout) readout.textContent = `Bluetooth/USB Pad Connected at index ${e.gamepad.index}: ${e.gamepad.id}`;
+  });
+
+  // Keyboard controls for Cabinet
+  window.addEventListener('keydown', (e) => {
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement && document.activeElement.tagName)) return;
+    if (e.key === `ArrowLeft`) cabSetInput('left', true);
+    if (e.key === `ArrowRight`) cabSetInput('right', true);
+    if (e.key === ` ` && cabState.running) { e.preventDefault(); cabFire(); }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.key === `ArrowLeft`) cabSetInput('left', false);
+    if (e.key === `ArrowRight`) cabSetInput('right', false);
+  });
+
+  // =========================================================================
+  // EXTERNAL / OTHER-AI GAME & BRAIN LOADER + TELEGRAM MINI APP
+  // =========================================================================
+  const EXTERNAL_PRESETS = {
+    clicker: [
+      '<!DOCTYPE html><html><body style="margin:0;padding:16px;background:#0a0a12;color:#e8e0f0;font-family:monospace;">',
+      '<h3 style="color:#00ffcc;margin-top:0;">Other-AI Neon Orb Catcher</h3>',
+      '<p>Built independently — wired into Sovereign Manager Brain via postMessage.</p>',
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;">',
+      '<button onclick="sendScore()" style="padding:10px 14px;background:#141422;color:#ff2d78;border:1px solid #ff2d78;cursor:pointer;">Catch Orb (+300 SCORE, +40 Chips)</button>',
+      '<button onclick="pingBal()" style="padding:10px 14px;background:#141422;color:#00ffcc;border:1px solid #00ffcc;cursor:pointer;">PingBALANCE?</button>',
+      '</div>',
+      '<pre data-role="out" style="background:#111118;padding:10px;border:1px solid #302840;">Waiting for action…</pre>',
+      '<scr' + 'ipt>',
+      'function sendScore(){ window.parent.postMessage({ source: "other-ai-orb-catcher", type: "SCORE", payload: { game: "External Orb Catcher", score: 300 } }, "*"); window.parent.postMessage({ source: "other-ai-orb-catcher", type: "RESULT", payload: { game: "External Orb Catcher", what: "Caught Neon Orb", chips: 40 } }, "*"); }',
+      'function pingBal(){ window.parent.postMessage({ source: "other-ai-orb-catcher", type: "BALANCE?", payload: {} }, "*"); }',
+      'window.addEventListener("message", function(e){ var box = document.querySelector("[data-role=out]"); if(box && e.data && e.data.type){ box.textContent = "Received from Brain: " + JSON.stringify(e.data); } });',
+      '</scr' + 'ipt></body></html>'
+    ].join('\n'),
+    peer: [
+      '<!DOCTYPE html><html><body style="margin:0;padding:16px;background:#0a0a12;color:#e8e0f0;font-family:monospace;">',
+      '<h3 style="color:#ff2d78;margin-top:0;">External Peer Brain Node</h3>',
+      '<p>Demonstrates two-way ANNOUNCE, JACKPOT, and DISPUTE sync across brains.</p>',
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;">',
+      '<button onclick="sendAnn()" style="padding:10px 14px;background:#141422;color:#00ffcc;border:1px solid #00ffcc;cursor:pointer;">BroadcastANNOUNCE</button>',
+      '<button onclick="sendJp()" style="padding:10px 14px;background:#141422;color:#ffe04a;border:1px solid #ffe04a;cursor:pointer;">Trigger +500 JACKPOT</button>',
+      '</div>',
+      '<pre data-role="out" style="background:#111118;padding:10px;border:1px solid #302840;">Peer brain idle…</pre>',
+      '<scr' + 'ipt>',
+      'function sendAnn(){ window.parent.postMessage({ source: "external-peer-brain", type: "ANNOUNCE", payload: { event: "Other-AI Tournament", game: "External Peer", prize_pool: "2,000 Free Chips", starts: "Right Now" } }, "*"); }',
+      'function sendJp(){ window.parent.postMessage({ source: "external-peer-brain", type: "JACKPOT", payload: { game: "External Peer", tier: "PEER-BONUS", chips: 500 } }, "*"); }',
+      '</scr' + 'ipt></body></html>'
+    ].join('\n')
+  };
+
+  function loadExternalPreset(key) {
+    const ta = document.getElementById('external-html-input');
+    if (ta && EXTERNAL_PRESETS[key]) {
+      ta.value = EXTERNAL_PRESETS[key];
+      mountExternalGame();
+    }
+  }
+
+  function mountExternalGame() {
+    const ta = document.getElementById('external-html-input');
+    const frame = document.getElementById('external-game-frame');
+    const st = document.getElementById('external-bridge-status');
+    if (!ta || !frame) return;
+    frame.srcdoc = ta.value;
+    if (st) {
+      st.textContent = `Mounted external HTML5 code into sandboxed iframe. Listening for postMessage packets…`;
+      st.className = `status-banner is-ok`;
+    }
+  }
+
+  function sendExternalBalanceSync() {
+    const frame = document.getElementById('external-game-frame');
+    if (frame && frame.contentWindow) {
+      const p = appState.activePlayer;
+      frame.contentWindow.postMessage({
+        type: `BALANCE`,
+        payload: { player: p, chip_balance: appState.balances[p] || 0 }
+      }, '*');
+    }
+  }
+
+  window.addEventListener('message', (ev) => {
+    const d = ev.data;
+    if (!d || typeof d !== 'object' || !d.type) return;
+    const valid = [`RESULT`, `SCORE`, `JACKPOT`, `DISPUTE`, `RULING`, `BALANCE?`, `BALANCE`, `ANNOUNCE`, `INVITE`];
+    if (!valid.includes(d.type)) return;
+    handleIncomingPeerMessage(d.source || `sandbox-iframe`, d.type, d.payload || {});
+    const st = document.getElementById('external-bridge-status');
+    if (st) {
+      st.textContent = `Live postMessage received: ${d.type} from ${d.source || 'sandbox-iframe'}.`;
+      st.className = `status-banner is-ok`;
+    }
+  });
+
+  function copyTextBlock(preId, msgId) {
+    const pre = document.getElementById(preId);
+    const msg = document.getElementById(msgId);
+    if (!pre) return;
+    const text = pre.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        if (msg) { msg.textContent = `Copied to clipboard!`; msg.className = `status-banner is-ok`; }
+      }).catch(() => {
+        if (msg) msg.textContent = `Select and copy the snippet directly.`;
+      });
+    }
+  }
+
+  function updateTelegramLink() {
+    const wing = document.getElementById('tg-wing-select');
+    const ref = document.getElementById('tg-ref-input');
+    const prev = document.getElementById('tg-link-preview');
+    if (!wing || !ref || !prev) return;
+    const cleanRef = (ref.value || `direct`).replace(/[^a-zA-Z0-9_-]/g, '');
+    prev.textContent = `t.me/ThefiltylumexBot?startapp=${wing.value}__${cleanRef}`;
+  }
+
+  function toggleTgCheck(id) {
+    const item = appState.tgChecklist.find(c => c.id === id);
+    if (item) {
+      item.done = !item.done;
+      renderTelegramChecklist();
+      saveHubState();
+    }
+  }
+
+  function renderTelegramChecklist() {
+    const box = document.getElementById('tg-checklist');
+    if (!box) return;
+    box.innerHTML = appState.tgChecklist.map(c => `
+      <button type="button" class="${c.done ? 'btn-cyan is-active' : 'btn-ghost'}" style="justify-content:space-between; width:100%;" onclick="toggleTgCheck('${c.id}')">
+        <span>${c.label}</span>
+        <span>${c.done ? 'READY' : 'TODO'}</span>
+      </button>
+    `).join('');
+  }
+
+  // =========================================================================
+  // STARTUP INITIALIZATION
+  // =========================================================================
+  async function initApp() {
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        bcChannel = new BroadcastChannel('sovereign-arcade-bus');
+        bcChannel.onmessage = (ev) => {
+          if (ev.data && ev.data.type && ev.data.source) {
+            handleIncomingPeerMessage(ev.data.source, ev.data.type, ev.data.payload || {});
+          }
+        };
+      }
+    } catch (e) {}
+
+    try {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        const saved = await window.notebookAppApi.getAppState();
+        if (saved && saved.ledger && Array.isArray(saved.ledger)) {
+          appState = Object.assign(appState, saved);
+          const pSel = document.getElementById('active-player-select');
+          if (pSel && appState.activePlayer) pSel.value = appState.activePlayer;
+        }
+      }
+    } catch (e) {}
+
+    renderSlotGrid(null);
+    selectProtoTemplate(`RESULT`);
+    loadExternalPreset(`clicker`);
+    updateTelegramLink();
+    refreshAllViews();
+    appendBotLog(`@ThefiltylumexBot`, `Runner & Manager Brain initialized. Listening on BroadcastChannel, postMessage, and Gamepad API.`, `ok`);
+
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+    if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+      window.notebookAppApi.notifyAppReady();
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', initApp);
+</script>
+<script src="../backend/sovereign-arcade-bus.js"></script>
+<script src="../backend/sovereign-gamepad.js"></script>
+<script src="../backend/sovereign-wiring.js"></script>
+</body>
+</html>

@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="dashboard">
+<meta name="design-style" content="neon_noir">
+<title>The Sovereign Arcade — Creator Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400 ;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<style>
+ :root {
+   color-scheme: dark;
+
+   /* Page and surfaces */
+   --background: #0a0a12;
+   --surface-container-low: #111118;
+   --surface-container: #141422;
+   --surface-container-high: #1e1e30;
+
+   /* Text */
+   --on-surface: #e8e0f0;
+   --on-surface-variant: #a098b0;
+
+   /* Lines */
+   --outline: #5a5068;
+   --outline-variant: #302840;
+
+   /* Neon accents */
+   --primary: #ff2d78;
+   --on-primary: #1a0010;
+   --primary-container: #b3004e;
+   --on-primary-container: #ffe0ec;
+   --secondary: #00ffcc;
+   --tertiary: #ffe04a;
+   --error: #ff4444;
+   --on-error: #1a0000;
+
+   /* Data series */
+   --data-1: #ff2d78;
+   --data-2: #00ffcc;
+   --data-3: #ffe04a;
+   --data-4: #b388ff;
+   --data-context: #6e6680;
+
+   /* Fonts */
+   --font-headline: 'Sora', sans-serif;
+   --font-body: 'Inter', sans-serif;
+   --font-label: 'Space Mono', monospace;
+
+   /* Shape */
+   --rounded: 0.125rem;
+   --rounded-lg: 0.25rem;
+   --rounded-full: 0.75rem;
+
+   /* Style effects */
+   --glow-text: 0 0 8px currentColor;
+   --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+   --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+   --glow-tertiary: 0 0 14px color-mix(in srgb, var(--tertiary) 35%, transparent);
+   --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+   --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+   --cyan-border: 1px solid color-mix(in srgb, var(--secondary) 35%, transparent);
+   --cyan-border-lit: 1px solid color-mix(in srgb, var(--secondary) 60%, transparent);
+   --yellow-border: 1px solid color-mix(in srgb, var(--tertiary) 40%, transparent);
+     --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+     --cyan-inset: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+     --yellow-inset: inset 0 0 12px color-mix(in srgb, var(--tertiary) 10%, transparent);
+     --scanlines: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px);
+
+     /* Shared tokens */
+     --positive: #00ffcc;
+     --warning: #ffe04a;
+     --focus: #00ffcc;
+
+     /* Dashboard type scale */
+     --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+     --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+     --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+     --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+     --label-size: 0.75rem;
+
+     /* Spacing scale */
+     --space-xs: 0.25rem;
+     --space-sm: 0.5rem;
+     --space-md: 1rem;
+     --space-lg: 1.5rem;
+     --space-xl: 2.5rem;
+     --space-2xl: 4rem;
+     --space-3xl: 6rem;
+
+     /* Motion */
+     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+     --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+     --dur-micro: 120ms;
+     --dur-short: 220ms;
+     --dur-long: 420ms;
+   }
+
+   /* Base reset */
+   *, *::before, *::after { box-sizing: border-box; }
+   html, body {
+     overflow-x: clip;
+     margin: 0;
+     padding: 0;
+     background-color: var(--background);
+     background-image: var(--scanlines);
+     color: var(--on-surface);
+     font-family: var(--font-body);
+     font-size: var(--body-size);
+     line-height: 1.6;
+     -webkit-font-smoothing: antialiased;
+   }
+   header { position: static !important; }
+
+   .page-grid {
+     display: grid;
+     gap: var(--space-lg);
+     padding: var(--space-lg);
+     max-width: 1240px;
+     margin: 0 auto;
+     overflow: hidden;
+   }
+   .page-grid * { min-width: 0; }
+
+   /* Focus rings */
+   :focus-visible {
+     outline: 2px solid var(--focus);
+     outline-offset: 2px;
+   }
+
+   /* Typography */
+   h1, h2, h3, h4 {
+     font-family: var(--font-headline);
+     margin: 0;
+     color: var(--on-surface);
+   }
+   h1 {
+     font-size: var(--display-size);
+     font-weight: 800;
+     letter-spacing: -0.025em;
+     line-height: 1.1;
+  }
+  h2 {
+   font-size: var(--headline-size);
+   font-weight: 700;
+   letter-spacing: -0.015em;
+   line-height: 1.2;
+  }
+  h3 {
+   font-size: var(--subhead-size);
+   font-weight: 600;
+   letter-spacing: -0.01em;
+   line-height: 1.25;
+  }
+  p{
+   margin: 0;
+   color: var(--on-surface);
+   max-width: 65ch;
+  }
+
+  .kicker {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--secondary);
+    text-shadow: var(--glow-text);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .mono-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+  }
+  .neon-pink { color: var(--primary); text-shadow: var(--glow-text); }
+  .neon-cyan { color: var(--secondary); text-shadow: var(--glow-text); }
+  .neon-yellow { color: var(--tertiary); text-shadow: var(--glow-text); }
+
+  /* Neon panels */
+  .neon-panel {
+    background: var(--surface-container);
+    border: var(--neon-border);
+    box-shadow: var(--neon-inset);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-lg);
+  }
+  .neon-panel.is-cyan {
+    border: var(--cyan-border);
+    box-shadow: var(--cyan-inset);
+  }
+  .neon-panel.is-yellow {
+    border: var(--yellow-border);
+    box-shadow: var(--yellow-inset);
+  }
+  .inset-panel {
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    padding: var(--space-md);
+  }
+
+  /* Buttons */
+  button, input, select, textarea {
+    font-family: inherit;
+  }
+  .btn-neon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    min-height: 44px;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-container);
+    color: var(--primary);
+    border: var(--neon-border-lit);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: box-shadow var(--dur-short) var(--ease-out),
+            border-color var(--dur-short) var(--ease-out),
+            background-color var(--dur-micro) var(--ease-out),
+            color var(--dur-micro) var(--ease-out);
+  }
+  .btn-neon:hover:not(:disabled) {
+    border-color: var(--primary);
+    box-shadow: var(--glow-primary);
+    text-shadow: var(--glow-text);
+    background: var(--surface-container-high);
+  }
+  .btn-neon:active:not(:disabled) {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+  .btn-neon:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-cyan {
+    color: var(--secondary);
+    border: var(--cyan-border-lit);
+  }
+  .btn-cyan:hover:not(:disabled) {
+    border-color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+    text-shadow: var(--glow-text);
+  }
+  .btn-cyan:active:not(:disabled) {
+    background: var(--surface-container-high);
+    color: var(--secondary);
+  }
+
+  .btn-yellow {
+    color: var(--tertiary);
+    border: var(--yellow-border);
+  }
+  .btn-yellow:hover:not(:disabled) {
+    border-color: var(--tertiary);
+    box-shadow: var(--glow-tertiary);
+    text-shadow: var(--glow-text);
+  }
+
+  .btn-compact {
+    min-height: 38px;
+    padding: var(--space-xs) var(--space-sm);
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border: 1px solid var(--outline);
+    color: var(--on-surface-variant);
+    background: transparent;
+    white-space: nowrap;
+  }
+  .badge-pink {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .badge-cyan {
+    border-color: var(--secondary);
+    color: var(--secondary);
+  }
+  .badge-yellow {
+    border-color: var(--tertiary);
+    color: var(--tertiary);
+  }
+  .badge-violet {
+    border-color: var(--data-4);
+    color: var(--data-4);
+  }
+
+  /* Header */
+  .arcade-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: end;
+    padding-bottom: var(--space-lg);
+    border-bottom: 1px solid var(--outline-variant);
+  }
+  .header-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    justify-content: flex-end;
+    align-items: center;
+  }
+  .header-subtitle {
+    margin-top: var(--space-sm);
+    color: var(--on-surface-variant);
+    font-size: var(--body-size);
+  }
+
+  /* House-Rule Gate Banner */
+  .gate-banner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-lg);
+    align-items: center;
+  }
+  .gate-rules-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-lg);
+    margin-top: var(--space-sm);
+    padding: 0;
+    list-style: none;
+  }
+  .gate-rules-list li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 0.875rem;
+    color: var(--on-surface);
+  }
+  .gate-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-xs);
+  }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+  .kpi-tile {
+    background: var(--surface-container);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .kpi-tile.is-highlight {
+    border: var(--neon-border);
+    box-shadow: var(--neon-inset);
+  }
+  .kpi-value {
+    font-family: var(--font-headline);
+    font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.85rem);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .kpi-caption {
+    font-size: 0.8rem;
+    color: var(--on-surface-variant);
+  }
+
+  /* Main Asymmetric Dashboard Grid */
+  .main-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: start;
+  }
+  .primary-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+  .hud-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  /* Now Playing Preview Deck */
+  .deck-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+  }
+  .viz-stage {
+    position: relative;
+    background: var(--background);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    min-height: 270px;
+    height: 280px;
+    overflow: hidden;
+    margin-bottom: var(--space-md);
+  }
+  #preview-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .viz-overlay-hud {
+    position: absolute;
+    top: var(--space-sm);
+    left: var(--space-sm);
+    right: var(--space-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    gap: var(--space-sm);
+  }
+  .viz-pill {
+    background: color-mix(in srgb, var(--background) 85%, transparent);
+    border: 1px solid var(--outline-variant);
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: 0.7rem;
+    color: var(--on-surface);
+  }
+
+  .deck-controls {
+    display: grid;
+    gap: var(--space-md);
+  }
+  .deck-transport {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+  .scrubber-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-sm);
+    align-items: center;
+  }
+  .deck-secondary-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-md);
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--outline-variant);
+  }
+  .viz-mode-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    align-items: center;
+  }
+
+  /* Range sliders */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--surface-container-low);
+    height: 6px;
+    border-radius: var(--rounded);
+    border: 1px solid var(--outline-variant);
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: var(--rounded);
+    background: var(--secondary);
+    border: 1px solid var(--background);
+    box-shadow: var(--glow-secondary);
+    cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: var(--rounded);
+    background: var(--secondary);
+    border: 1px solid var(--background);
+    cursor: pointer;
+  }
+
+  /* Filter & Search Bar */
+  .filter-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+  .category-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+  .filter-chip {
+    min-height: 44px;
+    padding: var(--space-xs) var(--space-md);
+    background: var(--surface-container-low);
+    color: var(--on-surface-variant);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: border-color var(--dur-micro) var(--ease-out),
+             color var(--dur-micro) var(--ease-out),
+             box-shadow var(--dur-micro) var(--ease-out),
+             background-color var(--dur-micro) var(--ease-out);
+  }
+  .filter-chip:hover {
+    border-color: var(--secondary);
+    color: var(--on-surface);
+  }
+  .filter-chip.is-active {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    border-color: var(--primary);
+    box-shadow: var(--glow-primary);
+  }
+
+  .search-sort-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--space-md);
+    align-items: end;
+  }
+
+  /* Inputs & Labels */
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .field-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+  }
+  .field-input, .field-select, .field-textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.6rem 0.85rem;
+    background: var(--surface-container-low);
+    color: var(--on-surface);
+    border: 1px solid var(--outline-variant);
+    border-bottom: 2px solid var(--outline);
+    border-radius: var(--rounded);
+    font-size: var(--body-size);
+    transition: border-color var(--dur-micro) var(--ease-out),
+            box-shadow var(--dur-micro) var(--ease-out);
+  }
+  .field-select {
+    padding-right: 2.25rem;
+  }
+  .field-textarea {
+    min-height: 80px;
+    resize: vertical;
+  }
+  .field-input:focus, .field-select:focus, .field-textarea:focus {
+    outline: none;
+    border-bottom-color: var(--primary);
+    box-shadow: var(--glow-primary);
+  }
+
+  /* Adaptive Library Card Grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+    gap: var(--space-md);
+  }
+  .card-wrapper {
+    container-type: inline-size;
+  }
+  .drop-card {
+    background: var(--surface-container);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded-lg);
+    padding: var(--space-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    height: 100%;
+    transition: border-color var(--dur-short) var(--ease-out),
+             box-shadow var(--dur-short) var(--ease-out);
+  }
+  .drop-card:hover {
+    border-color: color-mix(in srgb, var(--secondary) 55%, transparent);
+  }
+  .drop-card.is-playing {
+    border: var(--neon-border-lit);
+    box-shadow: var(--glow-primary), var(--neon-inset);
+    background: var(--surface-container-high);
+  }
+  .drop-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+  }
+  .drop-title {
+    font-family: var(--font-headline);
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--on-surface);
+    line-height: 1.25;
+  }
+  .drop-creator {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--secondary);
+  }
+  .drop-note {
+    font-size: 0.875rem;
+    color: var(--on-surface-variant);
+    line-height: 1.5;
+    flex-grow: 1;
+  }
+  .drop-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    font-family: var(--font-label);
+    font-size: 0.72rem;
+    color: var(--on-surface-variant);
+    padding: var(--space-xs) 0;
+    border-top: 1px solid var(--outline-variant);
+    border-bottom: 1px solid var(--outline-variant);
+  }
+  .drop-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-top: var(--space-xs);
+  }
+  .reaction-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+  .react-btn {
+    min-height: 36px;
+    padding: 0.2rem 0.55rem;
+    background: var(--surface-container-low);
+    color: var(--on-surface);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: 0.75rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    transition: border-color var(--dur-micro) var(--ease-out),
+             box-shadow var(--dur-micro) var(--ease-out);
+  }
+  .react-btn:hover {
+    border-color: var(--secondary);
+  }
+  .react-btn.is-active {
+    border-color: var(--secondary);
+    color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+  .tip-btn {
+    min-height: 36px;
+    padding: 0.2rem 0.6rem;
+    background: var(--surface-container-low);
+    color: var(--tertiary);
+    border: var(--yellow-border);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    transition: box-shadow var(--dur-micro) var(--ease-out),
+             border-color var(--dur-micro) var(--ease-out);
+  }
+  .tip-btn:hover {
+    border-color: var(--tertiary);
+    box-shadow: var(--glow-tertiary);
+  }
+
+  /* Checkboxes */
+  .checkbox-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-sm);
+    align-items: start;
+    padding: var(--space-sm);
+    background: var(--surface-container-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded);
+    cursor: pointer;
+  }
+  .checkbox-row input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .checkbox-text {
+    font-size: 0.84rem;
+    color: var(--on-surface);
+    line-height: 1.45;
+  }
+
+  /* Inline Status Messages */
+  .status-banner {
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--rounded);
+    font-size: 0.85rem;
+    border: 1px solid var(--outline-variant);
+    display: none;
+  }
+  .status-banner.is-visible { display: block; }
+  .status-banner.is-error {
+    border-color: var(--error);
+    color: var(--error);
+    background: color-mix(in srgb, var(--error) 10%, var(--surface-container-low));
+  }
+  .status-banner.is-success {
+    border-color: var(--positive);
+   color: var(--positive);
+   background: color-mix(in srgb, var(--positive) 10%, var(--surface-container-low));
+ }
+
+ /* Ledger Table / Feed */
+ .ledger-list {
+   display: flex;
+   flex-direction: column;
+   gap: var(--space-xs);
+   max-height: 280px;
+   overflow-y: auto;
+   padding-right: var(--space-xs);
+ }
+ .ledger-entry {
+   display: grid;
+   grid-template-columns: auto minmax(0, 1fr) auto;
+   gap: var(--space-sm);
+   align-items: center;
+   padding: var(--space-xs) var(--space-sm);
+   background: var(--surface-container-low);
+   border-left: 2px solid var(--secondary);
+   border-radius: var(--rounded);
+   font-family: var(--font-label);
+   font-size: 0.72rem;
+ }
+ .ledger-entry.is-tip { border-left-color: var(--tertiary); }
+ .ledger-entry.is-submit { border-left-color: var(--primary); }
+ .ledger-time { color: var(--on-surface-variant); }
+ .ledger-msg { color: var(--on-surface); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+ /* Empty state */
+ .empty-state {
+   text-align: left;
+   padding: var(--space-xl);
+   background: var(--surface-container-low);
+   border: 1px dashed var(--outline);
+   border-radius: var(--rounded-lg);
+   display: flex;
+   flex-direction: column;
+   gap: var(--space-sm);
+   align-items: flex-start;
+ }
+
+ /* Footer */
+ .arcade-footer {
+   border-top: 1px solid var(--outline-variant);
+   padding-top: var(--space-lg);
+   display: flex;
+   flex-wrap: wrap;
+   justify-content: space-between;
+   align-items: center;
+   gap: var(--space-md);
+   color: var(--on-surface-variant);
+   font-size: 0.82rem;
+ }
+
+ /* Responsive adjustments */
+ @container (max-width: 340px) {
+   .drop-actions { flex-direction: column; align-items: stretch; }
+ }
+
+ @media (max-width: 960px) {
+   .main-columns { grid-template-columns: 1fr; }
+   .arcade-header { grid-template-columns: 1fr; }
+   .header-meta { justify-content: flex-start; }
+   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+   .gate-banner { grid-template-columns: 1fr; }
+   .gate-actions { align-items: flex-start; }
+ }
+
+ @media (max-width: 640px) {
+   .page-grid { padding: var(--space-md); gap: var(--space-md); }
+   .kpi-grid { grid-template-columns: 1fr; }
+   .search-sort-row { grid-template-columns: 1fr; }
+   .viz-stage { min-height: 220px; height: 220px; }
+ }
+
+   @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+     animation-duration: 0.01ms !important;
+     transition-duration: 0.01ms !important;
+     scroll-behavior: auto !important;
+    }
+   }
+</style>
+</head>
+<body>
+<div class="page-grid">
+
+   <!-- HEADER -->
+   <header class="arcade-header">
+    <div>
+     <span class="kicker">
+       <i data-lucide="shield-check" aria-hidden="true" width="14" height="14"></i>
+       The Sovereign Arcade · Mini App Hub · @ThefiltylumexBot
+     </span>
+     <h1>Creator Library</h1>
+     <p class="header-subtitle">
+       Clean, scam-free, algorithm-free music and video showcase. Every drop plays offline via synthesized Web Audio and HTML5 Canvas visualizers.
+     </p>
+    </div>
+    <div class="header-meta">
+     <span class="badge badge-cyan">Feed: Chronological · No Algo</span>
+     <span class="badge badge-pink">Zero Paywalls · 100% Free</span>
+     <span class="badge badge-yellow" id="header-wallet-badge">Demo Wallet: 250 Stars</span>
+    </div>
+   </header>
+
+   <!-- 1. HOUSE-RULE GATE / PLEDGE BANNER -->
+   <section class="neon-panel is-yellow gate-banner" aria-labelledby="gate-heading">
+    <div>
+     <span class="kicker neon-yellow">
+       <i data-lucide="alert-triangle" aria-hidden="true" width="14" height="14"></i>
+       House-Rule Gate &amp; Creator Pledge
+     </span>
+     <h2 id="gate-heading" style="margin-top: var(--space-xs);">Original Handmade &amp; Self-Made AI Drops Only</h2>
+     <p style="margin-top: var(--space-xs); color: var(--on-surface-variant);">
+       The Sovereign Arcade runs under a strict Gatekeeper standard: judge by conduct, keep the ledger clean, and protect creators from stolen work and DMCA traps.
+     </p>
+     <ul class="gate-rules-list">
+       <li>
+         <i data-lucide="check-circle-2" aria-hidden="true" width="16" height="16" class="neon-cyan"></i>
+         <span>Allowed: Original handmade music &amp; video, or self-prompted AI music &amp; video</span>
+       </li>
+       <li>
+         <i data-lucide="x-octagon" aria-hidden="true" width="16" height="16" class="neon-pink"></i>
+         <span>Banned: Corporate copyrighted tracks, uncredited rips, or spam bots</span>
+       </li>
+     </ul>
+    </div>
+    <div class="gate-actions">
+     <button type="button" class="btn-neon btn-yellow" id="pledge-toggle-btn" onclick="toggleCreatorPledge()">
+       <i data-lucide="file-signature" aria-hidden="true" width="16" height="16"></i>
+       <span id="pledge-btn-label">Sign Creator Pledge</span>
+     </button>
+     <span class="mono-label" id="pledge-status-text">Status: Browsing Mode · Sign to unlock drop badge</span>
+    </div>
+   </section>
+
+   <!-- SUMMARY TELEMETRY STRIP -->
+   <section class="kpi-grid" aria-label="Arcade Library Metrics">
+    <div class="kpi-tile is-highlight">
+     <span class="mono-label">Library Drops</span>
+     <span class="kpi-value neon-pink" id="kpi-total-drops">0</span>
+     <span class="kpi-caption" id="kpi-split-caption">0 Original · 0 Self-Made AI</span>
+    </div>
+    <div class="kpi-tile">
+      <span class="mono-label">Demo Stars Tipped</span>
+      <span class="kpi-value neon-yellow" id="kpi-total-stars">0</span>
+      <span class="kpi-caption">Optional creator tips · 0% house cut</span>
+    </div>
+    <div class="kpi-tile">
+      <span class="mono-label">Community Reactions</span>
+      <span class="kpi-value neon-cyan" id="kpi-total-reactions">0</span>
+      <span class="kpi-caption">Direct chat-style support counters</span>
+    </div>
+    <div class="kpi-tile">
+      <span class="mono-label">Ledger Entries</span>
+      <span class="kpi-value" id="kpi-ledger-count">0</span>
+      <span class="kpi-caption">Chronological audit trail</span>
+    </div>
+   </section>
+
+   <!-- MAIN ASYMMETRIC STAGE -->
+   <div class="main-columns">
+
+    <!-- LEFT / PRIMARY COLUMN: PREVIEW DECK + BROWSABLE FEED -->
+    <div class="primary-column">
+
+      <!-- 3. INTERACTIVE AUDIO / VIDEO PREVIEW DECK -->
+      <section class="neon-panel is-cyan" aria-labelledby="deck-heading">
+       <div class="deck-header">
+        <div>
+          <span class="kicker">
+           <i data-lucide="radio" aria-hidden="true" width="14" height="14"></i>
+           Built-In HTML5 Preview Deck
+          </span>
+          <h2 id="deck-heading" style="margin-top: var(--space-xs);">Select a drop to preview</h2>
+          <p class="mono-label" id="deck-meta" style="margin-top: var(--space-xs);">Offline WebAudio Synth + 60Hz Canvas Engine</p>
+        </div>
+        <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
+          <span class="badge badge-cyan" id="deck-category-badge">Ready</span>
+          <span class="badge badge-yellow" id="deck-bpm-badge">118 BPM</span>
+        </div>
+       </div>
+
+       <div class="viz-stage" id="viz-stage">
+        <canvas id="preview-canvas" aria-label="Interactive audio and video canvas visualizer"></canvas>
+        <div class="viz-overlay-hud">
+          <span class="viz-pill" id="viz-mode-pill">MODE: AUTO-MATCH</span>
+          <span class="viz-pill" id="viz-state-pill">IDLE · PRESS PLAY</span>
+        </div>
+       </div>
+
+       <div class="deck-controls">
+        <div class="scrubber-row">
+          <span class="mono-label" id="deck-time-current">00:00</span>
+          <input type="range" id="deck-scrubber" min="0" max="100" value="0" aria-label="Playback progress scrubber" oninput="scrubPlayback(this.value)">
+          <span class="mono-label" id="deck-time-total">00:36</span>
+        </div>
+
+        <div class="deck-transport">
+          <button type="button" class="btn-neon" id="deck-play-btn" onclick="togglePlayback()">
+           <i data-lucide="play" aria-hidden="true" width="16" height="16"></i>
+           <span id="deck-play-label">Play Preview</span>
+          </button>
+          <button type="button" class="btn-neon btn-cyan btn-compact" onclick="restartPlayback()">
+           <i data-lucide="rotate-ccw" aria-hidden="true" width="15" height="15"></i>
+           <span>Restart</span>
+          </button>
+          <button type="button" class="btn-neon btn-cyan btn-compact" id="deck-loop-btn" onclick="toggleLoop()">
+           <i data-lucide="repeat" aria-hidden="true" width="15" height="15"></i>
+           <span id="deck-loop-label">Loop: On</span>
+          </button>
+          <button type="button" class="btn-neon btn-yellow btn-compact" onclick="tipActiveDrop(5)">
+           <i data-lucide="star" aria-hidden="true" width="15" height="15"></i>
+           <span>Tip +5 Stars</span>
+          </button>
+        </div>
+
+       <div class="deck-secondary-row">
+         <div class="field-group" style="min-width: 170px;">
+          <label for="deck-volume" class="field-label">Synth Volume (<span id="deck-vol-readout">75%</span>)</label>
+          <input type="range" id="deck-volume" min="0" max="100" value="75" oninput="setVolumeFromSlider(this.value)">
+         </div>
+         <div class="viz-mode-group" role="group" aria-label="Canvas Visualizer Lens">
+          <span class="mono-label" style="margin-right: var(--space-xs);">Visual Lens:</span>
+          <button type="button" class="filter-chip is-active" data-viz="auto" onclick="setVizMode('auto')">Auto</button>
+          <button type="button" class="filter-chip" data-viz="spectrum" onclick="setVizMode('spectrum')">Spectrum</button>
+          <button type="button" class="filter-chip" data-viz="horizon" onclick="setVizMode('horizon')">Vector</button>
+          <button type="button" class="filter-chip" data-viz="starfield" onclick="setVizMode('starfield')">Pixel</button>
+          <button type="button" class="filter-chip" data-viz="lattice" onclick="setVizMode('lattice')">Lattice</button>
+        </div>
+       </div>
+     </div>
+    </section>
+
+    <!-- 2. BROWSABLE LIBRARY FEED -->
+    <section class="neon-panel" aria-labelledby="feed-heading">
+     <div class="deck-header">
+       <div>
+        <span class="kicker neon-pink">
+          <i data-lucide="disc-3" aria-hidden="true" width="14" height="14"></i>
+          Chronological Showcase
+        </span>
+        <h2 id="feed-heading" style="margin-top: var(--space-xs);">Browse Creator Drops</h2>
+       </div>
+       <span class="mono-label" id="feed-count-label">Showing 0 drops</span>
+     </div>
+
+     <div class="filter-toolbar">
+       <div class="category-tabs" role="tablist" aria-label="Category Filters">
+        <button type="button" class="filter-chip is-active" data-cat="All" onclick="setCategoryFilter('All')">All</button>
+        <button type="button" class="filter-chip" data-cat="Original Music" onclick="setCategoryFilter('Original Music')">Original Music</button>
+        <button type="button" class="filter-chip" data-cat="AI Music" onclick="setCategoryFilter('AI Music')">AI Music</button>
+        <button type="button" class="filter-chip" data-cat="Original Video" onclick="setCategoryFilter('Original Video')">Original Video</button>
+        <button type="button" class="filter-chip" data-cat="AI Video" onclick="setCategoryFilter('AI Video')">AI Video</button>
+       </div>
+
+       <div class="search-sort-row">
+        <div class="field-group">
+          <label for="search-input" class="field-label">Search Title, Creator, or Tooling</label>
+          <input type="text" id="search-input" class="field-input" placeholder="e.g. synthwave, @nova, pixel" oninput="onSearchInput(this.value)">
+        </div>
+        <div class="field-group">
+          <label for="sort-select" class="field-label">Sort Order</label>
+          <select id="sort-select" class="field-select" onchange="setSortOrder(this.value)">
+           <option value="newest">Newest First (Chronological)</option>
+           <option value="stars">Most Stars Tipped</option>
+           <option value="reactions">Most Reactions</option>
+          </select>
+        </div>
+       </div>
+     </div>
+
+     <div id="library-grid" class="card-grid" style="margin-top: var(--space-lg);"></div>
+    </section>
+
+   </div>
+
+   <!-- RIGHT / HUD COLUMN: SUBMISSION FORM + STARS ECONOMICS + LEDGER -->
+   <aside class="hud-column">
+
+    <!-- 4. CREATOR SUBMISSION FORM -->
+     <section class="neon-panel" aria-labelledby="submit-heading">
+       <span class="kicker neon-pink">
+        <i data-lucide="upload-cloud" aria-hidden="true" width="14" height="14"></i>
+        Creator Submission Gate
+       </span>
+       <h2 id="submit-heading" style="margin-top: var(--space-xs);">Publish Your Drop</h2>
+       <p style="margin-top: var(--space-xs); color: var(--on-surface-variant); font-size: 0.88rem;">
+        Add your own handmade or self-made AI audio/video drop to the local library. Your chosen synth &amp; canvas engine builds an instant offline preview.
+       </p>
+
+       <form id="submit-drop-form" onsubmit="handleDropSubmit(event)" style="display: flex; flex-direction: column; gap: var(--space-md); margin-top: var(--space-md);">
+        <div class="field-group">
+          <label for="sub-title" class="field-label">Drop Title</label>
+          <input type="text" id="sub-title" class="field-input" maxlength="60" placeholder="e.g. Neon Alleyway Echoes">
+        </div>
+
+        <div class="field-group">
+          <label for="sub-creator" class="field-label">Creator Telegram Handle</label>
+          <input type="text" id="sub-creator" class="field-input" maxlength="32" placeholder="e.g. @synthmaker">
+        </div>
+
+        <div class="field-group">
+          <label for="sub-category" class="field-label">Category</label>
+          <select id="sub-category" class="field-select">
+           <option value="Original Music">Original Music</option>
+           <option value="AI Music">AI Music</option>
+           <option value="Original Video">Original Video</option>
+           <option value="AI Video">AI Video</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="sub-tooling" class="field-label">Creation Tooling / Workflow</label>
+          <input type="text" id="sub-tooling" class="field-input" maxlength="64" placeholder="e.g. Hardware Synth + Web Audio">
+        </div>
+
+        <div class="search-sort-row">
+          <div class="field-group">
+           <label for="sub-preset" class="field-label">Offline Preview Engine</label>
+           <select id="sub-preset" class="field-select">
+            <option value="neon-arpeggio">Neon Arpeggio (Synthwave)</option>
+            <option value="neural-chords">Neural Chords (AI Ambient)</option>
+            <option value="pixel-chiptune">Pixel Chiptune (8-Bit Arcade)</option>
+            <option value="cyber-break">Cyber Break (Glitch Bass)</option>
+            <option value="ambient-observatory">Observatory Pad (Deep Space)</option>
+            <option value="synth-pulse">Acid Voltage (Electro Pulse)</option>
+           </select>
+          </div>
+          <div class="field-group">
+           <label for="sub-bpm" class="field-label">Tempo: <span id="sub-bpm-val">120</span> BPM</label>
+           <input type="range" id="sub-bpm" min="72" max="156" value="120" oninput="updateSubmitBpmLabel(this.value)">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="sub-note" class="field-label">Creator Note &amp; Provenance</label>
+          <textarea id="sub-note" class="field-textarea" maxlength="200" placeholder="Describe how you composed, animated, or prompted this drop yourself."></textarea>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: var(--space-xs);">
+          <span class="field-label">Mandatory Rights Verification</span>
+          <label class="checkbox-row">
+           <input type="checkbox" id="chk-original">
+           <span class="checkbox-text">I created this track or video myself (handmade original OR self-prompted AI workflow).</span>
+          </label>
+          <label class="checkbox-row">
+           <input type="checkbox" id="chk-nocopyright">
+           <span class="checkbox-text">Contains zero corporate copyrighted music, uncleared commercial stems, or other people's rips.</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="chk-gatekeeper">
+            <span class="checkbox-text">I accept the Sovereign Gatekeeper Rule: fake/stolen drops are pulled and logged.</span>
+          </label>
+         </div>
+
+         <div id="form-status-banner" class="status-banner" role="status" aria-live="polite"></div>
+
+         <button type="submit" class="btn-neon">
+          <i data-lucide="plus-circle" aria-hidden="true" width="16" height="16"></i>
+          <span>Publish Drop to Library</span>
+         </button>
+        </form>
+      </section>
+
+      <!-- 5. TELEGRAM STARS WALLET & CREATOR ECONOMICS -->
+      <section class="neon-panel is-yellow" aria-labelledby="stars-heading">
+        <span class="kicker neon-yellow">
+         <i data-lucide="sparkles" aria-hidden="true" width="14" height="14"></i>
+         Optional Telegram Stars Tipping
+        </span>
+        <h2 id="stars-heading" style="margin-top: var(--space-xs);">Demo Stars Wallet</h2>
+        <div class="inset-panel" style="margin-top: var(--space-md); display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+         <div>
+          <span class="mono-label">Available Demo Balance</span>
+          <div class="kpi-value neon-yellow" id="wallet-balance-readout">250 Stars</div>
+         </div>
+         <button type="button" class="btn-neon btn-yellow btn-compact" onclick="refillDemoStars()">
+          <i data-lucide="coins" aria-hidden="true" width="14" height="14"></i>
+          <span>+100 Test Stars</span>
+         </button>
+        </div>
+        <p style="margin-top: var(--space-sm); font-size: 0.83rem; color: var(--on-surface-variant);">
+         Listening and browsing are 100% free with zero paywalls. In live Telegram Mini Apps, digital tips use Telegram Stars (creators withdraw ~$0.013/Star via Fragment after 21 days from 1,000 Stars, or spend at $0.02/Star on Telegram Ads).
+        </p>
+        <div id="tip-status-banner" class="status-banner" style="margin-top: var(--space-sm);" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- SOVEREIGN ARCADE LEDGER -->
+      <section class="neon-panel is-cyan" aria-labelledby="ledger-heading">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+         <div>
+          <span class="kicker">
+            <i data-lucide="scroll-text" aria-hidden="true" width="14" height="14"></i>
+            Tamper-Proof Log
+          </span>
+          <h2 id="ledger-heading" style="margin-top: var(--space-xs);">Arcade Ledger</h2>
+         </div>
+         <div style="display: flex; gap: var(--space-xs);">
+          <button type="button" class="btn-neon btn-cyan btn-compact" onclick="exportLedgerCsv()">
+            <i data-lucide="download" aria-hidden="true" width="14" height="14"></i>
+            <span>CSV</span>
+          </button>
+          <button type="button" class="btn-neon btn-compact" id="reset-state-btn" onclick="resetArcadeState(this)">
+            <span>Reset</span>
+          </button>
+         </div>
+        </div>
+        <p style="font-size: 0.82rem; color: var(--on-surface-variant); margin-bottom: var(--space-sm);">
+         Every pledge, submission, and Star tip is written down when it happens.
+        </p>
+        <div class="ledger-list" id="ledger-list"></div>
+      </section>
+
+    </aside>
+   </div>
+
+  <!-- FOOTER -->
+  <footer class="arcade-footer">
+   <span>The Sovereign Arcade · Built for Telegram WebView · Same-Origin Protected · Zero External Audio Dependencies</span>
+   <span class="mono-label">Prototype: Creator Library v1.0 · Offline Web Audio &amp; Canvas</span>
+  </footer>
+
+</div>
+
+<api-shim></api-shim>
+<script>
+  const STARTER_DROPS = [
+   {
+    id: `drop-01`,
+    title: `Midnight Cabinet Run`,
+    creator: `@james_synth`,
+    category: `Original Music`,
+    tooling: `Web Audio FM Synth + Analog Bass`,
+    preset: `neon-arpeggio`,
+    vizMode: `spectrum`,
+    bpm: 118,
+    durationSec: 36,
+    note: `Composed from scratch on a 2-oscillator FM synth patch inspired by late-night 1984 arcade cabinets.`,
+    stars: 42,
+    reactions: { fire: 18, volt: 11, gem: 7 },
+    userReacted: { fire: false, volt: false, gem: false },
+    isDemo: true,
+    createdAt: 1765180800000
+   },
+   {
+    id: `drop-02`,
+    title: `Latent Drift v4 (Prompted Stems)`,
+    creator: `@aria_ai_audio`,
+    category: `AI Music`,
+    tooling: `Self-Prompted AI Audio + Manual Mastering`,
+    preset: `neural-chords`,
+    vizMode: `lattice`,
+    bpm: 96,
+    durationSec: 40,
+    note: `Generated from 14 iterative text prompts and re-chopped manually in a local DAW. Zero copyrighted reference tracks.`,
+    stars: 29,
+    reactions: { fire: 12, volt: 15, gem: 9 },
+    userReacted: { fire: false, volt: false, gem: false },
+    isDemo: true,
+    createdAt: 1765177200000
+   },
+   {
+    id: `drop-03`,
+    title: `Vector Defender 1984`,
+    creator: `@pixel_kaito`,
+    category: `Original Video`,
+    tooling: `Hand-Coded HTML5 Canvas + 8-Bit Chiptune`,
+    preset: `pixel-chiptune`,
+    vizMode: `starfield`,
+    bpm: 132,
+    durationSec: 32,
+    note: `Crisp pixel starfield flyover with imageSmoothingEnabled disabled and zero-dependency square-wave lead.`,
+    stars: 64,
+    reactions: { fire: 27, volt: 22, gem: 14 },
+    userReacted: { fire: false, volt: false, gem: false },
+    isDemo: true,
+    createdAt: 1765173600000
+   },
+   {
+    id: `drop-04`,
+    title: `Glass Metropolis Loop`,
+    creator: `@noir_frames`,
+    category: `AI Video`,
+    tooling: `Self-Directed AI Video Seed + Custom Shader`,
+    preset: `cyber-break`,
+    vizMode: `horizon`,
+    bpm: 124,
+    durationSec: 38,
+    note: `Self-crafted rain-slicked skyline motion prompt paired with an original glitch-bass synth groove.`,
+     stars: 37,
+     reactions: { fire: 16, volt: 19, gem: 11 },
+     userReacted: { fire: false, volt: false, gem: false },
+     isDemo: true,
+     createdAt: 1765170000000
+    },
+    {
+     id: `drop-05`,
+     title: `Dial-Up Cathedral`,
+     creator: `@mira_keys`,
+     category: `Original Music`,
+     tooling: `Hardware Poly Synth + Tape Delay`,
+     preset: `ambient-observatory`,
+     vizMode: `spectrum`,
+     bpm: 84,
+     durationSec: 44,
+     note: `Slow evolving fifths and warm low-pass sweeps recorded in a single live take for tabletop dungeon sessions.`,
+     stars: 51,
+     reactions: { fire: 14, volt: 9, gem: 21 },
+     userReacted: { fire: false, volt: false, gem: false },
+     isDemo: true,
+     createdAt: 1765166400000
+    },
+    {
+     id: `drop-06`,
+     title: `Prompted Voltage #09`,
+     creator: `@ton_builder`,
+     category: `AI Music`,
+     tooling: `Self-Trained LoRA Audio + Acid Bass`,
+     preset: `synth-pulse`,
+     vizMode: `lattice`,
+     bpm: 110,
+     durationSec: 34,
+     note: `Trained strictly on my own public-domain modular recordings; built to loop cleanly inside Telegram Mini Apps.`,
+     stars: 23,
+     reactions: { fire: 10, volt: 13, gem: 6 },
+     userReacted: { fire: false, volt: false, gem: false },
+     isDemo: true,
+     createdAt: 1765162800000
+    },
+    {
+     id: `drop-07`,
+     title: `Neon Horizon Chase`,
+     creator: `@vectra_studio`,
+     category: `Original Video`,
+     tooling: `Procedural Vector Grid + Synthwave Lead`,
+     preset: `neon-arpeggio`,
+     vizMode: `horizon`,
+     bpm: 122,
+     durationSec: 36,
+     note: `Pure math-driven perspective grid and wireframe sun generated in real time at 60Hz.`,
+     stars: 45,
+     reactions: { fire: 20, volt: 17, gem: 12 },
+     userReacted: { fire: false, volt: false, gem: false },
+     isDemo: true,
+     createdAt: 1765159200000
+    },
+    {
+     id: `drop-08`,
+     title: `Neural Starlight Reel`,
+     creator: `@flux_dreamer`,
+     category: `AI Video`,
+     tooling: `Self-Prompted AI Motion + Procedural Chords`,
+     preset: `neural-chords`,
+     vizMode: `starfield`,
+     bpm: 98,
+     durationSec: 40,
+     note: `Original celestial prompt sequence paired with a clean ambient progression for chill lobby breaks.`,
+     stars: 31,
+     reactions: { fire: 11, volt: 14, gem: 15 },
+     userReacted: { fire: false, volt: false, gem: false },
+     isDemo: true,
+     createdAt: 1765155600000
+    }
+  ];
+
+  const STARTER_LEDGER = [
+   { time: `12:00`, type: `gate`, text: `Gatekeeper active: Original & Self-Made AI rule enforced.` },
+    { time: `12:02`, type: `submit`, text: `8 verified starter drops indexed chronologically.` },
+    { time: `12:05`, type: `tip`, text: `Zero-paywall demo wallet initialized with 250 Stars.` }
+  ];
+
+  const appState = {
+   pledgeSigned: false,
+   walletStars: 250,
+   drops: JSON.parse(JSON.stringify(STARTER_DROPS)),
+   ledger: JSON.parse(JSON.stringify(STARTER_LEDGER)),
+   activeCategory: `All`,
+   searchQuery: ``,
+   sortOrder: `newest`,
+   activeDropId: `drop-01`,
+   vizOverride: `auto`,
+   loopEnabled: true,
+   volume: 0.75
+  };
+
+  /* Audio Engine State */
+  let audioCtx = null;
+  let masterGain = null;
+  let analyserNode = null;
+  let freqData = null;
+  let timeData = null;
+  let isPlaying = false;
+  let playbackElapsed = 0;
+  let stepIndex = 0;
+  let schedulerTimer = null;
+  let progressTimer = null;
+  let animFrameId = null;
+
+  const SCALES = {
+   'neon-arpeggio': [146.83, 174.61, 220.00, 261.63, 293.66, 349.23, 440.00, 523.25],
+   'neural-chords': [130.81, 164.81, 196.00, 246.94, 261.63, 329.63, 392.00, 493.88],
+   'pixel-chiptune': [261.63, 311.13, 392.00, 466.16, 523.25, 622.25, 783.99, 622.25],
+   'cyber-break': [110.00, 130.81, 146.83, 164.81, 196.00, 220.00, 261.63, 293.66],
+   'ambient-observatory': [130.81, 196.00, 246.94, 293.66, 329.63, 392.00, 493.88, 587.33],
+   'synth-pulse': [116.54, 138.59, 174.61, 207.65, 233.08, 277.18, 349.23, 415.30]
+  };
+
+  function cloneDefaultDrops() {
+   return JSON.parse(JSON.stringify(STARTER_DROPS));
+  }
+
+  function cloneDefaultLedger() {
+   return JSON.parse(JSON.stringify(STARTER_LEDGER));
+  }
+
+  function formatTime(sec) {
+   const s = Math.max(0, Math.floor(sec));
+   const m = Math.floor(s / 60);
+   const r = s % 60;
+   return `${String(m).padStart(2, `0`)}:${String(r).padStart(2, `0`)}`;
+  }
+
+  function nowClockString() {
+   const d = new Date();
+   return `${String(d.getHours()).padStart(2, `0`)}:${String(d.getMinutes()).padStart(2, `0`)}`;
+  }
+
+  function getActiveDrop() {
+   return appState.drops.find((d) => d.id === appState.activeDropId) || appState.drops[0] || null;
+  }
+
+  async function persistAppState() {
+   try {
+     if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+       await window.notebookAppApi.setAppState({
+         pledgeSigned: appState.pledgeSigned,
+         walletStars: appState.walletStars,
+         drops: appState.drops,
+         ledger: appState.ledger.slice(0, 40),
+         activeCategory: appState.activeCategory,
+         sortOrder: appState.sortOrder,
+       activeDropId: appState.activeDropId,
+       vizOverride: appState.vizOverride,
+       loopEnabled: appState.loopEnabled,
+       volume: appState.volume
+      });
+    }
+   } catch (err) {
+    /* Ignore storage errors gracefully */
+   }
+  }
+
+  function addLedgerEntry(type, text) {
+   appState.ledger.unshift({
+     time: nowClockString(),
+     type: type,
+     text: text
+   });
+   if (appState.ledger.length > 40) {
+     appState.ledger = appState.ledger.slice(0, 40);
+   }
+  }
+
+  /* Web Audio Synthesis Engine */
+  function ensureAudioContext() {
+    if (!audioCtx) {
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtor) return false;
+      audioCtx = new AudioCtor();
+      const compressor = audioCtx.createDynamicsCompressor();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = appState.volume;
+      analyserNode = audioCtx.createAnalyser();
+      analyserNode.fftSize = 128;
+      freqData = new Uint8Array(analyserNode.frequencyBinCount);
+      timeData = new Uint8Array(analyserNode.fftSize);
+      compressor.connect(masterGain);
+      masterGain.connect(analyserNode);
+      analyserNode.connect(audioCtx.destination);
+      audioCtx._compressorNode = compressor;
+    }
+    if (audioCtx.state === `suspended`) {
+      audioCtx.resume();
+    }
+    return true;
+  }
+
+  function triggerSynthStep(drop, step) {
+   if (!audioCtx || !audioCtx._compressorNode) return;
+   const now = audioCtx.currentTime;
+   const preset = drop.preset || `neon-arpeggio`;
+   const scale = SCALES[preset] || SCALES[`neon-arpeggio`];
+   const beatSec = 60 / (drop.bpm || 120) / 2;
+
+   /* Melodic voice */
+   const osc = audioCtx.createOscillator();
+   const filter = audioCtx.createBiquadFilter();
+   const env = audioCtx.createGain();
+
+   let noteFreq = scale[step % scale.length];
+   if (preset === `neon-arpeggio`) {
+     osc.type = `sawtooth`;
+     const arpPattern = [0, 2, 4, 7, 4, 2, 5, 3];
+     noteFreq = scale[arpPattern[step % arpPattern.length] % scale.length];
+     filter.type = `lowpass`;
+     filter.frequency.setValueAtTime(1600, now);
+     filter.frequency.exponentialRampToValueAtTime(420, now + beatSec * 0.9);
+   } else if (preset === `pixel-chiptune`) {
+     osc.type = `square`;
+     const chipPattern = [0, 4, 2, 5, 7, 5, 4, 1];
+     noteFreq = scale[chipPattern[step % chipPattern.length] % scale.length];
+     filter.type = `lowpass`;
+     filter.frequency.setValueAtTime(3200, now);
+   } else if (preset === `neural-chords` || preset === `ambient-observatory`) {
+     osc.type = `triangle`;
+     noteFreq = scale[(step * 2) % scale.length];
+     filter.type = `lowpass`;
+     filter.frequency.setValueAtTime(1100, now);
+   } else {
+    osc.type = step % 2 === 0 ? `sawtooth` : `square`;
+    noteFreq = scale[(step * 3) % scale.length];
+    filter.type = `bandpass`;
+    filter.frequency.setValueAtTime(950 + (step % 4) * 280, now);
+   }
+
+   osc.frequency.setValueAtTime(noteFreq, now);
+   const peakGain = preset === `pixel-chiptune` ? 0.14 : 0.2;
+   env.gain.setValueAtTime(0.001, now);
+   env.gain.linearRampToValueAtTime(peakGain, now + 0.015);
+   env.gain.exponentialRampToValueAtTime(0.001, now + beatSec * 0.92);
+
+   osc.connect(filter);
+   filter.connect(env);
+   env.connect(audioCtx._compressorNode);
+   osc.start(now);
+   osc.stop(now + beatSec);
+
+   /* Sub bass on quarter beats */
+   if (step % 2 === 0) {
+     const bassOsc = audioCtx.createOscillator();
+     const bassEnv = audioCtx.createGain();
+     bassOsc.type = preset === `synth-pulse` ? `sawtooth` : `sine`;
+     bassOsc.frequency.setValueAtTime(scale[0] * 0.5, now);
+     bassEnv.gain.setValueAtTime(0.001, now);
+     bassEnv.gain.linearRampToValueAtTime(0.24, now + 0.02);
+     bassEnv.gain.exponentialRampToValueAtTime(0.001, now + beatSec * 1.6);
+     bassOsc.connect(bassEnv);
+     bassEnv.connect(audioCtx._compressorNode);
+     bassOsc.start(now);
+     bassOsc.stop(now + beatSec * 1.7);
+   }
+
+   /* Kick & Hi-Hat percussion */
+   if (step % 4 === 0 && preset !== `ambient-observatory`) {
+     const kick = audioCtx.createOscillator();
+     const kEnv = audioCtx.createGain();
+     kick.type = `sine`;
+     kick.frequency.setValueAtTime(135, now);
+     kick.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+     kEnv.gain.setValueAtTime(0.32, now);
+     kEnv.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+     kick.connect(kEnv);
+     kEnv.connect(audioCtx._compressorNode);
+     kick.start(now);
+     kick.stop(now + 0.15);
+   }
+  }
+
+  function stopAudioTimers() {
+   if (schedulerTimer) {
+     clearInterval(schedulerTimer);
+     schedulerTimer = null;
+   }
+   if (progressTimer) {
+     clearInterval(progressTimer);
+     progressTimer = null;
+   }
+  }
+
+  function startAudioEngine() {
+   const drop = getActiveDrop();
+   if (!drop) return;
+   ensureAudioContext();
+   stopAudioTimers();
+
+   isPlaying = true;
+   const stepMs = Math.max(110, Math.round((60 / (drop.bpm || 120) / 2) * 1000));
+   triggerSynthStep(drop, stepIndex++);
+
+   schedulerTimer = setInterval(() => {
+    if (!isPlaying) return;
+    const current = getActiveDrop();
+    if (current) triggerSynthStep(current, stepIndex++);
+   }, stepMs);
+
+   progressTimer = setInterval(() => {
+    if (!isPlaying) return;
+    const current = getActiveDrop();
+    if (!current) return;
+    playbackElapsed += 0.25;
+    if (playbackElapsed >= current.durationSec) {
+      if (appState.loopEnabled) {
+        playbackElapsed = 0;
+      } else {
+        playbackElapsed = current.durationSec;
+        pausePlayback();
+      }
+    }
+    updateDeckProgressUi();
+   }, 250);
+
+   updateDeckHeaderUi();
+  }
+
+  function pausePlayback() {
+   isPlaying = false;
+   stopAudioTimers();
+   updateDeckHeaderUi();
+  }
+
+  function togglePlayback() {
+   if (isPlaying) {
+     pausePlayback();
+   } else {
+     const drop = getActiveDrop();
+     if (drop && playbackElapsed >= drop.durationSec) {
+       playbackElapsed = 0;
+     }
+     startAudioEngine();
+   }
+  }
+
+  function restartPlayback() {
+   playbackElapsed = 0;
+   stepIndex = 0;
+   updateDeckProgressUi();
+   if (!isPlaying) {
+     startAudioEngine();
+   }
+  }
+
+  function toggleLoop() {
+   appState.loopEnabled = !appState.loopEnabled;
+   const lbl = document.getElementById(`deck-loop-label`);
+   if (lbl) lbl.textContent = `Loop: ${appState.loopEnabled ? `On` : `Off`}`;
+   persistAppState();
+  }
+
+  function scrubPlayback(val) {
+   const drop = getActiveDrop();
+   if (!drop) return;
+   const pct = Math.min(100, Math.max(0, Number(val) || 0));
+   playbackElapsed = (pct / 100) * drop.durationSec;
+   updateDeckProgressUi();
+  }
+
+  function setVolumeFromSlider(val) {
+   const pct = Math.min(100, Math.max(0, Number(val) || 0));
+   appState.volume = pct / 100;
+   if (masterGain && audioCtx) {
+     masterGain.gain.setTargetAtTime(appState.volume, audioCtx.currentTime, 0.02);
+   }
+   const readout = document.getElementById(`deck-vol-readout`);
+   if (readout) readout.textContent = `${pct}%`;
+   persistAppState();
+  }
+
+  function setVizMode(mode) {
+   appState.vizOverride = mode;
+   const buttons = document.querySelectorAll(`[data-viz]`);
+   buttons.forEach((btn) => {
+    btn.classList.toggle(`is-active`, btn.dataset.viz === mode);
+   });
+   updateDeckHeaderUi();
+   persistAppState();
+  }
+
+  function selectAndPlayDrop(dropId, autoplay) {
+   const target = appState.drops.find((d) => d.id === dropId);
+   if (!target) return;
+   appState.activeDropId = dropId;
+   playbackElapsed = 0;
+   stepIndex = 0;
+   updateDeckHeaderUi();
+   updateDeckProgressUi();
+   renderLibraryGrid();
+   if (autoplay) {
+     startAudioEngine();
+   }
+   persistAppState();
+  }
+
+  /* Canvas Visualizer Engine (Single Animation Loop Owner) */
+  function startCanvasLoop() {
+    const canvas = document.getElementById(`preview-canvas`);
+    if (!canvas) return;
+    const ctx = canvas.getContext(`2d`);
+    if (!ctx) return;
+
+   if (animFrameId) cancelAnimationFrame(animFrameId);
+
+   function renderFrame(timestamp) {
+    const w = canvas.offsetWidth || 640;
+    const h = canvas.offsetHeight || 280;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+
+      const drop = getActiveDrop();
+      const activeMode = appState.vizOverride === `auto`
+       ? (drop ? drop.vizMode : `spectrum`)
+       : appState.vizOverride;
+
+      /* Read live audio or smooth procedural fallback */
+      let energy = 0.22;
+      if (analyserNode && freqData && timeData && isPlaying) {
+        analyserNode.getByteFrequencyData(freqData);
+        analyserNode.getByteTimeDomainData(timeData);
+        let sum = 0;
+        for (let i = 0; i < freqData.length; i++) sum += freqData[i];
+        energy = Math.max(0.18, sum / (freqData.length * 255));
+      }
+
+      const t = timestamp * 0.001;
+      const cs = getComputedStyle(document.documentElement);
+      const bgCol = cs.getPropertyValue(`--background`).trim() || `#0a0a12`;
+      const pinkCol = cs.getPropertyValue(`--primary`).trim() || `#ff2d78`;
+      const cyanCol = cs.getPropertyValue(`--secondary`).trim() || `#00ffcc`;
+      const yellowCol = cs.getPropertyValue(`--tertiary`).trim() || `#ffe04a`;
+      const gridCol = cs.getPropertyValue(`--outline-variant`).trim() || `#302840`;
+
+      ctx.fillStyle = bgCol;
+      ctx.fillRect(0, 0, w, h);
+
+      /* Subtle HUD grid */
+      ctx.strokeStyle = gridCol;
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 48) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 48) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+        ctx.stroke();
+      }
+
+      if (activeMode === `horizon`) {
+        /* Procedural Vector Grid & Sun Video */
+   ctx.imageSmoothingEnabled = true;
+   const horizonY = h * 0.48;
+   const sunR = Math.min(w, h) * 0.22 + (isPlaying ? energy * 18 : 0);
+   ctx.save();
+   ctx.beginPath();
+   ctx.arc(w * 0.5, horizonY - sunR * 0.25, sunR, 0, Math.PI * 2);
+   ctx.fillStyle = pinkCol;
+   ctx.globalAlpha = 0.28;
+   ctx.fill();
+   ctx.lineWidth = 2;
+   ctx.strokeStyle = yellowCol;
+   ctx.globalAlpha = 0.85;
+   ctx.stroke();
+   ctx.restore();
+
+   /* Perspective grid lines */
+   ctx.strokeStyle = cyanCol;
+   ctx.lineWidth = 1.5;
+   for (let i = -8; i <= 8; i++) {
+     ctx.beginPath();
+     ctx.moveTo(w * 0.5 + i * 18, horizonY);
+     ctx.lineTo(w * 0.5 + i * 95, h);
+     ctx.stroke();
+   }
+   const speed = isPlaying ? t * 2.2 : t * 0.35;
+   for (let r = 0; r < 9; r++) {
+     const p = ((r / 9) + (speed % 1) / 9) % 1;
+     const y = horizonY + Math.pow(p, 2) * (h - horizonY);
+     ctx.beginPath();
+     ctx.moveTo(0, y);
+     ctx.lineTo(w, y);
+     ctx.stroke();
+   }
+  } else if (activeMode === `starfield`) {
+   /* Crisp Pixel Starfield Arcade Video */
+   ctx.imageSmoothingEnabled = false;
+   const starCount = 48;
+   const speedFactor = isPlaying ? 1.8 + energy * 2.5 : 0.35;
+   for (let i = 0; i < starCount; i++) {
+     const seed = (i * 137.5) % 100;
+     const px = ((seed * 13 + t * 40 * speedFactor * ((i % 3) + 1)) % w);
+     const drawX = w - px;
+     const drawY = ((i * 53) % (h - 24)) + 12;
+     const size = (i % 3) * 2 + 2;
+     ctx.fillStyle = i % 5 === 0 ? pinkCol : (i % 2 === 0 ? cyanCol : yellowCol);
+     ctx.fillRect(Math.floor(drawX), Math.floor(drawY), size, size);
+   }
+   /* Pixel arcade ship silhouette */
+   const shipX = Math.floor(w * 0.22);
+   const shipY = Math.floor(h * 0.5 + Math.sin(t * (isPlaying ? 4 : 1.2)) * 22);
+   ctx.fillStyle = pinkCol;
+   ctx.fillRect(shipX, shipY - 6, 22, 12);
+   ctx.fillStyle = cyanCol;
+   ctx.fillRect(shipX + 18, shipY - 2, 12, 4);
+   ctx.fillStyle = yellowCol;
+   ctx.fillRect(shipX - 10, shipY - 2, isPlaying ? 10 + Math.floor(energy * 16) : 6, 4);
+  } else if (activeMode === `lattice`) {
+   /* Cybernetic AI Latent Lattice Video */
+   const nodes = 16;
+   const pts = [];
+   const spd = isPlaying ? 1.6 : 0.45;
+   for (let i = 0; i < nodes; i++) {
+     const angle = (i / nodes) * Math.PI * 2 + t * 0.35 * spd;
+     const radX = w * 0.28 * (0.65 + 0.35 * Math.sin(t * spd + i));
+     const radY = h * 0.32 * (0.65 + 0.35 * Math.cos(t * spd * 1.2 + i));
+     pts.push({
+      x: w * 0.5 + Math.cos(angle) * radX,
+      y: h * 0.5 + Math.sin(angle) * radY
+     });
+   }
+   ctx.lineWidth = 1.2;
+   for (let a = 0; a < pts.length; a++) {
+     for (let b = a + 1; b < pts.length; b++) {
+      if ((a + b) % 3 === 0) {
+        ctx.strokeStyle = (a % 2 === 0) ? pinkCol : cyanCol;
+        ctx.globalAlpha = 0.45;
+        ctx.beginPath();
+        ctx.moveTo(pts[a].x, pts[a].y);
+           ctx.lineTo(pts[b].x, pts[b].y);
+           ctx.stroke();
+         }
+       }
+     }
+     ctx.globalAlpha = 1;
+     for (let i = 0; i < pts.length; i++) {
+       ctx.fillStyle = i % 2 === 0 ? cyanCol : yellowCol;
+       ctx.beginPath();
+       ctx.arc(pts[i].x, pts[i].y, isPlaying ? 4 + energy * 6 : 4, 0, Math.PI * 2);
+       ctx.fill();
+     }
+    } else {
+     /* Spectrum Bars + Oscilloscope */
+     const bars = 36;
+     const barW = (w - 40) / bars;
+     for (let i = 0; i < bars; i++) {
+       let amp = 0.14 + 0.12 * Math.sin(t * 2 + i * 0.4);
+       if (isPlaying && freqData) {
+         amp = Math.max(0.08, freqData[i % freqData.length] / 255);
+       } else if (isPlaying) {
+         amp = 0.25 + 0.45 * Math.abs(Math.sin(t * 5 + i * 0.45));
+       }
+       const bh = amp * (h * 0.65);
+       const bx = 20 + i * barW;
+       const by = h - 22 - bh;
+       ctx.fillStyle = i % 2 === 0 ? pinkCol : cyanCol;
+       ctx.globalAlpha = 0.72;
+       ctx.fillRect(bx + 2, by, Math.max(3, barW - 4), bh);
+     }
+     ctx.globalAlpha = 1;
+
+     /* Waveform line */
+     ctx.strokeStyle = yellowCol;
+     ctx.lineWidth = 2;
+     ctx.beginPath();
+     const samples = 64;
+     for (let s = 0; s < samples; s++) {
+       const x = (s / (samples - 1)) * w;
+       let waveOffset = Math.sin(t * (isPlaying ? 9 : 2) + s * 0.35) * (isPlaying ? 26 : 8);
+       if (isPlaying && timeData) {
+         const v = (timeData[s % timeData.length] - 128) / 128;
+         waveOffset = v * (h * 0.26);
+       }
+       const y = h * 0.32 + waveOffset;
+       if (s === 0) ctx.moveTo(x, y);
+       else ctx.lineTo(x, y);
+     }
+     ctx.stroke();
+    }
+
+    animFrameId = requestAnimationFrame(renderFrame);
+   }
+
+   animFrameId = requestAnimationFrame(renderFrame);
+  }
+
+  /* UI Rendering */
+  function getFilteredDrops() {
+    const q = appState.searchQuery.trim().toLowerCase();
+    let list = appState.drops.filter((d) => {
+      const catMatch = appState.activeCategory === `All` || d.category === appState.activeCategory;
+      if (!catMatch) return false;
+      if (!q) return true;
+      return (
+        d.title.toLowerCase().includes(q) ||
+        d.creator.toLowerCase().includes(q) ||
+        d.tooling.toLowerCase().includes(q) ||
+        d.note.toLowerCase().includes(q)
+      );
+    });
+
+   if (appState.sortOrder === `stars`) {
+     list = list.slice().sort((a, b) => b.stars - a.stars);
+   } else if (appState.sortOrder === `reactions`) {
+     const totalReact = (d) => d.reactions.fire + d.reactions.volt + d.reactions.gem;
+     list = list.slice().sort((a, b) => totalReact(b) - totalReact(a));
+   } else {
+    list = list.slice().sort((a, b) => b.createdAt - a.createdAt);
+   }
+   return list;
+  }
+
+  function categoryBadgeClass(cat) {
+   if (cat === `Original Music`) return `badge-pink`;
+   if (cat === `AI Music`) return `badge-violet`;
+   if (cat === `Original Video`) return `badge-cyan`;
+   return `badge-yellow`;
+  }
+
+  function escapeHtml(str) {
+   return String(str)
+    .replace(/&/g, `&amp;`)
+    .replace(/</g, `&lt;`)
+    .replace(/>/g, `&gt;`)
+    .replace(/"/g, `&quot;`);
+  }
+
+  function renderKpis() {
+   const totalDrops = appState.drops.length;
+   const origCount = appState.drops.filter((d) => d.category.startsWith(`Original`)).length;
+   const aiCount = totalDrops - origCount;
+   const totalStars = appState.drops.reduce((acc, d) => acc + d.stars, 0);
+   const totalReacts = appState.drops.reduce(
+     (acc, d) => acc + d.reactions.fire + d.reactions.volt + d.reactions.gem,
+     0
+   );
+
+   const elDrops = document.getElementById(`kpi-total-drops`);
+   const elSplit = document.getElementById(`kpi-split-caption`);
+   const elStars = document.getElementById(`kpi-total-stars`);
+   const elReacts = document.getElementById(`kpi-total-reactions`);
+   const elLedger = document.getElementById(`kpi-ledger-count`);
+   const elWallet = document.getElementById(`wallet-balance-readout`);
+   const elWalletBadge = document.getElementById(`header-wallet-badge`);
+
+   if (elDrops) elDrops.textContent = String(totalDrops);
+   if (elSplit) elSplit.textContent = `${origCount} Original · ${aiCount} Self-Made AI`;
+   if (elStars) elStars.textContent = `${totalStars} ★`;
+   if (elReacts) elReacts.textContent = String(totalReacts);
+   if (elLedger) elLedger.textContent = String(appState.ledger.length);
+   if (elWallet) elWallet.textContent = `${appState.walletStars} Stars`;
+   if (elWalletBadge) elWalletBadge.textContent = `Demo Wallet: ${appState.walletStars} Stars`;
+  }
+
+  function renderPledgeUi() {
+   const btn = document.getElementById(`pledge-toggle-btn`);
+   const lbl = document.getElementById(`pledge-btn-label`);
+   const txt = document.getElementById(`pledge-status-text`);
+   if (lbl) {
+     lbl.textContent = appState.pledgeSigned ? `Pledge Signed` : `Sign Creator Pledge`;
+   }
+   if (txt) {
+     txt.textContent = appState.pledgeSigned
+       ? `Status: Gatekeeper Cleared · Originality Pledge Recorded`
+       : `Status: Browsing Mode · Sign to record pledge`;
+   }
+   if (btn) {
+     btn.classList.toggle(`btn-cyan`, appState.pledgeSigned);
+     btn.classList.toggle(`btn-yellow`, !appState.pledgeSigned);
+   }
+  }
+
+  function updateDeckHeaderUi() {
+   const drop = getActiveDrop();
+   const heading = document.getElementById(`deck-heading`);
+   const meta = document.getElementById(`deck-meta`);
+   const catBadge = document.getElementById(`deck-category-badge`);
+   const bpmBadge = document.getElementById(`deck-bpm-badge`);
+   const playLbl = document.getElementById(`deck-play-label`);
+   const vizPill = document.getElementById(`viz-mode-pill`);
+   const statePill = document.getElementById(`viz-state-pill`);
+
+   if (!drop) return;
+   if (heading) heading.textContent = drop.title;
+   if (meta) meta.textContent = `${drop.creator} · ${drop.tooling}`;
+    if (catBadge) {
+      catBadge.textContent = drop.category;
+      catBadge.className = `badge ${categoryBadgeClass(drop.category)}`;
+    }
+    if (bpmBadge) bpmBadge.textContent = `${drop.bpm} BPM`;
+    if (playLbl) playLbl.textContent = isPlaying ? `Pause Preview` : `Play Preview`;
+
+    const effectiveViz = appState.vizOverride === `auto` ? drop.vizMode : appState.vizOverride;
+    if (vizPill) vizPill.textContent = `LENS: ${effectiveViz.toUpperCase()}`;
+    if (statePill) statePill.textContent = isPlaying ? `PLAYING · LIVE SYNTH` : `PAUSED · READY`;
+  }
+
+  function updateDeckProgressUi() {
+    const drop = getActiveDrop();
+    if (!drop) return;
+    const curEl = document.getElementById(`deck-time-current`);
+    const totEl = document.getElementById(`deck-time-total`);
+    const scrubEl = document.getElementById(`deck-scrubber`);
+    if (curEl) curEl.textContent = formatTime(playbackElapsed);
+    if (totEl) totEl.textContent = formatTime(drop.durationSec);
+    if (scrubEl) {
+      const pct = drop.durationSec > 0 ? Math.min(100, Math.round((playbackElapsed / drop.durationSec) * 100)) : 0;
+      scrubEl.value = String(pct);
+    }
+  }
+
+  function renderLibraryGrid() {
+    const grid = document.getElementById(`library-grid`);
+    const countEl = document.getElementById(`feed-count-label`);
+    if (!grid) return;
+
+    const list = getFilteredDrops();
+    if (countEl) {
+      countEl.textContent = `Showing ${list.length} of ${appState.drops.length} drops`;
+    }
+
+    if (list.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <h3>No drops match this filter</h3>
+          <p style="color: var(--on-surface-variant);">Try switching back to All categories or clearing your search query.</p>
+          <button type="button" class="btn-neon btn-cyan" onclick="resetFilters()">Show All Drops</button>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = list.map((d) => {
+      const active = d.id === appState.activeDropId;
+      const badgeCls = categoryBadgeClass(d.category);
+      const demoTag = d.isDemo ? `<span class="badge">Synth Demo</span>` : `<span class="badge badge-cyan">User Drop</span>`;
+      return `
+        <div class="card-wrapper">
+          <article class="drop-card ${active ? `is-playing` : ``}">
+           <div class="drop-card-top">
+             <span class="badge ${badgeCls}">${escapeHtml(d.category)}</span>
+             ${demoTag}
+           </div>
+           <div>
+             <h3 class="drop-title">${escapeHtml(d.title)}</h3>
+             <div class="drop-creator">${escapeHtml(d.creator)}</div>
+           </div>
+           <p class="drop-note">${escapeHtml(d.note)}</p>
+           <div class="drop-specs">
+             <span>${escapeHtml(d.tooling)}</span>
+             <span>· ${d.bpm} BPM</span>
+             <span>· ${formatTime(d.durationSec)}</span>
+           </div>
+           <div class="drop-actions">
+             <button type="button" class="btn-neon btn-compact ${active && isPlaying ? `btn-cyan` : ``}" onclick="selectAndPlayDrop('${escapeHtml(d.id)}', true)">
+               <span>${active && isPlaying ? `Playing` : `Play Preview`}</span>
+             </button>
+             <div class="reaction-strip">
+               <button type="button" class="react-btn ${d.userReacted.fire ? `is-active` : ``}" onclick="toggleReaction('${escapeHtml(d.id)}', 'fire')" aria-label="Fire reaction">
+                <span>★</span><span>${d.reactions.fire}</span>
+               </button>
+               <button type="button" class="react-btn ${d.userReacted.volt ? `is-active` : ``}" onclick="toggleReaction('${escapeHtml(d.id)}', 'volt')" aria-label="Volt reaction">
+                <span>⚡</span><span>${d.reactions.volt}</span>
+               </button>
+               <button type="button" class="react-btn ${d.userReacted.gem ? `is-active` : ``}" onclick="toggleReaction('${escapeHtml(d.id)}', 'gem')" aria-label="Gem reaction">
+                <span>◆</span><span>${d.reactions.gem}</span>
+               </button>
+               <button type="button" class="tip-btn" onclick="tipDrop('${escapeHtml(d.id)}', 1)" aria-label="Tip 1 Telegram Star">
+                <span>★</span><span>${d.stars}</span>
+               </button>
+             </div>
+            </div>
+           </article>
+         </div>
+       `;
+     }).join(``);
+   }
+
+   function renderLedger() {
+     const container = document.getElementById(`ledger-list`);
+     if (!container) return;
+     if (appState.ledger.length === 0) {
+       container.innerHTML = `<div class="mono-label">No ledger events recorded yet.</div>`;
+       return;
+     }
+     container.innerHTML = appState.ledger.map((item) => {
+       const cls = item.type === `tip` ? `is-tip` : (item.type === `submit` ? `is-submit` : ``);
+       return `
+         <div class="ledger-entry ${cls}">
+           <span class="ledger-time">${escapeHtml(item.time)}</span>
+           <span class="ledger-msg" title="${escapeHtml(item.text)}">${escapeHtml(item.text)}</span>
+           <span class="mono-label">${escapeHtml(item.type)}</span>
+         </div>
+       `;
+     }).join(``);
+   }
+
+   function renderAll() {
+     renderPledgeUi();
+     renderKpis();
+     updateDeckHeaderUi();
+     updateDeckProgressUi();
+     renderLibraryGrid();
+     renderLedger();
+   }
+
+   /* Interactive Actions (Hoisted function declarations) */
+   function toggleCreatorPledge() {
+     appState.pledgeSigned = !appState.pledgeSigned;
+     addLedgerEntry(
+       `gate`,
+       appState.pledgeSigned
+         ? `Creator Pledge signed: Original & Self-Made AI rules accepted.`
+         : `Creator Pledge toggled off to Browsing Mode.`
+     );
+     if (appState.pledgeSigned) {
+       const c1 = document.getElementById(`chk-original`);
+       const c2 = document.getElementById(`chk-nocopyright`);
+       const c3 = document.getElementById(`chk-gatekeeper`);
+       if (c1) c1.checked = true;
+       if (c2) c2.checked = true;
+       if (c3) c3.checked = true;
+     }
+     renderAll();
+     persistAppState();
+   }
+
+   function setCategoryFilter(cat) {
+     appState.activeCategory = cat;
+     const chips = document.querySelectorAll(`[data-cat]`);
+     chips.forEach((chip) => {
+       chip.classList.toggle(`is-active`, chip.dataset.cat === cat);
+     });
+     renderLibraryGrid();
+     persistAppState();
+  }
+
+  function onSearchInput(val) {
+     appState.searchQuery = val || ``;
+     renderLibraryGrid();
+  }
+
+  function setSortOrder(val) {
+     appState.sortOrder = val || `newest`;
+     renderLibraryGrid();
+     persistAppState();
+  }
+
+  function resetFilters() {
+     appState.activeCategory = `All`;
+     appState.searchQuery = ``;
+     const searchEl = document.getElementById(`search-input`);
+     if (searchEl) searchEl.value = ``;
+     setCategoryFilter(`All`);
+  }
+
+  function toggleReaction(dropId, kind) {
+     const drop = appState.drops.find((d) => d.id === dropId);
+     if (!drop || !drop.reactions || !drop.userReacted) return;
+     const wasActive = Boolean(drop.userReacted[kind]);
+     drop.userReacted[kind] = !wasActive;
+     drop.reactions[kind] = Math.max(0, drop.reactions[kind] + (wasActive ? -1 : 1));
+     renderKpis();
+     renderLibraryGrid();
+     persistAppState();
+  }
+
+  function showTipMessage(msg, isError) {
+     const banner = document.getElementById(`tip-status-banner`);
+     if (!banner) return;
+     banner.textContent = msg;
+     banner.className = `status-banner is-visible ${isError ? `is-error` : `is-success`}`;
+  }
+
+  function tipDrop(dropId, amount) {
+     const drop = appState.drops.find((d) => d.id === dropId);
+     if (!drop) return;
+     if (appState.walletStars < amount) {
+       showTipMessage(`Insufficient Demo Stars (${appState.walletStars} left). Click "+100 Test Stars" to refill.`, true);
+       return;
+     }
+     appState.walletStars -= amount;
+     drop.stars += amount;
+     addLedgerEntry(`tip`, `Tipped ${amount} ★ to ${drop.creator} ("${drop.title}")`);
+     showTipMessage(`Sent ${amount} Demo Star${amount > 1 ? `s` : ``} to ${drop.creator} — logged to Arcade Ledger.`, false);
+     renderAll();
+     persistAppState();
+  }
+
+  function tipActiveDrop(amount) {
+     const drop = getActiveDrop();
+     if (drop) tipDrop(drop.id, amount);
+  }
+
+  function refillDemoStars() {
+     appState.walletStars += 100;
+     addLedgerEntry(`tip`, `Added +100 free Demo Test Stars to wallet.`);
+     showTipMessage(`Added +100 free Demo Test Stars. Wallet: ${appState.walletStars} Stars.`, false);
+     renderKpis();
+     renderLedger();
+     persistAppState();
+  }
+
+  function updateSubmitBpmLabel(val) {
+     const el = document.getElementById(`sub-bpm-val`);
+     if (el) el.textContent = String(val);
+  }
+
+  function showFormMessage(msg, isError) {
+   const banner = document.getElementById(`form-status-banner`);
+   if (!banner) return;
+   banner.textContent = msg;
+   banner.className = `status-banner is-visible ${isError ? `is-error` : `is-success`}`;
+  }
+
+  function handleDropSubmit(event) {
+   if (event) event.preventDefault();
+
+   const titleEl = document.getElementById(`sub-title`);
+   const creatorEl = document.getElementById(`sub-creator`);
+   const catEl = document.getElementById(`sub-category`);
+   const toolEl = document.getElementById(`sub-tooling`);
+   const presetEl = document.getElementById(`sub-preset`);
+   const bpmEl = document.getElementById(`sub-bpm`);
+   const noteEl = document.getElementById(`sub-note`);
+   const chk1 = document.getElementById(`chk-original`);
+   const chk2 = document.getElementById(`chk-nocopyright`);
+   const chk3 = document.getElementById(`chk-gatekeeper`);
+
+   const title = titleEl ? titleEl.value.trim() : ``;
+   let creator = creatorEl ? creatorEl.value.trim() : ``;
+   const category = catEl ? catEl.value : `Original Music`;
+   const tooling = toolEl ? toolEl.value.trim() : ``;
+   const preset = presetEl ? presetEl.value : `neon-arpeggio`;
+   const bpm = bpmEl ? Number(bpmEl.value) : 120;
+   const note = noteEl ? noteEl.value.trim() : ``;
+
+   if (title.length < 3) {
+     showFormMessage(`Drop title must be at least 3 characters.`, true);
+     return;
+   }
+   if (creator.length < 2) {
+     showFormMessage(`Please enter your creator handle (e.g. @yourname).`, true);
+     return;
+   }
+   if (!creator.startsWith(`@`)) creator = `@${creator}`;
+   if (tooling.length < 3) {
+     showFormMessage(`Please describe your creation tooling or AI workflow.`, true);
+     return;
+   }
+   if (note.length < 10) {
+     showFormMessage(`Please add a short provenance note (at least 10 characters).`, true);
+     return;
+   }
+   if (!chk1 || !chk1.checked || !chk2 || !chk2.checked || !chk3 || !chk3.checked) {
+     showFormMessage(`You must confirm all three Originality & Gatekeeper checkboxes before publishing.`, true);
+     return;
+   }
+
+   const defaultViz = category === `Original Video`
+     ? `horizon`
+     : (category === `AI Video` ? `starfield` : (category === `AI Music` ? `lattice` : `spectrum`));
+
+   const newDrop = {
+     id: `drop-${Date.now()}`,
+     title: title,
+     creator: creator,
+     category: category,
+     tooling: tooling,
+     preset: preset,
+     vizMode: defaultViz,
+     bpm: bpm,
+     durationSec: 36,
+     note: note,
+     stars: 0,
+     reactions: { fire: 1, volt: 0, gem: 0 },
+     userReacted: { fire: true, volt: false, gem: false },
+     isDemo: false,
+     createdAt: Date.now()
+   };
+
+   appState.drops.unshift(newDrop);
+   appState.pledgeSigned = true;
+   appState.activeDropId = newDrop.id;
+   addLedgerEntry(`submit`, `Published ${category}: "${title}" by ${creator}`);
+
+   if (titleEl) titleEl.value = ``;
+   if (toolEl) toolEl.value = ``;
+   if (noteEl) noteEl.value = ``;
+
+   showFormMessage(`Drop published! "${title}" is live in the chronological feed and queued in the Preview Deck.`, false);
+   renderAll();
+   selectAndPlayDrop(newDrop.id, true);
+   persistAppState();
+  }
+
+  function exportLedgerCsv() {
+   const rows = [`Time,Type,Event`];
+   appState.ledger.forEach((entry) => {
+     const cleanText = String(entry.text).replace(/"/g, `""`);
+     rows.push(`"${entry.time}","${entry.type}","${cleanText}"`);
+   });
+   const csvContent = rows.join(`\n`);
+   if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+     window.notebookAppApi.triggerFileDownload({
+       content: csvContent,
+       contentType: `text/csv`,
+       encoding: `UTF-8`,
+       filename: `sovereign-arcade-ledger.csv`
+     });
+   }
+  }
+
+  function resetArcadeState(btn) {
+   if (!btn) return;
+   if (btn.dataset.armed !== `true`) {
+     btn.dataset.armed = `true`;
+     btn.textContent = `Confirm Reset`;
+     setTimeout(() => {
+       if (btn.dataset.armed === `true`) {
+         btn.dataset.armed = `false`;
+         btn.textContent = `Reset`;
+       }
+     }, 4000);
+     return;
+   }
+   btn.dataset.armed = `false`;
+   btn.textContent = `Reset`;
+   pausePlayback();
+   playbackElapsed = 0;
+   appState.pledgeSigned = false;
+   appState.walletStars = 250;
+   appState.drops = cloneDefaultDrops();
+   appState.ledger = cloneDefaultLedger();
+   appState.activeCategory = `All`;
+   appState.searchQuery = ``;
+   appState.sortOrder = `newest`;
+   appState.activeDropId = `drop-01`;
+   appState.vizOverride = `auto`;
+   appState.loopEnabled = true;
+   appState.volume = 0.75;
+
+   const searchEl = document.getElementById(`search-input`);
+   if (searchEl) searchEl.value = ``;
+   const sortEl = document.getElementById(`sort-select`);
+   if (sortEl) sortEl.value = `newest`;
+   const volEl = document.getElementById(`deck-volume`);
+   if (volEl) volEl.value = `75`;
+   const volReadout = document.getElementById(`deck-vol-readout`);
+   if (volReadout) volReadout.textContent = `75%`;
+   setCategoryFilter(`All`);
+   setVizMode(`auto`);
+   renderAll();
+   persistAppState();
+  }
+
+  async function initApp() {
+   try {
+     if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+       const saved = await window.notebookAppApi.getAppState();
+       if (saved && typeof saved === `object`) {
+         if (typeof saved.pledgeSigned === `boolean`) appState.pledgeSigned = saved.pledgeSigned;
+         if (typeof saved.walletStars === `number`) appState.walletStars = saved.walletStars;
+         if (Array.isArray(saved.drops) && saved.drops.length > 0) appState.drops = saved.drops;
+         if (Array.isArray(saved.ledger)) appState.ledger = saved.ledger;
+         if (typeof saved.activeCategory === `string`) appState.activeCategory = saved.activeCategory;
+         if (typeof saved.sortOrder === `string`) appState.sortOrder = saved.sortOrder;
+         if (typeof saved.activeDropId === `string`) appState.activeDropId = saved.activeDropId;
+         if (typeof saved.vizOverride === `string`) appState.vizOverride = saved.vizOverride;
+         if (typeof saved.loopEnabled === `boolean`) appState.loopEnabled = saved.loopEnabled;
+         if (typeof saved.volume === `number`) appState.volume = saved.volume;
+       }
+     }
+   } catch (err) {
+     /* Fallback to starter state */
+   }
+
+   /* Sync UI controls to restored state */
+   const sortEl = document.getElementById(`sort-select`);
+   if (sortEl) sortEl.value = appState.sortOrder;
+
+   const volEl = document.getElementById(`deck-volume`);
+   const volPct = Math.round(appState.volume * 100);
+   if (volEl) volEl.value = String(volPct);
+   const volReadout = document.getElementById(`deck-vol-readout`);
+   if (volReadout) volReadout.textContent = `${volPct}%`;
+
+   const loopLbl = document.getElementById(`deck-loop-label`);
+   if (loopLbl) loopLbl.textContent = `Loop: ${appState.loopEnabled ? `On` : `Off`}`;
+
+   const catChips = document.querySelectorAll(`[data-cat]`);
+   catChips.forEach((c) => c.classList.toggle(`is-active`, c.dataset.cat === appState.activeCategory));
+
+   const vizChips = document.querySelectorAll(`[data-viz]`);
+   vizChips.forEach((c) => c.classList.toggle(`is-active`, c.dataset.viz === appState.vizOverride));
+
+   renderAll();
+   startCanvasLoop();
+
+   if (window.lucide && typeof window.lucide.createIcons === `function`) {
+     window.lucide.createIcons();
+   }
+   if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+     window.notebookAppApi.notifyAppReady();
+   }
+  }
+
+  document.addEventListener(`DOMContentLoaded`, initApp);
+</script>
+<script src="../backend/sovereign-arcade-bus.js"></script>
+<script src="../backend/sovereign-gamepad.js"></script>
+<script src="../backend/sovereign-wiring.js"></script>
+</body>
+</html>

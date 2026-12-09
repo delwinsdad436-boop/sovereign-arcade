@@ -1,0 +1,3369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="riso">
+<title>The Sovereign Arcade — Paper BlockCraft (2D Vanilla Sandbox)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400..900;1,400..900&family=Space+Mono :ital,wght@0,400;0,700;1,400;1,700&family=Work+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<style>
+   :root {
+     color-scheme: light;
+
+     /* Page and surfaces (Riso) */
+     --background: #f7f3ea;
+     --surface-container-low: #ffffff;
+     --surface-container: #efe8d8;
+     --surface-container-high: #fff8b3;
+
+     /* Ink */
+     --on-surface: #1d2a5a;
+     --on-surface-variant: #3d4775;
+
+     /* Rules */
+     --outline: #1d2a5a;
+     --outline-variant: #c3c6d9;
+
+     /* Accents */
+     --primary: #006aa8;
+     --on-primary: #ffffff;
+     --primary-container: #ffe800;
+     --on-primary-container: #1d2a5a;
+     --secondary: #ff52b4;
+     --tertiary: #d00074;
+     --error: #c0262d;
+     --on-error: #ffffff;
+
+     /* Data series */
+     --data-1: #0078bf;
+     --data-2: #d00074;
+     --data-3: #1d2a5a;
+     --data-4: #d9531e;
+     --data-context: #b4b8cc;
+
+  /* Fonts */
+  --font-headline: 'Archivo', sans-serif;
+  --font-body: 'Work Sans', sans-serif;
+  --font-label: 'Space Mono', monospace;
+
+  /* Shape */
+  --rounded: 0.25rem;
+  --rounded-lg: 0.5rem;
+  --rounded-full: 9999px;
+
+  /* Style effects */
+  --misregister: 3px 2px 0 rgb(255 82 180 / 0.85);
+  --ink-border: 2px solid var(--outline);
+  --offset-pink: 5px 5px 0 var(--secondary);
+  --offset-blue: 5px 5px 0 var(--primary);
+  --offset-sm: 3px 3px 0 var(--primary);
+  --offset-pink-sm: 3px 3px 0 var(--secondary);
+  --halftone: radial-gradient(rgb(29 42 90 / 0.08) 1px, transparent 1.2px);
+  --halftone-size: 6px 6px;
+
+  /* Shared semantic & focus tokens */
+  --positive: #0f766e;
+  --on-positive: #ffffff;
+  --warning: #b45309;
+  --focus: var(--primary);
+
+  /* Tool / Dashboard type scale */
+  --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem);
+  --headline-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
+  --subhead-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --label-size: 0.75rem;
+
+  /* Spacing scale */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+   --dur-micro: 120ms;
+   --dur-short: 220ms;
+
+   /* Paper BlockCraft Canvas Palette Tokens */
+   --sky-top: #dceefb;
+   --sky-bottom: #f7f3ea;
+   --sky-dusk-top: #263368;
+   --sky-dusk-bottom: #5a4475;
+   --cloud-paper: #ffffff;
+   --tile-turf: #2f8f5b;
+   --tile-turf-edge: #1e6b42;
+   --tile-soil: #8c5a3c;
+   --tile-soil-speck: #653d26;
+   --tile-stone: #7b849b;
+   --tile-stone-speck: #565e73;
+   --tile-granite: #9d7a76;
+   --tile-granite-speck: #5b4340;
+   --tile-coal: #2a2d3d;
+   --tile-cobalt: #0078bf;
+   --tile-lumex: #ff52b4;
+   --tile-lumex-core: #ffe800;
+   --tile-log: #7a4928;
+   --tile-log-ring: #522e16;
+   --tile-leaf: #42a866;
+   --tile-leaf-dark: #257845;
+   --tile-plank: #d49b54;
+   --tile-plank-line: #9a692f;
+   --tile-brick: #d9531e;
+   --tile-brick-mortar: #efe8d8;
+   --tile-glass: #9bd4f5;
+   --tile-bench: #b9773a;
+   --tile-lantern: #ffe800;
+   --tile-water: #2c9ce0;
+   --tile-bedrock: #1d2a5a;
+   --tile-beacon: #00a896;
+   --buddy-body: #ffe800;
+   --buddy-accent: #ff52b4;
+   --peer-1: #d00074;
+   --peer-2: #006aa8;
+   --peer-3: #d9531e;
+   --touch-bg: rgb(255 255 255 / 0.88);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+   overflow-x: clip;
+   margin: 0;
+   padding: 0;
+   background-color: var(--background);
+   background-image: var(--halftone);
+   background-size: var(--halftone-size);
+   color: var(--on-surface);
+   font-family: var(--font-body);
+   font-size: var(--body-size);
+   line-height: 1.5;
+  }
+
+  header { position: static !important; }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  button, input, select {
+   font-family: inherit;
+  }
+
+  .page-grid {
+    display: grid;
+    gap: var(--space-lg);
+    padding: var(--space-lg);
+    max-width: 1360px;
+    margin: 0 auto;
+  }
+  .page-grid * { min-width: 0; }
+
+  /* Masthead */
+  .masthead {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: end;
+    border-bottom: 2px solid var(--outline);
+    padding-bottom: var(--space-md);
+  }
+
+  .brand-col {
+    display: flex;
+    flex-direction: column;
+   gap: var(--space-xs);
+  }
+
+  .stamp-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: center;
+  }
+
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: var(--primary);
+    color: var(--on-primary);
+    border-radius: var(--rounded-full);
+    padding: var(--space-xs) var(--space-sm);
+    border: 1.5px solid var(--outline);
+  }
+
+  .stamp.is-yellow {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+
+  .stamp.is-positive {
+    background: var(--positive);
+    color: var(--on-positive);
+  }
+
+  .stamp.is-magenta {
+    background: var(--tertiary);
+    color: var(--on-primary);
+  }
+
+  .misregister {
+   font-family: var(--font-headline);
+   font-weight: 900;
+   font-size: var(--display-size);
+   line-height: 1.02;
+   text-transform: uppercase;
+   letter-spacing: -0.02em;
+   color: var(--primary);
+   text-shadow: var(--misregister);
+   margin: 0;
+  }
+
+  .lede {
+    margin: 0;
+    color: var(--on-surface-variant);
+    max-width: 65ch;
+    font-size: var(--body-size);
+  }
+
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+
+  .stat-tile {
+    background: var(--surface-container-low);
+    border: var(--ink-border);
+    border-radius: var(--rounded);
+    box-shadow: var(--offset-sm);
+    padding: var(--space-sm) var(--space-md);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-tile.is-highlight {
+    background: var(--surface-container-high);
+    box-shadow: var(--offset-pink-sm);
+  }
+
+  .stat-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--on-surface-variant);
+  }
+
+  .stat-value {
+    font-family: var(--font-headline);
+    font-weight: 900;
+    font-size: 1.25rem;
+    line-height: 1.1;
+    color: var(--on-surface);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Main Workspace Grid */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(300px, 380px);
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  .ink-block {
+    background: var(--surface-container-low);
+    border: var(--ink-border);
+    border-radius: var(--rounded-lg);
+    box-shadow: var(--offset-pink);
+    padding: var(--space-md);
+  }
+
+  .ink-block.alt {
+    background: var(--surface-container-high);
+    box-shadow: var(--offset-blue);
+  }
+
+  .ink-block.paper {
+    background: var(--surface-container);
+    box-shadow: var(--offset-blue);
+  }
+
+  /* Stage (Canvas + Hotbar) */
+  .stage-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  .stage-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-sm);
+    border-bottom: 2px solid var(--outline);
+    padding-bottom: var(--space-sm);
+  }
+
+  .stage-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: center;
+  }
+
+  .mono-readout {
+   font-family: var(--font-label);
+   font-size: var(--label-size);
+   color: var(--on-surface);
+   background: var(--surface-container);
+   border: 1.5px solid var(--outline);
+   border-radius: var(--rounded);
+   padding: var(--space-xs) var(--space-sm);
+  }
+
+  .toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: center;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 44px;
+    padding: var(--space-xs) var(--space-md);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.05em;
+   border: var(--ink-border);
+   border-radius: var(--rounded);
+   cursor: pointer;
+   background: var(--surface-container-low);
+   color: var(--on-surface);
+   box-shadow: var(--offset-sm);
+   transition: transform var(--dur-micro) var(--ease-out),
+           box-shadow var(--dur-micro) var(--ease-out),
+           background-color var(--dur-micro) var(--ease-out);
+   user-select: none;
+  }
+
+  .btn.is-compact {
+    min-height: 36px;
+    padding: 4px 10px;
+  }
+
+  .btn.is-primary {
+    background: var(--secondary);
+    color: var(--on-surface);
+    box-shadow: var(--offset-sm);
+  }
+
+  .btn.is-yellow {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    box-shadow: var(--offset-sm);
+  }
+
+  .btn.is-blue {
+    background: var(--primary);
+    color: var(--on-primary);
+    box-shadow: var(--offset-pink-sm);
+  }
+
+  .btn.is-danger {
+    background: var(--error);
+    color: var(--on-error);
+  }
+
+  .btn:hover:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 var(--primary);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .btn.is-active {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+
+  /* Canvas Container */
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    min-height: 430px;
+    height: 500px;
+    border: var(--ink-border);
+    border-radius: var(--rounded);
+    overflow: hidden;
+    background: var(--sky-top);
+    touch-action: none;
+  }
+
+  #gameCanvas {
+   display: block;
+   width: 100%;
+   height: 100%;
+   cursor: crosshair;
+   image-rendering: pixelated;
+  }
+
+  .canvas-banner {
+    position: absolute;
+    top: var(--space-sm);
+    left: var(--space-sm);
+    right: var(--space-sm);
+    display: flex;
+   justify-content: space-between;
+   align-items: flex-start;
+   gap: var(--space-sm);
+   pointer-events: none;
+  }
+
+  .hud-pill {
+    pointer-events: auto;
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+    background: var(--surface-container-low);
+    color: var(--on-surface);
+    border: 1.5px solid var(--outline);
+    border-radius: var(--rounded);
+    padding: 4px 8px;
+    box-shadow: 2px 2px 0 var(--outline);
+  }
+
+  .toast-float {
+    position: absolute;
+    bottom: var(--space-md);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    border: var(--ink-border);
+    border-radius: var(--rounded);
+    box-shadow: var(--offset-pink-sm);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+    padding: 6px 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-short) var(--ease-out);
+    white-space: nowrap;
+    z-index: 6;
+  }
+
+  .toast-float.is-visible {
+    opacity: 1;
+  }
+
+  /* On-screen Touch Controls */
+  .touch-overlay {
+    position: absolute;
+    inset: auto var(--space-sm) var(--space-sm) var(--space-sm);
+    display: none;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .touch-overlay.is-visible {
+    display: flex;
+  }
+
+  .touch-cluster {
+    display: flex;
+    gap: var(--space-sm);
+    pointer-events: auto;
+  }
+
+  .touch-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--rounded-lg);
+    border: var(--ink-border);
+    background: var(--touch-bg);
+    color: var(--on-surface);
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 0.85rem;
+    box-shadow: 3px 3px 0 var(--outline);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  .touch-btn.is-action {
+    width: auto;
+    padding: 0 12px;
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+
+  .touch-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--outline);
+  }
+
+  /* Hotbar */
+  .hotbar-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .hotbar-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .hotbar-grid {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+
+  .slot-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 58px;
+    padding: var(--space-xs);
+    border: var(--ink-border);
+    border-radius: var(--rounded);
+    background: var(--surface-container);
+    color: var(--on-surface);
+    cursor: pointer;
+    transition: transform var(--dur-micro) var(--ease-out),
+             background-color var(--dur-micro) var(--ease-out);
+  }
+
+  .slot-btn.is-selected {
+   background: var(--primary-container);
+   box-shadow: 3px 3px 0 var(--secondary);
+   transform: translate(-1px, -1px);
+  }
+
+  .slot-key {
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-family: var(--font-label);
+    font-size: 0.65rem;
+    color: var(--on-surface-variant);
+  }
+
+  .slot-count {
+    position: absolute;
+    bottom: 2px;
+    right: 4px;
+    font-family: var(--font-label);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--on-surface);
+  }
+
+  .slot-swatch {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--outline);
+    border-radius: 3px;
+    margin-bottom: 2px;
+  }
+
+  .slot-name {
+    font-family: var(--font-label);
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  /* Right Rail Cards */
+  .rail-stack {
+    display: flex;
+   flex-direction: column;
+   gap: var(--space-lg);
+  }
+
+  .panel-title {
+    font-family: var(--font-headline);
+    font-weight: 800;
+    font-size: var(--headline-size);
+    color: var(--on-surface);
+    margin: 0 0 var(--space-xs) 0;
+    letter-spacing: -0.01em;
+  }
+
+  .panel-sub {
+    margin: 0 0 var(--space-md) 0;
+    font-size: 0.875rem;
+    color: var(--on-surface-variant);
+  }
+
+  .mode-switch {
+   display: grid;
+   grid-template-columns: 1fr 1fr;
+   gap: var(--space-sm);
+   margin-bottom: var(--space-md);
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: var(--space-sm);
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-sm);
+    align-items: end;
+    margin-bottom: var(--space-sm);
+  }
+
+  .field-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.05em;
+   color: var(--on-surface);
+  }
+
+  .text-input, .select-input {
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--surface-container-low);
+    color: var(--on-surface);
+    border: var(--ink-border);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: 0.875rem;
+  }
+
+  .select-input {
+    padding-right: var(--space-lg);
+  }
+
+  .text-input:focus, .select-input:focus {
+    box-shadow: var(--offset-sm);
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-sm);
+  }
+
+  .invite-box {
+    margin-top: var(--space-sm);
+    padding: var(--space-sm);
+    background: var(--surface-container);
+    border: 1.5px dashed var(--outline);
+    border-radius: var(--rounded);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .invite-code-line {
+    font-family: var(--font-label);
+   font-size: 0.72rem;
+   word-break: break-all;
+   color: var(--on-surface);
+  }
+
+  .status-note {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--tertiary);
+    margin-top: var(--space-xs);
+    min-height: 1.2em;
+  }
+
+  .roster-list {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-sm) 0 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .roster-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px;
+    background: var(--surface-container-low);
+    border: 1.5px solid var(--outline);
+    border-radius: var(--rounded);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+  }
+
+  /* Crafting Grid */
+  .recipe-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .recipe-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-sm);
+   align-items: center;
+   padding: var(--space-sm);
+   background: var(--surface-container-low);
+   border: 1.5px solid var(--outline);
+   border-radius: var(--rounded);
+  }
+
+  .recipe-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .recipe-name {
+    font-family: var(--font-headline);
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--on-surface);
+  }
+
+  .recipe-cost {
+    font-family: var(--font-label);
+    font-size: 0.7rem;
+    color: var(--on-surface-variant);
+  }
+
+  /* Bus Log */
+  .bus-log {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-sm) 0 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 160px;
+    overflow-y: auto;
+  }
+
+  .bus-entry {
+    font-family: var(--font-label);
+    font-size: 0.7rem;
+    padding: 4px 6px;
+    background: var(--surface-container);
+    border-left: 3px solid var(--primary);
+    color: var(--on-surface);
+   word-break: break-word;
+  }
+
+  .bus-entry.is-result {
+    border-left-color: var(--tertiary);
+  }
+
+  .controls-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    margin-top: var(--space-sm);
+  }
+
+  .controls-table th, .controls-table td {
+    text-align: left;
+    padding: 6px 4px;
+    border-bottom: 1px solid var(--outline-variant);
+  }
+
+  .controls-table th {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    text-transform: uppercase;
+    border-bottom: 2px solid var(--outline);
+  }
+
+  .source-footer {
+    border-top: 2px solid var(--outline);
+    padding-top: var(--space-md);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    color: var(--on-surface-variant);
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 1020px) {
+   .masthead {
+    grid-template-columns: 1fr;
+   }
+   .workspace {
+     grid-template-columns: 1fr;
+   }
+   .hotbar-grid {
+     grid-template-columns: repeat(5, minmax(0, 1fr));
+   }
+  }
+
+  @media (max-width: 640px) {
+   .page-grid {
+     padding: var(--space-sm);
+     gap: var(--space-md);
+   }
+   .stats-strip {
+     grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+   .canvas-wrap {
+     min-height: 340px;
+     height: 380px;
+   }
+   .hotbar-grid {
+     grid-template-columns: repeat(3, minmax(0, 1fr));
+   }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+   *, *::before, *::after {
+     animation-duration: 0.01ms !important;
+     transition-duration: 0.01ms !important;
+     scroll-behavior: auto !important;
+   }
+  }
+</style>
+</head>
+<body>
+<div class="page-grid">
+  <!-- Masthead -->
+  <header class="masthead">
+   <div class="brand-col">
+     <div class="stamp-row">
+       <span class="stamp">The Sovereign Arcade</span>
+       <span class="stamp is-yellow">100% Free-to-Play</span>
+       <span class="stamp is-positive" id="modeBadge">Solo Sandbox</span>
+       <span class="stamp is-magenta" id="gamepadBadge">Pad: Scanning</span>
+     </div>
+     <h1 class="misregister">Paper BlockCraft</h1>
+     <p class="lede">
+       Original 2D riso-paper mining, crafting, and building sandbox. Play offline solo, toggle your autonomous Pip-Bot AI companion, or Group Up in a deterministic shared-seed room over WebSocket &amp; BroadcastChannel.
+     </p>
+    </div>
+
+    <div class="stats-strip" aria-label="Arcade telemetry">
+     <div class="stat-tile is-highlight">
+       <span class="stat-label">Sovereign Chips</span>
+       <span class="stat-value" id="statChips">1,000</span>
+     </div>
+     <div class="stat-tile">
+       <span class="stat-label">Session Score</span>
+       <span class="stat-value" id="statScore">0</span>
+     </div>
+     <div class="stat-tile">
+       <span class="stat-label">Personal Best</span>
+       <span class="stat-value" id="statBest">0</span>
+     </div>
+     <div class="stat-tile">
+       <span class="stat-label">World Edits</span>
+       <span class="stat-value" id="statEdits">0</span>
+     </div>
+    </div>
+   </header>
+
+   <!-- Main Interactive Workspace -->
+   <main class="workspace">
+    <!-- Left: Game Canvas + Hotbar -->
+    <section class="ink-block stage-panel" aria-label="Playable 2D Sandbox">
+     <div class="stage-toolbar">
+       <div class="stage-meta">
+        <span class="mono-readout" id="seedReadout">SEED: PAPER-SOLO</span>
+        <span class="mono-readout" id="posReadout">X: 64 Y: 20</span>
+        <span class="mono-readout" id="timeReadout">DAY</span>
+       </div>
+       <div class="toolbar-actions">
+        <button type="button" class="btn is-compact is-yellow" id="btnActionMode" onclick="togglePointerMode()">Mode: Auto</button>
+        <button type="button" class="btn is-compact" id="btnSound" onclick="toggleSound()">SFX: On</button>
+        <button type="button" class="btn is-compact" id="btnTouchPad" onclick="toggleTouchPad()">TouchPad</button>
+        <button type="button" class="btn is-compact" id="btnNewSeed" onclick="newSoloSeed()">NewSeed</button>
+        <button type="button" class="btn is-compact is-danger" id="btnResetWorld" onclick="resetWorldInline(this)">Reset World</button>
+       </div>
+     </div>
+
+     <div class="canvas-wrap" id="canvasWrap">
+       <canvas id="gameCanvas" aria-label="Paper BlockCraft 2D Canvas"></canvas>
+
+       <div class="canvas-banner">
+        <span class="hud-pill" id="hudStatus">Solo Offline · Deterministic Terrain</span>
+        <span class="hud-pill" id="hudBuddy">Pip-Bot: Off (B)</span>
+       </div>
+
+       <div class="toast-float" id="toastBanner" role="status" aria-live="polite"></div>
+
+       <!-- Mobile Touch Controls -->
+       <div class="touch-overlay" id="touchOverlay" aria-label="Mobile touch controls">
+        <div class="touch-cluster">
+         <button type="button" class="touch-btn" id="touchLeft" aria-label="Move Left">◀</button>
+         <button type="button" class="touch-btn" id="touchRight" aria-label="Move Right">▶</button>
+         <button type="button" class="touch-btn" id="touchJump" aria-label="Jump">▲</button>
+        </div>
+        <div class="touch-cluster">
+         <button type="button" class="touch-btn is-action" id="touchMine" onclick="triggerTouchMine()">Mine</button>
+         <button type="button" class="touch-btn is-action" id="touchPlace" onclick="triggerTouchPlace()">Place</button>
+        </div>
+       </div>
+     </div>
+
+     <!-- 9-Slot Hotbar -->
+     <div class="hotbar-wrap">
+       <div class="hotbar-header">
+        <span class="field-label" id="selectedItemLabel">Selected: Meadow Turf</span>
+        <span class="mono-readout" id="controlsHint">A/D Move · Space Jump · L-Click Mine · R-Click/Shift+Click Place · 1–9 Slot</span>
+       </div>
+       <div class="hotbar-grid" id="hotbarGrid" role="radiogroup" aria-label="Inventory hotbar"></div>
+     </div>
+    </section>
+
+    <!-- Right: Mode, Multiplayer, AI Companion, Crafting, SovereignBus -->
+    <aside class="rail-stack" aria-label="Multiplayer, Companion, and Crafting">
+     <!-- Group Up & Solo Card -->
+     <section class="ink-block alt">
+       <h2 class="panel-title">Play Mode &amp; Group Up</h2>
+       <p class="panel-sub">Shared room codes derive an identical terrain seed and sync edits in real time.</p>
+
+       <div class="mode-switch">
+        <button type="button" class="btn is-active" id="btnModeSolo" onclick="switchToSolo()">SoloPlay</button>
+        <button type="button" class="btn" id="btnModeGroup" onclick="focusGroupSetup()">Group Up</button>
+       </div>
+
+      <div class="field-group">
+        <label class="field-label" for="inputPlayerName">Player Callsign</label>
+        <input type="text" id="inputPlayerName" class="text-input" maxlength="16" value="Crafter-1" oninput="updatePlayerName(this.value)">
+      </div>
+
+      <div class="field-row">
+        <div class="field-group" style="margin-bottom: 0;">
+         <label class="field-label" for="inputRoomCode">Room Code (Shared Seed)</label>
+         <input type="text" id="inputRoomCode" class="text-input" maxlength="12" value="PB7K4M">
+       </div>
+       <button type="button" class="btn is-yellow" onclick="generateRoomCode()">New Code</button>
+      </div>
+
+      <div class="btn-row">
+       <button type="button" class="btn is-blue" id="btnJoinRoom" onclick="joinGroupRoom()">ConnectRoom</button>
+       <button type="button" class="btn" id="btnLeaveRoom" onclick="leaveGroupRoom()" disabled>Leave</button>
+       <button type="button" class="btn is-compact" onclick="sendChatPing()">Ping Peers</button>
+      </div>
+
+      <div class="status-note" id="netStatusNote">Offline Solo · BroadcastChannel &amp; /arcade/ws ready</div>
+
+      <div class="invite-box">
+       <span class="field-label">Telegram Mini App Invite (startapp)</span>
+       <span class="invite-code-line" id="inviteLinkText">t.me/ThefiltylumexBot/arcade?startapp=room_PB7K4M</span>
+       <div class="btn-row" style="margin-top: 2px;">
+         <button type="button" class="btn is-compact is-primary" onclick="copyInviteLink()">Copy Invite Link</button>
+         <button type="button" class="btn is-compact" onclick="broadcastInviteToBus()">Post to Hub</button>
+       </div>
+      </div>
+
+      <ul class="roster-list" id="peerRoster" aria-label="Room players"></ul>
+    </section>
+
+    <!-- AI Helper Companion Card -->
+    <section class="ink-block">
+      <h2 class="panel-title">AI Helper Companion (Pip-Bot)</h2>
+      <p class="panel-sub">Toggle an autonomous paper-craft buddy to mine ores, build shelters, or light dark caves.</p>
+
+      <div class="field-row">
+       <div class="field-group" style="margin-bottom: 0;">
+         <label class="field-label" for="selectAiMode">Companion Directive</label>
+         <select id="selectAiMode" class="select-input" onchange="setAiMode(this.value)">
+          <option value="gather">Gather — Mine ores &amp; timber</option>
+          <option value="build">Build — Construct paper shelter</option>
+         <option value="follow">Follow — Trail &amp; place lanterns</option>
+        </select>
+       </div>
+       <button type="button" class="btn is-primary" id="btnToggleAi" onclick="toggleAiBuddy()">Enable Pip (B)</button>
+     </div>
+
+     <div class="mono-readout" id="aiTelemetry">Pip-Bot idle · 0 mined · 0 built</div>
+    </section>
+
+    <!-- Paper Workbench Crafting Card -->
+    <section class="ink-block paper">
+     <h2 class="panel-title">Paper Workbench</h2>
+     <p class="panel-sub">Craft building materials, lanterns, and Sovereign Beacons from gathered blocks.</p>
+     <div class="recipe-list" id="recipeList"></div>
+    </section>
+
+    <!-- Sovereign Bus & Controls Card -->
+    <section class="ink-block">
+     <h2 class="panel-title">SovereignBus &amp; Controls</h2>
+     <p class="panel-sub">Posts live <code>SCORE</code> and <code>RESULT</code> envelopes to The Sovereign Arcade Manager Brain.</p>
+
+     <div class="btn-row" style="margin-top: 0;">
+       <button type="button" class="btn is-compact is-blue" onclick="postScoreToBus(true)">PostScore</button>
+       <button type="button" class="btn is-compact is-yellow" onclick="claimMiningBounty()">Claim Milestone (+50)</button>
+     </div>
+
+     <ul class="bus-log" id="busLog" aria-label="SovereignBus event log"></ul>
+
+     <table class="controls-table">
+       <thead>
+        <tr><th>Input</th><th>Action</th></tr>
+       </thead>
+       <tbody>
+        <tr><td><code>A/D</code> or <code>←/→</code></td><td>Walk left / right</td></tr>
+        <tr><td><code>W</code> / <code>Space</code></td><td>Jump / Swim up</td></tr>
+        <tr><td>Left Click / <code>E</code></td><td>Mine block in reach</td></tr>
+        <tr><td>Right Click / <code>Shift+Click</code></td><td>Place selected block</td></tr>
+        <tr><td>Gamepad (BT/USB)</td><td>Stick move · A jump · X mine · B place</td></tr>
+       </tbody>
+     </table>
+    </section>
+   </aside>
+  </main>
+
+  <footer class="source-footer">
+    <span>The Sovereign Arcade · Paper BlockCraft · Original IP &amp; Procedural Riso-Paper Canvas</span>
+    <span>Built for @ThefiltylumexBot · WebSocket (/arcade/ws) + BroadcastChannel + SovereignGamepad + SovereignBus</span>
+  </footer>
+</div>
+
+<api-shim></api-shim>
+<script>
+  (function () {
+    'use strict';
+
+    /* =========================================================
+       1. PALETTE & BLOCK DEFINITIONS (Original IP, CSS Token Driven)
+    ========================================================= */
+    function readCssVar(name, fallback) {
+      var val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallback;
+    }
+
+    var PAL = {
+      bg: readCssVar('--background', '#f7f3ea'),
+      ink: readCssVar('--outline', '#1d2a5a'),
+      primary: readCssVar('--primary', '#006aa8'),
+      yellow: readCssVar('--primary-container', '#ffe800'),
+      pink: readCssVar('--secondary', '#ff52b4'),
+      magenta: readCssVar('--tertiary', '#d00074'),
+      skyTop: readCssVar('--sky-top', '#dceefb'),
+      skyBottom: readCssVar('--sky-bottom', '#f7f3ea'),
+      skyDuskTop: readCssVar('--sky-dusk-top', '#263368'),
+      skyDuskBottom: readCssVar('--sky-dusk-bottom', '#5a4475'),
+      cloud: readCssVar('--cloud-paper', '#ffffff'),
+      buddyBody: readCssVar('--buddy-body', '#ffe800'),
+      buddyAccent: readCssVar('--buddy-accent', '#ff52b4'),
+      peers: [
+        readCssVar('--peer-1', '#d00074'),
+        readCssVar('--peer-2', '#006aa8'),
+        readCssVar('--peer-3', '#d9531e')
+      ]
+    };
+
+    var BLOCKS = [
+      { id: 0, name: 'Air',         solid: false, breakable: false, hardness: 0, score: 0, light: 0, color: 'transparent', accent: 'transparent' },
+      { id: 1, name: 'Meadow Turf',       solid: true, breakable: true, hardness: 0.45, score: 2, light: 0, color: readCssVar('--tile-turf', '#2f8f5b'), accent: readCssVar('--tile-turf-edge', '#1e6b42'), drop: 2 },
+      { id: 2, name: 'Loam Soil',       solid: true, breakable: true, hardness: 0.40, score: 1, light: 0, color: readCssVar('--tile-soil', '#8c5a3c'), accent: readCssVar('--tile-soil-speck', '#653d26'), drop: 2 },
+      { id: 3, name: 'Quarry Stone', solid: true, breakable: true, hardness: 0.85, score: 3, light: 0, color: readCssVar('--tile-stone', '#7b849b'), accent: readCssVar('--tile-stone-speck', '#565e73'), drop: 3 },
+      { id: 4, name: 'Granite Vein', solid: true, breakable: true, hardness: 0.95, score: 4, light: 0, color: readCssVar('--tile-granite', '#9d7a76'), accent: readCssVar('--tile-granite-speck', '#5b4340'), drop: 4 },
+      { id: 5, name: 'Ember Coal',       solid: true, breakable: true, hardness: 0.90, score: 6, light: 0, color: readCssVar('--tile-stone', '#7b849b'), accent: readCssVar('--tile-coal', '#2a2d3d'), drop: 5 },
+      { id: 6, name: 'Cobalt Ore',      solid: true, breakable: true, hardness: 1.15, score: 12, light: 1, color: readCssVar('--tile-stone', '#7b849b'), accent: readCssVar('--tile-cobalt', '#0078bf'), drop: 6 },
+      { id: 7, name: 'Lumex Crystal', solid: true, breakable: true, hardness: 1.35, score: 35, light: 4, color: readCssVar('--tile-lumex', '#ff52b4'), accent: readCssVar('--tile-lumex-core', '#ffe800'), drop: 7, chips: 15 },
+      { id: 8, name: 'Paperbark Log', solid: false, breakable: true, hardness: 0.55, score: 3, light: 0, color: readCssVar('--tile-log', '#7a4928'), accent: readCssVar('--tile-log-ring', '#522e16'), drop: 8 },
+      { id: 9, name: 'Canopy Leaf',      solid: false, breakable: true, hardness: 0.25, score: 1, light: 0, color: readCssVar('--tile-leaf', '#42a866'), accent: readCssVar('--tile-leaf-dark', '#257845'), drop: 9 },
+      { id: 10, name: 'Timber Plank', solid: true, breakable: true, hardness: 0.50, score: 2, light: 0, color: readCssVar('--tile-plank', '#d49b54'), accent: readCssVar('--tile-plank-line', '#9a692f'), drop: 10 },
+      { id: 11, name: 'Brick Masonry', solid: true, breakable: true, hardness: 0.90, score: 4, light: 0, color: readCssVar('--tile-brick', '#d9531e'), accent: readCssVar('--tile-brick-mortar', '#efe8d8'), drop: 11 },
+      { id: 12, name: 'Glass Pane',      solid: true, breakable: true, hardness: 0.30, score: 2, light: 0, color: readCssVar('--tile-glass', '#9bd4f5'), accent: '#ffffff', drop: 12, translucent: true },
+      { id: 13, name: 'Craft Bench',     solid: false, breakable: true, hardness: 0.60, score: 5, light: 0, color: readCssVar('--tile-bench', '#b9773a'), accent: readCssVar('--outline', '#1d2a5a'), drop: 13 },
+      { id: 14, name: 'Lantern Torch', solid: false, breakable: true, hardness: 0.20, score: 3, light: 6, color: readCssVar('--tile-lantern', '#ffe800'), accent: readCssVar('--tile-brick', '#d9531e'), drop: 14 },
+      { id: 15, name: 'Spring Water', solid: false, breakable: false, hardness: 0, score: 0, light: 0, color: readCssVar('--tile-water', '#2c9ce0'), accent: '#ffffff', water: true },
+      { id: 16, name: 'Bedrock Slate', solid: true, breakable: false, hardness: 99, score: 0, light: 0, color: readCssVar('--tile-bedrock', '#1d2a5a'), accent: '#3d4775' },
+      { id: 17, name: 'Sovereign Beacon',solid: false, breakable: true, hardness: 0.60, score: 50, light: 9, color: readCssVar('--tile-beacon', '#00a896'), accent: readCssVar('--tile-lumex-core', '#ffe800'), drop: 17, chips: 25 }
+    ];
+
+    var RECIPES = [
+      { id: 'plank', outId: 10, outQty: 4, req: [{ id: 8, qty: 2 }], score: 10, chips: 0 },
+      { id: 'brick', outId: 11, outQty: 4, req: [{ id: 3, qty: 4 }], score: 14, chips: 0 },
+      { id: 'lantern', outId: 14, outQty: 3, req: [{ id: 10, qty: 1 }, { id: 5, qty: 1 }], score: 16, chips: 5 },
+      { id: 'glass', outId: 12, outQty: 3, req: [{ id: 2, qty: 2 }, { id: 5, qty: 1 }], score: 16, chips: 0 },
+      { id: 'bench', outId: 13, outQty: 1, req: [{ id: 10, qty: 4 }, { id: 3, qty: 2 }], score: 25, chips: 10 },
+      { id: 'beacon', outId: 17, outQty: 1, req: [{ id: 6, qty: 1 }, { id: 7, qty: 1 }], score: 80, chips: 40 }
+    ];
+
+    var HOTBAR_IDS = [ ];
+
+    /* =========================================================
+       2. DETERMINISTIC HASH & SEEDED PRNG
+    ========================================================= */
+    function hashString(str) {
+      var h1 = 1779033703, h2 = 3144134277, h3 = 1013904242, h4 = 2773480762;
+      for (var i = 0; i < str.length; i++) {
+       var k = str.charCodeAt(i);
+       h1 = h2 ^ Math.imul(h1 ^ k, 597399067);
+       h2 = h3 ^ Math.imul(h2 ^ k, 2869860233);
+       h3 = h4 ^ Math.imul(h3 ^ k, 951274213);
+       h4 = h1 ^ Math.imul(h4 ^ k, 2716044179);
+      }
+      h1 = Math.imul(h3 ^ (h1 >>> 18), 597399067);
+      h2 = Math.imul(h4 ^ (h2 >>> 22), 2869860233);
+      return (h1 ^ h2) >>> 0;
+    }
+
+    function mulberry32(seed) {
+      var a = seed >>> 0;
+   return function () {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+   };
+  }
+
+  function valueNoise1D(x, seedInt) {
+   var xi = Math.floor(x);
+   var xf = x - xi;
+   var u = xf * xf * (3 - 2 * xf);
+   var r0 = ((Math.sin((xi + seedInt) * 12.9898) * 43758.5453) % 1 + 1) % 1;
+   var r1 = ((Math.sin((xi + 1 + seedInt) * 12.9898) * 43758.5453) % 1 + 1) % 1;
+   return r0 + (r1 - r0) * u;
+  }
+
+  function valueNoise2D(x, y, seedInt) {
+   var xi = Math.floor(x), yi = Math.floor(y);
+   var xf = x - xi, yf = y - yi;
+   var u = xf * xf * (3 - 2 * xf);
+   var v = yf * yf * (3 - 2 * yf);
+   function h(ix, iy) {
+    var n = Math.sin(ix * 127.1 + iy * 311.7 + seedInt * 0.0017) * 43758.5453;
+    return n - Math.floor(n);
+   }
+   var a = h(xi, yi), b = h(xi + 1, yi);
+   var c = h(xi, yi + 1), d = h(xi + 1, yi + 1);
+   return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v;
+  }
+
+  /* =========================================================
+     3. SOVEREIGN BUS + AUDIO + GAMEPAD MODULES (Zero Dependencies)
+  ========================================================= */
+  var SovereignBus = (function () {
+    var bc = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        bc = new BroadcastChannel('sovereign-arcade');
+      }
+    } catch (e) { bc = null; }
+
+   var busLogEl = null;
+   var stateRef = null;
+
+      function getPlayerName() {
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+          var u = window.Telegram.WebApp.initDataUnsafe.user;
+          return u.username || u.first_name || 'Player';
+        }
+        return stateRef ? stateRef.playerName : 'Crafter-1';
+      }
+
+      function appendLog(kind, summary) {
+        if (!busLogEl) busLogEl = document.getElementById('busLog');
+        if (!busLogEl) return;
+        var li = document.createElement('li');
+        li.className = 'bus-entry' + (kind === 'RESULT' || kind === 'JACKPOT' ? ' is-result' : '');
+        var now = new Date();
+        var ts = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0');
+        li.textContent = `[${ts}] ${kind}: ${summary}`;
+        busLogEl.insertBefore(li, busLogEl.firstChild);
+        while (busLogEl.children.length > 18) {
+          busLogEl.removeChild(busLogEl.lastChild);
+        }
+      }
+
+      function dispatchEnvelope(env) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(env, '*');
+          }
+        } catch (e) {}
+        try {
+          if (bc) bc.postMessage(env);
+        } catch (e) {}
+      }
+
+      function handleIncoming(data) {
+        if (!data || typeof data !== 'object' || !data.type) return;
+        if (data.type === 'BALANCE' && typeof data.chips === 'number' && stateRef) {
+          stateRef.chips = data.chips;
+          updateHeaderStats();
+          appendLog('BALANCE', `Synced ${data.chips} chips from Manager`);
+        } else if (data.type === 'RULING' && data.decision) {
+          appendLog('RULING', `${data.decision} — ${data.why || ''}`);
+        } else if (data.type === 'ANNOUNCE' && data.text) {
+          appendLog('ANNOUNCE', data.text);
+        }
+  }
+
+  if (bc) {
+    bc.onmessage = function (ev) { handleIncoming(ev.data); };
+  }
+  window.addEventListener('message', function (ev) {
+    handleIncoming(ev.data);
+  });
+
+  return {
+   bindState: function (st) { stateRef = st; },
+   init: function (gameName) {
+     dispatchEnvelope({ type: 'BALANCE?', game: gameName, player: getPlayerName() });
+     appendLog('INIT', `${gameName} wired to SovereignBus`);
+   },
+   reportScore: function (gameName, score, personalBest) {
+     var env = {
+      type: 'SCORE',
+      game: gameName,
+      player: getPlayerName(),
+      score: Math.floor(score),
+      personal_best: Math.floor(personalBest)
+     };
+     dispatchEnvelope(env);
+     appendLog('SCORE', `score=${env.score} (best=${env.personal_best})`);
+   },
+   reportResult: function (gameName, wager, payout, detail) {
+     var bal = stateRef ? stateRef.chips : 1000;
+     var env = {
+      type: 'RESULT',
+      game: gameName,
+      player: getPlayerName(),
+      wager: wager,
+      payout: payout,
+      balance_after: bal,
+      detail: detail
+     };
+     dispatchEnvelope(env);
+     appendLog('RESULT', `+${payout} chips (${detail}) · bal=${bal}`);
+   },
+   reportInvite: function (link) {
+     var env = {
+      type: 'INVITE',
+      game: 'Paper BlockCraft',
+      from_player: getPlayerName(),
+        link: link
+      };
+      dispatchEnvelope(env);
+      appendLog('INVITE', `Shared room link ${link}`);
+     }
+   };
+  })();
+  window.SovereignBus = SovereignBus;
+
+  /* Procedural Web Audio SFX (zero audio files) */
+  var SoundFX = (function () {
+    var ctx = null;
+    var enabled = true;
+    function ensure() {
+     if (!enabled) return null;
+     if (!ctx) {
+       var AC = window.AudioContext || window.webkitAudioContext;
+       if (AC) ctx = new AC();
+     }
+     if (ctx && ctx.state === 'suspended') {
+       ctx.resume().catch(function () {});
+     }
+     return ctx;
+    }
+    function tone(freq, dur, type, vol, endFreq) {
+     var c = ensure();
+     if (!c) return;
+     var now = c.currentTime;
+     var osc = c.createOscillator();
+     var g = c.createGain();
+     osc.type = type || 'triangle';
+     osc.frequency.setValueAtTime(freq, now);
+     if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+     g.gain.setValueAtTime(vol || 0.08, now);
+     g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+     osc.connect(g);
+     g.connect(c.destination);
+     osc.start(now);
+     osc.stop(now + dur);
+    }
+    return {
+     setEnabled: function (v) { enabled = v; },
+     isEnabled: function () { return enabled; },
+     mineHit: function () { tone(190, 0.05, 'square', 0.05, 110); },
+     blockBreak: function () { tone(280, 0.09, 'triangle', 0.09, 130); },
+     blockPlace: function () { tone(360, 0.06, 'sine', 0.07, 480); },
+     jump: function () { tone(240, 0.11, 'sine', 0.06, 460); },
+     craft: function () {
+       tone(440, 0.08, 'triangle', 0.07, 550);
+       setTimeout(function () { tone(660, 0.12, 'triangle', 0.08, 880); }, 70);
+     },
+     lumex: function () {
+       tone(523, 0.10, 'sine', 0.08, 659);
+       setTimeout(function () { tone(784, 0.18, 'sine', 0.09, 1046); }, 85);
+     }
+   };
+  })();
+
+  /* SovereignGamepad — Bluetooth & USB Gamepad bridge with deadzone */
+  var SovereignGamepad = (function () {
+    var DEADZONE = 0.22;
+    var activePadName = '';
+    var prevButtons = [];
+    var state = {
+     connected: false,
+     name: '',
+     moveX: 0,
+     aimX: 0,
+     aimY: 0,
+     jump: false,
+     mine: false,
+     place: false,
+     slotPrev: false,
+     slotNext: false,
+     toggleAi: false
+    };
+
+   function updateBadge() {
+    var el = document.getElementById('gamepadBadge');
+    if (!el) return;
+    if (state.connected) {
+      var shortName = state.name.length > 14 ? state.name.slice(0, 14) + '…' : state.name;
+      el.textContent = `Pad: ${shortName}`;
+      el.className = 'stamp is-positive';
+    } else {
+      el.textContent = 'Pad: Ready (BT/USB)';
+      el.className = 'stamp is-magenta';
+    }
+   }
+
+  window.addEventListener('gamepadconnected', function (e) {
+   activePadName = (e.gamepad && e.gamepad.id) ? e.gamepad.id : 'Gamepad';
+   state.connected = true;
+   state.name = activePadName;
+   updateBadge();
+   showToast(`Gamepad connected: ${activePadName.slice(0, 28)}`);
+  });
+
+  window.addEventListener('gamepaddisconnected', function () {
+   state.connected = false;
+   state.name = '';
+   updateBadge();
+  });
+
+  function btnDown(gp, idx) {
+   return !!(gp.buttons && gp.buttons[idx] && gp.buttons[idx].pressed);
+  }
+
+  function btnJustPressed(gp, idx) {
+   var now = btnDown(gp, idx);
+   var was = !!prevButtons[idx];
+   return now && !was;
+  }
+
+  return {
+   poll: function () {
+     state.moveX = 0;
+     state.aimX = 0;
+     state.aimY = 0;
+     state.jump = false;
+     state.mine = false;
+     state.place = false;
+     state.slotPrev = false;
+     state.slotNext = false;
+     state.toggleAi = false;
+
+    if (!navigator.getGamepads) return state;
+    var pads = navigator.getGamepads();
+    var gp = null;
+    for (var i = 0; i < pads.length; i++) {
+      if (pads[i] && pads[i].connected) { gp = pads[i]; break; }
+    }
+    if (!gp) {
+      if (state.connected) {
+        state.connected = false;
+         updateBadge();
+       }
+       return state;
+     }
+     if (!state.connected) {
+       state.connected = true;
+       state.name = gp.id || 'Controller';
+       updateBadge();
+     }
+
+     var ax0 = gp.axes && gp.axes.length > 0 ? gp.axes[0] : 0;
+     var ax2 = gp.axes && gp.axes.length > 2 ? gp.axes[2] : 0;
+     var ax3 = gp.axes && gp.axes.length > 3 ? gp.axes[3] : 0;
+
+     if (Math.abs(ax0) > DEADZONE) state.moveX = ax0 < 0 ? -1 : 1;
+     if (btnDown(gp, 14)) state.moveX = -1; // D-pad left
+     if (btnDown(gp, 15)) state.moveX = 1; // D-pad right
+
+     if (Math.abs(ax2) > DEADZONE) state.aimX = ax2;
+     if (Math.abs(ax3) > DEADZONE) state.aimY = ax3;
+
+     state.jump = btnDown(gp, 0) || btnDown(gp, 12); // A or D-pad Up
+     state.mine = btnDown(gp, 2) || btnDown(gp, 7); // X or RT
+     state.place = btnJustPressed(gp, 1) || btnJustPressed(gp, 6); // B or LT
+     state.slotPrev = btnJustPressed(gp, 4); // LB
+     state.slotNext = btnJustPressed(gp, 5); // RB
+     state.toggleAi = btnJustPressed(gp, 3); // Y
+
+      var nextPrev = [];
+      if (gp.buttons) {
+        for (var b = 0; b < gp.buttons.length; b++) {
+          nextPrev[b] = !!gp.buttons[b].pressed;
+        }
+      }
+      prevButtons = nextPrev;
+      return state;
+     }
+   };
+  })();
+
+  /* =========================================================
+    4. WORLD STATE, SEED GENERATION & PERSISTENCE
+  ========================================================= */
+  var WORLD_W = 128;
+  var WORLD_H = 64;
+  var TILE = 28;
+
+  var appState = {
+   mode: 'solo', // 'solo' | 'group'
+   playerName: 'Crafter-1',
+   roomCode: 'PB7K4M',
+   soloSeedStr: 'PAPER-SOLO',
+   chips: 1000,
+   score: 0,
+   personalBest: 0,
+   worldEditsCount: 0,
+   selectedSlot: 0,
+   pointerMode: 'auto', // 'auto' | 'mine' | 'place'
+   aiEnabled: false,
+   aiMode: 'gather',
+   touchPadVisible: false,
+   inventory: {
+     1: 12, 2: 16, 3: 12, 5: 2, 6: 0, 7: 0, 8: 8, 9: 4, 10: 8, 11: 4, 12: 4, 13: 0, 14: 6, 17: 0
+   },
+   soloEdits: [] // [[x, y, blockId], ...]
+  };
+
+  var worldGrid = new Uint8Array(WORLD_W * WORLD_H);
+  var lightGrid = new Uint8Array(WORLD_W * WORLD_H);
+  var roomEditLog = new Map(); // "x,y" -> { x, y, b, by, seq }
+  var editSeqCounter = 0;
+
+  var player = {
+   x: 64 * TILE,
+   y: 16 * TILE,
+   vx: 0,
+   vy: 0,
+   w: 20,
+   h: 36,
+   facing: 1,
+   onGround: false,
+   inWater: false,
+   coyote: 0,
+   swingTimer: 0,
+   action: 'idle',
+   color: PAL.primary
+  };
+
+  var buddy = {
+   x: 62 * TILE,
+    y: 16 * TILE,
+    vx: 0,
+    vy: 0,
+    w: 18,
+    h: 28,
+    facing: 1,
+    onGround: false,
+    status: 'Idle',
+    minedCount: 0,
+    builtCount: 0,
+    thinkTimer: 0,
+    mineProgress: 0,
+    targetTile: null,
+    buildIndex: 0,
+    buildOrigin: null,
+    swingTimer: 0
+  };
+
+  var remotePeers = new Map(); // id -> { id, name, x, y, facing, action, held, color, lastSeen, pingText, pingUntil }
+  var particles = [];
+  var miningTarget = { x: -1, y: -1, progress: 0 };
+  var padAimOffset = { x: 2, y: 0 };
+  var worldTime = 0;
+
+  function idx(x, y) {
+    return y * WORLD_W + x;
+  }
+
+  function inBounds(x, y) {
+    return x >= 0 && x < WORLD_W && y >= 0 && y < WORLD_H;
+  }
+
+  function getTile(x, y) {
+    if (!inBounds(x, y)) return 16;
+    return worldGrid[idx(x, y)];
+  }
+
+  function setTileLocal(x, y, bId) {
+    if (!inBounds(x, y)) return;
+    worldGrid[idx(x, y)] = bId;
+  }
+
+  function getCurrentSeedString() {
+    if (appState.mode === 'group') {
+      return 'ROOM-' + (appState.roomCode || 'PB7K4M').toUpperCase();
+   }
+   return appState.soloSeedStr || 'PAPER-SOLO';
+  }
+
+  function generateWorld(seedStr, editsArray) {
+   var seedNum = hashString(seedStr);
+   var rng = mulberry32(seedNum);
+   worldGrid.fill(0);
+   roomEditLog.clear();
+
+   var surfaceY = new Array(WORLD_W);
+   for (var x = 0; x < WORLD_W; x++) {
+    var h1 = valueNoise1D(x * 0.07, seedNum % 9973) * 9;
+    var h2 = valueNoise1D(x * 0.21, (seedNum >> 4) % 9973) * 3;
+    var base = Math.floor(20 + h1 + h2);
+    surfaceY[x] = Math.max(14, Math.min(34, base));
+   }
+
+   // Fill terrain & caves deterministically
+   for (var x = 0; x < WORLD_W; x++) {
+     var sy = surfaceY[x];
+     for (var y = sy; y < WORLD_H; y++) {
+      if (y >= WORLD_H - 2) {
+        setTileLocal(x, y, 16); // Bedrock Slate
+        continue;
+      }
+      var caveN = valueNoise2D(x * 0.14, y * 0.14, seedNum % 4099);
+      if (y > sy + 3 && caveN > 0.72) {
+        setTileLocal(x, y, 0);
+        continue;
+      }
+      if (y === sy) {
+        setTileLocal(x, y, 1); // Meadow Turf
+      } else if (y < sy + 4) {
+        setTileLocal(x, y, 2); // Loam Soil
+      } else {
+        var oreRoll = valueNoise2D(x * 0.37, y * 0.37, (seedNum + 77) % 8191);
+        if (y > 46 && oreRoll > 0.87) {
+          setTileLocal(x, y, 7); // Lumex Crystal
+        } else if (y > 35 && oreRoll > 0.80) {
+          setTileLocal(x, y, 6); // Cobalt Ore
+        } else if (oreRoll > 0.73) {
+          setTileLocal(x, y, 5); // Ember Coal
+        } else if (oreRoll < 0.22) {
+          setTileLocal(x, y, 4); // Granite Vein
+     } else {
+      setTileLocal(x, y, 3); // Quarry Stone
+     }
+    }
+   }
+  }
+
+  // Spring water pools in natural dips
+  for (var wx = 8; wx < WORLD_W - 8; wx++) {
+    if (surfaceY[wx] >= 28 && surfaceY[wx] >= surfaceY[wx - 1] && surfaceY[wx] >= surfaceY[wx + 1]) {
+      for (var dx = -2; dx <= 2; dx++) {
+        var px = wx + dx;
+        var py = surfaceY[px];
+        if (getTile(px, py) === 1) setTileLocal(px, py, 15);
+      }
+    }
+  }
+
+  // Paperbark trees on flat-ish turf
+  var lastTreeX = -6;
+  for (var tx = 4; tx < WORLD_W - 4; tx++) {
+    if (tx - lastTreeX < 6) continue;
+    var ty = surfaceY[tx];
+    if (getTile(tx, ty) === 1 && rng() > 0.72) {
+      lastTreeX = tx;
+      var trunkH = 3 + Math.floor(rng() * 3);
+      for (var th = 1; th <= trunkH; th++) {
+        setTileLocal(tx, ty - th, 8);
+      }
+      var topY = ty - trunkH;
+      for (var lx = -2; lx <= 2; lx++) {
+        for (var ly = -2; ly <= 0; ly++) {
+         if (Math.abs(lx) === 2 && ly === -2) continue;
+         if (getTile(tx + lx, topY + ly) === 0) {
+           setTileLocal(tx + lx, topY + ly, 9);
+         }
+        }
+      }
+    }
+  }
+
+  // Apply saved or room edits
+  if (Array.isArray(editsArray)) {
+    for (var e = 0; e < editsArray.length; e++) {
+      var item = editsArray[e];
+        if (Array.isArray(item) && item.length >= 3) {
+          setTileLocal(item[0], item[1], item[2]);
+          roomEditLog.set(item[0] + ',' + item[1], { x: item[0], y: item[1], b: item[2], seq: ++editSeqCounter });
+        } else if (item && typeof item.x === 'number') {
+          setTileLocal(item.x, item.y, item.b);
+          roomEditLog.set(item.x + ',' + item.y, item);
+        }
+      }
+    }
+
+    // Place player safely above spawn column
+    var spawnX = Math.floor(WORLD_W / 2);
+    var spawnY = findSurfaceAirY(spawnX);
+    player.x = spawnX * TILE;
+    player.y = (spawnY - 2) * TILE;
+    player.vx = 0;
+    player.vy = 0;
+    buddy.x = (spawnX - 2) * TILE;
+    buddy.y = (spawnY - 2) * TILE;
+    buddy.vx = 0;
+    buddy.vy = 0;
+
+    recomputeLighting();
+    var seedEl = document.getElementById('seedReadout');
+    if (seedEl) seedEl.textContent = `SEED: ${seedStr}`;
+  }
+
+  function findSurfaceAirY(tx) {
+    for (var y = 1; y < WORLD_H - 3; y++) {
+      if (BLOCKS[getTile(tx, y)].solid) return y;
+    }
+    return 20;
+  }
+
+  /* Simple 2D Tile Light Propagation */
+  function recomputeLighting() {
+    lightGrid.fill(0);
+    var queue = [];
+    var duskFactor = (Math.sin(worldTime * 0.04) + 1) * 0.5;
+    var skyLight = Math.max(4, Math.round(6 + duskFactor * 5));
+
+    for (var x = 0; x < WORLD_W; x++) {
+      var blocked = false;
+      for (var y = 0; y < WORLD_H; y++) {
+        var b = BLOCKS[getTile(x, y)];
+     if (!blocked) {
+       lightGrid[idx(x, y)] = skyLight;
+       queue.push(x, y, skyLight);
+       if (b.solid && !b.translucent) blocked = true;
+     }
+     if (b.light > 0 && b.light > lightGrid[idx(x, y)]) {
+       lightGrid[idx(x, y)] = b.light;
+       queue.push(x, y, b.light);
+     }
+    }
+   }
+
+   var head = 0;
+   while (head < queue.length) {
+    var cx = queue[head++];
+    var cy = queue[head++];
+    var lvl = queue[head++];
+    if (lvl <= 1) continue;
+    var dirs = [[ ], [-1, 0], [ ], [0, -1]];
+    for (var d = 0; d < 4; d++) {
+      var nx = cx + dirs[d][0];
+      var ny = cy + dirs[d][1];
+      if (!inBounds(nx, ny)) continue;
+      var nb = BLOCKS[getTile(nx, ny)];
+      var atten = (nb.solid && !nb.translucent) ? 2 : 1;
+      var nl = lvl - atten;
+      if (nl > lightGrid[idx(nx, ny)]) {
+        lightGrid[idx(nx, ny)] = nl;
+        queue.push(nx, ny, nl);
+      }
+    }
+   }
+  }
+
+  /* =========================================================
+     5. MULTIPLAYER RELAY (WebSocket + BroadcastChannel)
+  ========================================================= */
+  var NetRelay = (function () {
+    var ws = null;
+    var bc = null;
+    var myPeerId = 'P-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+    var wsStatus = 'offline';
+    var lastSendPos = 0;
+
+   function setStatus(txt) {
+   var el = document.getElementById('netStatusNote');
+   if (el) el.textContent = txt;
+  }
+
+  function closeAll() {
+   if (ws) {
+     try { ws.close(); } catch (e) {}
+     ws = null;
+   }
+   if (bc) {
+     try { bc.close(); } catch (e) {}
+     bc = null;
+   }
+   remotePeers.clear();
+   wsStatus = 'offline';
+   renderRoster();
+  }
+
+  function sendMsg(payload) {
+   payload.from = myPeerId;
+   payload.room = appState.roomCode;
+   var raw = JSON.stringify(payload);
+   if (ws && ws.readyState === 1) {
+     try { ws.send(raw); } catch (e) {}
+   }
+   if (bc) {
+     try { bc.postMessage(payload); } catch (e) {}
+   }
+  }
+
+  function handleNetMessage(msg) {
+   if (!msg || typeof msg !== 'object') return;
+   if (msg.from === myPeerId) return;
+   if (appState.mode !== 'group') return;
+   if (msg.room && msg.room !== appState.roomCode) return;
+
+   if (msg.type === 'hello' || msg.type === 'player_state') {
+     var existing = remotePeers.get(msg.from);
+     var idxColor = remotePeers.size % PAL.peers.length;
+     remotePeers.set(msg.from, {
+       id: msg.from,
+       name: msg.name || 'Peer',
+       x: typeof msg.x === 'number' ? msg.x : player.x,
+       y: typeof msg.y === 'number' ? msg.y : player.y,
+       facing: msg.facing || 1,
+     action: msg.action || 'idle',
+     held: msg.held || 1,
+     color: existing ? existing.color : PAL.peers[idxColor],
+     lastSeen: Date.now(),
+     pingText: existing ? existing.pingText : '',
+     pingUntil: existing ? existing.pingUntil : 0
+   });
+   if (msg.type === 'hello') {
+     // Late-join catch-up: send our edit log
+     var diffs = [];
+     roomEditLog.forEach(function (v) { diffs.push(v); });
+     if (diffs.length > 0) {
+       sendMsg({ type: 'world_sync_full', to: msg.from, edits: diffs });
+     }
+     renderRoster();
+     showToast(`${msg.name || 'Peer'} joined room ${appState.roomCode}`);
+   }
+  } else if (msg.type === 'block_edit') {
+   applyRemoteBlockEdit(msg.x, msg.y, msg.b, msg.seq, msg.name);
+  } else if (msg.type === 'world_sync_full') {
+   if (!msg.to || msg.to === myPeerId) {
+     if (Array.isArray(msg.edits)) {
+       var applied = 0;
+       for (var i = 0; i < msg.edits.length; i++) {
+         var ed = msg.edits[i];
+         if (ed && typeof ed.x === 'number') {
+           applyRemoteBlockEdit(ed.x, ed.y, ed.b, ed.seq, 'sync');
+           applied++;
+         }
+       }
+       if (applied > 0) {
+         recomputeLighting();
+         showToast(`Synced ${applied} room edits (late-join catch-up)`);
+       }
+     }
+   }
+  } else if (msg.type === 'chat_ping') {
+   var p = remotePeers.get(msg.from);
+   if (p) {
+     p.pingText = msg.text || 'Over here!';
+     p.pingUntil = Date.now() + 3500;
+   }
+   showToast(`${msg.name || 'Peer'}: ${msg.text}`);
+  } else if (msg.type === 'bye') {
+   remotePeers.delete(msg.from);
+       renderRoster();
+     }
+    }
+
+    function connect(roomCode, playerName) {
+     closeAll();
+     // 1. BroadcastChannel for zero-config local multi-tab multiplayer
+     try {
+       if (typeof BroadcastChannel !== 'undefined') {
+         bc = new BroadcastChannel('paper-blockcraft-room-' + roomCode);
+         bc.onmessage = function (ev) { handleNetMessage(ev.data); };
+       }
+     } catch (e) { bc = null; }
+
+     // 2. Sovereign Arcade WebSocket Relay (/arcade/ws?room=<CODE>&name=<PLAYER>)
+     var proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+     var host = window.location.host;
+     if (host) {
+       var wsUrl = `${proto}//${host}/arcade/ws?room=${encodeURIComponent(roomCode)}&name=${encodeURIComponent(playerName)}`;
+       try {
+         wsStatus = 'connecting';
+         setStatus(`Connecting /arcade/ws?room=${roomCode} + BroadcastChannel…`);
+         ws = new WebSocket(wsUrl);
+         ws.onopen = function () {
+           wsStatus = 'ws-live';
+           setStatus(`Room ${roomCode} LIVE (WebSocket + BroadcastChannel)`);
+           sendMsg({ type: 'hello', name: playerName, x: player.x, y: player.y });
+         };
+         ws.onmessage = function (ev) {
+           try {
+             var parsed = JSON.parse(ev.data);
+             handleNetMessage(parsed);
+           } catch (e) {}
+         };
+         ws.onerror = function () {
+           if (wsStatus !== 'ws-live') {
+             wsStatus = 'bc-only';
+             setStatus(`Room ${roomCode} active via BroadcastChannel (multi-tab sync)`);
+           }
+         };
+         ws.onclose = function () {
+           if (appState.mode === 'group') {
+             wsStatus = 'bc-only';
+             setStatus(`Room ${roomCode} active via BroadcastChannel (relay offline)`);
+           }
+      };
+    } catch (e) {
+      wsStatus = 'bc-only';
+      setStatus(`Room ${roomCode} active via BroadcastChannel`);
+    }
+   } else {
+    wsStatus = 'bc-only';
+    setStatus(`Room ${roomCode} active via BroadcastChannel`);
+   }
+
+   // Say hello across BroadcastChannel immediately
+   setTimeout(function () {
+     sendMsg({ type: 'hello', name: playerName, x: player.x, y: player.y });
+   }, 80);
+   renderRoster();
+  }
+
+  return {
+   getId: function () { return myPeerId; },
+   connect: connect,
+   disconnect: function () {
+     if (appState.mode === 'group') {
+       sendMsg({ type: 'bye', name: appState.playerName });
+     }
+     closeAll();
+     setStatus('Offline Solo · BroadcastChannel & /arcade/ws ready');
+   },
+   broadcastPlayer: function (force) {
+     if (appState.mode !== 'group') return;
+     var now = Date.now();
+     if (!force && now - lastSendPos < 65) return;
+     lastSendPos = now;
+     sendMsg({
+       type: 'player_state',
+       name: appState.playerName,
+       x: Math.round(player.x),
+       y: Math.round(player.y),
+       facing: player.facing,
+       action: player.action,
+       held: HOTBAR_IDS[appState.selectedSlot] || 1
+     });
+   },
+   broadcastBlockEdit: function (x, y, bId, seq) {
+     if (appState.mode !== 'group') return;
+     sendMsg({
+        type: 'block_edit',
+        name: appState.playerName,
+        x: x,
+        y: y,
+        b: bId,
+        seq: seq
+      });
+     },
+     broadcastPing: function (text) {
+      sendMsg({ type: 'chat_ping', name: appState.playerName, text: text });
+     }
+   };
+  })();
+
+  /* =========================================================
+     6. WORLD EDITS, MINING, PLACING & CRAFTING
+  ========================================================= */
+  function applyRemoteBlockEdit(x, y, bId, seq, byName) {
+    if (!inBounds(x, y)) return;
+    setTileLocal(x, y, bId);
+    roomEditLog.set(x + ',' + y, { x: x, y: y, b: bId, seq: seq || ++editSeqCounter, by: byName });
+    recomputeLighting();
+  }
+
+  function recordWorldEdit(x, y, newBlockId, actorName) {
+   setTileLocal(x, y, newBlockId);
+   var seq = ++editSeqCounter;
+   roomEditLog.set(x + ',' + y, { x: x, y: y, b: newBlockId, seq: seq, by: actorName });
+
+   if (appState.mode === 'solo') {
+     var found = false;
+     for (var i = 0; i < appState.soloEdits.length; i++) {
+       if (appState.soloEdits[i][0] === x && appState.soloEdits[i][1] === y) {
+         appState.soloEdits[i][2] = newBlockId;
+         found = true;
+         break;
+       }
+     }
+     if (!found) appState.soloEdits.push([x, y, newBlockId]);
+     if (appState.soloEdits.length > 1800) appState.soloEdits.shift();
+   } else {
+     NetRelay.broadcastBlockEdit(x, y, newBlockId, seq);
+   }
+
+   appState.worldEditsCount++;
+   recomputeLighting();
+   updateHeaderStats();
+   scheduleSave();
+  }
+
+  function spawnParticles(wx, wy, color, count) {
+   for (var i = 0; i < count; i++) {
+    particles.push({
+      x: wx,
+      y: wy,
+      vx: (Math.random() - 0.5) * 140,
+      vy: -40 - Math.random() * 110,
+      life: 0.45 + Math.random() * 0.25,
+      size: 3 + Math.random() * 4,
+      color: color
+    });
+   }
+  }
+
+  function addInventory(blockId, qty) {
+   appState.inventory[blockId] = (appState.inventory[blockId] || 0) + qty;
+   renderHotbar();
+   renderRecipes();
+  }
+
+  function completeBreakTile(tx, ty, byBuddy) {
+   var bId = getTile(tx, ty);
+   var blk = BLOCKS[bId];
+   if (!blk || !blk.breakable) return false;
+
+   recordWorldEdit(tx, ty, 0, byBuddy ? 'Pip-Bot' : appState.playerName);
+   spawnParticles(tx * TILE + TILE / 2, ty * TILE + TILE / 2, blk.color, 9);
+
+   var dropId = blk.drop || bId;
+   addInventory(dropId, 1);
+
+   var pts = blk.score || 1;
+   appState.score += pts;
+   if (appState.score > appState.personalBest) {
+     appState.personalBest = appState.score;
+   }
+
+   if (blk.chips) {
+     appState.chips += blk.chips;
+     SoundFX.lumex();
+    showToast(`Found ${blk.name}! +${blk.chips} Chips & +${pts} Score`);
+    SovereignBus.reportResult('Paper BlockCraft', 0, blk.chips, `Mined ${blk.name}`);
+    SovereignBus.reportScore('Paper BlockCraft', appState.score, appState.personalBest);
+   } else {
+    SoundFX.blockBreak();
+   }
+
+   if (appState.score % 100 < pts && appState.score >= 100) {
+     SovereignBus.reportScore('Paper BlockCraft', appState.score, appState.personalBest);
+   }
+
+   updateHeaderStats();
+   return true;
+  }
+
+  function tryPlaceBlock(tx, ty, blockId, byBuddy) {
+   if (!inBounds(tx, ty)) return false;
+   var current = getTile(tx, ty);
+   if (current !== 0 && current !== 15) return false; // air or water only
+
+   // Prevent placing inside player or buddy hitbox
+   var bx0 = tx * TILE, by0 = ty * TILE;
+   if (BLOCKS[blockId].solid) {
+     if (rectsOverlap(player.x, player.y, player.w, player.h, bx0 + 2, by0 + 2, TILE - 4, TILE - 4)) {
+       return false;
+     }
+   }
+
+   if (!byBuddy) {
+     var count = appState.inventory[blockId] || 0;
+     if (count <= 0) {
+       showToast(`Out of ${BLOCKS[blockId].name} — mine or craft more!`);
+       return false;
+     }
+     appState.inventory[blockId] = count - 1;
+   }
+
+   recordWorldEdit(tx, ty, blockId, byBuddy ? 'Pip-Bot' : appState.playerName);
+   SoundFX.blockPlace();
+   player.swingTimer = 0.18;
+   appState.score += 2;
+   if (appState.score > appState.personalBest) appState.personalBest = appState.score;
+
+   if (blockId === 17) {
+     appState.chips += 25;
+    SovereignBus.reportResult('Paper BlockCraft', 0, 25, 'Placed Sovereign Beacon');
+    showToast('Sovereign Beacon lit! +25 Chips');
+   }
+
+   renderHotbar();
+   renderRecipes();
+   updateHeaderStats();
+   return true;
+  }
+
+  /* =========================================================
+     7. AI HELPER COMPANION (PIP-BOT)
+  ========================================================= */
+  function updateBuddy(dt) {
+    if (!appState.aiEnabled) return;
+
+   // Physics
+   buddy.vy += 880 * dt;
+   if (buddy.vy > 480) buddy.vy = 480;
+
+   var btx = Math.floor((buddy.x + buddy.w / 2) / TILE);
+   var bty = Math.floor((buddy.y + buddy.h / 2) / TILE);
+   var ptx = Math.floor((player.x + player.w / 2) / TILE);
+   var pty = Math.floor((player.y + player.h / 2) / TILE);
+
+   buddy.thinkTimer -= dt;
+   if (buddy.swingTimer > 0) buddy.swingTimer -= dt;
+
+   var desiredMove = 0;
+
+   if (appState.aiMode === 'gather') {
+     // Find nearest ore, crystal, log, or stone within 10 tiles
+     if (!buddy.targetTile || !BLOCKS[getTile(buddy.targetTile.x, buddy.targetTile.y)].breakable) {
+       buddy.targetTile = findBestGatherTile(btx, bty);
+       buddy.mineProgress = 0;
+     }
+     if (buddy.targetTile) {
+       var dx = buddy.targetTile.x - btx;
+       var dy = buddy.targetTile.y - bty;
+       var dist = Math.hypot(dx, dy);
+       if (dist <= 2.3) {
+         buddy.facing = dx >= 0 ? 1 : -1;
+         var blk = BLOCKS[getTile(buddy.targetTile.x, buddy.targetTile.y)];
+         buddy.status = `Mining ${blk.name}…`;
+         buddy.mineProgress += dt;
+       buddy.swingTimer = 0.15;
+       if (buddy.mineProgress >= Math.max(0.35, blk.hardness * 0.9)) {
+         completeBreakTile(buddy.targetTile.x, buddy.targetTile.y, true);
+         buddy.minedCount++;
+         buddy.targetTile = null;
+         buddy.mineProgress = 0;
+         updateAiTelemetry();
+       }
+     } else {
+       desiredMove = dx > 0 ? 1 : -1;
+       buddy.status = `Moving to resource (${Math.round(dist)}m)`;
+     }
+   } else {
+     // Follow player if nothing nearby
+     if (Math.abs(ptx - btx) > 3) desiredMove = ptx > btx ? 1 : -1;
+     buddy.status = 'Scouting near player';
+   }
+  } else if (appState.aiMode === 'build') {
+   // Build a compact 5x4 paper shelter near player
+   if (!buddy.buildOrigin) {
+     var ox = Math.max(4, Math.min(WORLD_W - 10, ptx + 3));
+     var oy = findSurfaceAirY(ox);
+     buddy.buildOrigin = { x: ox, y: oy };
+     buddy.buildIndex = 0;
+   }
+   var bp = getShelterBlueprint(buddy.buildOrigin.x, buddy.buildOrigin.y);
+   if (buddy.buildIndex < bp.length) {
+     var step = bp[buddy.buildIndex];
+     var cur = getTile(step.x, step.y);
+     if (cur === step.b) {
+       buddy.buildIndex++;
+     } else {
+       var sdx = step.x - btx;
+       var sdist = Math.hypot(sdx, step.y - bty);
+       if (sdist <= 3.5) {
+         buddy.facing = sdx >= 0 ? 1 : -1;
+         buddy.status = `Placing ${BLOCKS[step.b].name}`;
+         if (buddy.thinkTimer <= 0) {
+           if (cur !== 0 && cur !== 15 && BLOCKS[cur].breakable) {
+             completeBreakTile(step.x, step.y, true);
+           } else {
+             if (tryPlaceBlock(step.x, step.y, step.b, true)) {
+               buddy.builtCount++;
+               buddy.buildIndex++;
+               buddy.swingTimer = 0.2;
+               updateAiTelemetry();
+              }
+            }
+            buddy.thinkTimer = 0.32;
+           }
+         } else {
+           desiredMove = sdx > 0 ? 1 : -1;
+           buddy.status = 'Walking to build site';
+         }
+       }
+     } else {
+       buddy.status = 'Shelter complete!';
+       if (Math.hypot(ptx - btx, pty - bty) > 10) {
+         buddy.buildOrigin = null; // Ready to build next outpost if player walks away
+       }
+     }
+   } else {
+     // Follow mode + auto-lantern in dark caves
+     var fdx = ptx - btx;
+     var fdist = Math.hypot(fdx, pty - bty);
+     if (fdist > 3.2) {
+       desiredMove = fdx > 0 ? 1 : -1;
+       buddy.status = 'Following player';
+     } else {
+       buddy.status = 'Guarding player';
+     }
+     if (fdist > 18) {
+       buddy.x = player.x - 30;
+       buddy.y = player.y;
+     }
+     if (inBounds(btx, bty) && lightGrid[idx(btx, bty)] <= 3 && getTile(btx, bty) === 0 && buddy.thinkTimer <= 0) {
+       if (tryPlaceBlock(btx, bty, 14, true)) {
+         buddy.builtCount++;
+         buddy.status = 'Placed Lantern Torch!';
+         buddy.thinkTimer = 2.0;
+         updateAiTelemetry();
+       }
+     }
+   }
+
+   buddy.vx = desiredMove * 135;
+   if (desiredMove !== 0) buddy.facing = desiredMove;
+
+   // Auto-jump if blocked horizontally
+   moveEntityWithCollisions(buddy, dt, function () {
+    if (buddy.onGround && desiredMove !== 0) {
+      buddy.vy = -340;
+      buddy.onGround = false;
+    }
+   });
+  }
+
+  function findBestGatherTile(bx, by) {
+   var best = null;
+   var bestScore = -1e9;
+   for (var dx = -9; dx <= 9; dx++) {
+    for (var dy = -5; dy <= 5; dy++) {
+      var tx = bx + dx, ty = by + dy;
+      if (!inBounds(tx, ty)) continue;
+      var bId = getTile(tx, ty);
+      if (!BLOCKS[bId].breakable) continue;
+      // Prioritize ores, crystals, and logs
+      var priority = 0;
+      if (bId === 7) priority = 50;
+      else if (bId === 6) priority = 35;
+      else if (bId === 5) priority = 25;
+      else if (bId === 8) priority = 20;
+      else if (bId === 3 || bId === 4) priority = 10;
+      else continue;
+      var sc = priority - Math.hypot(dx, dy) * 2.5;
+      if (sc > bestScore) {
+        bestScore = sc;
+        best = { x: tx, y: ty };
+      }
+    }
+   }
+   return best;
+  }
+
+  function getShelterBlueprint(ox, oy) {
+   return [
+    { x: ox, y: oy - 1, b: 10 },
+    { x: ox + 1, y: oy - 1, b: 10 },
+    { x: ox + 2, y: oy - 1, b: 10 },
+    { x: ox + 3, y: oy - 1, b: 10 },
+    { x: ox + 4, y: oy - 1, b: 10 },
+    { x: ox, y: oy - 2, b: 11 },
+    { x: ox, y: oy - 3, b: 12 },
+    { x: ox, y: oy - 4, b: 11 },
+    { x: ox + 4, y: oy - 2, b: 11 },
+       { x: ox + 4, y: oy - 3, b: 12 },
+       { x: ox + 4, y: oy - 4, b: 11 },
+       { x: ox, y: oy - 5, b: 10 },
+       { x: ox + 1, y: oy - 5, b: 10 },
+       { x: ox + 2, y: oy - 5, b: 10 },
+       { x: ox + 3, y: oy - 5, b: 10 },
+       { x: ox + 4, y: oy - 5, b: 10 },
+       { x: ox + 2, y: oy - 2, b: 14 },
+       { x: ox + 1, y: oy - 2, b: 13 }
+     ];
+   }
+
+   function updateAiTelemetry() {
+     var el = document.getElementById('aiTelemetry');
+     if (el) {
+       el.textContent = `Pip-Bot ${appState.aiEnabled ? 'ACTIVE' : 'idle'} (${appState.aiMode}) · ${buddy.minedCount} mined · ${buddy.builtCount} built`;
+     }
+     var hudB = document.getElementById('hudBuddy');
+     if (hudB) {
+       hudB.textContent = appState.aiEnabled ? `Pip-Bot: ${buddy.status}` : 'Pip-Bot: Off (B)';
+     }
+   }
+
+   /* =========================================================
+      8. PHYSICS & INPUT HANDLING
+   ========================================================= */
+   var keys = {};
+   var touchHeld = { left: false, right: false, jump: false };
+   var pointer = { down: false, rightDown: false, screenX: 0, screenY: 0, worldTileX: -1, worldTileY: -1, active: false };
+
+   function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+     return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+   }
+
+   function entityCollidesWorld(ent) {
+     var x0 = Math.floor(ent.x / TILE);
+     var x1 = Math.floor((ent.x + ent.w - 0.01) / TILE);
+     var y0 = Math.floor(ent.y / TILE);
+     var y1 = Math.floor((ent.y + ent.h - 0.01) / TILE);
+     for (var tx = x0; tx <= x1; tx++) {
+       for (var ty = y0; ty <= y1; ty++) {
+         if (BLOCKS[getTile(tx, ty)].solid) return true;
+       }
+     }
+     return false;
+  }
+
+  function moveEntityWithCollisions(ent, dt, onHorizBlock) {
+   // Horizontal
+   ent.x += ent.vx * dt;
+   if (ent.x < TILE) ent.x = TILE;
+   if (ent.x + ent.w > (WORLD_W - 1) * TILE) ent.x = (WORLD_W - 1) * TILE - ent.w;
+   if (entityCollidesWorld(ent)) {
+     ent.x -= ent.vx * dt;
+     if (onHorizBlock) onHorizBlock();
+     ent.vx = 0;
+   }
+
+   // Vertical
+   ent.onGround = false;
+   ent.y += ent.vy * dt;
+   if (ent.y < 0) { ent.y = 0; ent.vy = 0; }
+   if (entityCollidesWorld(ent)) {
+     var falling = ent.vy > 0;
+     ent.y -= ent.vy * dt;
+     // Snap cleanly
+     var step = ent.vy > 0 ? 1 : -1;
+     var guard = 0;
+     while (!entityCollidesWorld(ent) && guard < 20) {
+       ent.y += step;
+       guard++;
+     }
+     ent.y -= step;
+     if (falling) ent.onGround = true;
+     ent.vy = 0;
+   }
+  }
+
+  function updatePlayer(dt) {
+   var pad = SovereignGamepad.poll();
+   if (pad.slotPrev) selectHotbar((appState.selectedSlot + HOTBAR_IDS.length - 1) % HOTBAR_IDS.length);
+   if (pad.slotNext) selectHotbar((appState.selectedSlot + 1) % HOTBAR_IDS.length);
+   if (pad.toggleAi) toggleAiBuddy();
+
+   var moveDir = 0;
+   if (keys['KeyA'] || keys['ArrowLeft'] || touchHeld.left) moveDir -= 1;
+   if (keys['KeyD'] || keys['ArrowRight'] || touchHeld.right) moveDir += 1;
+   if (pad.moveX !== 0) moveDir = pad.moveX;
+
+   var ptx = Math.floor((player.x + player.w / 2) / TILE);
+  var pty = Math.floor((player.y + player.h / 2) / TILE);
+  player.inWater = getTile(ptx, pty) === 15;
+
+  var targetVx = moveDir * (player.inWater ? 130 : 195);
+  player.vx += (targetVx - player.vx) * Math.min(1, dt * 14);
+  if (Math.abs(moveDir) > 0.1) player.facing = moveDir > 0 ? 1 : -1;
+
+  var grav = player.inWater ? 260 : 940;
+  player.vy += grav * dt;
+  if (player.vy > (player.inWater ? 180 : 520)) player.vy = player.inWater ? 180 : 520;
+
+  if (player.onGround) player.coyote = 0.11;
+  else if (player.coyote > 0) player.coyote -= dt;
+
+  var wantJump = keys['KeyW'] || keys['ArrowUp'] || keys['Space'] || touchHeld.jump || pad.jump;
+  if (wantJump) {
+    if (player.inWater) {
+      player.vy = -175;
+    } else if (player.coyote > 0) {
+      player.vy = -385;
+      player.onGround = false;
+      player.coyote = 0;
+      SoundFX.jump();
+    }
+  }
+
+  moveEntityWithCollisions(player, dt);
+
+  if (player.swingTimer > 0) player.swingTimer -= dt;
+  player.action = player.swingTimer > 0 ? 'mine' : (Math.abs(player.vx) > 25 ? 'walk' : 'idle');
+
+  // Gamepad aim offset
+  if (Math.abs(pad.aimX) > 0.15 || Math.abs(pad.aimY) > 0.15) {
+    padAimOffset.x = Math.max(-3, Math.min(3, Math.round(pad.aimX * 3)));
+    padAimOffset.y = Math.max(-3, Math.min(3, Math.round(pad.aimY * 3)));
+    pointer.worldTileX = ptx + padAimOffset.x;
+    pointer.worldTileY = pty + padAimOffset.y;
+    pointer.active = true;
+  }
+
+  // Handle mining (Mouse left or 'E' or Gamepad X/RT)
+  var targetX = pointer.worldTileX;
+  var targetY = pointer.worldTileY;
+  if ((keys['KeyE'] || pad.mine) && !pointer.down) {
+    if (targetX < 0 || !inRangeOfPlayer(targetX, targetY)) {
+         targetX = ptx + player.facing;
+         targetY = pty;
+       }
+     }
+
+     var wantsMine = (pointer.down && !pointer.rightDown && !keys['ShiftLeft'] && !keys['ShiftRight'] && appState.pointerMode !== 'place') || keys['KeyE'] || pad.mine;
+     if (wantsMine && inBounds(targetX, targetY) && inRangeOfPlayer(targetX, targetY)) {
+       var tbId = getTile(targetX, targetY);
+       var tblk = BLOCKS[tbId];
+       if (tblk && tblk.breakable) {
+         if (miningTarget.x !== targetX || miningTarget.y !== targetY) {
+           miningTarget = { x: targetX, y: targetY, progress: 0 };
+         }
+         miningTarget.progress += dt;
+         player.swingTimer = 0.14;
+         if (Math.floor(miningTarget.progress * 8) !== Math.floor((miningTarget.progress - dt) * 8)) {
+           SoundFX.mineHit();
+         }
+         if (miningTarget.progress >= tblk.hardness) {
+           completeBreakTile(targetX, targetY, false);
+           miningTarget.progress = 0;
+         }
+       } else {
+         miningTarget.progress = 0;
+       }
+     } else {
+       miningTarget.progress = 0;
+     }
+
+     if (pad.place) {
+       var px = inBounds(targetX, targetY) && inRangeOfPlayer(targetX, targetY) ? targetX : ptx + player.facing;
+       var py = inBounds(targetX, targetY) && inRangeOfPlayer(targetX, targetY) ? targetY : pty;
+       tryPlaceBlock(px, py, HOTBAR_IDS[appState.selectedSlot], false);
+     }
+
+     var posEl = document.getElementById('posReadout');
+     if (posEl) posEl.textContent = `X: ${ptx} Y: ${pty}`;
+
+     NetRelay.broadcastPlayer(false);
+   }
+
+   function inRangeOfPlayer(tx, ty) {
+     var px = (player.x + player.w / 2) / TILE;
+     var py = (player.y + player.h / 2) / TILE;
+     return Math.hypot(tx + 0.5 - px, ty + 0.5 - py) <= 4.8;
+  }
+
+  /* =========================================================
+    9. RENDERER (Procedural Paper-Cut & Riso Aesthetic)
+  ========================================================= */
+  var canvas = null;
+  var ctx = null;
+  var camera = { x: 0, y: 0 };
+
+  function resizeCanvas() {
+   if (!canvas) return;
+   var rect = canvas.parentElement.getBoundingClientRect();
+   var w = Math.max(320, Math.floor(rect.width));
+   var h = Math.max(340, Math.floor(rect.height));
+   if (canvas.width !== w || canvas.height !== h) {
+     canvas.width = w;
+     canvas.height = h;
+   }
+  }
+
+  function renderWorld() {
+   if (!canvas || !ctx) return;
+   var cw = canvas.width;
+   var ch = canvas.height;
+
+   // Smooth camera centering
+   var targetCamX = player.x + player.w / 2 - cw / 2;
+   var targetCamY = player.y + player.h / 2 - ch / 2;
+   targetCamX = Math.max(0, Math.min(WORLD_W * TILE - cw, targetCamX));
+   targetCamY = Math.max(0, Math.min(WORLD_H * TILE - ch, targetCamY));
+   camera.x += (targetCamX - camera.x) * 0.16;
+   camera.y += (targetCamY - camera.y) * 0.16;
+
+   // Day/Dusk sky paper gradient
+   var sunCycle = (Math.sin(worldTime * 0.04) + 1) * 0.5;
+   var timeEl = document.getElementById('timeReadout');
+   if (timeEl) timeEl.textContent = sunCycle > 0.35 ? 'DAYLIGHT' : 'TWILIGHT';
+
+   var skyGrad = ctx.createLinearGradient(0, 0, 0, ch);
+   if (sunCycle > 0.35) {
+     skyGrad.addColorStop(0, PAL.skyTop);
+     skyGrad.addColorStop(1, PAL.skyBottom);
+   } else {
+     skyGrad.addColorStop(0, PAL.skyDuskTop);
+     skyGrad.addColorStop(1, PAL.skyDuskBottom);
+  }
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, cw, ch);
+
+  // Paper-cut drifting clouds
+  ctx.fillStyle = PAL.cloud;
+  ctx.strokeStyle = PAL.ink;
+  ctx.lineWidth = 2;
+  for (var c = 0; c < 6; c++) {
+    var cx = ((c * 280 - camera.x * 0.25 + worldTime * 8) % (cw + 260)) - 130;
+    var cy = 42 + (c % 3) * 34;
+    ctx.fillRect(cx, cy, 86, 22);
+    ctx.strokeRect(cx, cy, 86, 22);
+    ctx.fillRect(cx + 16, cy - 12, 48, 12);
+  }
+
+  // Visible tile bounds
+  var tx0 = Math.max(0, Math.floor(camera.x / TILE));
+  var tx1 = Math.min(WORLD_W - 1, Math.ceil((camera.x + cw) / TILE));
+  var ty0 = Math.max(0, Math.floor(camera.y / TILE));
+  var ty1 = Math.min(WORLD_H - 1, Math.ceil((camera.y + ch) / TILE));
+
+  for (var ty = ty0; ty <= ty1; ty++) {
+   for (var tx = tx0; tx <= tx1; tx++) {
+     var bId = getTile(tx, ty);
+     if (bId === 0) continue;
+     var blk = BLOCKS[bId];
+     var sx = Math.floor(tx * TILE - camera.x);
+     var sy = Math.floor(ty * TILE - camera.y);
+     drawBlockTile(sx, sy, tx, ty, blk);
+
+    // Lighting overlay in deep caves
+    var lum = lightGrid[idx(tx, ty)];
+    if (lum < 8) {
+      var darkAlpha = Math.min(0.72, (8 - lum) * 0.095);
+      ctx.save();
+      ctx.globalAlpha = darkAlpha;
+      ctx.fillStyle = PAL.ink;
+      ctx.fillRect(sx, sy, TILE, TILE);
+      ctx.restore();
+    }
+   }
+  }
+
+  // Mining cracks overlay
+     if (miningTarget.progress > 0 && inBounds(miningTarget.x, miningTarget.y)) {
+       var mb = BLOCKS[getTile(miningTarget.x, miningTarget.y)];
+       var ratio = Math.min(1, miningTarget.progress / Math.max(0.1, mb.hardness));
+       var mx = Math.floor(miningTarget.x * TILE - camera.x);
+       var my = Math.floor(miningTarget.y * TILE - camera.y);
+       ctx.strokeStyle = PAL.yellow;
+       ctx.lineWidth = 2.5;
+       ctx.beginPath();
+       ctx.moveTo(mx + 4, my + 4);
+       ctx.lineTo(mx + 4 + ratio * (TILE - 8), my + 4 + ratio * (TILE - 8));
+       ctx.moveTo(mx + TILE - 4, my + 4);
+       ctx.lineTo(mx + TILE - 4 - ratio * (TILE - 8), my + 4 + ratio * (TILE - 8));
+       ctx.stroke();
+     }
+
+     // Target block cursor reticle
+     if (pointer.active && inBounds(pointer.worldTileX, pointer.worldTileY)) {
+       var rx = Math.floor(pointer.worldTileX * TILE - camera.x);
+       var ry = Math.floor(pointer.worldTileY * TILE - camera.y);
+       var inR = inRangeOfPlayer(pointer.worldTileX, pointer.worldTileY);
+       ctx.strokeStyle = inR ? PAL.pink : PAL.ink;
+       ctx.lineWidth = 2.5;
+       ctx.strokeRect(rx + 1, ry + 1, TILE - 2, TILE - 2);
+     }
+
+     // Draw remote multiplayer peers
+     remotePeers.forEach(function (rp) {
+       drawCharacter(rp.x - camera.x, rp.y - camera.y, player.w, player.h, rp.facing, rp.action === 'mine' ? 0.15 : 0, rp.color, rp.name, false);
+       if (rp.pingText && rp.pingUntil > Date.now()) {
+         drawSpeechBubble(rp.x - camera.x + player.w / 2, rp.y - camera.y - 26, rp.pingText);
+       }
+     });
+
+     // Draw AI Companion Pip-Bot
+     if (appState.aiEnabled) {
+       drawBuddy(buddy.x - camera.x, buddy.y - camera.y);
+     }
+
+     // Draw Local Player
+     drawCharacter(player.x - camera.x, player.y - camera.y, player.w, player.h, player.facing, player.swingTimer, player.color, appState.playerName, true);
+
+     // Particles
+     for (var p = 0; p < particles.length; p++) {
+       var pt = particles[p];
+       ctx.fillStyle = pt.color;
+    ctx.fillRect(pt.x - camera.x, pt.y - camera.y, pt.size, pt.size);
+   }
+  }
+
+  function drawBlockTile(sx, sy, tx, ty, blk) {
+   if (blk.water) {
+     ctx.fillStyle = blk.color;
+     ctx.globalAlpha = 0.78;
+     ctx.fillRect(sx, sy + 2, TILE, TILE - 2);
+     ctx.globalAlpha = 1;
+     ctx.fillStyle = blk.accent;
+     var waveOff = Math.sin(worldTime * 4 + tx) * 2;
+     ctx.fillRect(sx + 4, sy + 5 + waveOff * 0.4, TILE - 8, 3);
+     return;
+   }
+   if (blk.translucent) {
+     ctx.fillStyle = blk.color;
+     ctx.globalAlpha = 0.55;
+     ctx.fillRect(sx, sy, TILE, TILE);
+     ctx.globalAlpha = 1;
+     ctx.strokeStyle = PAL.ink;
+     ctx.lineWidth = 1.5;
+     ctx.strokeRect(sx + 0.5, sy + 0.5, TILE - 1, TILE - 1);
+     ctx.strokeStyle = blk.accent;
+     ctx.beginPath();
+     ctx.moveTo(sx + 5, sy + 11);
+     ctx.lineTo(sx + 11, sy + 5);
+     ctx.stroke();
+     return;
+   }
+   if (blk.id === 14) { // Lantern Torch
+     ctx.fillStyle = blk.accent;
+     ctx.fillRect(sx + 11, sy + 10, 6, 18);
+     ctx.fillStyle = blk.color;
+     ctx.fillRect(sx + 7, sy + 4, 14, 10);
+     ctx.strokeStyle = PAL.ink;
+     ctx.lineWidth = 1.5;
+     ctx.strokeRect(sx + 7, sy + 4, 14, 10);
+     return;
+   }
+   if (blk.id === 17) { // Sovereign Beacon
+     ctx.fillStyle = blk.color;
+     ctx.fillRect(sx + 4, sy + 6, TILE - 8, TILE - 6);
+     ctx.fillStyle = blk.accent;
+     ctx.fillRect(sx + 9, sy + 10, TILE - 18, TILE - 16);
+    ctx.strokeStyle = PAL.ink;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(sx + 4, sy + 6, TILE - 8, TILE - 6);
+    return;
+   }
+
+   // Base paper fill
+   ctx.fillStyle = blk.color;
+   ctx.fillRect(sx, sy, TILE, TILE);
+
+   // Procedural riso/paper texture details
+   ctx.fillStyle = blk.accent;
+   if (blk.id === 1) { // Turf cap
+     ctx.fillRect(sx, sy, TILE, 7);
+     ctx.fillRect(sx + 4, sy + 7, 4, 3);
+     ctx.fillRect(sx + 17, sy + 7, 5, 3);
+   } else if (blk.id === 5 || blk.id === 6 || blk.id === 7) { // Ore specks
+     ctx.fillRect(sx + 5, sy + 6, 6, 6);
+     ctx.fillRect(sx + 16, sy + 14, 7, 7);
+     ctx.fillRect(sx + 8, sy + 19, 5, 5);
+   } else if (blk.id === 10 || blk.id === 8) { // Plank / log lines
+     ctx.fillRect(sx, sy + 9, TILE, 2);
+     ctx.fillRect(sx, sy + 19, TILE, 2);
+   } else if (blk.id === 11) { // Brick mortar
+     ctx.fillRect(sx, sy + 13, TILE, 2);
+     ctx.fillRect(sx + 13, sy, 2, 13);
+     ctx.fillRect(sx + 5, sy + 15, 2, 13);
+   } else {
+     ctx.fillRect(sx + 6, sy + 8, 4, 4);
+     ctx.fillRect(sx + 17, sy + 17, 5, 4);
+   }
+
+   ctx.strokeStyle = PAL.ink;
+   ctx.lineWidth = 1.25;
+   ctx.strokeRect(sx + 0.5, sy + 0.5, TILE - 1, TILE - 1);
+  }
+
+  function drawCharacter(x, y, w, h, facing, swing, suitColor, label, isLocal) {
+   // Hard riso offset shadow
+   ctx.fillStyle = PAL.pink;
+   ctx.fillRect(x + 3, y + 3, w, h);
+
+   // Body
+   ctx.fillStyle = suitColor;
+   ctx.fillRect(x, y + 12, w, h - 12);
+   ctx.strokeStyle = PAL.ink;
+   ctx.lineWidth = 2;
+   ctx.strokeRect(x, y + 12, w, h - 12);
+
+   // Head
+   ctx.fillStyle = PAL.cloud;
+   ctx.fillRect(x + 2, y, w - 4, 14);
+   ctx.strokeRect(x + 2, y, w - 4, 14);
+
+   // Eyes / facing
+   ctx.fillStyle = PAL.ink;
+   var eyeX = facing > 0 ? x + w - 8 : x + 4;
+   ctx.fillRect(eyeX, y + 5, 3, 4);
+
+   // Paper-tool arm
+   if (swing > 0) {
+     ctx.fillStyle = PAL.yellow;
+     var toolX = facing > 0 ? x + w : x - 10;
+     ctx.fillRect(toolX, y + 14, 10, 5);
+     ctx.strokeRect(toolX, y + 14, 10, 5);
+   }
+
+   // Nameplate
+   if (label) {
+     ctx.font = 'bold 10px "Space Mono", monospace';
+     ctx.textAlign = 'center';
+     var tw = ctx.measureText(label).width + 8;
+     ctx.fillStyle = isLocal ? PAL.yellow : PAL.cloud;
+     ctx.fillRect(x + w / 2 - tw / 2, y - 16, tw, 13);
+     ctx.strokeStyle = PAL.ink;
+     ctx.lineWidth = 1.5;
+     ctx.strokeRect(x + w / 2 - tw / 2, y - 16, tw, 13);
+     ctx.fillStyle = PAL.ink;
+     ctx.fillText(label, x + w / 2, y - 6);
+   }
+  }
+
+  function drawBuddy(x, y) {
+   ctx.fillStyle = PAL.primary;
+   ctx.fillRect(x + 3, y + 3, buddy.w, buddy.h);
+   ctx.fillStyle = PAL.buddyBody;
+   ctx.fillRect(x, y + 4, buddy.w, buddy.h - 4);
+   ctx.strokeStyle = PAL.ink;
+   ctx.lineWidth = 2;
+   ctx.strokeRect(x, y + 4, buddy.w, buddy.h - 4);
+   // Antenna
+   ctx.beginPath();
+   ctx.moveTo(x + buddy.w / 2, y + 4);
+   ctx.lineTo(x + buddy.w / 2, y - 4);
+   ctx.stroke();
+   ctx.fillStyle = PAL.buddyAccent;
+   ctx.fillRect(x + buddy.w / 2 - 3, y - 7, 6, 4);
+   // Visor
+   ctx.fillStyle = PAL.ink;
+   ctx.fillRect(buddy.facing > 0 ? x + 6 : x + 2, y + 9, 10, 4);
+   // Tag
+   ctx.font = 'bold 9px "Space Mono", monospace';
+   ctx.textAlign = 'center';
+   ctx.fillStyle = PAL.ink;
+   ctx.fillText('PIP [AI]', x + buddy.w / 2, y - 11);
+  }
+
+  function drawSpeechBubble(cx, cy, txt) {
+   ctx.font = 'bold 10px "Space Mono", monospace';
+   ctx.textAlign = 'center';
+   var tw = ctx.measureText(txt).width + 12;
+   ctx.fillStyle = PAL.yellow;
+   ctx.fillRect(cx - tw / 2, cy - 12, tw, 16);
+   ctx.strokeStyle = PAL.ink;
+   ctx.lineWidth = 1.5;
+   ctx.strokeRect(cx - tw / 2, cy - 12, tw, 16);
+   ctx.fillStyle = PAL.ink;
+   ctx.fillText(txt, cx, cy);
+  }
+
+  /* =========================================================
+     10. UI RENDERERS & INTERACTIVE HANDLERS
+  ========================================================= */
+  function updateHeaderStats() {
+    var cEl = document.getElementById('statChips');
+    var sEl = document.getElementById('statScore');
+    var bEl = document.getElementById('statBest');
+    var eEl = document.getElementById('statEdits');
+    if (cEl) cEl.textContent = appState.chips.toLocaleString();
+    if (sEl) sEl.textContent = appState.score.toLocaleString();
+    if (bEl) bEl.textContent = appState.personalBest.toLocaleString();
+    if (eEl) eEl.textContent = appState.worldEditsCount.toLocaleString();
+  }
+
+  function renderHotbar() {
+   var grid = document.getElementById('hotbarGrid');
+   if (!grid) return;
+   grid.innerHTML = '';
+   for (var i = 0; i < HOTBAR_IDS.length; i++) {
+     var bId = HOTBAR_IDS[i];
+     var blk = BLOCKS[bId];
+     var qty = appState.inventory[bId] || 0;
+     var btn = document.createElement('button');
+     btn.type = 'button';
+     btn.className = 'slot-btn' + (i === appState.selectedSlot ? ' is-selected' : '');
+     btn.setAttribute('aria-label', `${blk.name}, quantity ${qty}`);
+     btn.onclick = (function (slotIdx) {
+       return function () { selectHotbar(slotIdx); };
+     })(i);
+
+    var kSpan = document.createElement('span');
+    kSpan.className = 'slot-key';
+    kSpan.textContent = String(i + 1);
+
+    var sw = document.createElement('span');
+    sw.className = 'slot-swatch';
+    sw.style.backgroundColor = blk.color;
+
+    var nm = document.createElement('span');
+    nm.className = 'slot-name';
+    nm.textContent = blk.name.split(' ')[0];
+
+    var ct = document.createElement('span');
+    ct.className = 'slot-count';
+    ct.textContent = String(qty);
+
+    btn.appendChild(kSpan);
+    btn.appendChild(sw);
+    btn.appendChild(nm);
+    btn.appendChild(ct);
+    grid.appendChild(btn);
+   }
+
+   var selId = HOTBAR_IDS[appState.selectedSlot];
+   var lbl = document.getElementById('selectedItemLabel');
+   if (lbl && BLOCKS[selId]) {
+     lbl.textContent = `Selected: ${BLOCKS[selId].name} (${appState.inventory[selId] || 0})`;
+   }
+  }
+
+  function renderRecipes() {
+   var list = document.getElementById('recipeList');
+   if (!list) return;
+   list.innerHTML = '';
+   for (var i = 0; i < RECIPES.length; i++) {
+     var r = RECIPES[i];
+     var outBlk = BLOCKS[r.outId];
+     var canCraft = true;
+     var costParts = [];
+     for (var j = 0; j < r.req.length; j++) {
+       var rq = r.req[j];
+       var have = appState.inventory[rq.id] || 0;
+       if (have < rq.qty) canCraft = false;
+       costParts.push(`${rq.qty}× ${BLOCKS[rq.id].name} (${have})`);
+     }
+
+    var row = document.createElement('div');
+    row.className = 'recipe-row';
+
+    var info = document.createElement('div');
+    info.className = 'recipe-info';
+    var rName = document.createElement('span');
+    rName.className = 'recipe-name';
+    rName.textContent = `${r.outQty}× ${outBlk.name}`;
+    var rCost = document.createElement('span');
+    rCost.className = 'recipe-cost';
+    rCost.textContent = costParts.join(' + ');
+    info.appendChild(rName);
+    info.appendChild(rCost);
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn is-compact' + (canCraft ? ' is-yellow' : '');
+    btn.textContent = 'Craft';
+    btn.disabled = !canCraft;
+    btn.onclick = (function (recId) {
+     return function () { craftRecipe(recId); };
+    })(r.id);
+
+    row.appendChild(info);
+    row.appendChild(btn);
+    list.appendChild(row);
+   }
+  }
+
+   function renderRoster() {
+    var ul = document.getElementById('peerRoster');
+    if (!ul) return;
+    ul.innerHTML = '';
+
+    var meLi = document.createElement('li');
+    meLi.className = 'roster-item';
+    meLi.innerHTML = `<span><strong>${escapeHtml(appState.playerName)}</strong> (You)</span><span>${appState.mode === 'group' ? 'ROOM ' + escapeHtml(appState.roomCode) : 'SOLO'}</span>`;
+    ul.appendChild(meLi);
+
+    if (appState.aiEnabled) {
+      var aiLi = document.createElement('li');
+      aiLi.className = 'roster-item';
+      aiLi.innerHTML = `<span>Pip-Bot [AI · ${escapeHtml(appState.aiMode)}]</span><span>ACTIVE</span>`;
+      ul.appendChild(aiLi);
+    }
+
+    remotePeers.forEach(function (rp) {
+      var li = document.createElement('li');
+      li.className = 'roster-item';
+      li.innerHTML = `<span>${escapeHtml(rp.name)}</span><span>X:${Math.floor(rp.x / TILE)} Y:${Math.floor(rp.y / TILE)}</span>`;
+      ul.appendChild(li);
+    });
+   }
+
+   function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+   }
+
+   var toastTimer = null;
+   function showToast(msg) {
+    var el = document.getElementById('toastBanner');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('is-visible');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove('is-visible');
+    }, 2800);
+   }
+
+  function updateInviteText() {
+   var el = document.getElementById('inviteLinkText');
+   if (el) {
+     el.textContent = `t.me/ThefiltylumexBot/arcade?startapp=room_${appState.roomCode}`;
+   }
+  }
+
+  /* Global Hoisted UI Handlers */
+  window.selectHotbar = function (idxSlot) {
+    appState.selectedSlot = idxSlot;
+    renderHotbar();
+  };
+
+  window.craftRecipe = function (recId) {
+   var rec = null;
+   for (var i = 0; i < RECIPES.length; i++) {
+     if (RECIPES[i].id === recId) { rec = RECIPES[i]; break; }
+   }
+   if (!rec) return;
+   for (var j = 0; j < rec.req.length; j++) {
+     if ((appState.inventory[rec.req[j].id] || 0) < rec.req[j].qty) return;
+   }
+   for (var k = 0; k < rec.req.length; k++) {
+     appState.inventory[rec.req[k].id] -= rec.req[k].qty;
+   }
+   addInventory(rec.outId, rec.outQty);
+   appState.score += rec.score;
+   if (appState.score > appState.personalBest) appState.personalBest = appState.score;
+   if (rec.chips > 0) {
+     appState.chips += rec.chips;
+     SovereignBus.reportResult('Paper BlockCraft', 0, rec.chips, `Crafted ${BLOCKS[rec.outId].name}`);
+   }
+   SoundFX.craft();
+   showToast(`Crafted ${rec.outQty}× ${BLOCKS[rec.outId].name}!`);
+   updateHeaderStats();
+   scheduleSave();
+  };
+
+  window.togglePointerMode = function () {
+   var order = ['auto', 'mine', 'place'];
+   var next = order[(order.indexOf(appState.pointerMode) + 1) % order.length];
+   appState.pointerMode = next;
+   var btn = document.getElementById('btnActionMode');
+   if (btn) btn.textContent = `Mode: ${next.charAt(0).toUpperCase() + next.slice(1)}`;
+  };
+
+  window.toggleSound = function () {
+   SoundFX.setEnabled(!SoundFX.isEnabled());
+   var btn = document.getElementById('btnSound');
+   if (btn) btn.textContent = SoundFX.isEnabled() ? 'SFX: On' : 'SFX: Off';
+  };
+
+  window.toggleTouchPad = function () {
+   appState.touchPadVisible = !appState.touchPadVisible;
+   var ov = document.getElementById('touchOverlay');
+   var btn = document.getElementById('btnTouchPad');
+   if (ov) ov.classList.toggle('is-visible', appState.touchPadVisible);
+   if (btn) btn.classList.toggle('is-active', appState.touchPadVisible);
+  };
+
+  window.triggerTouchMine = function () {
+   var ptx = Math.floor((player.x + player.w / 2) / TILE) + player.facing;
+   var pty = Math.floor((player.y + player.h / 2) / TILE);
+   completeBreakTile(ptx, pty, false);
+  };
+
+  window.triggerTouchPlace = function () {
+   var ptx = Math.floor((player.x + player.w / 2) / TILE) + player.facing;
+   var pty = Math.floor((player.y + player.h / 2) / TILE);
+   tryPlaceBlock(ptx, pty, HOTBAR_IDS[appState.selectedSlot], false);
+  };
+
+  window.newSoloSeed = function () {
+   if (appState.mode === 'group') {
+     showToast('Leave Group Up room first to roll a Solo seed');
+     return;
+   }
+   appState.soloSeedStr = 'PAPER-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+   appState.soloEdits = [];
+   generateWorld(appState.soloSeedStr, []);
+   showToast(`Generated Solo world: ${appState.soloSeedStr}`);
+   scheduleSave();
+  };
+
+  window.resetWorldInline = function (btn) {
+   if (!btn) return;
+   if (btn.dataset.armed !== 'true') {
+     btn.dataset.armed = 'true';
+     btn.textContent = 'Confirm Reset?';
+     setTimeout(function () {
+      btn.dataset.armed = 'false';
+      btn.textContent = 'Reset World';
+     }, 3500);
+     return;
+   }
+   btn.dataset.armed = 'false';
+   btn.textContent = 'Reset World';
+   appState.soloEdits = [];
+   generateWorld(getCurrentSeedString(), []);
+   showToast('World terrain restored to clean seed');
+   scheduleSave();
+  };
+
+  window.updatePlayerName = function (val) {
+   var clean = String(val || '').trim().slice(0, 16) || 'Crafter-1';
+   appState.playerName = clean;
+   renderRoster();
+   scheduleSave();
+  };
+
+  window.generateRoomCode = function () {
+   var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+   var code = 'PB';
+   for (var i = 0; i < 4; i++) {
+     code += chars[Math.floor(Math.random() * chars.length)];
+   }
+   appState.roomCode = code;
+   var inp = document.getElementById('inputRoomCode');
+   if (inp) inp.value = code;
+   updateInviteText();
+   showToast(`Generated room code ${code}`);
+  };
+
+  window.focusGroupSetup = function () {
+   var inp = document.getElementById('inputRoomCode');
+   if (inp) inp.focus();
+  };
+
+  window.switchToSolo = function () {
+   window.leaveGroupRoom();
+  };
+
+  window.joinGroupRoom = function () {
+   var inp = document.getElementById('inputRoomCode');
+   var raw = inp ? inp.value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') : 'PB7K4M';
+   if (!raw) raw = 'PB7K4M';
+   if (inp) inp.value = raw;
+   appState.roomCode = raw;
+   appState.mode = 'group';
+   updateInviteText();
+
+   generateWorld(getCurrentSeedString(), []);
+   NetRelay.connect(appState.roomCode, appState.playerName);
+
+   var mBadge = document.getElementById('modeBadge');
+   if (mBadge) { mBadge.textContent = `Room: ${appState.roomCode}`; mBadge.className = 'stamp is-yellow'; }
+   var hStat = document.getElementById('hudStatus');
+   if (hStat) hStat.textContent = `Group Up · Room ${appState.roomCode} · Synced`;
+
+   var bSolo = document.getElementById('btnModeSolo');
+   var bGrp = document.getElementById('btnModeGroup');
+   var bLeave = document.getElementById('btnLeaveRoom');
+   if (bSolo) bSolo.classList.remove('is-active');
+   if (bGrp) bGrp.classList.add('is-active');
+   if (bLeave) bLeave.disabled = false;
+
+   showToast(`Joined Room ${appState.roomCode} (shared deterministic seed)`);
+   renderRoster();
+  };
+
+  window.leaveGroupRoom = function () {
+   NetRelay.disconnect();
+   appState.mode = 'solo';
+   generateWorld(getCurrentSeedString(), appState.soloEdits);
+
+   var mBadge = document.getElementById('modeBadge');
+   if (mBadge) { mBadge.textContent = 'Solo Sandbox'; mBadge.className = 'stamp is-positive'; }
+   var hStat = document.getElementById('hudStatus');
+   if (hStat) hStat.textContent = 'Solo Offline · Deterministic Terrain';
+
+   var bSolo = document.getElementById('btnModeSolo');
+   var bGrp = document.getElementById('btnModeGroup');
+   var bLeave = document.getElementById('btnLeaveRoom');
+   if (bSolo) bSolo.classList.add('is-active');
+   if (bGrp) bGrp.classList.remove('is-active');
+   if (bLeave) bLeave.disabled = true;
+
+   renderRoster();
+  };
+
+  window.sendChatPing = function () {
+   if (appState.mode !== 'group') {
+     showToast('Join a Group Up room to ping peers!');
+     return;
+   }
+   var ptx = Math.floor((player.x + player.w / 2) / TILE);
+   var pty = Math.floor((player.y + player.h / 2) / TILE);
+   NetRelay.broadcastPing(`Meet at X:${ptx} Y:${pty}!`);
+   showToast('Ping sent to room peers!');
+  };
+
+  window.copyInviteLink = function () {
+   var link = `t.me/ThefiltylumexBot/arcade?startapp=room_${appState.roomCode}`;
+   if (navigator.clipboard && navigator.clipboard.writeText) {
+     navigator.clipboard.writeText(link).then(function () {
+       showToast('Copied Telegram startapp invite link!');
+     }).catch(function () {
+       showToast('Invite ready: ' + link);
+     });
+   } else {
+     showToast('Invite ready: ' + link);
+   }
+  };
+
+  window.broadcastInviteToBus = function () {
+   var link = `t.me/ThefiltylumexBot/arcade?startapp=room_${appState.roomCode}`;
+   SovereignBus.reportInvite(link);
+   showToast('Invite posted to SovereignBus Hub');
+  };
+
+  window.toggleAiBuddy = function () {
+   appState.aiEnabled = !appState.aiEnabled;
+   if (appState.aiEnabled) {
+     buddy.x = player.x - 28;
+     buddy.y = player.y - 8;
+     buddy.buildOrigin = null;
+     buddy.targetTile = null;
+   }
+   var btn = document.getElementById('btnToggleAi');
+   if (btn) {
+     btn.textContent = appState.aiEnabled ? 'Disable Pip (B)' : 'Enable Pip (B)';
+     btn.classList.toggle('is-yellow', appState.aiEnabled);
+     btn.classList.toggle('is-primary', !appState.aiEnabled);
+   }
+   updateAiTelemetry();
+   renderRoster();
+   showToast(appState.aiEnabled ? `Pip-Bot activated (${appState.aiMode} mode)` : 'Pip-Bot powered down');
+   scheduleSave();
+  };
+
+  window.setAiMode = function (mode) {
+   appState.aiMode = mode;
+   buddy.targetTile = null;
+   buddy.buildOrigin = null;
+   updateAiTelemetry();
+   renderRoster();
+   scheduleSave();
+  };
+
+  window.postScoreToBus = function (withToast) {
+   SovereignBus.reportScore('Paper BlockCraft', appState.score, appState.personalBest);
+   if (withToast) showToast(`Posted score ${appState.score} to SovereignBus`);
+  };
+
+  window.claimMiningBounty = function () {
+   if (appState.score < 25) {
+     showToast('Score at least 25 points first to claim a bounty!');
+     return;
+   }
+   appState.chips += 50;
+   SovereignBus.reportResult('Paper BlockCraft', 0, 50, 'Sandbox Builder Bounty');
+   updateHeaderStats();
+   showToast('Claimed +50 Sovereign Chips bounty!');
+   scheduleSave();
+  };
+
+  /* =========================================================
+     11. STATE PERSISTENCE (window.notebookAppApi)
+  ========================================================= */
+  var saveTimer = null;
+  function scheduleSave() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 500);
+  }
+
+  async function saveNow() {
+   if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+   try {
+     await window.notebookAppApi.setAppState({
+       playerName: appState.playerName,
+      soloSeedStr: appState.soloSeedStr,
+      chips: appState.chips,
+      score: appState.score,
+      personalBest: appState.personalBest,
+      worldEditsCount: appState.worldEditsCount,
+      selectedSlot: appState.selectedSlot,
+      aiEnabled: appState.aiEnabled,
+      aiMode: appState.aiMode,
+      inventory: appState.inventory,
+      soloEdits: appState.soloEdits
+    });
+   } catch (e) {}
+  }
+
+  function checkTelegramStartParam() {
+   var param = '';
+   try {
+     var qs = new URLSearchParams(window.location.search);
+     param = qs.get('startapp') || qs.get('room') || '';
+   } catch (e) {}
+   if (!param && window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe) {
+     param = window.Telegram.WebApp.initDataUnsafe.start_param || '';
+   }
+   if (param) {
+     var cleaned = param.replace(/^(room_|blockcraft_)/i, '').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+     if (cleaned) {
+       var inp = document.getElementById('inputRoomCode');
+       if (inp) inp.value = cleaned;
+       appState.roomCode = cleaned;
+       updateInviteText();
+       window.joinGroupRoom();
+       return true;
+     }
+   }
+   return false;
+  }
+
+  /* =========================================================
+     12. INPUT LISTENERS & SINGLE GAME LOOP
+  ========================================================= */
+  function bindEvents() {
+    canvas = document.getElementById('gameCanvas');
+    if (!canvas) return;
+    ctx = canvas.getContext('2d');
+    resizeCanvas();
+     window.addEventListener('resize', resizeCanvas);
+
+     window.addEventListener('keydown', function (e) {
+      if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) {
+        return;
+      }
+      keys[e.code] = true;
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown') {
+        e.preventDefault();
+      }
+      if (e.code.indexOf('Digit') === 0) {
+        var num = parseInt(e.code.replace('Digit', ''), 10);
+        if (num >= 1 && num <= 9) selectHotbar(num - 1);
+      }
+      if (e.code === 'KeyB') toggleAiBuddy();
+     });
+
+     window.addEventListener('keyup', function (e) {
+      keys[e.code] = false;
+     });
+
+     function updatePointerTile(clientX, clientY) {
+      var rect = canvas.getBoundingClientRect();
+      var sx = clientX - rect.left;
+      var sy = clientY - rect.top;
+      pointer.screenX = sx;
+      pointer.screenY = sy;
+      pointer.worldTileX = Math.floor((sx + camera.x) / TILE);
+      pointer.worldTileY = Math.floor((sy + camera.y) / TILE);
+      pointer.active = true;
+     }
+
+     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+     canvas.addEventListener('pointerdown', function (e) {
+      updatePointerTile(e.clientX, e.clientY);
+      var tappedTile = inBounds(pointer.worldTileX, pointer.worldTileY) ? getTile(pointer.worldTileX, pointer.worldTileY) : 0;
+      var autoTouchPlace = (e.pointerType === 'touch' && appState.pointerMode === 'auto' && (tappedTile === 0 || tappedTile === 15));
+      var isRight = e.button === 2 || e.shiftKey || appState.pointerMode === 'place' || autoTouchPlace;
+      pointer.down = true;
+      pointer.rightDown = isRight;
+      if (isRight && inRangeOfPlayer(pointer.worldTileX, pointer.worldTileY)) {
+        tryPlaceBlock(pointer.worldTileX, pointer.worldTileY, HOTBAR_IDS[appState.selectedSlot], false);
+      }
+     });
+
+   canvas.addEventListener('pointermove', function (e) {
+    updatePointerTile(e.clientX, e.clientY);
+   });
+
+   window.addEventListener('pointerup', function () {
+    pointer.down = false;
+    pointer.rightDown = false;
+   });
+
+   function bindTouchBtn(id, keyName) {
+    var btn = document.getElementById(id);
+    if (!btn) return;
+    btn.addEventListener('pointerdown', function (e) { e.preventDefault(); touchHeld[keyName] = true; });
+    btn.addEventListener('pointerup', function () { touchHeld[keyName] = false; });
+    btn.addEventListener('pointerleave', function () { touchHeld[keyName] = false; });
+    btn.addEventListener('pointercancel', function () { touchHeld[keyName] = false; });
+   }
+   bindTouchBtn('touchLeft', 'left');
+   bindTouchBtn('touchRight', 'right');
+   bindTouchBtn('touchJump', 'jump');
+  }
+
+  var animFrameId = 0;
+  var lastTs = 0;
+  function gameLoop(ts) {
+   if (!lastTs) lastTs = ts;
+   var dt = Math.min(0.05, (ts - lastTs) / 1000);
+   lastTs = ts;
+   worldTime += dt;
+
+   updatePlayer(dt);
+   updateBuddy(dt);
+
+   // Update particles
+   for (var i = particles.length - 1; i >= 0; i--) {
+     var pt = particles[i];
+     pt.x += pt.vx * dt;
+     pt.y += pt.vy * dt;
+     pt.vy += 420 * dt;
+     pt.life -= dt;
+     if (pt.life <= 0) particles.splice(i, 1);
+   }
+
+   // Prune stale peers
+   var now = Date.now();
+   var pruned = false;
+   remotePeers.forEach(function (rp, k) {
+     if (now - rp.lastSeen > 8000) {
+       remotePeers.delete(k);
+       pruned = true;
+     }
+   });
+   if (pruned) renderRoster();
+
+   renderWorld();
+   animFrameId = requestAnimationFrame(gameLoop);
+  }
+
+  async function boot() {
+   SovereignBus.bindState(appState);
+
+   if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+     try {
+       var saved = await window.notebookAppApi.getAppState();
+       if (saved && typeof saved === 'object') {
+         if (saved.playerName) appState.playerName = saved.playerName;
+         if (saved.soloSeedStr) appState.soloSeedStr = saved.soloSeedStr;
+         if (typeof saved.chips === 'number') appState.chips = saved.chips;
+         if (typeof saved.score === 'number') appState.score = saved.score;
+         if (typeof saved.personalBest === 'number') appState.personalBest = saved.personalBest;
+         if (typeof saved.worldEditsCount === 'number') appState.worldEditsCount = saved.worldEditsCount;
+         if (typeof saved.selectedSlot === 'number') appState.selectedSlot = saved.selectedSlot;
+         if (typeof saved.aiEnabled === 'boolean') appState.aiEnabled = saved.aiEnabled;
+         if (saved.aiMode) appState.aiMode = saved.aiMode;
+         if (saved.inventory && typeof saved.inventory === 'object') appState.inventory = saved.inventory;
+         if (Array.isArray(saved.soloEdits)) appState.soloEdits = saved.soloEdits;
+       }
+     } catch (e) {}
+   }
+
+   var nameInp = document.getElementById('inputPlayerName');
+   if (nameInp) nameInp.value = appState.playerName;
+   var aiSel = document.getElementById('selectAiMode');
+   if (aiSel) aiSel.value = appState.aiMode;
+   var aiBtn = document.getElementById('btnToggleAi');
+   if (aiBtn) {
+     aiBtn.textContent = appState.aiEnabled ? 'Disable Pip (B)' : 'Enable Pip (B)';
+     aiBtn.classList.toggle('is-yellow', appState.aiEnabled);
+     aiBtn.classList.toggle('is-primary', !appState.aiEnabled);
+     }
+
+     // Auto-show touch overlay on mobile / touch screens
+     if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+       appState.touchPadVisible = true;
+       var ov = document.getElementById('touchOverlay');
+       if (ov) ov.classList.add('is-visible');
+     }
+
+     bindEvents();
+     if (!checkTelegramStartParam()) {
+       generateWorld(getCurrentSeedString(), appState.soloEdits);
+     }
+     updateInviteText();
+     updateHeaderStats();
+     renderHotbar();
+     renderRecipes();
+     renderRoster();
+     updateAiTelemetry();
+     SovereignBus.init('Paper BlockCraft');
+
+     cancelAnimationFrame(animFrameId);
+     animFrameId = requestAnimationFrame(gameLoop);
+
+     if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+       window.notebookAppApi.notifyAppReady();
+     }
+   }
+
+   if (document.readyState === 'loading') {
+     document.addEventListener('DOMContentLoaded', boot);
+   } else {
+     boot();
+   }
+  })();
+</script>
+<script src="../backend/sovereign-wiring.js"></script>
+</body>
+</html>

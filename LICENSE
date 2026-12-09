@@ -1,0 +1,58 @@
+THE SOVEREIGN ARCADE — PROJECT LICENSE AND HOUSE TERMS
+
+Copyright (c) 2026 James Cochrum and The Sovereign Arcade.
+All rights reserved, except as expressly stated in this file and in
+NOTICE.md and LEGAL.md, which are part of these terms.
+
+WHAT THIS PROJECT IS
+
+The Sovereign Arcade is an original collection of HTML5 games, lobbies,
+and hubs, built for the Telegram bot @ThefiltylumexBot and published
+here so anyone can open the floor and play. Every game and piece of
+content in this repository was made by James Cochrum or made for this
+arcade.
+
+FREE TO PLAY — THE HOUSE RULES (LOCKED)
+
+R-001 — Original / self-made only. Every game and piece of content in
+the arcade is original or built from openly licensed material credited
+in NOTICE.md. Nothing lifted, nothing borrowed, nothing scraped.
+
+R-002 — 100% free-to-play house chips. House chips are play money.
+Playing costs nothing, ever: no real-money play, no entry fees, no
+ads, no pay-to-win, no gambling. Chips have no cash value, cannot be
+purchased, cannot be redeemed, and cannot be transferred off the
+arcade. This is a game floor, not a casino.
+
+WHAT YOU MAY DO
+
+- Play every game in this repository, free, as published.
+- Study the source to learn how it works.
+- Share links to this repository and to the live floor.
+
+WHAT YOU MAY NOT DO
+
+- Sell this collection or any part of it, or pass it off as your own
+  work. The games, names, art direction, and text are the project's.
+- Use the arcade's name, the bot's name, or the house marks to imply
+  endorsement of anything else.
+- Reintroduce real-money play, entry fees, or gambling mechanics under
+  this project's name. R-002 is locked.
+
+THIRD-PARTY MATERIAL
+
+Third-party material keeps its own license and is credited in
+NOTICE.md, including: the System Reference Document 5.1 and System
+Reference Document 5.2.1 (CC-BY-4.0), Lucide icons (ISC), Chart.js
+(MIT), Google Fonts families (SIL Open Font License 1.1), and the
+Freedoom Project attribution (BSD 3-Clause — inspiration only; no
+Freedoom assets are included). Where a third-party license and this
+file ever conflict, the third-party license governs its own material.
+
+THE RECORD
+
+Scores, balances, and rulings inside the live arcade are kept in the
+house ledger and are the project's own record. The static copy in this
+repository plays standalone; it does not write to the live ledger.
+
+No warranty. The floor is provided as-is, for free, in the open.
