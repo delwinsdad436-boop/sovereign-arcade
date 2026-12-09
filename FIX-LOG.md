@@ -251,3 +251,22 @@ the Weapon Duel cabinet really does have ring-outs.
   cycle: the Manager Hub's lineup-filter highlight still matched the
   removed "Freedoom"/"NES" labels (the Cabinets filter never lit);
   the match text and the dead NES_DUPE branch are corrected.
+
+## Sandy house ask-door repointed to the Sandy bot (2026-12-09)
+
+The Sandy house page (`houses/sandy.html`) was built before the
+dedicated Sandy house bot existed, and its "The way in" ask-door still
+pointed at the manager bot. The Sandy bot (@TheSovereignSandyBot) now
+exists and takes /get asks, flagging James — verified live. Changed,
+in both the publish tree and the mirrored source tree:
+
+- Button link: `https://t.me/ThefiltylumexBot` →
+  `https://t.me/TheSovereignSandyBot`; button text now reads
+  "Ask for Sandy — @TheSovereignSandyBot".
+- The sentence above it now reads "open the Sandy bot and ask;
+  James gets every request." (was "open the house bot and ask") —
+  the house bot is the Sandy bot now.
+
+Nothing else on the page changed. Republished via the GitHub snapshot
+sync and verified live: the served page links to TheSovereignSandyBot
+and no `t.me/ThefiltylumexBot` link remains on it.
