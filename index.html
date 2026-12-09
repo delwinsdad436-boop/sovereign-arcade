@@ -502,7 +502,7 @@
     border-radius: var(--rounded);
   }
 
-  /* Playing cards (Blackjack & Video Poker) */
+  /* Playing cards */
   .card-row {
     display: flex;
     flex-wrap: wrap;
@@ -854,7 +854,7 @@
           <article class="wing-card">
           <div>
            <span class="badge-neon is-pink">Slots &amp; Casino Wing</span>
-           <h3 style="margin-top: var(--space-sm);">Neon Reels, 21 &amp; Video Poker</h3>
+           <h3 style="margin-top: var(--space-sm);">Sovereign Slots, Royal 777 &amp; Blackjack</h3>
            <p class="muted" style="margin-top: var(--space-xs);">Fun-play house chips only. Verifiable RNG odds recorded in the house ledger.</p>
           </div>
           <button type="button" class="btn-neon" onclick="switchWing('casino')">Enter Casino Wing</button>
@@ -872,8 +872,8 @@
          <article class="wing-card is-cyan-card">
           <div>
            <span class="badge-neon is-cyan">HTML5 Arcade Wing</span>
-           <h3 style="margin-top: var(--space-sm);">Grid Runner &amp; Star-Core Dodge</h3>
-           <p class="muted" style="margin-top: var(--space-xs);">Instant-launch HTML5 cabinets with keyboard &amp; touch D-pad controls.</p>
+           <h3 style="margin-top: var(--space-sm);">All 32 Cabinets, One Floor</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Fighters, co-op rooms, Paper BlockCraft and solo quests — every cabinet a real game on the house ledger.</p>
           </div>
           <button type="button" class="btn-neon is-cyan" onclick="switchWing('arcade')">Play HTML5 Cabinets</button>
          </article>
@@ -981,153 +981,55 @@
       </div>
      </section>
 
-     <!-- WING 2: SLOTS & CASINO BRANCH -->
-     <section class="wing-section" id="wing-casino" aria-label="Slots and Casino Branch">
-      <div class="neon-panel">
-       <div class="row-wrap" style="justify-content: space-between; align-items: center;">
-         <div>
-          <span class="kicker">Free-Play Chips Only · Provably Fair</span>
-          <h2 style="margin-top: var(--space-xs);">Slots &amp; Casino Branch</h2>
-         </div>
-         <div class="sub-tabs" role="tablist" aria-label="Casino Games">
-          <button type="button" class="btn-neon is-active" id="tab-slots" onclick="switchCasinoTab('slots')">Neon Reels Slots</button>
-          <button type="button" class="btn-neon" id="tab-blackjack" onclick="switchCasinoTab('blackjack')">Sovereign 21</button>
-          <button type="button" class="btn-neon" id="tab-poker" onclick="switchCasinoTab('poker')">Video Poker</button>
-         </div>
-       </div>
-
-       <!-- SUB-PANEL: SLOTS -->
-       <div class="sub-panel is-visible" id="casino-slots" style="margin-top: var(--space-lg);">
-         <div class="slot-cabinet">
-          <div>
-           <div class="reels-row" aria-live="polite">
-            <div class="reel-window" id="reel-0">
-              <span class="reel-symbol cyan-text" id="reel-sym-0">7</span>
-              <span class="label-voice" id="reel-lbl-0">SEVEN</span>
-            </div>
-            <div class="reel-window" id="reel-1">
-              <span class="reel-symbol neon-text" id="reel-sym-1">7</span>
-              <span class="label-voice" id="reel-lbl-1">SEVEN</span>
-             </div>
-             <div class="reel-window" id="reel-2">
-              <span class="reel-symbol yellow-text" id="reel-sym-2">7</span>
-              <span class="label-voice" id="reel-lbl-2">SEVEN</span>
-             </div>
-            </div>
-
-            <div class="row-wrap" style="margin-top: var(--space-md); align-items: end;">
-             <div class="field-group" style="flex: 1 1 140px;">
-              <label class="field-label" for="slots-bet">Free Chip Wager</label>
-              <select class="select-neon" id="slots-bet">
-               <option value="10">10 Chips</option>
-               <option value="25" selected>25 Chips</option>
-               <option value="50">50 Chips</option>
-               <option value="100">100 Chips</option>
-              </select>
-             </div>
-             <button type="button" class="btn-neon" id="btn-spin-slots" onclick="spinSlots()" style="flex: 1 1 160px;">
-              <i data-lucide="rotate-cw" style="width:16px;height:16px;" aria-hidden="true"></i>
-              Spin Reels
-             </button>
-            </div>
-
-            <div class="inline-status" id="slots-status" style="margin-top: var(--space-md);">
-             <span>Pick your free chip wager and spin. Every spin is logged fairly.</span>
-            </div>
-          </div>
-
-          <div>
-            <div class="label-voice" style="margin-bottom: var(--space-sm);">Fair Paytable (3-of-a-Kind &amp; Pairs)</div>
-            <div class="paytable-list">
-             <div class="paytable-row"><span>7 · 7 · 7 (Neon Seven)</span><span class="cyan-text">15x</span></div>
-             <div class="paytable-row"><span>★ · ★ · ★ (Telegram Star)</span><span class="yellow-text">10x</span></div>
-            <div class="paytable-row"><span>◆ · ◆ · ◆ (Cyber Gem)</span><span class="neon-text">7x</span></div>
-            <div class="paytable-row"><span>⚡ · ⚡ · ⚡ (Volt Bolt)</span><span>5x</span></div>
-            <div class="paytable-row"><span>● · ● · ● (House Chip)</span><span>3x</span></div>
-            <div class="paytable-row"><span>Any Pair (2 Matching)</span><span class="muted">1.5x</span></div>
-           </div>
-          </div>
-         </div>
-       </div>
-
-       <!-- SUB-PANEL: BLACKJACK -->
-       <div class="sub-panel" id="casino-blackjack" style="margin-top: var(--space-lg);">
-         <div class="neon-panel is-neutral">
-          <div class="row-wrap" style="justify-content: space-between; align-items: center;">
-           <span class="label-voice">Dealer Hand (<span id="bj-dealer-score">—</span>)</span>
-           <span class="badge-neon is-cyan">Blackjack Pays 3:2</span>
-          </div>
-          <div class="card-row" id="bj-dealer-cards" style="margin-top: var(--space-sm);"></div>
-
-          <div class="row-wrap" style="justify-content: space-between; align-items: center; margin-top: var(--space-lg);">
-           <span class="label-voice">Your Hand (<span id="bj-player-score">—</span>)</span>
-           <span class="label-voice">Active Bet: <strong class="yellow-text" id="bj-active-bet">0</strong></span>
-          </div>
-          <div class="card-row" id="bj-player-cards" style="margin-top: var(--space-sm);"></div>
-
-          <div class="row-wrap" style="margin-top: var(--space-lg); align-items: end;">
-           <div class="field-group" style="flex: 0 1 150px;">
-            <label class="field-label" for="bj-bet-select">Table Wager</label>
-            <select class="select-neon" id="bj-bet-select">
-              <option value="25">25 Chips</option>
-              <option value="50" selected>50 Chips</option>
-              <option value="100">100 Chips</option>
-               <option value="250">250 Chips</option>
-             </select>
-            </div>
-            <button type="button" class="btn-neon" id="btn-bj-deal" onclick="bjDeal()">Deal Hand</button>
-            <button type="button" class="btn-neon is-cyan" id="btn-bj-hit" onclick="bjHit()" disabled>Hit</button>
-            <button type="button" class="btn-neon is-tertiary" id="btn-bj-stand" onclick="bjStand()" disabled>Stand</button>
-            <button type="button" class="btn-neon" id="btn-bj-double" onclick="bjDouble()" disabled>Double</button>
-          </div>
-
-          <div class="inline-status" id="bj-status" style="margin-top: var(--space-md);">
-            <span>Click Deal Hand to play Sovereign 21 against the house dealer.</span>
-          </div>
-         </div>
+         <!-- WING 2: CASINO — THE REAL CABINETS -->
+    <section class="wing-section" id="wing-casino" aria-label="Casino — Sovereign Slots, Royal 777, House Blackjack">
+     <div class="neon-panel">
+      <div class="row-wrap" style="justify-content: space-between; align-items: center;">
+        <div>
+         <span class="kicker">Free-Play Chips Only · Real Cabinets</span>
+         <h2 style="margin-top: var(--space-xs);">The Casino Floor</h2>
         </div>
-
-        <!-- SUB-PANEL: VIDEO POKER -->
-        <div class="sub-panel" id="casino-poker" style="margin-top: var(--space-lg);">
-         <div class="neon-panel is-neutral">
-          <div class="row-wrap" style="justify-content: space-between; align-items: center;">
-            <div>
-             <span class="label-voice">Jacks or Better · 5-Card Draw</span>
-             <p class="muted" style="font-size: 0.875rem;">Click cards after the deal to HOLD, then click Draw to replace the rest.</p>
-            </div>
-            <span class="badge-neon is-yellow">Royal Flush 50x</span>
+        <span class="badge-neon is-yellow">House Chips · No Cash Value</span>
+      </div>
+      <p class="muted" style="margin-top: var(--space-sm);">
+        Three real cabinets, built for this house and wired to the shared ledger. Every spin and every hand is a real game with real odds — pick a cabinet and play.
+      </p>
+      <div class="card-grid" style="margin-top: var(--space-lg);">
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Casino · Slots</span>
+           <h3 style="margin-top: var(--space-sm);">Sovereign Slots</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">The house slot machine — five reels, four jackpot tiers, free spins and a full paytable. Free house chips only.</p>
           </div>
-
-          <div class="card-row" id="poker-cards-row" style="margin-top: var(--space-md); justify-content: flex-start;"></div>
-
-          <div class="row-wrap" style="margin-top: var(--space-lg); align-items: end;">
-            <div class="field-group" style="flex: 0 1 150px;">
-           <label class="field-label" for="poker-bet-select">Poker Wager</label>
-           <select class="select-neon" id="poker-bet-select">
-             <option value="25">25 Chips</option>
-             <option value="50" selected>50 Chips</option>
-             <option value="100">100 Chips</option>
-           </select>
+          <a class="btn-neon" href="games/sovereign-slots.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Casino · Classic Slots</span>
+           <h3 style="margin-top: var(--space-sm);">Royal 777</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">The classic 777 cabinet — simple reels, honest odds.</p>
           </div>
-          <button type="button" class="btn-neon" id="btn-poker-deal" onclick="pokerDealOrDraw()">Deal 5 Cards</button>
-          <button type="button" class="btn-neon is-cyan" onclick="sharePokerChallenge()">Drop Group Challenge</button>
-         </div>
-
-         <div class="inline-status" id="poker-status" style="margin-top: var(--space-md);">
-          <span>Ready to deal. Pair of Jacks or higher wins!</span>
-         </div>
-        </div>
+          <a class="btn-neon" href="games/royal-777-slot-machine.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Casino · Cards</span>
+           <h3 style="margin-top: var(--space-sm);">House Blackjack</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Dealer stands on 17, blackjack pays 3:2, splits and doubles by the book.</p>
+          </div>
+          <a class="btn-neon" href="games/house-blackjack.html" style="text-decoration:none;">Play</a>
+         </article>
       </div>
      </div>
     </section>
 
-    <!-- WING 3: D&D TAVERN & TABLETOP RPG -->
-    <section class="wing-section" id="wing-dnd" aria-label="D&D Tavern and Tabletop RPG">
+    <!-- WING 3: D&D — HEARTH & DIRECTORY -->
+    <section class="wing-section" id="wing-dnd" aria-label="D&D Wing — Sovereign Hearth and Campaign Directory">
      <div class="neon-panel is-cyan">
       <div class="row-wrap" style="justify-content: space-between; align-items: center;">
         <div>
          <span class="kicker">Tabletop RPG Wing · Threaded Mode: ON</span>
-         <h2 style="margin-top: var(--space-xs);">The Sovereign Tavern &amp; AI Dungeon Master</h2>
+         <h2 style="margin-top: var(--space-xs);">The D&amp;D Wing</h2>
         </div>
         <div class="row-wrap">
          <span class="badge-neon is-cyan">/dnd</span>
@@ -1135,207 +1037,315 @@
          <span class="badge-neon is-yellow">/sheet</span>
         </div>
       </div>
-
-       <div class="dnd-grid" style="margin-top: var(--space-lg);">
-        <!-- Left: Character Sheet -->
-        <div class="neon-panel is-neutral">
-          <div class="row-wrap" style="justify-content: space-between; align-items: center;">
-           <h3>Character Sheet</h3>
-           <span class="badge-neon is-cyan" id="dnd-level-badge">Level 1</span>
+      <p class="muted" style="margin-top: var(--space-sm);">
+        The table lives in two rooms of the house: the Sovereign Hearth, the hangout and homestead, and the Multi-Room Directory, where new campaigns are configured at Session Zero. Table play itself runs through @ThefiltylumexBot in your group threads — the D&amp;D Brain keeps the world, the sheets and the dice record. No third-party dice bots, no outside spreadsheets.
+      </p>
+      <div class="card-grid" style="margin-top: var(--space-lg);">
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">D&amp;D Wing · Hangout</span>
+           <h3 style="margin-top: var(--space-sm);">The Sovereign Hearth</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">The D&amp;D hangout &amp; homestead — avatars, pets, and the table's home between sessions.</p>
           </div>
-
-          <div class="row-wrap" style="margin-top: var(--space-md);">
-           <div class="field-group" style="flex: 1 1 140px;">
-            <label class="field-label" for="dnd-char-name">Hero Name</label>
-            <input class="input-neon" id="dnd-char-name" type="text" maxlength="22" onchange="updateDndProfile()">
-           </div>
-           <div class="field-group" style="flex: 1 1 130px;">
-            <label class="field-label" for="dnd-char-class">Class</label>
-            <select class="select-neon" id="dnd-char-class" onchange="changeDndClass(this.value)">
-              <option value="Rogue">Shadow Rogue</option>
-              <option value="Wizard">Arcane Wizard</option>
-              <option value="Fighter">Iron Fighter</option>
-              <option value="Cleric">Light Cleric</option>
-              <option value="Bard">Tavern Bard</option>
-            </select>
-           </div>
+          <a class="btn-neon" href="hubs/sovereign-hearth.html" style="text-decoration:none;">Enter the Hearth</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">D&amp;D Wing · Session Zero</span>
+           <h3 style="margin-top: var(--space-sm);">Multi-Room Directory &amp; Campaign Configurator</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Every room in the house on one directory — and Session Zero for new campaigns. Skyshard Salvagers is ready to sail.</p>
           </div>
-
-          <div class="row-wrap" style="margin-top: var(--space-md); justify-content: space-between; align-items: center;">
-           <div>
-            <span class="label-voice">HP</span>
-            <div class="bank-value neon-text" style="font-size: 1.25rem;">
-              <span id="dnd-hp">12</span> / <span id="dnd-max-hp">12</span>
-            </div>
-           </div>
-           <div>
-            <span class="label-voice">Armor (AC)</span>
-            <div class="bank-value cyan-text" style="font-size: 1.25rem;" id="dnd-ac">14</div>
-           </div>
-           <div class="row-wrap">
-            <button type="button" class="btn-neon" onclick="adjustDndHp(-2)" aria-label="Take 2 Damage">-2 HP</button>
-            <button type="button" class="btn-neon is-cyan" onclick="adjustDndHp(2)" aria-label="Heal 2 HP">+2 HP</button>
-           </div>
-          </div>
-
-          <div class="label-voice" style="margin-top: var(--space-md); margin-bottom: var(--space-xs);">Ability Modifiers (Click to Roll Check)</div>
-          <div class="stat-hex-grid" id="dnd-stats-grid"></div>
-
-          <div class="label-voice" style="margin-top: var(--space-md); margin-bottom: var(--space-xs);">Satchel &amp; Quest Gear</div>
-          <div class="row-wrap" id="dnd-inventory-list"></div>
-          <div class="row-wrap" style="margin-top: var(--space-sm);">
-           <div class="field-group" style="flex: 1 1 150px;">
-            <label class="field-label" for="dnd-new-item">Add Gear Item</label>
-            <input class="input-neon" id="dnd-new-item" type="text" maxlength="26" placeholder="e.g. Torch, Lockpick">
-           </div>
-           <button type="button" class="btn-neon is-cyan" onclick="addDndItem()">Add Item</button>
-          </div>
-        </div>
-
-        <!-- Right: Polyhedral Dice Roller + AI Dungeon Master -->
-        <div style="display: flex; flex-direction: column; gap: var(--space-md);">
-          <div class="neon-panel is-neutral">
-           <div class="row-wrap" style="justify-content: space-between; align-items: center;">
-            <h3>Polyhedral Dice Roller</h3>
-            <div class="field-group">
-              <label class="field-label" for="dice-mode-select">Roll Mode</label>
-              <select class="select-neon" id="dice-mode-select" style="min-height: 36px; padding-top: 4px; padding-bottom: 4px;">
-               <option value="normal">Standard</option>
-               <option value="adv">Advantage (2d20 High)</option>
-               <option value="dis">Disadvantage (2d20 Low)</option>
-             </select>
-            </div>
-           </div>
-
-           <div class="dice-tray" style="margin-top: var(--space-md);">
-            <button type="button" class="btn-neon is-cyan" onclick="rollDice(4)">d4</button>
-            <button type="button" class="btn-neon is-cyan" onclick="rollDice(6)">d6</button>
-            <button type="button" class="btn-neon is-cyan" onclick="rollDice(8)">d8</button>
-            <button type="button" class="btn-neon is-cyan" onclick="rollDice(10)">d10</button>
-            <button type="button" class="btn-neon is-cyan" onclick="rollDice(12)">d12</button>
-            <button type="button" class="btn-neon" onclick="rollDice(20)">d20</button>
-            <button type="button" class="btn-neon is-tertiary" onclick="rollDice(100)">d100</button>
-           </div>
-
-           <div class="inline-status" id="dice-result-box" style="margin-top: var(--space-md);">
-            <span>Click any die—or an ability score—to roll in chat.</span>
-           </div>
-          </div>
-
-          <div class="neon-panel is-neutral">
-           <div class="row-wrap" style="justify-content: space-between; align-items: center;">
-            <h3>@ThefiltylumexBot · AI Dungeon Master</h3>
-            <span class="badge-neon is-yellow">Persistent Memory</span>
-           </div>
-
-           <div class="dm-feed" id="dm-feed" style="margin-top: var(--space-sm);"></div>
-
-           <div class="row-wrap" style="margin-top: var(--space-sm);">
-            <button type="button" class="btn-neon is-cyan" onclick="triggerDmAction('Inspect the tavern notice board for bounties')">Notice Board</button>
-            <button type="button" class="btn-neon is-cyan" onclick="triggerDmAction('Persuade the barkeep for tavern rumors — CHA check')">Talk to Barkeep</button>
-            <button type="button" class="btn-neon" onclick="triggerDmAction('Descend into the Neon Catacombs')">Enter Catacombs</button>
-            <button type="button" class="btn-neon is-tertiary" onclick="triggerDmAction('Rest at the hearth and restore HP')">Short Rest</button>
-          </div>
-
-          <div class="row-wrap" style="margin-top: var(--space-sm);">
-            <div class="field-group" style="flex: 1 1 200px;">
-             <label class="field-label" for="dm-custom-input">Custom Player Action</label>
-             <input class="input-neon" id="dm-custom-input" type="text" placeholder="Describe what your hero does next...">
-            </div>
-            <button type="button" class="btn-neon" onclick="submitCustomDmAction()">Send to DM</button>
-          </div>
-         </div>
-        </div>
-       </div>
+          <a class="btn-neon" href="lobbies/multi-room-directory-campaign-configurator.html" style="text-decoration:none;">Open the Directory</a>
+         </article>
+      </div>
      </div>
     </section>
 
-    <!-- WING 4: HTML5 ARCADE CABINETS -->
-    <section class="wing-section" id="wing-arcade" aria-label="HTML5 Arcade Cabinets">
+    <!-- WING 4: THE FULL DIRECTORY — ALL 32 CABINETS -->
+    <section class="wing-section" id="wing-arcade" aria-label="Arcade Directory — All 32 Games">
      <div class="neon-panel is-cyan">
-       <div class="row-wrap" style="justify-content: space-between; align-items: center;">
+      <div class="row-wrap" style="justify-content: space-between; align-items: center;">
         <div>
-         <span class="kicker">Skill-Based HTML5 Cabinets · Inline Mode Ready</span>
-         <h2 style="margin-top: var(--space-xs);">Arcade Cabinets</h2>
+         <span class="kicker">The Whole Floor · Every Cabinet Real</span>
+         <h2 style="margin-top: var(--space-xs);">Arcade Directory</h2>
         </div>
-        <div class="sub-tabs" role="tablist" aria-label="Arcade Games">
-         <button type="button" class="btn-neon is-cyan is-active" id="tab-snake" onclick="switchArcadeTab('snake')">Grid Runner (Snake)</button>
-         <button type="button" class="btn-neon is-cyan" id="tab-dodge" onclick="switchArcadeTab('dodge')">Star-Core Catch</button>
-        </div>
-       </div>
+        <span class="badge-neon is-cyan">32 Games · One Ledger</span>
+      </div>
+      <p class="muted" style="margin-top: var(--space-sm);">
+        Every game in the house on one shelf — nothing listed that isn't a real cabinet, nothing a cabinet that isn't listed. Casino games live on the Casino Floor wing; the D&amp;D rooms live on the D&amp;D wing.
+      </p>
 
-       <!-- GAME A: GRID RUNNER (SNAKE) -->
-       <div class="sub-panel is-visible" id="arcade-snake" style="margin-top: var(--space-lg);">
-        <div class="slot-cabinet" style="border-color: color-mix(in srgb, var(--secondary) 45%, transparent);">
-         <div class="arcade-canvas-wrap">
-           <canvas class="arcade-canvas" id="snake-canvas" width="400" height="320" aria-label="Grid Runner game board"></canvas>
-           <div class="dpad-grid" aria-label="Touch Controls">
-            <div></div>
-            <button type="button" class="btn-neon is-cyan" onclick="setSnakeDir(0,-1)" aria-label="Move Up">↑</button>
-            <div></div>
-            <button type="button" class="btn-neon is-cyan" onclick="setSnakeDir(-1,0)" aria-label="Move Left">←</button>
-            <button type="button" class="btn-neon" onclick="startSnakeGame()" aria-label="Start or Restart">▶</button>
-            <button type="button" class="btn-neon is-cyan" onclick="setSnakeDir(1,0)" aria-label="Move Right">→</button>
-            <div></div>
-            <button type="button" class="btn-neon is-cyan" onclick="setSnakeDir(0,1)" aria-label="Move Down">↓</button>
-            <div></div>
-           </div>
-         </div>
-
-         <div style="display: flex; flex-direction: column; gap: var(--space-md);">
-           <div>
-            <span class="badge-neon is-cyan">Pure Skill · Zero Cost</span>
-            <h3 style="margin-top: var(--space-sm);">Grid Runner</h3>
-            <p class="muted" style="margin-top: var(--space-xs);">
-             Use Arrow Keys, WASD, or the touch pad to collect cyan Data Nodes. Each node grants +10 Arcade Score and +5 Free House Chips.
-            </p>
-           </div>
-           <div class="bank-metric">
-            <div class="label-voice">Current Run / Personal Best</div>
-              <div class="bank-value cyan-text"><span id="snake-score">0</span> <span class="muted">/</span> <span id="snake-best">0</span></div>
-            </div>
-            <button type="button" class="btn-neon" onclick="startSnakeGame()">Start / Restart Grid Runner</button>
-            <div class="inline-status" id="snake-status">
-              <span>Press Start or tap ▶ to launch cabinet.</span>
-            </div>
-           </div>
+      <h3 style="margin-top: var(--space-lg);">Multiplayer &amp; Fighting</h3>
+      <div class="card-grid" style="margin-top: var(--space-md);">
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Versus · Solo / 2P / Online</span>
+           <h3 style="margin-top: var(--space-sm);">1v1 Arcade Fighter</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">The pure duel cabinet — beat the AI, a friend on the same keys, or a rival in an online room.</p>
           </div>
-        </div>
-
-        <!-- GAME B: STAR-CORE CATCH -->
-        <div class="sub-panel" id="arcade-dodge" style="margin-top: var(--space-lg);">
-          <div class="slot-cabinet" style="border-color: color-mix(in srgb, var(--secondary) 45%, transparent);">
-           <div class="arcade-canvas-wrap">
-            <canvas class="arcade-canvas" id="dodge-canvas" width="400" height="320" aria-label="Star-Core Catch game board"></canvas>
-            <div class="row-wrap" style="justify-content: center;">
-              <button type="button" class="btn-neon is-cyan" onclick="moveDodgeShip(-28)">← Slide Left</button>
-              <button type="button" class="btn-neon" onclick="startDodgeGame()">Start 30s Run</button>
-              <button type="button" class="btn-neon is-cyan" onclick="moveDodgeShip(28)">Slide Right →</button>
-            </div>
-           </div>
-
-           <div style="display: flex; flex-direction: column; gap: var(--space-md);">
-            <div>
-              <span class="badge-neon is-yellow">30-Second Reflex Sprint</span>
-              <h3 style="margin-top: var(--space-sm);">Star-Core Catch</h3>
-              <p class="muted" style="margin-top: var(--space-xs);">
-               Catch Cyan Shards (+15 pts) and Gold Stars (+30 pts). Dodge Pink Glitch Bombs (-25 pts). Left/Right arrows or buttons control your paddle.
-              </p>
-           </div>
-           <div class="bank-metric">
-            <div class="label-voice">Score · Time Left</div>
-            <div class="bank-value yellow-text"><span id="dodge-score">0</span> pts · <span id="dodge-time">30</span>s</div>
-           </div>
-           <button type="button" class="btn-neon" onclick="startDodgeGame()">Launch 30s Sprint</button>
-           <div class="inline-status" id="dodge-status">
-            <span>Press Launch to start your 30-second sprint.</span>
-           </div>
+          <a class="btn-neon" href="games/fighter-1v1.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Versus · Combo System</span>
+           <h3 style="margin-top: var(--space-sm);">Combo-Breaker Fighter</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Opener, Auto-Double, Linker, Ender — build the combo, watch the white life, break it if you can.</p>
           </div>
-        </div>
-       </div>
+          <a class="btn-neon" href="games/combo-breaker-fighter.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Versus · Blades</span>
+           <h3 style="margin-top: var(--space-sm);">Weapon Duel &amp; Ring-Out Fighter</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Weapon spacing, 8-Way Run and Guard Impact parries. Win by damage — or knock them out of the ring.</p>
+          </div>
+          <a class="btn-neon" href="games/weapon-duel-fighter.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Team Versus</span>
+           <h3 style="margin-top: var(--space-sm);">2v2 / 3v3 Tag-Team Fighter</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Tag-ins, assists and snapbacks. Build a team of two or three and swap mid-fight.</p>
+          </div>
+          <a class="btn-neon" href="games/tag-team-fighter.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">4 Players · Party</span>
+           <h3 style="margin-top: var(--space-sm);">4-Player Platform &amp; Arena Party Fighter</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Percent knockback, ledges, ring-outs and items — four fighters, one arena, up to four in a room.</p>
+          </div>
+          <a class="btn-neon" href="games/platform-party-fighter.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">4P Co-Op</span>
+           <h3 style="margin-top: var(--space-sm);">4-Player Co-Op Beat 'Em Up</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Four heroes clear the streets together, one brawl at a time.</p>
+          </div>
+          <a class="btn-neon" href="games/coop-beat-em-up.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">4P Co-Op</span>
+           <h3 style="margin-top: var(--space-sm);">4-Player Co-Op Run &amp; Gun</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Shoulder-to-shoulder run-and-gun action for four players.</p>
+          </div>
+          <a class="btn-neon" href="games/coop-run-and-gun.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">4 Players · Racing</span>
+           <h3 style="margin-top: var(--space-sm);">4-Player Kart Racer</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Four karts, one track, no mercy on the last lap.</p>
+          </div>
+          <a class="btn-neon" href="games/kart-racer-4p.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">4 Players · Arena</span>
+           <h3 style="margin-top: var(--space-sm);">4-Player Arena Party Shooter</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Four-player arena shooting in shared rooms.</p>
+          </div>
+          <a class="btn-neon" href="games/arena-party-shooter-4p.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Sandbox · Shared World</span>
+           <h3 style="margin-top: var(--space-sm);">Paper BlockCraft — Multiplayer</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">The cut-paper block sandbox, shared: dig, build and explore one world together.</p>
+          </div>
+          <a class="btn-neon" href="games/paper-blockcraft-multiplayer.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Multiplayer · Sport</span>
+           <h3 style="margin-top: var(--space-sm);">Multiplayer Golf</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Sovereign Links — free-play golf with the whole room on the card.</p>
+          </div>
+          <a class="btn-neon" href="games/multiplayer-golf.html" style="text-decoration:none;">Play</a>
+         </article>
+      </div>
+
+      <h3 style="margin-top: var(--space-lg);">Solo Cabinets</h3>
+      <div class="card-grid" style="margin-top: var(--space-md);">
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Solo · Sandbox</span>
+           <h3 style="margin-top: var(--space-sm);">Paper BlockCraft</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">The paper Minecraft: a 2D vanilla cut-paper block sandbox. Dig, craft and build anything.</p>
+          </div>
+          <a class="btn-neon" href="games/paper-blockcraft.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Solo · FPS</span>
+           <h3 style="margin-top: var(--space-sm);">Freedoom — Retro Shooter</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">AGM Sector: Breach — old-school corridor shooting, browser-fast.</p>
+          </div>
+          <a class="btn-neon" href="games/freedoom-retro-shooter.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Solo · Action</span>
+           <h3 style="margin-top: var(--space-sm);">Red Viper Strike</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Iron Vanguard: Sector Zero — strike fast, strike clean.</p>
+          </div>
+          <a class="btn-neon" href="games/red-viper-strike.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Solo · Action</span>
+           <h3 style="margin-top: var(--space-sm);">Iron Rubble</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">ASHLINE: Out of the Rubble — fight your way out of the ruins.</p>
+          </div>
+          <a class="btn-neon" href="games/iron-rubble.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Solo · Action</span>
+           <h3 style="margin-top: var(--space-sm);">Cyber Buster 2</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Neon streets and heavy firepower in the sequel cabinet.</p>
+          </div>
+          <a class="btn-neon" href="games/cyber-buster-2.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Solo · Platformer</span>
+           <h3 style="margin-top: var(--space-sm);">Pixel Kingdom 1</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Bolt Runner: Citadel Quest — the kingdom's first great run.</p>
+          </div>
+          <a class="btn-neon" href="games/pixel-kingdom-1.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Solo · Platformer</span>
+           <h3 style="margin-top: var(--space-sm);">Pixel Kingdom 3</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">The kingdom returns — a bigger quest in the classic style.</p>
+          </div>
+          <a class="btn-neon" href="games/pixel-kingdom-3.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Solo · Adventure</span>
+           <h3 style="margin-top: var(--space-sm);">Shadow Keep III</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Vespera: Bastion of the Eclipse — hold the keep against the dark.</p>
+          </div>
+          <a class="btn-neon" href="games/shadow-keep-3.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Solo · Adventure</span>
+           <h3 style="margin-top: var(--space-sm);">Golden Relic Quest</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Hunt the golden relic through trap, tomb and guardian.</p>
+          </div>
+          <a class="btn-neon" href="games/golden-relic-quest.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Solo · Platformer</span>
+           <h3 style="margin-top: var(--space-sm);">Star Sector Zero</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">XENOLITH: Sector Zero — 8-bit sci-fi action platforming.</p>
+          </div>
+          <a class="btn-neon" href="games/star-sector-zero.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Solo · Adventure</span>
+           <h3 style="margin-top: var(--space-sm);">Dragon Crest</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Raise your banner under the dragon's crest.</p>
+          </div>
+          <a class="btn-neon" href="games/dragon-crest.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Solo · RPG</span>
+           <h3 style="margin-top: var(--space-sm);">Crystal Saga</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Aethelward: The Four Sigils — an 8-bit RPG saga of four crystals.</p>
+          </div>
+          <a class="btn-neon" href="games/crystal-saga.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Solo · Brawler</span>
+           <h3 style="margin-top: var(--space-sm);">Metro Brawl</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Rooftops and rail yards — brawl your way across the metro.</p>
+          </div>
+          <a class="btn-neon" href="games/metro-brawl.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Solo · Boxing</span>
+           <h3 style="margin-top: var(--space-sm);">Ring Out!!</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Step into the ring. Last one standing takes it.</p>
+          </div>
+          <a class="btn-neon" href="games/ring-out-boxing.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Solo · Shooter</span>
+           <h3 style="margin-top: var(--space-sm);">Galactic Swarm</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Hold the line against the swarm, wave after wave.</p>
+          </div>
+          <a class="btn-neon" href="games/galactic-swarm.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Solo · Action</span>
+           <h3 style="margin-top: var(--space-sm);">Star Dive</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Void Vanguard — dive the void and come back rich, or don't come back.</p>
+          </div>
+          <a class="btn-neon" href="games/star-dive.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Solo · Classic Arcade</span>
+           <h3 style="margin-top: var(--space-sm);">Neon Crawler</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">The centipede cabinet in neon — blast the crawl before it reaches you.</p>
+          </div>
+          <a class="btn-neon" href="games/neon-crawler.html" style="text-decoration:none;">Play</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">Solo · Maze</span>
+           <h3 style="margin-top: var(--space-sm);">Neon Chomper &amp; Lady Chomper</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Two chompers, one maze — eat, dodge, survive.</p>
+          </div>
+          <a class="btn-neon" href="games/neon-chomper.html" style="text-decoration:none;">Play</a>
+         </article>
+      </div>
+
+      <h3 style="margin-top: var(--space-lg);">More Doors in the House</h3>
+      <div class="card-grid" style="margin-top: var(--space-md);">
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">House Door</span>
+           <h3 style="margin-top: var(--space-sm);">Creator Library</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">The Creator Library — the house's own library room.</p>
+          </div>
+          <a class="btn-neon" href="hubs/creator-library.html" style="text-decoration:none;">Enter</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">House Door</span>
+           <h3 style="margin-top: var(--space-sm);">Controller Hub &amp; Remapper</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Set up and remap gamepads for the cabinets that take them.</p>
+          </div>
+          <a class="btn-neon" href="hubs/controller-hub.html" style="text-decoration:none;">Enter</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-cyan">House Door</span>
+           <h3 style="margin-top: var(--space-sm);">Live Manager Brain Hub</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">The Manager Brain's console — the universal wiring hub of the arcade.</p>
+          </div>
+          <a class="btn-neon" href="hubs/manager-brain-hub.html" style="text-decoration:none;">Enter</a>
+         </article>
+      </div>
      </div>
     </section>
-   </div>
+
+</div>
 
    <!-- RIGHT TELEMETRY RAIL: MANAGER BRAIN + LEDGER + ETHOS -->
    <aside class="telemetry-rail" aria-label="Arcade Manager and Ledger">
@@ -1730,13 +1740,14 @@
   function runBotCommand(cmd) {
     if (cmd === `/arcade`) {
       switchWing(`lobby`);
-      addBotMessage(`Opening Sovereign Arcade lobby. Pick Slots & Casino, D&D Tavern, or HTML5 Cabinets.`, false);
+      addBotMessage(`Opening Sovereign Arcade lobby. Pick the Casino Floor, the D&D Wing, or the Arcade Directory.`, false);
     } else if (cmd === `/dnd`) {
       switchWing(`dnd`);
-      addBotMessage(`Entering the Sovereign Tavern in Threaded Mode. Your hero ${appState.dnd.name} is ready.`, false);
+      addBotMessage(`Opening the D&D Wing. Your hero ${appState.dnd.name} is on the campaign ledger.`, false);
     } else if (cmd === `/roll`) {
       switchWing(`dnd`);
-      rollDice(20);
+      const roll = 1 + Math.floor(Math.random() * 20);
+      addBotMessage(`You rolled a d20: ${roll}. Table dice live with @ThefiltylumexBot — /roll in your game thread keeps the official record.`, false);
     } else if (cmd === `/help`) {
       addBotMessage(`Commands: /arcade (lobby), /dnd (tavern), /roll (d20), /sheet (character), /terms (free-play rules).`, false);
     } else if (cmd === `/terms`) {
@@ -1778,900 +1789,6 @@
    }
  }
 
- /* ============================================================
-    WING 2: SLOTS & CASINO (SLOTS, BLACKJACK, VIDEO POKER)
-    ============================================================ */
-
- function switchCasinoTab(tab) {
-   [`slots`, `blackjack`, `poker`].forEach(function (t) {
-     const panel = document.getElementById(`casino-${t}`);
-     const btn = document.getElementById(`tab-${t}`);
-     if (panel) panel.classList.toggle(`is-visible`, t === tab);
-     if (btn) btn.classList.toggle(`is-active`, t === tab);
-   });
- }
-
- const SLOT_SYMBOLS = [
-   { sym: `7`, label: `SEVEN`, cls: `cyan-text`, mult: 15, weight: 1 },
-    { sym: `★`, label: `STAR`, cls: `yellow-text`, mult: 10, weight: 2 },
-    { sym: `◆`, label: `GEM`, cls: `neon-text`, mult: 7, weight: 3 },
-    { sym: `⚡`, label: `BOLT`, cls: `cyan-text`, mult: 5, weight: 4 },
-    { sym: `●`, label: `CHIP`, cls: `yellow-text`, mult: 3, weight: 5 }
-  ];
-
-  function pickWeightedSymbol() {
-    const total = SLOT_SYMBOLS.reduce(function (acc, s) { return acc + s.weight; }, 0);
-    let r = Math.random() * total;
-    for (let i = 0; i < SLOT_SYMBOLS.length; i += 1) {
-      r -= SLOT_SYMBOLS[i].weight;
-      if (r <= 0) return SLOT_SYMBOLS[i];
-    }
-    return SLOT_SYMBOLS[SLOT_SYMBOLS.length - 1];
-  }
-
-  let slotSpinning = false;
-  function spinSlots() {
-    if (slotSpinning) return;
-    const betEl = document.getElementById(`slots-bet`);
-    const statusEl = document.getElementById(`slots-status`);
-    const bet = betEl ? parseInt(betEl.value, 10) : 25;
-
-    if (appState.chips < bet) {
-      if (statusEl) statusEl.textContent = `Not enough free chips! Click House Faucet (Daily +250) at the top.`;
-      return;
-    }
-
-    slotSpinning = true;
-    const spinBtn = document.getElementById(`btn-spin-slots`);
-    if (spinBtn) spinBtn.disabled = true;
-
-    let ticks = 0;
-    const timer = setInterval(function () {
-      ticks += 1;
-     for (let i = 0; i < 3; i += 1) {
-      const temp = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
-      const symEl = document.getElementById(`reel-sym-${i}`);
-      const lblEl = document.getElementById(`reel-lbl-${i}`);
-      const winEl = document.getElementById(`reel-${i}`);
-      if (symEl) {
-        symEl.textContent = temp.sym;
-        symEl.className = `reel-symbol ${temp.cls}`;
-      }
-      if (lblEl) lblEl.textContent = temp.label;
-      if (winEl) winEl.classList.remove(`is-win`);
-     }
-
-    if (ticks >= 8) {
-      clearInterval(timer);
-      finalizeSlotSpin(bet);
-    }
-   }, 65);
-  }
-
-  function finalizeSlotSpin(bet) {
-   const results = [pickWeightedSymbol(), pickWeightedSymbol(), pickWeightedSymbol()];
-   for (let i = 0; i < 3; i += 1) {
-    const symEl = document.getElementById(`reel-sym-${i}`);
-    const lblEl = document.getElementById(`reel-lbl-${i}`);
-    if (symEl) {
-      symEl.textContent = results[i].sym;
-      symEl.className = `reel-symbol ${results[i].cls}`;
-    }
-    if (lblEl) lblEl.textContent = results[i].label;
-   }
-
-   let payout = 0;
-   let msg = `No match — ${bet} chips to the house.`;
-   const allThree = results[ 0].label === results[ 1].label && results[ 1].label === results[ 2].label;
-   const hasPair = results[ 0].label === results[ 1].label || results[ 1].label === results[ 2].label || results[ 0].label === results[ 2].label;
-
-    if (allThree) {
-      payout = bet * results[ 0].mult;
-      msg = `JACKPOT! Triple ${results[ 0].label} pays ${payout} free chips (${results[ 0].mult}x)!`;
-      [ 0, 1, 2].forEach(function (i) {
-        const w = document.getElementById(`reel-${i}`);
-        if (w) w.classList.add(`is-win`);
-      });
-      addBotMessage(`${appState.playerName} hit Triple ${results[ 0].label} on Neon Reels for +${payout - bet} net chips!`, false);
-    } else if (hasPair) {
-      payout = Math.round(bet * 1.5);
-      msg = `Nice pair! Returned ${payout} free chips (1.5x).`;
-    }
-
-    recordLedger(`Neon Reels`, bet, payout, msg);
-    const statusEl = document.getElementById(`slots-status`);
-    if (statusEl) statusEl.textContent = msg;
-    const spinBtn = document.getElementById(`btn-spin-slots`);
-    if (spinBtn) spinBtn.disabled = false;
-    slotSpinning = false;
-  }
-
-  /* --- BLACKJACK --- */
-  const SUITS = [`♠`, `♥`, `♦`, `♣`];
-  const RANKS = [`A`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `J`, `Q`, `K`];
-
-  let bjState = { active: false, deck: [], player: [], dealer: [], bet: 0 };
-
-  function createShuffledDeck() {
-    const deck = [];
-    SUITS.forEach(function (s) {
-      RANKS.forEach(function (r) {
-        deck.push({ rank: r, suit: s });
-      });
-   });
-   for (let i = deck.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = deck[i];
-    deck[i] = deck[j];
-    deck[j] = tmp;
-   }
-   return deck;
-  }
-
-  function scoreBlackjackHand(hand) {
-   let total = 0;
-   let aces = 0;
-   hand.forEach(function (c) {
-     if (c.rank === `A`) {
-       aces += 1;
-       total += 11;
-     } else if ([`K`, `Q`, `J`].includes(c.rank)) {
-       total += 10;
-     } else {
-       total += parseInt(c.rank, 10);
-     }
-   });
-   while (total > 21 && aces > 0) {
-     total -= 10;
-     aces -= 1;
-   }
-   return total;
-  }
-
-  function renderCardEl(card, hidden) {
-   const div = document.createElement(`div`);
-   if (hidden) {
-     div.className = `playing-card is-hidden`;
-     div.innerHTML = `<span>?</span>`;
-     return div;
-   }
-   const isRed = card.suit === `♥` || card.suit === `♦`;
-   div.className = `playing-card ${isRed ? `is-red` : `is-black`}`;
-   div.innerHTML = `<span>${card.rank}</span><span style="font-size:1.35rem;text-align:center;">${card.suit}</span><span style="text-align:right;">${card.rank}</span>`;
-   return div;
-  }
-
-  function renderBlackjack(revealDealer) {
-   const dRow = document.getElementById(`bj-dealer-cards`);
-   const pRow = document.getElementById(`bj-player-cards`);
-   const dScore = document.getElementById(`bj-dealer-score`);
-   const pScore = document.getElementById(`bj-player-score`);
-   const betLbl = document.getElementById(`bj-active-bet`);
-   if (!dRow || !pRow) return;
-
-   dRow.innerHTML = ``;
-   pRow.innerHTML = ``;
-
-   bjState.dealer.forEach(function (c, idx) {
-     dRow.appendChild(renderCardEl(c, !revealDealer && idx === 1));
-   });
-   bjState.player.forEach(function (c) {
-     pRow.appendChild(renderCardEl(c, false));
-   });
-
-   if (dScore) {
-     dScore.textContent = revealDealer
-       ? String(scoreBlackjackHand(bjState.dealer))
-       : (bjState.dealer[ 0] ? `${bjState.dealer[ 0].rank} + ?` : `—`);
-   }
-   if (pScore) {
-     pScore.textContent = bjState.player.length ? String(scoreBlackjackHand(bjState.player)) : `—`;
-   }
-   if (betLbl) betLbl.textContent = String(bjState.bet);
-
-   const dealBtn = document.getElementById(`btn-bj-deal`);
-   const hitBtn = document.getElementById(`btn-bj-hit`);
-   const standBtn = document.getElementById(`btn-bj-stand`);
-   const dblBtn = document.getElementById(`btn-bj-double`);
-
-   if (dealBtn) dealBtn.disabled = bjState.active;
-   if (hitBtn) hitBtn.disabled = !bjState.active;
-   if (standBtn) standBtn.disabled = !bjState.active;
-   if (dblBtn) dblBtn.disabled = !bjState.active || bjState.player.length !== 2 || appState.chips < bjState.bet * 2;
-  }
-
-  function bjDeal() {
-   const betEl = document.getElementById(`bj-bet-select`);
-   const statusEl = document.getElementById(`bj-status`);
-   const bet = betEl ? parseInt(betEl.value, 10) : 50;
-
-   if (appState.chips < bet) {
-     if (statusEl) statusEl.textContent = `Not enough chips. Use House Faucet (Daily +250) at the top!`;
-     return;
-   }
-
-   bjState.deck = createShuffledDeck();
-   bjState.player = [bjState.deck.pop(), bjState.deck.pop()];
-   bjState.dealer = [bjState.deck.pop(), bjState.deck.pop()];
-   bjState.bet = bet;
-   bjState.active = true;
-
-   const pTotal = scoreBlackjackHand(bjState.player);
-   if (pTotal === 21) {
-     bjState.active = false;
-     const payout = Math.round(bet * 2.5);
-     renderBlackjack(true);
-     recordLedger(`Sovereign 21`, bet, payout, `Natural Blackjack 3:2`);
-     if (statusEl) statusEl.textContent = `BLACKJACK! Natural 21 pays ${payout} free chips!`;
-       addBotMessage(`${appState.playerName} drew a natural Blackjack (+${payout - bet} net chips)!`, false);
-       return;
-     }
-
-     renderBlackjack(false);
-     if (statusEl) statusEl.textContent = `Your move: Hit, Stand, or Double Down.`;
-  }
-
-  function bjHit() {
-     if (!bjState.active) return;
-     bjState.player.push(bjState.deck.pop());
-     const pTotal = scoreBlackjackHand(bjState.player);
-     const statusEl = document.getElementById(`bj-status`);
-     if (pTotal > 21) {
-       bjState.active = false;
-       renderBlackjack(true);
-       recordLedger(`Sovereign 21`, bjState.bet, 0, `Player bust at ${pTotal}`);
-       if (statusEl) statusEl.textContent = `Bust at ${pTotal}. Dealer takes ${bjState.bet} chips.`;
-       return;
-     }
-     renderBlackjack(false);
-     if (pTotal === 21) bjStand();
-  }
-
-  function bjDouble() {
-     if (!bjState.active || appState.chips < bjState.bet * 2) return;
-     bjState.bet *= 2;
-     bjState.player.push(bjState.deck.pop());
-     const pTotal = scoreBlackjackHand(bjState.player);
-     if (pTotal > 21) {
-       bjState.active = false;
-       renderBlackjack(true);
-       recordLedger(`Sovereign 21`, bjState.bet, 0, `Doubled & busted at ${pTotal}`);
-       const statusEl = document.getElementById(`bj-status`);
-       if (statusEl) statusEl.textContent = `Doubled and busted at ${pTotal}.`;
-    return;
-   }
-   bjStand();
-  }
-
-  function bjStand() {
-   if (!bjState.active) return;
-   bjState.active = false;
-   while (scoreBlackjackHand(bjState.dealer) < 17) {
-     bjState.dealer.push(bjState.deck.pop());
-   }
-   const pTotal = scoreBlackjackHand(bjState.player);
-   const dTotal = scoreBlackjackHand(bjState.dealer);
-   let payout = 0;
-   let msg = ``;
-
-   if (dTotal > 21 || pTotal > dTotal) {
-     payout = bjState.bet * 2;
-     msg = `You win ${pTotal} vs dealer ${dTotal}! (+${bjState.bet} net chips)`;
-   } else if (pTotal === dTotal) {
-     payout = bjState.bet;
-     msg = `Push at ${pTotal}. Wager returned.`;
-   } else {
-     payout = 0;
-     msg = `Dealer wins ${dTotal} vs ${pTotal}.`;
-   }
-
-   renderBlackjack(true);
-   recordLedger(`Sovereign 21`, bjState.bet, payout, msg);
-   const statusEl = document.getElementById(`bj-status`);
-   if (statusEl) statusEl.textContent = msg;
-  }
-
-  /* --- VIDEO POKER (5-CARD DRAW) --- */
-  let pokerState = { phase: `idle`, deck: [], hand: [], held: [false, false, false, false, false], bet: 50 };
-
-  function renderPokerHand() {
-   const row = document.getElementById(`poker-cards-row`);
-   const btn = document.getElementById(`btn-poker-deal`);
-   if (!row) return;
-   row.innerHTML = ``;
-
-    if (pokerState.hand.length === 0) {
-      for (let i = 0; i < 5; i += 1) {
-        row.appendChild(renderCardEl(null, true));
-      }
-    } else {
-      pokerState.hand.forEach(function (card, idx) {
-        const wrapper = document.createElement(`button`);
-        wrapper.type = `button`;
-        wrapper.className = `poker-card-btn`;
-        wrapper.setAttribute(`onclick`, `togglePokerHold(${idx})`);
-        const cardEl = renderCardEl(card, false);
-        if (pokerState.held[idx]) cardEl.classList.add(`is-held`);
-        const tag = document.createElement(`span`);
-        tag.className = `label-voice`;
-        tag.textContent = pokerState.held[idx] ? `HELD` : `HOLD`;
-        if (pokerState.held[idx]) tag.classList.add(`yellow-text`);
-        wrapper.appendChild(cardEl);
-        wrapper.appendChild(tag);
-        row.appendChild(wrapper);
-      });
-    }
-
-   if (btn) {
-     btn.textContent = pokerState.phase === `deal` ? `Draw Replacements` : `Deal 5 Cards`;
-   }
-  }
-
-  function togglePokerHold(idx) {
-   if (pokerState.phase !== `deal`) return;
-    pokerState.held[idx] = !pokerState.held[idx];
-    renderPokerHand();
-   }
-
-   function evaluatePokerHand(hand) {
-    const order = { '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, 'J': 11, 'Q': 12, 'K': 13, 'A': 14 };
-    const vals = hand.map(function (c) { return order[c.rank]; }).sort(function (a, b) { return a - b; });
-    const suits = hand.map(function (c) { return c.suit; });
-    const isFlush = suits.every(function (s) { return s === suits[ 0]; });
-
-    let isStraight = true;
-    for (let i = 1; i < vals.length; i += 1) {
-      if (vals[i] !== vals[i - 1] + 1) isStraight = false;
-    }
-    if (!isStraight && vals.join(`,`) === `2,3,4,5,14`) isStraight = true;
-
-    const counts = {};
-    vals.forEach(function (v) { counts[v] = (counts[v] || 0) + 1; });
-    const freq = Object.values(counts).sort(function (a, b) { return b - a; });
-
-    if (isFlush && isStraight && vals[ 0] === 10) return { name: `Royal Flush`, mult: 50 };
-    if (isFlush && isStraight) return { name: `Straight Flush`, mult: 25 };
-    if (freq[ 0] === 4) return { name: `Four of a Kind`, mult: 15 };
-    if (freq[ 0] === 3 && freq[ 1] === 2) return { name: `Full House`, mult: 9 };
-    if (isFlush) return { name: `Flush`, mult: 6 };
-    if (isStraight) return { name: `Straight`, mult: 4 };
-    if (freq[ 0] === 3) return { name: `Three of a Kind`, mult: 3 };
-    if (freq[ 0] === 2 && freq[ 1] === 2) return { name: `Two Pair`, mult: 2 };
-    const jacksOrBetter = Object.keys(counts).some(function (k) {
-      return counts[k] === 2 && parseInt(k, 10) >= 11;
-    });
-    if (jacksOrBetter) return { name: `Jacks or Better`, mult: 1 };
-    return { name: `High Card`, mult: 0 };
-   }
-
- function pokerDealOrDraw() {
-  const betEl = document.getElementById(`poker-bet-select`);
-  const statusEl = document.getElementById(`poker-status`);
-
-  if (pokerState.phase !== `deal`) {
-    const bet = betEl ? parseInt(betEl.value, 10) : 50;
-    if (appState.chips < bet) {
-      if (statusEl) statusEl.textContent = `Not enough free chips. Claim House Faucet (Daily +250) above!`;
-      return;
-    }
-    pokerState.bet = bet;
-    pokerState.deck = createShuffledDeck();
-    pokerState.hand = [
-      pokerState.deck.pop(),
-      pokerState.deck.pop(),
-      pokerState.deck.pop(),
-      pokerState.deck.pop(),
-      pokerState.deck.pop()
-    ];
-    pokerState.held = [false, false, false, false, false];
-    pokerState.phase = `deal`;
-    renderPokerHand();
-    if (statusEl) statusEl.textContent = `Tap cards to HOLD, then click Draw Replacements.`;
-  } else {
-    for (let i = 0; i < 5; i += 1) {
-      if (!pokerState.held[i]) {
-        pokerState.hand[i] = pokerState.deck.pop();
-      }
-    }
-    pokerState.phase = `idle`;
-    const res = evaluatePokerHand(pokerState.hand);
-    const payout = res.mult > 0 ? pokerState.bet * (res.mult + 1) : 0;
-    const msg = res.mult > 0
-      ? `${res.name}! Paid ${payout} free chips (${res.mult}:1).`
-      : `No qualifying hand (${res.name}).`;
-
-     renderPokerHand();
-     recordLedger(`Video Poker`, pokerState.bet, payout, res.name);
-     if (statusEl) statusEl.textContent = msg;
-     if (res.mult >= 4) {
-       addBotMessage(`${appState.playerName} scored a ${res.name} in Video Poker!`, false);
-     }
-    }
-  }
-
-  function sharePokerChallenge() {
-    addBotMessage(`Group table invite generated: t.me/ThefiltylumexBot?startapp=poker_${encodeURIComponent(appState.playerName)}.`, false);
-    setGlobalStatus(`Shared Poker challenge link for group chat play!`, `t.me/ThefiltylumexBot?startapp=poker`);
-  }
-
-  /* ============================================================
-     WING 3: D&D TAVERN (SHEET, DICE, AI DM)
-     ============================================================ */
-
-  function calcMod(score) {
-    return Math.floor((score - 10) / 2);
-  }
-
-  function formatMod(mod) {
-    return mod >= 0 ? `+${mod}` : `${mod}`;
-  }
-
-  function renderDndSheet() {
-    const nameEl = document.getElementById(`dnd-char-name`);
-    const classEl = document.getElementById(`dnd-char-class`);
-    const hpEl = document.getElementById(`dnd-hp`);
-    const maxHpEl = document.getElementById(`dnd-max-hp`);
-    const acEl = document.getElementById(`dnd-ac`);
-    const lvlEl = document.getElementById(`dnd-level-badge`);
-   const statsGrid = document.getElementById(`dnd-stats-grid`);
-   const invList = document.getElementById(`dnd-inventory-list`);
-
-   const dnd = appState.dnd;
-   if (nameEl) nameEl.value = dnd.name;
-   if (classEl) classEl.value = dnd.charClass;
-   if (hpEl) hpEl.textContent = String(dnd.hp);
-   if (maxHpEl) maxHpEl.textContent = String(dnd.maxHp);
-   if (acEl) acEl.textContent = String(dnd.ac);
-   if (lvlEl) lvlEl.textContent = `Level ${Math.max(1, Math.floor(appState.xp / 100))}`;
-
-   if (statsGrid) {
-     statsGrid.innerHTML = ``;
-     Object.keys(dnd.stats).forEach(function (stat) {
-       const val = dnd.stats[stat];
-       const mod = calcMod(val);
-       const box = document.createElement(`button`);
-       box.type = `button`;
-       box.className = `stat-box`;
-       box.style.cursor = `pointer`;
-       box.setAttribute(`onclick`, `rollAbilityCheck('${stat}')`);
-       box.innerHTML = `
-        <span class="label-voice">${stat}</span>
-        <strong class="cyan-text" style="font-size:1.15rem;">${formatMod(mod)}</strong>
-        <span class="muted" style="font-size:0.75rem;">Score ${val}</span>
-       `;
-       statsGrid.appendChild(box);
-     });
-   }
-
-   if (invList) {
-     invList.innerHTML = ``;
-     dnd.inventory.forEach(function (item, idx) {
-       const badge = document.createElement(`button`);
-       badge.type = `button`;
-       badge.className = `badge-neon is-cyan`;
-     badge.style.cursor = `pointer`;
-     badge.title = `Click to drop item`;
-     badge.textContent = `${item} ×`;
-     badge.setAttribute(`onclick`, `removeDndItem(${idx})`);
-     invList.appendChild(badge);
-    });
-   }
-
-   renderDmFeed();
-  }
-
-  function updateDndProfile() {
-   const nameEl = document.getElementById(`dnd-char-name`);
-   if (nameEl) {
-     appState.dnd.name = (nameEl.value || ``).trim() || `Kaelen`;
-   }
-   persistState();
-  }
-
-  function changeDndClass(cls) {
-   const tpl = CLASS_TEMPLATES[cls];
-   if (!tpl) return;
-   appState.dnd.charClass = cls;
-   appState.dnd.maxHp = tpl.hp;
-   appState.dnd.hp = tpl.hp;
-   appState.dnd.ac = tpl.ac;
-   appState.dnd.stats = Object.assign({}, tpl.stats);
-   renderDndSheet();
-   persistState();
-   pushDmEntry(`DM`, `${appState.dnd.name} takes up the mantle of ${cls} (HP ${tpl.hp}, AC ${tpl.ac}).`);
-  }
-
-  function adjustDndHp(delta) {
-   appState.dnd.hp = Math.max(0, Math.min(appState.dnd.maxHp, appState.dnd.hp + delta));
-   renderDndSheet();
-   persistState();
-  }
-
-  function addDndItem() {
-   const inp = document.getElementById(`dnd-new-item`);
-   if (!inp) return;
-   const val = (inp.value || ``).trim();
-   if (!val) return;
-   appState.dnd.inventory.push(val);
-   inp.value = ``;
-   renderDndSheet();
-   persistState();
-  }
-
-  function removeDndItem(idx) {
-   appState.dnd.inventory.splice(idx, 1);
-   renderDndSheet();
-   persistState();
-  }
-
-  function rollDice(sides, modLabel, modVal) {
-   const modeEl = document.getElementById(`dice-mode-select`);
-   const mode = modeEl ? modeEl.value : `normal`;
-   const outEl = document.getElementById(`dice-result-box`);
-
-   let r1 = Math.floor(Math.random() * sides) + 1;
-   let raw = r1;
-   let detail = `d${sides} [${r1}]`;
-
-   if (sides === 20 && mode !== `normal`) {
-     const r2 = Math.floor(Math.random() * sides) + 1;
-     raw = mode === `adv` ? Math.max(r1, r2) : Math.min(r1, r2);
-     detail = `${mode === `adv` ? `Adv` : `Dis`} 2d20 [${r1}, ${r2}] → ${raw}`;
-   }
-
-   const bonus = typeof modVal === `number` ? modVal : 0;
-   const total = raw + bonus;
-   const modText = modLabel ? ` + ${modLabel} (${formatMod(bonus)})` : ``;
-   let tag = ``;
-   if (sides === 20 && raw === 20) tag = ` · CRITICAL 20!`;
-   if (sides === 20 && raw === 1) tag = ` · CRITICAL 1!`;
-
-   const msg = `${detail}${modText} = ${total}${tag}`;
-   if (outEl) {
-     outEl.innerHTML = `<span class="${raw === 20 ? `cyan-text` : (raw === 1 ? `neon-text` : ``)}">${escapeHtml(msg)}</span>`;
-   }
-   addBotMessage(`/roll by ${appState.dnd.name}: ${msg}`, false);
-   return { raw: raw, total: total, msg: msg };
-  }
-
-  function rollAbilityCheck(stat) {
-   const score = appState.dnd.stats[stat] || 10;
-   const mod = calcMod(score);
-   return rollDice(20, stat, mod);
-  }
-
-  function pushDmEntry(sender, text) {
-   appState.dnd.dmLog.push({ sender: sender, text: text });
-   if (appState.dnd.dmLog.length > 24) {
-     appState.dnd.dmLog = appState.dnd.dmLog.slice(-24);
-   }
-   renderDmFeed();
-   persistState();
-  }
-
-  function renderDmFeed() {
-   const feed = document.getElementById(`dm-feed`);
-   if (!feed) return;
-   feed.innerHTML = ``;
-   appState.dnd.dmLog.forEach(function (entry) {
-     const div = document.createElement(`div`);
-     div.className = entry.sender === `Player` ? `dm-msg is-player` : `dm-msg`;
-     div.innerHTML = `<strong class="${entry.sender === `Player` ? `neon-text` : `cyan-text`}">${escapeHtml(entry.sender)}:</strong> ${escapeHtml(entry.text)}`;
-     feed.appendChild(div);
-   });
-   feed.scrollTop = feed.scrollHeight;
-  }
-
-  function triggerDmAction(actionText) {
-   pushDmEntry(`Player`, actionText);
-   const lower = actionText.toLowerCase();
-   const dnd = appState.dnd;
-   let reply = ``;
-
-   if (lower.includes(`notice board`)) {
-     reply = `Three parchments hang pinned by brass daggers: (1) Clear the Neon Catacombs (+40 XP), (2) Escort a merchant cart past Glitch Woods, (3) Beat the barkeep's d20 streak.`;
-   } else if (lower.includes(`barkeep`)) {
-     const check = rollAbilityCheck(`CHA`);
-     if (check.total >= 13) {
-       appState.xp += 25;
-       reply = `Rolled ${check.total} CHA! The barkeep leans in and slips ${dnd.name} a Skeleton Key (+25 Tavern XP).`;
-       if (!dnd.inventory.includes(`Skeleton Key`)) dnd.inventory.push(`Skeleton Key`);
-     } else {
-       reply = `Rolled ${check.total} CHA. The barkeep polishes a mug and grunts: "Bring me proof from the Catacombs first."`;
-     }
-   } else if (lower.includes(`catacombs`)) {
-     const atk = rollAbilityCheck(dnd.charClass === `Wizard` ? `INT` : `DEX`);
-     if (atk.total >= 12) {
-       appState.xp += 35;
-       recordLedger(`D&D Bounty`, 0, 75, `Catacombs encounter cleared`);
-       reply = `Rolled ${atk.total}! ${dnd.name} outmaneuvers a Shadow Construct, looting +75 free chips and +35 Tavern XP!`;
-     } else {
-       dnd.hp = Math.max(1, dnd.hp - 2);
-        reply = `Rolled ${atk.total}! A spike trap grazes ${dnd.name} (-2 HP). Retreat or press deeper?`;
-      }
-    } else if (lower.includes(`rest`)) {
-      dnd.hp = dnd.maxHp;
-      reply = `${dnd.name} rests by the tavern hearth, restoring full HP (${dnd.hp}/${dnd.maxHp}).`;
-    } else {
-      const roll = rollDice(20);
-      appState.xp += 15;
-      reply = `DM logs "${actionText}" for ${dnd.name} (d20 = ${roll.raw}). The tavern world remembers your move (+15 XP).`;
-    }
-
-    pushDmEntry(`DM`, reply);
-    renderHud();
-    renderDndSheet();
-    renderLeaderboard();
-    persistState();
-  }
-
-  function submitCustomDmAction() {
-    const inp = document.getElementById(`dm-custom-input`);
-    if (!inp) return;
-    const text = (inp.value || ``).trim();
-    if (!text) return;
-    inp.value = ``;
-    triggerDmAction(text);
-  }
-
-  /* ============================================================
-     WING 4: HTML5 ARCADE CABINETS (SNAKE & STAR-CORE CATCH)
-     ============================================================ */
-
-  function switchArcadeTab(tab) {
-    [`snake`, `dodge`].forEach(function (t) {
-      const panel = document.getElementById(`arcade-${t}`);
-      const btn = document.getElementById(`tab-${t}`);
-    if (panel) panel.classList.toggle(`is-visible`, t === tab);
-    if (btn) btn.classList.toggle(`is-active`, t === tab);
-   });
-  }
-
-  /* --- GAME A: GRID RUNNER (SNAKE) --- */
-  let snakeLoop = null;
-  let snakeState = {
-    running: false,
-    grid: 20,
-    cols: 20,
-    rows: 16,
-    body: [{ x: 10, y: 8 }, { x: 9, y: 8 }, { x: 8, y: 8 }],
-    dir: { x: 1, y: 0 },
-    nextDir: { x: 1, y: 0 },
-    food: { x: 15, y: 8 },
-    score: 0
-  };
-
-  function setSnakeDir(dx, dy) {
-   if (!snakeState.running) return;
-   if (snakeState.dir.x === -dx && snakeState.dir.y === -dy) return;
-   snakeState.nextDir = { x: dx, y: dy };
-  }
-
-  function spawnSnakeFood() {
-   snakeState.food = {
-    x: Math.floor(Math.random() * snakeState.cols),
-    y: Math.floor(Math.random() * snakeState.rows)
-   };
-  }
-
-  function drawSnakeCanvas() {
-   const canvas = document.getElementById(`snake-canvas`);
-   if (!canvas) return;
-   const ctx = canvas.getContext(`2d`);
-   const bg = getThemeColor(`--surface-container-low`);
-   const gridColor = getThemeColor(`--outline-variant`);
-   const cyan = getThemeColor(`--secondary`);
-   const pink = getThemeColor(`--primary`);
-   const yellow = getThemeColor(`--tertiary`);
-
-   ctx.fillStyle = bg;
-   ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-   ctx.strokeStyle = gridColor;
-   ctx.lineWidth = 1;
-   for (let x = 0; x <= canvas.width; x += snakeState.grid) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, canvas.height);
-    ctx.stroke();
-   }
-   for (let y = 0; y <= canvas.height; y += snakeState.grid) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(canvas.width, y);
-    ctx.stroke();
-   }
-
-   /* Food node */
-   ctx.fillStyle = yellow;
-   ctx.fillRect(
-     snakeState.food.x * snakeState.grid + 3,
-     snakeState.food.y * snakeState.grid + 3,
-     snakeState.grid - 6,
-     snakeState.grid - 6
-   );
-
-   /* Snake segments */
-   snakeState.body.forEach(function (seg, idx) {
-     ctx.fillStyle = idx === 0 ? pink : cyan;
-    ctx.fillRect(
-      seg.x * snakeState.grid + 2,
-      seg.y * snakeState.grid + 2,
-      snakeState.grid - 4,
-      snakeState.grid - 4
-    );
-   });
-  }
-
-  function startSnakeGame() {
-   if (snakeLoop) clearInterval(snakeLoop);
-   snakeState.body = [{ x: 10, y: 8 }, { x: 9, y: 8 }, { x: 8, y: 8 }];
-   snakeState.dir = { x: 1, y: 0 };
-   snakeState.nextDir = { x: 1, y: 0 };
-   snakeState.score = 0;
-   snakeState.running = true;
-   spawnSnakeFood();
-   drawSnakeCanvas();
-
-   const scoreEl = document.getElementById(`snake-score`);
-   const statusEl = document.getElementById(`snake-status`);
-   if (scoreEl) scoreEl.textContent = `0`;
-   if (statusEl) statusEl.textContent = `Cabinet live! Collect yellow Data Nodes.`;
-
-   snakeLoop = setInterval(function () {
-    if (!snakeState.running) return;
-    snakeState.dir = snakeState.nextDir;
-    const head = {
-      x: snakeState.body[ 0].x + snakeState.dir.x,
-      y: snakeState.body[ 0].y + snakeState.dir.y
-    };
-
-    const hitWall = head.x < 0 || head.x >= snakeState.cols || head.y < 0 || head.y >= snakeState.rows;
-    const hitSelf = snakeState.body.some(function (s) { return s.x === head.x && s.y === head.y; });
-
-    if (hitWall || hitSelf) {
-      snakeState.running = false;
-      clearInterval(snakeLoop);
-      const bestEl = document.getElementById(`snake-best`);
-      if (snakeState.score > appState.arcadeBest) {
-        appState.arcadeBest = snakeState.score;
-      }
-      if (bestEl) bestEl.textContent = String(appState.arcadeBest);
-      const reward = Math.floor(snakeState.score / 2);
-      if (reward > 0) {
-        recordLedger(`Grid Runner`, 0, reward, `Score ${snakeState.score}`);
-      }
-      if (statusEl) statusEl.textContent = `Game Over! Final Score: ${snakeState.score} (+${reward} free chips).`;
-      return;
-    }
-
-    snakeState.body.unshift(head);
-    if (head.x === snakeState.food.x && head.y === snakeState.food.y) {
-      snakeState.score += 10;
-      if (scoreEl) scoreEl.textContent = String(snakeState.score);
-      spawnSnakeFood();
-    } else {
-      snakeState.body.pop();
-    }
-    drawSnakeCanvas();
-   }, 130);
- }
-
- /* --- GAME B: STAR-CORE CATCH --- */
- let dodgeAnimId = null;
- let dodgeTimerId = null;
- let dodgeState = { running: false, shipX: 170, shipW: 60, score: 0, time: 30, items: [] };
-
- function moveDodgeShip(dx) {
-   dodgeState.shipX = Math.max(8, Math.min(400 - dodgeState.shipW - 8, dodgeState.shipX + dx));
-   drawDodgeCanvas();
-  }
-
-  function drawDodgeCanvas() {
-   const canvas = document.getElementById(`dodge-canvas`);
-   if (!canvas) return;
-   const ctx = canvas.getContext(`2d`);
-   const bg = getThemeColor(`--surface-container-low`);
-   const cyan = getThemeColor(`--secondary`);
-   const pink = getThemeColor(`--primary`);
-   const yellow = getThemeColor(`--tertiary`);
-
-   ctx.fillStyle = bg;
-   ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-   /* Paddle */
-   ctx.fillStyle = cyan;
-   ctx.fillRect(dodgeState.shipX, canvas.height - 24, dodgeState.shipW, 12);
-
-   /* Falling items */
-   dodgeState.items.forEach(function (it) {
-     ctx.fillStyle = it.kind === `bomb` ? pink : (it.kind === `star` ? yellow : cyan);
-     ctx.beginPath();
-     ctx.arc(it.x, it.y, 9, 0, Math.PI * 2);
-     ctx.fill();
-   });
-  }
-
-  function startDodgeGame() {
-   if (dodgeAnimId) cancelAnimationFrame(dodgeAnimId);
-   if (dodgeTimerId) clearInterval(dodgeTimerId);
-
-   dodgeState = { running: true, shipX: 170, shipW: 60, score: 0, time: 30, items: [] };
-   const scoreEl = document.getElementById(`dodge-score`);
-   const timeEl = document.getElementById(`dodge-time`);
-   const statusEl = document.getElementById(`dodge-status`);
-   if (scoreEl) scoreEl.textContent = `0`;
-    if (timeEl) timeEl.textContent = `30`;
-    if (statusEl) statusEl.textContent = `Sprint active! Catch Cyan/Yellow, avoid Pink bombs.`;
-
-    dodgeTimerId = setInterval(function () {
-      if (!dodgeState.running) return;
-      dodgeState.time -= 1;
-      if (timeEl) timeEl.textContent = String(dodgeState.time);
-      if (dodgeState.time <= 0) {
-        dodgeState.running = false;
-        clearInterval(dodgeTimerId);
-        cancelAnimationFrame(dodgeAnimId);
-        if (dodgeState.score > appState.arcadeBest) {
-          appState.arcadeBest = dodgeState.score;
-          const bestEl = document.getElementById(`snake-best`);
-          if (bestEl) bestEl.textContent = String(appState.arcadeBest);
-        }
-        const reward = Math.max(0, Math.floor(dodgeState.score / 3));
-        if (reward > 0) recordLedger(`Star-Core Catch`, 0, reward, `30s sprint ${dodgeState.score} pts`);
-        if (statusEl) statusEl.textContent = `Time! Final Score: ${dodgeState.score} (+${reward} free chips).`;
-      }
-    }, 1000);
-
-    function stepDodge() {
-      if (!dodgeState.running) return;
-      if (Math.random() < 0.06) {
-        const r = Math.random();
-        const kind = r < 0.25 ? `bomb` : (r < 0.5 ? `star` : `shard`);
-        dodgeState.items.push({
-          x: 16 + Math.random() * 368,
-          y: -10,
-          speed: 2.3 + Math.random() * 1.8,
-          kind: kind
-        });
-      }
-
-     const nextItems = [];
-     dodgeState.items.forEach(function (it) {
-       it.y += it.speed;
-       const hitPaddle = it.y >= 292 && it.y <= 312 && it.x >= dodgeState.shipX && it.x <= dodgeState.shipX + dodgeState.shipW;
-       if (hitPaddle) {
-         if (it.kind === `bomb`) dodgeState.score = Math.max(0, dodgeState.score - 25);
-         if (it.kind === `star`) dodgeState.score += 30;
-         if (it.kind === `shard`) dodgeState.score += 15;
-         if (scoreEl) scoreEl.textContent = String(dodgeState.score);
-       } else if (it.y < 330) {
-         nextItems.push(it);
-       }
-     });
-     dodgeState.items = nextItems;
-     drawDodgeCanvas();
-     dodgeAnimId = requestAnimationFrame(stepDodge);
-   }
-
-   dodgeAnimId = requestAnimationFrame(stepDodge);
- }
-
- /* Keyboard hook for both HTML5 cabinets */
- document.addEventListener(`keydown`, function (e) {
-   if (e.target && [`INPUT`, `TEXTAREA`, `SELECT`].includes(e.target.tagName)) return;
-   if (snakeState.running) {
-     if (e.key === `ArrowUp` || e.key === `w`) { e.preventDefault(); setSnakeDir(0, -1); }
-     if (e.key === `ArrowDown` || e.key === `s`) { e.preventDefault(); setSnakeDir(0, 1); }
-     if (e.key === `ArrowLeft` || e.key === `a`) { e.preventDefault(); setSnakeDir(-1, 0); }
-     if (e.key === `ArrowRight` || e.key === `d`) { e.preventDefault(); setSnakeDir(1, 0); }
-   }
-   if (dodgeState.running) {
-     if (e.key === `ArrowLeft` || e.key === `a`) { e.preventDefault(); moveDodgeShip(-26); }
-     if (e.key === `ArrowRight` || e.key === `d`) { e.preventDefault(); moveDodgeShip(26); }
-   }
- });
-
   /* ============================================================
      INITIALIZATION & STATE RESTORE
      ============================================================ */
@@ -2680,13 +1797,6 @@
     renderHud();
     renderLedger();
     renderLeaderboard();
-    renderBlackjack(false);
-    renderPokerHand();
-    renderDndSheet();
-    drawSnakeCanvas();
-    drawDodgeCanvas();
-    const bestEl = document.getElementById(`snake-best`);
-    if (bestEl) bestEl.textContent = String(appState.arcadeBest);
     switchWing(appState.activeWing || `lobby`);
   }
 
