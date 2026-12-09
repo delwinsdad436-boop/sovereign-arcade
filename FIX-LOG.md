@@ -270,3 +270,35 @@ in both the publish tree and the mirrored source tree:
 Nothing else on the page changed. Republished via the GitHub snapshot
 sync and verified live: the served page links to TheSovereignSandyBot
 and no `t.me/ThefiltylumexBot` link remains on it.
+
+## Sandy plays inside Telegram — the web player (2026-12-09)
+
+James's ruling: Sandy is an HTML app in essence — it should not need
+more than a page, and the page belongs in the bot's house, not behind
+a study. Built and shipped the same day:
+
+- **New: `houses/sandy-player.html`** — ONE self-contained file
+  (1,796,467 bytes). It embeds Sandy's full channel catalog — the
+  exact feed the Android app itself loads
+  (`iptv-org.github.io/iptv/index.country.m3u`, per CatalogStore.java),
+  fetched fresh 2026-12-09: **13,051 channels**, each as
+  [name, group, stream URL], grouped by the catalog's own
+  group-titles, searchable by name. hls.js 1.5.13 is embedded in the
+  page (Apache-2.0; attribution added to NOTICE.md), with a
+  native-HLS fallback. Standard floor furniture: the ⌂ Lobby home
+  door and a link back to the house page.
+- **No pre-filtering.** The full catalog ships in the file. Playback
+  honesty happens in the player at tap time, the way the app itself
+  works — a verdict labels, it never removes: an http-only stream
+  gets a plain "isn't secure (http) — it plays in the Android app";
+  a server that won't answer a web page gets a plain "won't answer
+  a web page — it plays in the Android app"; the viewer picks
+  another channel. Nothing is listed as playing that hasn't played.
+- **`houses/sandy.html`** gained a plain door — "Watch Sandy in your
+  browser" — to the player. The ask-door is untouched (it points to
+  @TheSovereignSandyBot).
+- **The Sandy bot's menu button** now opens the player page instead
+  of the house page (set via the Bot API and read back), and the
+  Sandy brain (BRAIN.md) states the new way-in factually: the player
+  is a way to watch, never a way to get the app — no download link
+  exists; James hands the app out himself; /get is unchanged.

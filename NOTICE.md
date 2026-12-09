@@ -114,6 +114,29 @@ design blueprints the arcade's loops were modeled on. No code, assets,
 or text from those projects are included in this repository (verified
 in the audit, `LEGAL-AUDIT.md`).
 
+## hls.js — Apache License 2.0
+
+hls.js (https://github.com/video-dev/hls.js), version 1.5.13, is
+embedded in full (the minified `hls.min.js` build, inlined) in
+`houses/sandy-player.html` to play HLS streams in browsers without
+native HLS support. Unlike the runtime-loaded libraries above, hls.js
+**is** redistributed with this repository, as its license permits.
+
+> Copyright (c) video-dev and hls.js contributors
+>
+> Licensed under the Apache License, Version 2.0 (the "License");
+> you may not use this file except in compliance with the License.
+> You may obtain a copy of the License at
+> http://www.apache.org/licenses/LICENSE-2.0
+>
+> Unless required by applicable law or agreed to in writing, software
+> distributed under the License is distributed on an "AS IS" BASIS,
+> WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+> implied. See the License for the specific language governing
+> permissions and limitations under the License.
+
+---
+
 ## Telegram
 
 Telegram and the Telegram Mini Apps platform are trademarks of their
