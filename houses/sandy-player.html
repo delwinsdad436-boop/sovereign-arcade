@@ -115,6 +115,27 @@
     aspect-ratio: auto; object-fit: cover; border-radius: 0; background: #000;
   }
   body.tg-fs .playerbox #nowplaying, body.tg-fs .playerbox .fsrow { position: relative; z-index: 5; }
+  /* Round 5 — the Netflix rule, in James's words: "The only thing that
+     has to go now is all the shit that's in the way — all the letters
+     and everything else. I just need the show to play." In fullscreen,
+     while the show is PLAYING, every piece of our furniture fades off
+     the picture: the fixed Lobby door, the "Now playing" line, the
+     Fullscreen/Exit button, the theater ✕. A tap on the picture brings
+     it back for ~3 seconds (body.fs-reveal); pausing brings it back
+     until play resumes. body.fs-playing is only ever set while a
+     fullscreen state is active AND the video is playing, so these
+     rules can never fire in the page state. */
+  .sa-home-door, #nowplaying, .fsrow, .fsx {
+    transition: opacity .3s ease, visibility .3s ease;
+  }
+  body.fs-playing:not(.fs-reveal) .sa-home-door,
+  body.fs-playing:not(.fs-reveal) #nowplaying,
+  body.fs-playing:not(.fs-reveal) .fsrow,
+  body.fs-playing:not(.fs-reveal) .fsx {
+    opacity: 0 !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
   /* Landscape, still in the page (before auto-fullscreen engages): size
      the picture by the viewport height instead of letting it shrink to
      a sliver under the page furniture. True-fullscreen and theater
@@ -336,6 +357,7 @@ function enterTheater() {
   fsBox.classList.add('theater');
   document.body.classList.add('theater-lock');
   if (fsBtn) fsBtn.textContent = 'Exit fullscreen';
+  refreshFsUi();
 }
 function exitTheater() {
   if (!inTheater) return;
@@ -344,6 +366,7 @@ function exitTheater() {
   fsBox.classList.remove('theater');
   document.body.classList.remove('theater-lock');
   if (fsBtn) fsBtn.textContent = 'Fullscreen';
+  refreshFsUi();
 }
 // If a true-fullscreen request was made but nothing has engaged shortly
 // after, fall back to theater mode so the tap always visibly works.
@@ -418,8 +441,8 @@ if (fsxBtn) fsxBtn.addEventListener('click', function() {
 });
 // iOS native video fullscreen doesn't set document.fullscreenElement;
 // track it so the theater fallback never stacks underneath it.
-video.addEventListener('webkitbeginfullscreen', function() { inNativeVideoFs = true; });
-video.addEventListener('webkitendfullscreen', function() { inNativeVideoFs = false; });
+video.addEventListener('webkitbeginfullscreen', function() { inNativeVideoFs = true; refreshFsUi(); });
+video.addEventListener('webkitendfullscreen', function() { inNativeVideoFs = false; refreshFsUi(); });
 // Telegram reports a failed fullscreen request asynchronously — if that
 // arrives, go straight to theater mode.
 try {
@@ -438,6 +461,7 @@ try {
       if (fsBtn && !inTheater) fsBtn.textContent = on ? 'Exit fullscreen' : 'Fullscreen';
       if (on) lockLandscape();
       else fsAutoEngaged = false;
+      refreshFsUi();
     });
   }
 } catch (e) {}
@@ -447,7 +471,67 @@ document.addEventListener('fullscreenchange', function() {
   if (fsBtn && !inTheater) fsBtn.textContent = inTrueFs() ? 'Exit fullscreen' : 'Fullscreen';
   if (inTrueFs()) lockLandscape();
   else if (!anyFsActive()) fsAutoEngaged = false;
+  refreshFsUi();
 });
+
+// Round 5 — furniture auto-hide (the Netflix rule). While a fullscreen
+// state is active AND the show is playing, body.fs-playing hides every
+// overlay of ours off the picture (see the CSS). The furniture shows
+// briefly when fullscreen opens or when the picture is tapped
+// (body.fs-reveal, ~3 seconds), then fades again while playback
+// continues. Pausing drops fs-playing entirely, so the furniture stays
+// visible until play resumes — Netflix behavior.
+var fsUiTimer = null;
+function fsUiWanted() {
+  return anyFsActive() && channelPlaying();
+}
+function clearFsUi() {
+  document.body.classList.remove('fs-playing');
+  document.body.classList.remove('fs-reveal');
+  if (fsUiTimer) { clearTimeout(fsUiTimer); fsUiTimer = null; }
+}
+function pokeFsUi() {
+  if (fsUiTimer) clearTimeout(fsUiTimer);
+  fsUiTimer = setTimeout(function() {
+    document.body.classList.remove('fs-reveal');
+    fsUiTimer = null;
+  }, 3000);
+}
+function revealFsUi() {
+  if (!document.body.classList.contains('fs-playing')) return;
+  document.body.classList.add('fs-reveal');
+  pokeFsUi();
+}
+function refreshFsUi() {
+  if (fsUiWanted()) {
+    var was = document.body.classList.contains('fs-playing');
+    document.body.classList.add('fs-playing');
+    if (!was) revealFsUi();
+    else if (document.body.classList.contains('fs-reveal')) pokeFsUi();
+  } else {
+    clearFsUi();
+  }
+}
+video.addEventListener('play', refreshFsUi);
+video.addEventListener('playing', refreshFsUi);
+video.addEventListener('pause', refreshFsUi);
+video.addEventListener('ended', refreshFsUi);
+// Tap/click on the picture while the furniture is hidden: the first
+// tap ONLY reveals it — the tap is swallowed in the capture phase so
+// it cannot also toggle play/pause underneath. Taps while the
+// furniture is up pass through untouched (buttons, native controls)
+// and merely restart the fade clock.
+if (fsBox) fsBox.addEventListener('click', function(e) {
+  if (!document.body.classList.contains('fs-playing')) return;
+  if (e.target !== video && e.target !== fsBox) { pokeFsUi(); return; }
+  if (!document.body.classList.contains('fs-reveal')) {
+    e.preventDefault();
+    e.stopPropagation();
+    revealFsUi();
+  } else {
+    pokeFsUi();
+  }
+}, true);
 
 // Rotation: turning the phone sideways while a channel plays IS the
 // fullscreen ask — engage the same cascade (Telegram route first,

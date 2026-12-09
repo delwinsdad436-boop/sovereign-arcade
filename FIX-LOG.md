@@ -503,3 +503,36 @@ fullscreen state.
   playback, the catalog, and search are untouched (diff-verified
   against the round-3 build: changed lines are confined to the
   fullscreen-state CSS and its comments).
+
+## Sandy player — fullscreen round 5: the furniture gets out of the way (2026-12-09)
+
+James's words, governing: "The only thing that has to go now is all the
+shit that's in the way — all the letters and everything else. I just
+need the show to play." His round-4 screenshot proved the fill works —
+the picture runs edge-to-edge — but our furniture still sat on top of
+it: the Lobby door, the "Now playing" line, the Exit button, the
+theater ✕. His reference is the whole Netflix experience: during
+playback, nothing of the app's sits on the picture.
+
+- **Playing in fullscreen = only the show.** While any fullscreen
+  state (theater, Telegram `tg-fs`, `:fullscreen`) is active AND the
+  video is playing, a `body.fs-playing` class fades every overlay of
+  ours off the picture — the fixed ⌂ Lobby door (a page-level element
+  outside the player box, included explicitly), `#nowplaying`, the
+  Fullscreen/Exit row, and the theater ✕ — with a ~300 ms fade,
+  `visibility: hidden`, and `pointer-events: none` while hidden.
+- **Tap reveals, briefly.** A tap/click on the picture brings the
+  furniture back for ~3 seconds, then it fades again while playback
+  continues. The first tap after hiding is swallowed in the capture
+  phase: it only reveals, it cannot also toggle play/pause. Taps while
+  the furniture is up pass through untouched and just restart the
+  fade clock. While PAUSED the furniture stays visible (Netflix
+  behavior); resuming play starts the fade again. Every exit path is
+  unchanged (Exit button or ✕ when revealed, rotate back to portrait,
+  system back).
+- **In the page, nothing changed.** The auto-hide can only engage
+  while a fullscreen state is active and the video is playing; the
+  in-page player, the download button, the catalog, and search are
+  untouched (diff-verified against the round-4 build: changed lines
+  are confined to the round-5 CSS block, the fullscreen handler hooks,
+  and the auto-hide block; all inline scripts pass `node --check`).
