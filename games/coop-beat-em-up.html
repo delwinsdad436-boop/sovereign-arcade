@@ -887,12 +887,14 @@ scroll-behavior: auto !important;
 </style>
 </head>
 <body>
+<!-- Sovereign Arcade home door: there is always a way back to the lobby -->
+<a class="sa-home-door" data-home-door="1" href="../index.html" aria-label="Back to the Sovereign Arcade lobby" style="position:fixed;top:10px;left:10px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:rgba(8,12,22,.78);color:#f5ead3;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;font-weight:700;letter-spacing:.02em;text-decoration:none;border:1px solid rgba(245,234,211,.5);box-shadow:0 2px 10px rgba(0,0,0,.35);opacity:.85" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.85'">⌂ Lobby</a>
 
 <header class="masthead">
 <div class="masthead-title-block">
 <p class="kicker">The Sovereign Arcade // 4-Player Co-Op Street Brawler</p>
 <h1>Neon Brawl: Sovereign Streets</h1>
-<p class="subtitle">Original-IP 4-player arcade action. Play solo, squad up with 1–3 AI teammates, or group up locally &amp; online via room code or Telegram invite.</p>
+<p class="subtitle">Original-IP 4-player arcade action. Play solo, squad up with 1–3 AI teammates, or group up locally &amp; online via room code.</p>
 </div>
 <div class="masthead-hud">
 <div class="hud-pill" title="Shared Sovereign Arcade Chip Balance">
@@ -931,7 +933,7 @@ scroll-behavior: auto !important;
 </div>
 <div>
 <p class="mono-label">Online Room-Code Co-Op</p>
-<p>Create a 4-letter Room Code and copy the Telegram <code>startapp</code> invite link or share the code. Players on other phones or browser tabs join the exact same live stage via WebSocket relay (or instant local BroadcastChannel sync across tabs).</p>
+<p>Create a 4-letter Room Code and share the code. Other browser tabs on this device join the exact same live stage instantly (BroadcastChannel sync), and players on other phones join the same stage when a WebSocket relay is set below.</p>
 </div>
 </div>
 </div>
@@ -1027,10 +1029,10 @@ scroll-behavior: auto !important;
 
 <div class="invite-box" id="invite-box">
 <div>
-<div class="mono-label">Telegram Mini App Startapp Invite Link</div>
-<div class="invite-code-text" id="invite-link-text">Create or join a room to generate your invite link…</div>
+<div class="mono-label">Room Code — Share It To Squad Up</div>
+<div class="invite-code-text" id="invite-link-text">Create or join a room to get your room code…</div>
 </div>
-<button type="button" class="btn-neon btn-compact is-cyan" id="btn-copy-invite" onclick="copyInviteLink()">Copy Invite</button>
+<button type="button" class="btn-neon btn-compact is-cyan" id="btn-copy-invite" onclick="copyInviteLink()">Copy Code</button>
 </div>
 
 <div>
@@ -3162,10 +3164,10 @@ function updateInviteUi() {
 const el = document.getElementById('invite-link-text');
 if (!el) return;
 if (!netState.roomCode) {
-el.textContent = 'Create or join a room to generate your invite link…';
+el.textContent = 'Create or join a room to get your room code…';
 return;
 }
-el.textContent = `t.me/ThefiltylumexBot/arcade?startapp=room_${netState.roomCode} (or ?room=${netState.roomCode})`;
+el.textContent = `Room Code: ${netState.roomCode} — friends open this game and enter the code to join.`;
 }
 
 function renderOnlineRoster() {
@@ -3504,14 +3506,14 @@ if (!netState.roomCode) {
 if (btn) btn.textContent = 'Create Room First';
 return;
 }
-const link = `t.me/ThefiltylumexBot/arcade?startapp=room_${netState.roomCode}`;
+const link = netState.roomCode;
 if (navigator.clipboard && navigator.clipboard.writeText) {
 navigator.clipboard.writeText(link).catch(function () {});
 }
-if (textEl) textEl.textContent = 'Copied: ' + link;
+if (textEl) textEl.textContent = 'Room Code copied: ' + link;
 if (btn) {
 btn.textContent = 'Copied!';
-setTimeout(function () { btn.textContent = 'Copy Invite'; }, 1800);
+setTimeout(function () { btn.textContent = 'Copy Code'; }, 1800);
 }
 }
 
@@ -3850,19 +3852,13 @@ btn.addEventListener('pointerleave', release);
 }
 
 // =====================================================================
-// 10. TELEGRAM MINI APP STARTAPP INVITE PARSER & MAIN LOOP
+// 10. ROOM-CODE LINK PARSER & MAIN LOOP
 // =====================================================================
 function checkTelegramInviteParam() {
 const params = new URLSearchParams(window.location.search);
-let startParam = params.get('tgWebAppStartParam') || params.get('startapp') || '';
 const directRoom = params.get('room') || '';
-if (!startParam && window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe) {
-startParam = window.Telegram.WebApp.initDataUnsafe.start_param || '';
-}
 let room = '';
-if (startParam.toLowerCase().startsWith('room_')) {
-room = startParam.slice(5).toUpperCase();
-} else if (directRoom) {
+if (directRoom) {
 room = directRoom.toUpperCase();
 }
 if (room) {

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sandy — Live TV for Everybody · The Sovereign Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0a0f1c; --panel: #101828; --panel-2: #0d1424; --line: #26314d;
+    --text: #f2ede1; --muted: #a8b0c2; --brass: #e8b64c; --sky: #7cc4ff;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif; line-height: 1.55;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 64px 20px 56px; }
+  .kicker {
+    font-family: "JetBrains+Mono", "JetBrains Mono", monospace; font-size: 12px;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--brass); margin: 0 0 10px;
+  }
+  h1 {
+    font-family: "EB Garamond", serif; font-weight: 600; font-size: clamp(38px, 7vw, 58px);
+    line-height: 1.05; margin: 0 0 14px;
+  }
+  .lede { font-size: 18px; color: var(--muted); margin: 0 0 30px; max-width: 640px; }
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px; margin: 0 0 30px;
+  }
+  .stat {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .stat b { display: block; font-size: 26px; color: var(--brass); font-weight: 700; }
+  .stat span { font-size: 13px; color: var(--muted); }
+  section {
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px 24px; margin: 0 0 16px;
+  }
+  h2 { font-family: "EB Garamond", serif; font-size: 26px; margin: 0 0 10px; font-weight: 600; }
+  p { margin: 0 0 10px; }
+  p:last-child { margin-bottom: 0; }
+  ul { margin: 6px 0 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  .way-in {
+    border-color: var(--brass); background: linear-gradient(180deg, #141c30, var(--panel-2));
+  }
+  .btn {
+    display: inline-block; margin-top: 8px; padding: 12px 22px; border-radius: 999px;
+    background: var(--brass); color: #171106; font-weight: 700; text-decoration: none;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  footer { color: var(--muted); font-size: 13px; margin-top: 26px; }
+  a { color: var(--sky); }
+</style>
+</head>
+<body>
+<!-- Sovereign Arcade home door: there is always a way back to the lobby -->
+<a class="sa-home-door" data-home-door="1" href="../index.html" aria-label="Back to the Sovereign Arcade lobby" style="position:fixed;top:10px;left:10px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:rgba(8,12,22,.78);color:#f5ead3;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;font-weight:700;letter-spacing:.02em;text-decoration:none;border:1px solid rgba(245,234,211,.5);box-shadow:0 2px 10px rgba(0,0,0,.35);opacity:.85" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.85'">⌂ Lobby</a>
+
+<main class="wrap">
+  <p class="kicker">The Wider House · A Room of Its Own</p>
+  <h1>Sandy</h1>
+  <p class="lede">Live television from everywhere on Earth, in the language of the people who
+  live there — free-and-legal channels, organized so a person can find their people first,
+  then discover outward.</p>
+
+  <div class="stats">
+    <div class="stat"><b>11,000+</b><span>live channels, planet-wide</span></div>
+    <div class="stat"><b>84</b><span>languages on the shelves</span></div>
+    <div class="stat"><b>Every</b><span>country has a shelf</span></div>
+    <div class="stat"><b>Free</b><span>free-and-legal sources only</span></div>
+  </div>
+
+  <section>
+    <h2>What it is</h2>
+    <p>Sandy is an Android TV app: live channels, a program guide, a VCR-style recording
+    timer, a local video player, and a book reader, all in one place. It is learning to
+    translate — subtitles and voices — so a channel from anywhere can be understood
+    anywhere.</p>
+    <p>The Iranian channels are there for Mike. The Indian channels are there for the
+    families who rent to James and have been good to his. That is the design: something
+    back for all his people.</p>
+  </section>
+
+  <section>
+    <h2>The house rules</h2>
+    <ul>
+      <li><strong>Everybody gets to watch everything.</strong> No shelf is closed to anyone.</li>
+      <li><strong>Conduct is the measure, always</strong> — never where a channel comes from.</li>
+      <li>A scan verdict only labels a door; it never removes one.</li>
+      <li>If a channel isn't available, it isn't listed. No dead tiles.</li>
+      <li>No messaging, no accounts, no chat inside Sandy — connection happens between people, outside the app.</li>
+      <li>Sandy belongs to nobody and cannot be sold.</li>
+    </ul>
+  </section>
+
+  <section class="way-in">
+    <h2>The way in</h2>
+    <p>Sandy is an Android app that <strong>James hands out himself</strong> — there is no
+    download link on this page, and anyone offering you one isn't us. To ask for Sandy,
+    open the house bot and ask; James gets every request.</p>
+    <a class="btn" href="https://t.me/ThefiltylumexBot">Ask for Sandy — @ThefiltylumexBot</a>
+  </section>
+
+  <footer>Sandy · version 0.24.4 · package com.talacore.talatv · A house of the Sovereign Arcade.</footer>
+</main>
+</body>
+</html>

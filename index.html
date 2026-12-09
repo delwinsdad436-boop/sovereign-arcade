@@ -541,16 +541,6 @@
     box-shadow: var(--glow-tertiary);
     transform: translateY(-4px);
   }
-  .poker-card-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-xs);
-  }
 
   /* D&D Tavern */
   .dnd-grid {
@@ -778,7 +768,7 @@
        </div>
        <button type="button" class="btn-neon is-cyan" onclick="copyInviteLink()">
         <i data-lucide="user-plus" style="width:16px;height:16px;" aria-hidden="true"></i>
-        Invite Friend (+250 Chips)
+        Invite Friend
        </button>
       </div>
     </div>
@@ -808,7 +798,7 @@
 
     <div class="inline-status" id="global-status-bar" style="margin-top: var(--space-md);">
      <span>Ready in @ThefiltylumexBot Mini App lobby. Pick a wing below or test a bot command.</span>
-     <span class="badge-neon is-cyan" id="direct-link-badge">t.me/ThefiltylumexBot?startapp=lobby</span>
+     <span class="badge-neon is-cyan" id="direct-link-badge">t.me/ThefiltylumexBot</span>
     </div>
    </header>
 
@@ -1353,6 +1343,34 @@
           <a class="btn-neon" href="hubs/manager-brain-hub.html" style="text-decoration:none;">Enter</a>
          </article>
       </div>
+      <h3 style="margin-top: var(--space-lg);">The Wider House</h3>
+      <p class="muted" style="margin-top: var(--space-xs);">Not cabinets — the other houses of the floor. Each one is a whole room of its own.</p>
+      <div class="card-grid" style="margin-top: var(--space-md);">
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-yellow">The Wider House</span>
+           <h3 style="margin-top: var(--space-sm);">Focus Protocol</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">The Dopamine &amp; Focus Protocol app — it runs right here, in this room, 100% offline.</p>
+          </div>
+          <a class="btn-neon" href="apps/focus-protocol.html" style="text-decoration:none;">Open</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-yellow">The Wider House</span>
+           <h3 style="margin-top: var(--space-sm);">Sandy</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">Live TV for everybody — 11,000+ channels, 84 languages, every country on the shelf.</p>
+          </div>
+          <a class="btn-neon" href="houses/sandy.html" style="text-decoration:none;">Enter</a>
+         </article>
+         <article class="wing-card">
+          <div>
+           <span class="badge-neon is-yellow">The Wider House</span>
+           <h3 style="margin-top: var(--space-sm);">Math Quest</h3>
+           <p class="muted" style="margin-top: var(--space-xs);">The school room — the math game James built for his kids.</p>
+          </div>
+          <a class="btn-neon" href="houses/math-quest.html" style="text-decoration:none;">Enter</a>
+         </article>
+      </div>
      </div>
     </section>
 
@@ -1659,7 +1677,7 @@
      if (sec) sec.classList.toggle(`is-visible`, w === wing);
      if (nav) nav.classList.toggle(`is-active`, w === wing);
    });
-   setGlobalStatus(`Active Wing: ${wing.toUpperCase()} — 100% Free-to-Play`, `t.me/ThefiltylumexBot?startapp=${wing}`);
+   setGlobalStatus(`Active Wing: ${wing.toUpperCase()} — 100% Free-to-Play`, `t.me/ThefiltylumexBot`);
    persistState();
   }
 
@@ -1684,7 +1702,7 @@
    appState.lastRefillDay = todayKey;
    recordLedger(`Daily Refill`, 0, 250, `Free daily house chip refill`);
    addBotMessage(`Credited +250 free house chips for today — the daily, same as the bot's /bonus. Zero paywalls, zero lockouts.`, false);
-   setGlobalStatus(`Claimed +250 daily free chips!`, `t.me/ThefiltylumexBot?startapp=refill`);
+   setGlobalStatus(`Claimed +250 daily free chips!`, `t.me/ThefiltylumexBot`);
   }
 
   function claimEmergencyRefill() {
@@ -1696,13 +1714,13 @@
   }
 
   function copyInviteLink() {
-     const link = `t.me/ThefiltylumexBot?startapp=invite_${encodeURIComponent(appState.playerName)}`;
+     const link = `https://t.me/ThefiltylumexBot`;
      if (navigator.clipboard && navigator.clipboard.writeText) {
        navigator.clipboard.writeText(link).catch(function () {});
      }
-     recordLedger(`Friend Invite`, 0, 250, `Shared Direct Link to group`);
-     addBotMessage(`Invite link ready (${link}). +250 referral bonus chips added to your stack!`, false);
-     setGlobalStatus(`Copied Direct Link: ${link} (+250 bonus chips)`, link);
+     recordLedger(`Friend Invite`, 0, 0, `Shared the bot door — referral lands when a friend joins`);
+     addBotMessage(`The door is ready to share (${link}). When a friend joins through the bot and plays, +250 referral chips land in your stack — the bonus is for the join, never for copying a link.`, false);
+     setGlobalStatus(`Shared the arcade door: ${link}`, link);
   }
 
   function shareScoreToGroup() {

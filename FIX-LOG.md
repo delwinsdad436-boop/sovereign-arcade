@@ -120,3 +120,99 @@ and `mini-app-lobby.html`; the source Full lobby keeps its absolute
 - Live-site verification (chooser links followed from the live Directory;
   every link on the live Full lobby fetched, status + title checked) is
   recorded in the fix report that accompanies this log.
+
+---
+
+# FIX LOG — 2026-12-09 (later): The Directory rebuilt, a home door on every
+# page, the three houses built, and a full-floor audit
+
+James used the Multi-Room Directory on his phone and it failed him: room
+cards whose only way in was a `t.me/...?startapp=...` link in a code box
+with HOP INTO ROOM / COPYLINK buttons, a "Sovereign Card Room — Hold'em"
+poker room (poker was never built as a cabinet), and a "1984 Synth Cabinet"
+slots room (not one of the 32 games). He then found, one at a time: no way
+back home from inside the pages, and the floor missing Sandy and the
+Protocol app entirely. This entry covers all four repairs; the full-floor
+audit is in `AUDIT-2026-12-09.md`.
+
+## 1. The Directory audit (lobbies/multi-room-directory-campaign-configurator.html)
+
+Every card, room, and door on the page, and what it did before the rebuild:
+
+| # | Card / element | Before | Verdict |
+|---|---|---|---|
+| 1 | "1950s Chrome & Brass Classic" slots room | startapp copy-link card + embedded demo spin well | Invented as a cabinet — the real slots cabinets are Sovereign Slots & Royal 777. Replaced |
+| 2 | "1984 Synth Cabinet" slots room | startapp copy-link card + demo well | Invented — not one of the 32 games. Removed |
+| 3 | "Grand Sovereign 5×4 Video Slots" room | startapp copy-link card + demo well | Invented as named — real cabinet is Sovereign Slots. Replaced |
+| 4 | "Blackjack Pit — Main Felt" | startapp copy-link card + embedded blackjack demo | Real game (House Blackjack) behind a copy-link and a duplicate demo. Now a direct link |
+| 5 | "Sovereign Card Room — Hold'em" poker room | startapp copy-link card + hand-evaluation demo | Poker was never built. Removed, with its brain profile, ledger sample, and filter entries |
+| 6 | "Wholesome Hangout & Homestead" | startapp copy-link card + pet/homestead demo actions | Real page (The Sovereign Hearth). Now a direct link |
+| 7–11 | Five D&D campaign worlds (Skyshard Salvagers default + Medieval, Starship, Urban Noir, Weird West) | startapp copy-link cards + dice/milestone demo buttons | The Configurator's real substance. Kept as campaign tables, honestly framed: play runs through @ThefiltylumexBot in Telegram group threads; the card's action is a plain bot anchor |
+| 12 | Live Room Console (aside) | startapp code box, COPYLINK + doorway buttons, embedded demo playtest wells for every room type | Whole copy-link machine removed; replaced by a door panel: what the selected door is, whether it plays here or on Telegram, and one real button through it |
+| 13 | KPI "Watch Ad (+250)" AdsGram trailer sim | Simulated ad with progress bar crediting chips | AdsGram is researched, not adopted (R-002). Removed with its timer code |
+| 14 | Campaign Configurator | Working tool; its generated Supergroup Topics text printed a startapp "Direct Doorway" line | Kept working; output now prints the plain bot door + /dnd setup instruction |
+| 15 | Five Peer Brains & Shared Ledger | Working panel; carried a Poker Brain profile/tab and a poker ledger sample | Poker profile/tab/sample removed; samples now labeled as this page's sample receipts, live ledger credited to the Manager at the bot |
+| 16 | Room Access filter (Public / Guard Mode) | Filter whose only effect was changing the startapp suffix | Removed with the link machine |
+| 17 | "Register Table in Arcade Directory" (configurator) | Added a custom D&D room card, then "hopped inside" | Kept; the custom card is a D&D table card like the others; status copy corrected |
+
+Rebuilt navigation, same standard as the fixed lobbies: every room that is
+a real published page is now a direct tap link (Sovereign Slots, Royal 777,
+House Blackjack → `../games/…`; The Sovereign Hearth → `../hubs/sovereign-hearth.html`);
+D&D tables carry one ordinary anchor to https://t.me/ThefiltylumexBot.
+Page-wide: zero `startapp` strings, zero COPYLINK / HOP buttons, zero
+"hop" language. Kept intact: shell, styling, wing nav, KPI telemetry,
+standing tiers, daily bonus, the full Configurator logic, the brains &
+ledger panels, and the bus/gamepad/wiring script tags. Inline script
+passes `node --check`. A later audit pass also corrected three places
+where the page credited House Blackjack with "Hi-Lo & Bust Out side bets"
+— the real cabinet plays straight 3:2 with no side bets.
+
+## 2. The global home door
+
+James: "close fucking everything and pray you restart at home screen."
+Every published page now carries a small fixed **⌂ Lobby** button
+(top-left, semi-transparent, solid on hover/tap, high z-index, pointer
+events on the button only) linking to the root `index.html`: all 32 games,
+all 4 hubs, all 3 lobbies, and the 3 new doors below — 42 pages. The root
+index is home and needs none. Collision check: no page on the floor has
+fixed/absolute controls near the top-left corner (all game HUDs are
+in-flow bars), so the door sits top-left everywhere with zero exceptions.
+Inline scripts re-checked with `node --check` after the sweep.
+
+## 3. The three houses
+
+- **Focus Protocol** — `apps/focus-protocol.html`: the real app, file
+  `FOCUS_PROTOCOL_APP-0.4.0.html` (v0.4.0, the version on James's phone),
+  published unmodified except the home door. Known defect noted, not
+  edited: its internal i18n footer string still reads "v0.3.0" (the
+  visible footer shows no version). The app runs on the site as-is.
+- **Sandy** — `houses/sandy.html`: a room in the floor's idiom built from
+  the verified record (11,000+ channels, 84 languages, every country a
+  shelf, everybody watches everything, conduct is the measure, no in-app
+  messaging, belongs to nobody). The way in is stated plainly: Sandy is an
+  Android app James hands out himself; requests go through
+  @ThefiltylumexBot. No download URL — a record search for the Internet
+  Archive Sandy listing returned only truncated fragments, no exact
+  verifiable URL, so none is linked.
+- **Math Quest** — `houses/math-quest.html`: the school room. Facts from
+  the rebuild record (seven question engines, adaptive leveling,
+  step-by-step tutor, 18-language picker, fully offline Android app built
+  for James's kids). Honest framing: it is an Android app; the way in is
+  through James / the bot. No fake playable tile, no download link.
+- **Wired in:** a separate **"The Wider House"** section on the root
+  index and both lobbies, three tiles labeled as houses (not cabinets):
+  Focus Protocol (Open), Sandy (Enter), Math Quest (Enter).
+
+## 4. Full-floor audit
+
+Every page on the site (43) audited claim by claim — links resolved,
+every button traced to a working handler, copy checked against reality.
+Failures found and fixed or removed are tabled in `AUDIT-2026-12-09.md`:
+the Manager Brain Hub's invented 18-title lineup (rebuilt as the real
+33), three games' startapp invite systems (now room codes), one dead
+button in Star Dive (corrupted handler), five games loading the bus /
+gamepad scripts from 404 paths, the lobbies' startapp invite paying +250
+for copying a link, and the Creator Library's unlabeled sample shelf.
+Everything mirrored into the source tree `~/workspace/sovereign-arcade/`
+(apps/ and houses/ folders created there; source script-path style
+preserved).

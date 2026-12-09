@@ -749,6 +749,8 @@
 </style>
 </head>
 <body>
+<!-- Sovereign Arcade home door: there is always a way back to the lobby -->
+<a class="sa-home-door" data-home-door="1" href="../index.html" aria-label="Back to the Sovereign Arcade lobby" style="position:fixed;top:10px;left:10px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:rgba(8,12,22,.78);color:#f5ead3;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;font-weight:700;letter-spacing:.02em;text-decoration:none;border:1px solid rgba(245,234,211,.5);box-shadow:0 2px 10px rgba(0,0,0,.35);opacity:.85" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.85'">⌂ Lobby</a>
 <div class="page-grid">
    <!-- MASTHEAD & KPI HUD -->
    <header class="masthead">
@@ -784,7 +786,7 @@
         <select id="active-player-select" onchange="setActivePlayer(this.value)">
          <option value="Player A">Player A (@ace_spinner)</option>
          <option value="Player B">Player B (@table_queen)</option>
-         <option value="Player C">Player C (@holdem_carl)</option>
+         <option value="Player C">Player C (@carl_777)</option>
          <option value="Player D">Player D (@paladin_dan)</option>
          <option value="New player">New player (@walk_in)</option>
         </select>
@@ -1064,14 +1066,14 @@
   <section id="wing-floor" class="section-block">
    <div class="section-head">
     <div class="section-head-copy">
-      <span class="kicker">ARCADE FLOOR // REAL GAME LOOPS WIRED TO LEDGER</span>
-      <h2>Playable Cabinets &amp; Full 18-Title Lineup</h2>
+      <span class="kicker">MANAGER CONSOLE // TEST STAGES WIRED TO THE LEDGER</span>
+      <h2>Test Stages &amp; The Real Lineup</h2>
     </div>
     <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);" id="floor-stage-tabs">
-      <button type="button" class="btn-neon is-active" onclick="switchStage('slots')">5-Reel Video Slot</button>
-      <button type="button" class="btn-ghost" onclick="switchStage('blackjack')">BlackjackTable</button>
-      <button type="button" class="btn-ghost" onclick="switchStage('cabinet')">Wave Shooter (Canvas + Pad)</button>
-      <button type="button" class="btn-ghost" onclick="switchStage('dnd')">D&amp;D SRD Tavern</button>
+      <button type="button" class="btn-neon is-active" onclick="switchStage('slots')">Test: Video Slot</button>
+      <button type="button" class="btn-ghost" onclick="switchStage('blackjack')">Test: Blackjack</button>
+      <button type="button" class="btn-ghost" onclick="switchStage('cabinet')">Test: Wave Shooter</button>
+      <button type="button" class="btn-ghost" onclick="switchStage('dnd')">Test: D&amp;D Quest</button>
     </div>
    </div>
 
@@ -1081,8 +1083,8 @@
     <div id="stage-slots" style="display:grid; gap:var(--space-md);">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
        <div>
-        <h3>Neon Sovereign 5×3 Video Slot (20 Paylines)</h3>
-        <p class="muted" style="font-size:0.875rem;">Wilds substitute, 3+ Scatters trigger 5 Free Spins (2× multiplier), 3+ Bonus icons spin the Bonus Wheel.</p>
+        <h3>Test Stage — 5-Reel Video Slot (20 Paylines)</h3>
+        <p class="muted" style="font-size:0.875rem;">Wilds substitute, 3+ Scatters trigger 5 Free Spins (2× multiplier), 3+ Bonus icons spin the Bonus Wheel. This stage is the Manager's built-in test rig — the floor's real slots cabinet is Sovereign Slots.</p>
        </div>
        <div style="display:flex; gap:var(--space-xs); align-items:center;">
         <span class="badge is-cyan" id="slot-mode-badge">BASE PLAY</span>
@@ -1132,8 +1134,8 @@
      <div id="stage-blackjack" style="display:none; gap:var(--space-md);">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
         <div>
-         <h3>Sovereign Blackjack — Felt Arc (3:2 Payout)</h3>
-         <p class="muted" style="font-size:0.875rem;">Thumb-friendly Hit / Stand / Double controls with optional Hi-Lo side bet, settled straight to the Ledger.</p>
+         <h3>Test Stage — Blackjack Felt (3:2 Payout)</h3>
+         <p class="muted" style="font-size:0.875rem;">Thumb-friendly Hit / Stand / Double controls with optional Hi-Lo side bet, settled straight to the Ledger. This stage is the Manager's built-in test rig — the floor's real table is House Blackjack, which plays straight 3:2 with no side bets.</p>
         </div>
         <span class="badge is-cyan" id="bj-state-badge">READY TO DEAL</span>
       </div>
@@ -1183,8 +1185,8 @@
      <div id="stage-cabinet" style="display:none; gap:var(--space-md);">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
        <div>
-         <h3>Vector Wing Commander — Playable HTML5 Cabinet</h3>
-         <p class="muted" style="font-size:0.875rem;">Original vector sprites, destructible shield bunkers, procedural Web Audio SFX, and Bluetooth Gamepad support.</p>
+         <h3>Test Stage — Wave Shooter (Canvas + Pad)</h3>
+         <p class="muted" style="font-size:0.875rem;">Original vector sprites, destructible shield bunkers, procedural Web Audio SFX, and Bluetooth Gamepad support. This stage is the Manager's built-in test rig — the floor's real wave shooter is Galactic Swarm.</p>
        </div>
        <div style="display:flex; gap:var(--space-sm); align-items:center;">
          <span class="badge is-cyan">SCORE: <span id="cab-score-display">0</span></span>
@@ -1213,8 +1215,8 @@
      <div id="stage-dnd" style="display:none; gap:var(--space-md);">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
        <div>
-         <h3>D&amp;D 5e Tavern Quest (SRD 5.1 / 5.2.1 · CC-BY-4.0)</h3>
-         <p class="muted" style="font-size:0.875rem;">Legal SRD encounter engine. Defeat SRD monsters to earn Dragon’s Hoard chip shares logged to the Shared Ledger.</p>
+         <h3>Test Stage — D&amp;D Quest Check (SRD 5.1 / 5.2.1 · CC-BY-4.0)</h3>
+         <p class="muted" style="font-size:0.875rem;">Legal SRD encounter engine. Defeat SRD monsters to earn Dragon’s Hoard chip shares logged to the Shared Ledger. Test rig only — real tables play live through @ThefiltylumexBot in Telegram group threads.</p>
        </div>
        <span class="badge is-yellow">UNOFFICIAL FAN CONTENT</span>
       </div>
@@ -1253,14 +1255,13 @@
     <div class="neon-panel is-neutral" style="display:grid; gap:var(--space-md);">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
        <div>
-         <h3>Full Sovereign Lineup (Casino, Freedoom, Cabinets &amp; 10 NES-Style Dupes)</h3>
-         <p class="muted" style="font-size:0.875rem;">Every game reports outcomes to the same Manager Brain. Click Test SCORE / Play on any title.</p>
+         <h3>The Real Lineup — Every Cabinet on the Floor</h3>
+         <p class="muted" style="font-size:0.875rem;">Every cabinet below is a real page on the games floor, reporting to the same Manager Brain. Test-stage titles open the Manager's built-in test rigs; the rest run a wiring SCORE test.</p>
        </div>
        <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);" id="lineup-filter-row">
-         <button type="button" class="btn-cyan is-active" onclick="filterLineup('ALL')">All (18)</button>
+         <button type="button" class="btn-cyan is-active" onclick="filterLineup('ALL')">All (33)</button>
          <button type="button" class="btn-ghost" onclick="filterLineup('CASINO_DND')">Casino &amp; D&amp;D (4)</button>
-         <button type="button" class="btn-ghost" onclick="filterLineup('CABINET')">Freedoom &amp; Cabinets (4)</button>
-         <button type="button" class="btn-ghost" onclick="filterLineup('NES_DUPE')">10 NES-Style Dupes</button>
+         <button type="button" class="btn-ghost" onclick="filterLineup('CABINET')">Cabinets (29)</button>
        </div>
       </div>
       <div class="card-grid" id="lineup-grid"></div>
@@ -1474,29 +1475,15 @@ if (ev.data?.type === 'GAMEPAD_STATE') handlePad(ev.data.payload);
        <div class="neon-panel" style="display:grid; gap:var(--space-md);">
          <div>
           <span class="kicker">TELEGRAM MINI APP WEBVIEW // @THEFILTYLUMEXBOT</span>
-          <h3>Direct Link Builder &amp; Readiness Checklist</h3>
+          <h3>The Door &amp; Readiness Checklist</h3>
          </div>
          <div class="hud-split-equal">
-          <div class="field">
-           <label for="tg-wing-select">Target Startapp Wing</label>
-           <select id="tg-wing-select" onchange="updateTelegramLink()">
-             <option value="lobby">lobby (Main Arcade Floor)</option>
-             <option value="slots">slots (5-Reel Video Slot)</option>
-             <option value="blackjack">blackjack (Felt Table)</option>
-             <option value="cabinet">cabinet (Wave Shooter)</option>
-             <option value="dnd">dnd (SRD Tavern)</option>
-             <option value="creator">creator (Creator Library)</option>
-           </select>
-          </div>
-          <div class="field">
-           <label for="tg-ref-input">Referral Code</label>
-           <input type="text" id="tg-ref-input" value="ref_PlayerA" oninput="updateTelegramLink()">
-          </div>
         </div>
+        <p class="muted" style="font-size:0.875rem;">There is one door and it needs no parameters: the bot itself. Referral credit (+250) lands when a friend joins through the bot and plays — never for copying a link.</p>
         <div class="inset-panel">
-          <span class="kicker">GENERATED DIRECT LINK PARAMETER</span>
+          <span class="kicker">THE DOOR — NO PARAMETERS, NO CODES</span>
           <p class="mono neon-cyan" id="tg-link-preview" style="margin-top:var(--space-xs); word-break:break-all;">
-           t.me/ThefiltylumexBot?startapp=lobby__ref_PlayerA
+           <a href="https://t.me/ThefiltylumexBot" style="color:inherit;">t.me/ThefiltylumexBot</a>
           </p>
         </div>
         <div style="display:grid; gap:var(--space-xs);" id="tg-checklist"></div>
@@ -1523,7 +1510,7 @@ if (ev.data?.type === 'GAMEPAD_STATE') handlePad(ev.data.payload);
     { id: `P-000`, name: `New player`, username: `@walk_in`, first_seen: `2026-12-08`, last_seen: `2026-12-08`, brought_by: `Direct`, brought_in: [], favorite_game: `Lobby`, notes: `Claimed welcome bonus` },
     { id: `P-001`, name: `Player A`, username: `@ace_spinner`, first_seen: `2026-12-01`, last_seen: `2026-12-08`, brought_by: `James`, brought_in: [`Player D`], favorite_game: `Slots`, notes: `Hit Major jackpot meter` },
     { id: `P-002`, name: `Player B`, username: `@table_queen`, first_seen: `2026-12-02`, last_seen: `2026-12-08`, brought_by: `James`, brought_in: [`Player E`], favorite_game: `Blackjack`, notes: `Referred Player E (+250)` },
-    { id: `P-003`, name: `Player C`, username: `@holdem_carl`, first_seen: `2026-12-03`, last_seen: `2026-12-08`, brought_by: `Player A`, brought_in: [], favorite_game: `Poker`, notes: `Table 2 regular` },
+    { id: `P-003`, name: `Player C`, username: `@carl_777`, first_seen: `2026-12-03`, last_seen: `2026-12-08`, brought_by: `Player A`, brought_in: [], favorite_game: `Slots`, notes: `Cabinet regular` },
     { id: `P-004`, name: `Player D`, username: `@paladin_dan`, first_seen: `2026-12-04`, last_seen: `2026-12-08`, brought_by: `Player A`, brought_in: [], favorite_game: `D&D`, notes: `Dragon hoard quest winner` }
   ];
 
@@ -1532,7 +1519,7 @@ if (ev.data?.type === 'GAMEPAD_STATE') handlePad(ev.data.payload);
     { entry: `#0002`, player: `Player A`, game: `Slots`, what: `Spin — three themed characters, line win`, chips: 240, balanceAfter: 1240 },
     { entry: `#0003`, player: `Player A`, game: `Slots`, what: `Major jackpot meter dropped`, chips: 25000, balanceAfter: 26240 },
     { entry: `#0004`, player: `Player B`, game: `Blackjack`, what: `Blackjack at seat 3 — pays 3:2`, chips: 150, balanceAfter: 890 },
-    { entry: `#0005`, player: `Player C`, game: `Poker`, what: `Buy-in, table 2`, chips: -500, balanceAfter: 2300 },
+    { entry: `#0005`, player: `Player C`, game: `Slots`, what: `Progressive pool seed`, chips: -500, balanceAfter: 2300 },
     { entry: `#0006`, player: `Player D`, game: `D&D`, what: `Quest prize — dragon's hoard share`, chips: 750, balanceAfter: 1750 },
     { entry: `#0007`, player: `Player B`, game: `—`, what: `Referral reward — brought Player E`, chips: 250, balanceAfter: 1140 }
   ];
@@ -1562,28 +1549,43 @@ if (ev.data?.type === 'GAMEPAD_STATE') handlePad(ev.data.payload);
    const BASE_EVENTS = [
      { event: `Launch Night Free-Roll`, game: `Slots`, starts: `Tonight 20:00`, prize_pool: `10,000 Free Chips`, entries: [`Player A`, `Player B`], announced: `Yes`, winners: [] },
      { event: `SRD 5.2.1 Tavern Raid`, game: `D&D`, starts: `Daily 21:00`, prize_pool: `2,500 Hoard Chips`, entries: [`Player D`], announced: `Yes`, winners: [`Player D`] },
-     { event: `8-Bit Dupe High-Score Clash`, game: `NES Dupes`, starts: `Weekend`, prize_pool: `5,000 Free Chips`, entries: [`Player A`, `Player C`], announced: `Yes`, winners: [] }
+     { event: `Galactic Swarm High-Score Clash`, game: `Galactic Swarm`, starts: `Weekend`, prize_pool: `5,000 Free Chips`, entries: [`Player A`, `Player C`], announced: `Yes`, winners: [] }
    ];
 
    const ARCADE_LINEUP = [
-     { id: `slots`, title: `Neon Sovereign 5×3 Slots`, cat: `CASINO_DND`, genre: `5-Reel Video Slot`, brain: `slots-5reel-brain`, status: `LIVE`, stage: `slots`, desc: `20 paylines, Wilds, Scatters, Free Spins, Bonus Wheel, and 4 progressive jackpot meters.` },
-     { id: `blackjack`, title: `Sovereign Blackjack`, cat: `CASINO_DND`, genre: `Card Table (3:2)`, brain: `blackjack-brain`, status: `LIVE`, stage: `blackjack`, desc: `Clean felt arc, Hit/Stand/Double buttons, and Hi-Lo side bet.` },
-     { id: `poker`, title: `Hold'em Ring Table 2`, cat: `CASINO_DND`, genre: `Social Poker`, brain: `poker-brain`, status: `LIVE`, stage: null, desc: `Oval table layout, Fold/Call/Raise free-play chip stakes backed by the Ledger.` },
-     { id: `dnd`, title: `D&D 5e SRD Tavern`, cat: `CASINO_DND`, genre: `TTRPG (CC-BY-4.0)`, brain: `dnd-srd-brain`, status: `LIVE`, stage: `dnd`, desc: `SRD 5.1/5.2.1 encounters & AI Dungeon Master quest payouts.` },
-     { id: `freedoom`, title: `Freedoom Sector 01`, cat: `CABINET`, genre: `Libre FPS Engine`, brain: `freedoom-brain`, status: `LIVE`, stage: null, desc: `100% free-software Doom-engine FPS with zero ripped commercial sprites or audio.` },
-     { id: `vectorwing`, title: `Vector Wing Commander`, cat: `CABINET`, genre: `Wave Shooter (1978 Loop)`, brain: `cabinet-shooter-brain`, status: `LIVE`, stage: `cabinet`, desc: `Playable HTML5 Canvas wave shooter with destructible shields, Gamepad API, and synth SFX.` },
-     { id: `prismbreak`, title: `Prism Wall Breaker`, cat: `CABINET`, genre: `Brick Smasher (1976 Loop)`, brain: `breakout-brain`, status: `LIVE`, stage: null, desc: `8-row colored brick loop, 4-level ball speed progression, and paddle shrink.` },
-     { id: `segpod`, title: `Segmented Crawler`, cat: `CABINET`, genre: `Splitting Blaster`, brain: `crawler-brain`, status: `LIVE`, stage: null, desc: `Original vector crawler loop with mushroom obstacles and procedural Web Audio.` },
-     { id: `nes01`, title: `Sky-Tail Kingdom`, cat: `NES_DUPE`, genre: `Platformer (SMB3-Style)`, brain: `nes-dupe-01`, status: `LIVE`, stage: null, desc: `Flight power-up world-map platformer with original pixel hero and CC0 tiles.` },
-     { id: `nes02`, title: `Relic Compass`, cat: `NES_DUPE`, genre: `Top-Down Adventure (Zelda-Style)`, brain: `nes-dupe-02`, status: `LIVE`, stage: null, desc: `Overworld exploration, dungeon keys, and heart-container progression.` },
-     { id: `nes03`, title: `Volt Frame 02`, cat: `NES_DUPE`, genre: `8-Boss Blaster (Mega Man 2-Style)`, brain: `nes-dupe-03`, status: `LIVE`, stage: null, desc: `Stage-select action shooter absorbing boss weapon patterns.` },
-     { id: `nes04`, title: `Brick Dash Classic`, cat: `NES_DUPE`, genre: `Run & Jump (SMB-Style)`, brain: `nes-dupe-04`, status: `LIVE`, stage: null, desc: `Tight 8-bit momentum physics, warp pipes, and flagpole score bonuses.` },
-     { id: `nes05`, title: `Biolab Zero`, cat: `NES_DUPE`, genre: `Labyrinth Explorer (Metroid-Style)`, brain: `nes-dupe-05`, status: `LIVE`, stage: null, desc: `Interconnected sci-fi caverns with ability-gated beam upgrades.` },
-     { id: `nes06`, title: `Vesper Spire III`, cat: `NES_DUPE`, genre: `Gothic Climber (Castlevania III-Style)`, brain: `nes-dupe-06`, status: `LIVE`, stage: null, desc: `Branching haunted tower paths with whip combat and companion swap.` },
-     { id: `nes07`, title: `Iron Jungle 88`, cat: `NES_DUPE`, genre: `Run-and-Gun (Contra-Style)`, brain: `nes-dupe-07`, status: `LIVE`, stage: null, desc: `Spread-shot co-op blaster built for dual Bluetooth controllers.` },
-     { id: `nes08`, title: `Ring Pattern Champ`, cat: `NES_DUPE`, genre: `Pattern Boxer (Punch-Out!!-Style)`, brain: `nes-dupe-08`, status: `LIVE`, stage: null, desc: `Tell-reading dodge and star-uppercut timing arcade boxing.` },
-     { id: `nes09`, title: `Chronicle of Ash`, cat: `NES_DUPE`, genre: `Turn-Based RPG (Dragon Quest-Style)`, brain: `nes-dupe-09`, status: `LIVE`, stage: null, desc: `Classic command-menu battles, XP leveling, and town quests.` },
-     { id: `nes10`, title: `Neon Alley Brawl`, cat: `NES_DUPE`, genre: `Street Brawler (River City-Style)`, brain: `nes-dupe-10`, status: `LIVE`, stage: null, desc: `Side-scrolling brawler with stat-boosting diner snacks and co-op throws.` }
+     { id: `sovereign-slots`, title: `Sovereign Slots`, cat: `CASINO_DND`, genre: `Video Slots`, brain: `slots-brain`, status: `LIVE`, stage: `slots`, desc: `The floor's video-slots cabinet — paylines and progressive jackpot meters. This button opens the Manager's built-in test stage; the real machine is on the games floor.` },
+     { id: `royal-777`, title: `Royal 777`, cat: `CASINO_DND`, genre: `Classic Slots`, brain: `slots-brain`, status: `LIVE`, stage: null, desc: `The classic-style slots cabinet on the games floor.` },
+     { id: `house-blackjack`, title: `House Blackjack`, cat: `CASINO_DND`, genre: `Card Table (3:2)`, brain: `blackjack-brain`, status: `LIVE`, stage: `blackjack`, desc: `The floor's blackjack table — 6-deck shoe, dealer stands on 17, pays 3:2. This button opens the Manager's test felt; the real table is on the games floor.` },
+     { id: `dnd-wing`, title: `D&D Wing — Hearth & Bot Tables`, cat: `CASINO_DND`, genre: `TTRPG (SRD CC-BY-4.0)`, brain: `dnd-brain`, status: `LIVE`, stage: `dnd`, desc: `Tables play live through @ThefiltylumexBot in Telegram group threads; the Sovereign Hearth is the wing's hangout page. This button opens the Manager's quest-check test stage.` },
+     { id: `agm-sector-breach`, title: `AGM Sector: Breach`, cat: `CABINET`, genre: `Retro FPS`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `Libre retro FPS cabinet on the games floor.` },
+     { id: `galactic-swarm`, title: `Galactic Swarm`, cat: `CABINET`, genre: `Wave Shooter`, brain: `cabinet-brain`, status: `LIVE`, stage: `cabinet`, desc: `Wave-shooter cabinet. This button opens the Manager's canvas test stage; the real cabinet is on the games floor.` },
+     { id: `protocol-04`, title: `Protocol 04: Neon Citadel`, cat: `CABINET`, genre: `Arena Party Shooter`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `4-player arena party shooter.` },
+     { id: `sovereign-clash`, title: `Sovereign Clash`, cat: `CABINET`, genre: `2D Fighter`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `Combo & counterplay 2D fighter.` },
+     { id: `neon-brawl`, title: `Neon Brawl: Sovereign Streets`, cat: `CABINET`, genre: `Co-Op Beat-'Em-Up`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `4-player co-op beat-'em-up — AI teammates or room-code squads.` },
+     { id: `coop-run-and-gun`, title: `Co-Op Run & Gun`, cat: `CABINET`, genre: `Run & Gun`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `4-player co-op run & gun with room-code squads.` },
+     { id: `aethelward`, title: `Aethelward: The Four Sigils`, cat: `CABINET`, genre: `8-Bit RPG`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `8-bit RPG adventure.` },
+     { id: `cyber-buster-2`, title: `Cyber Buster 2`, cat: `CABINET`, genre: `Action Platformer`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `Stage-select action blaster.` },
+     { id: `dragon-crest`, title: `Dragon Crest`, cat: `CABINET`, genre: `Action RPG`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `Action RPG adventure.` },
+     { id: `fighter-1v1`, title: `1v1 Arcade Fighter`, cat: `CABINET`, genre: `Fighting`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `One-on-one arcade fighting.` },
+     { id: `golden-relic-quest`, title: `Golden Relic Quest`, cat: `CABINET`, genre: `Top-Down Adventure`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `Overworld relic adventure.` },
+     { id: `ashline`, title: `ASHLINE: Out of the Rubble`, cat: `CABINET`, genre: `Run & Gun`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `Rubble-zone run & gun.` },
+     { id: `kart-racer-4p`, title: `4-Player Kart Racer`, cat: `CABINET`, genre: `Racing`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `Four-player kart racing.` },
+     { id: `metro-brawl`, title: `Metro Brawl`, cat: `CABINET`, genre: `Street Brawler`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `Side-scrolling street brawler.` },
+     { id: `sovereign-links`, title: `Sovereign Links`, cat: `CABINET`, genre: `Golf`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `Free-play golf — solo or room-code multiplayer.` },
+     { id: `neon-chomper`, title: `Neon Chomper & Lady Chomper`, cat: `CABINET`, genre: `Maze`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `Two chompers, one maze.` },
+     { id: `neon-crawler`, title: `Neon Crawler`, cat: `CABINET`, genre: `Arcade Blaster`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `Arcade crawler blaster.` },
+     { id: `paperbound`, title: `Paperbound`, cat: `CABINET`, genre: `Block Sandbox`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `Cut-paper 2D block sandbox, solo.` },
+     { id: `paper-blockcraft-mp`, title: `Paper BlockCraft Multiplayer`, cat: `CABINET`, genre: `Block Sandbox`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `The 2D block sandbox with room-code multiplayer.` },
+     { id: `bolt-runner`, title: `Bolt Runner: Citadel Quest`, cat: `CABINET`, genre: `Platformer`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `Run & jump citadel platformer.` },
+     { id: `pixel-kingdom-3`, title: `Pixel Kingdom 3`, cat: `CABINET`, genre: `Platformer`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `World-map platformer.` },
+     { id: `platform-party-fighter`, title: `Platform & Arena Party Fighter`, cat: `CABINET`, genre: `Party Fighter`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `4-player platform & arena party fighting.` },
+     { id: `iron-vanguard`, title: `Iron Vanguard: Sector Zero`, cat: `CABINET`, genre: `Run & Gun`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `Sector Zero strike action.` },
+     { id: `ring-out`, title: `Ring Out!!`, cat: `CABINET`, genre: `Pattern Boxing`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `Tell-reading pattern boxing.` },
+     { id: `vespera`, title: `Vespera: Bastion of the Eclipse`, cat: `CABINET`, genre: `Gothic Adventure`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `Gothic tower adventure.` },
+     { id: `void-vanguard`, title: `Void Vanguard`, cat: `CABINET`, genre: `Space Shooter`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `Space dive shooter.` },
+     { id: `xenolith`, title: `XENOLITH: Sector Zero`, cat: `CABINET`, genre: `Sci-Fi Platformer`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `8-bit sci-fi action platformer.` },
+     { id: `tag-team-fighter`, title: `Tag-Team Fighter`, cat: `CABINET`, genre: `Tag Fighting`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `2v2 / 3v3 tag-team fighting.` },
+     { id: `edgebreaker`, title: `EDGEBREAKER`, cat: `CABINET`, genre: `Weapon Duel`, brain: `cabinet-brain`, status: `LIVE`, stage: null, desc: `1v1 weapon-duel fighting.` }
    ];
 
    const BASE_CREATOR_TRACKS = [
@@ -1850,7 +1852,7 @@ if (ev.data?.type === 'GAMEPAD_STATE') handlePad(ev.data.payload);
      appState.ledger.forEach(r => {
     if (r.game === `Slots`) totals.Slots += r.chips;
     else if (r.game === `Blackjack`) totals.Blackjack += r.chips;
-    else if (r.game === `D&D` || r.game === `Poker`) totals['D&D'] += r.chips;
+    else if (r.game === `D&D`) totals['D&D'] += r.chips;
     else if (r.game.includes(`Vector`) || r.game.includes(`NES`)) totals.Cabinets += r.chips;
     else if (r.game.includes(`External`)) totals.External += r.chips;
     else totals.Bonus += r.chips;
@@ -1944,7 +1946,7 @@ if (ev.data?.type === 'GAMEPAD_STATE') handlePad(ev.data.payload);
     if (lower.startsWith('/start')) {
       appendBotLog(`@ThefiltylumexBot`, `Welcome to The Sovereign Arcade, ${p}! 100% free-to-play. Your balance is ${bal} chips. Type /play for the lobby.`, `ok`);
     } else if (lower.startsWith('/play')) {
-      appendBotLog(`@ThefiltylumexBot`, `Lobby Open: 5-Reel Slots, Blackjack (3:2), Poker Table 2, D&D 5e SRD Tavern, Freedoom, Vector Wing, and 10 NES-Style Dupes.`, `ok`);
+      appendBotLog(`@ThefiltylumexBot`, `Lobby Open: Sovereign Slots, Royal 777, Blackjack (3:2), D&D SRD tables, AGM Sector: Breach, Galactic Swarm — 32 cabinets on the floor.`, `ok`);
     } else if (lower.startsWith('/balance')) {
       appendBotLog(`@ThefiltylumexBot`, `Ledger Truth for ${p}: ${bal} free-play chips (${appState.ledger.length} immutable records).`, `ok`);
     } else if (lower.startsWith('/leaderboard')) {
@@ -1954,7 +1956,7 @@ if (ev.data?.type === 'GAMEPAD_STATE') handlePad(ev.data.payload);
       claimDailyBonus();
       appendBotLog(`@ThefiltylumexBot`, `Paid +250 daily free chips to ${p}. New balance: ${formatNum(appState.balances[p])}.`, `ok`);
     } else if (lower.startsWith('/invite')) {
-      appendBotLog(`@ThefiltylumexBot`, `Your referral link: t.me/ThefiltylumexBot?startapp=lobby__ref_${p.replace(/\s+/g, '')} (+250 chips per friend!).`, `ok`);
+      appendBotLog(`@ThefiltylumexBot`, `Your door: t.me/ThefiltylumexBot — +250 chips land when a friend joins and plays.`, `ok`);
     } else if (lower.startsWith('/scores')) {
       const mine = appState.scores.filter(s => s.player === p).map(s => `${s.game}: ${formatNum(s.personal_best)}`).join(' | ') || `No personal bests yet`;
       appendBotLog(`@ThefiltylumexBot`, `${p} Personal Bests — ${mine}`, `ok`);
@@ -1984,7 +1986,7 @@ if (ev.data?.type === 'GAMEPAD_STATE') handlePad(ev.data.payload);
     'BALANCE?': () => ({ player: appState.activePlayer }),
     BALANCE: () => ({ player: appState.activePlayer, chip_balance: appState.balances[appState.activePlayer] || 0 }),
     ANNOUNCE: () => ({ event: `Nightly Bonus Drop`, prize_pool: `1,000 Free Chips`, starts: `Now` }),
-    INVITE: () => ({ referrer: appState.activePlayer, link: `t.me/ThefiltylumexBot?startapp=lobby__ref_Friend` })
+    INVITE: () => ({ referrer: appState.activePlayer, link: `t.me/ThefiltylumexBot` })
   };
 
    function selectProtoTemplate(type) {
@@ -2130,7 +2132,7 @@ if (ev.data?.type === 'GAMEPAD_STATE') handlePad(ev.data.payload);
     });
     const tabRow = document.getElementById('floor-stage-tabs');
     if (tabRow) {
-      const map = { slots: `5-Reel Video Slot`, blackjack: `Blackjack Table`, cabinet: `Wave Shooter (Canvas + Pad)`, dnd: `D&D SRD Tavern` };
+      const map = { slots: `Test: Video Slot`, blackjack: `Test: Blackjack`, cabinet: `Test: Wave Shooter`, dnd: `Test: D&D Quest` };
       Array.from(tabRow.querySelectorAll('button')).forEach(b => {
         b.className = b.textContent.trim() === map[stageId] ? `btn-neon is-active` : `btn-ghost`;
       });
@@ -2730,13 +2732,13 @@ if (ev.data?.type === 'GAMEPAD_STATE') handlePad(ev.data.payload);
     const list = ARCADE_LINEUP.filter(g => activeLineupFilter === `ALL` || g.cat === activeLineupFilter);
     grid.innerHTML = list.map(g => {
       const isPulled = appState.pulledGames.includes(g.title);
-      const btnLabel = g.stage ? `Open Live Table` : `Run &amp; Wire SCORE`;
+      const btnLabel = g.stage ? `Open Test Stage` : `Run &amp; Wire SCORE`;
        return `
          <div class="inset-panel" style="display:grid; gap:var(--space-xs); align-content:space-between;">
            <div style="display:grid; gap:var(--space-xs);">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-xs);">
              <span class="kicker">${g.genre}</span>
-             <span class="badge ${isPulled ? 'is-error' : (g.stage ? 'is-pink' : 'is-cyan')}">${isPulled ? 'MAINT' : (g.stage ? 'PLAYABLE' : 'WIRED')}</span>
+             <span class="badge ${isPulled ? 'is-error' : (g.stage ? 'is-pink' : 'is-cyan')}">${isPulled ? 'MAINT' : (g.stage ? 'TEST STAGE' : 'WIRED')}</span>
             </div>
             <h3>${g.title}</h3>
             <p class="muted" style="font-size:0.875rem;">${g.desc}</p>
@@ -3091,12 +3093,9 @@ if (ev.data?.type === 'GAMEPAD_STATE') handlePad(ev.data.payload);
   }
 
   function updateTelegramLink() {
-    const wing = document.getElementById('tg-wing-select');
-    const ref = document.getElementById('tg-ref-input');
     const prev = document.getElementById('tg-link-preview');
-    if (!wing || !ref || !prev) return;
-    const cleanRef = (ref.value || `direct`).replace(/[^a-zA-Z0-9_-]/g, '');
-    prev.textContent = `t.me/ThefiltylumexBot?startapp=${wing.value}__${cleanRef}`;
+    if (!prev) return;
+    prev.innerHTML = `<a href="https://t.me/ThefiltylumexBot" style="color:inherit;">t.me/ThefiltylumexBot</a>`;
   }
 
   function toggleTgCheck(id) {
@@ -3114,7 +3113,7 @@ if (ev.data?.type === 'GAMEPAD_STATE') handlePad(ev.data.payload);
     box.innerHTML = appState.tgChecklist.map(c => `
       <button type="button" class="${c.done ? 'btn-cyan is-active' : 'btn-ghost'}" style="justify-content:space-between; width:100%;" onclick="toggleTgCheck('${c.id}')">
         <span>${c.label}</span>
-        <span>${c.done ? 'READY' : 'TODO'}</span>
+        <span>${c.done ? 'READY' : 'PENDING'}</span>
       </button>
     `).join('');
   }

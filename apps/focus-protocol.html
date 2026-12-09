@@ -1,0 +1,3344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Dopamine &amp; Focus Protocol</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #161009; color: #EDE4CF; }
+  header { padding: 26px 16px 12px; text-align: center; }
+  header h1 { margin: 0; font-family: Georgia, 'Palatino Linotype', 'Times New Roman', serif; font-weight: 600; font-size: 1.5rem; color: #F5EDDC; letter-spacing: .02em; }
+  header p { margin: 8px 0 0; font-size: 0.85rem; color: #C4B49A; font-style: italic; }
+  .langrow { display:flex; justify-content:center; align-items:center; gap:8px; padding: 4px 12px 10px; font-size:.8rem; color:#C4B49A; }
+  .langrow select { background:#241A10; color:#EDE4CF; border:1px solid #4A3620; border-radius:999px; padding:8px 12px; font-size:.85rem; }
+  nav.tabs { display: flex; overflow-x: auto; gap: 8px; padding: 12px; position: sticky; top: 0; background: #161009; z-index: 10; border-bottom: 1px solid #2E2113; }
+  nav.tabs button { flex: 0 0 auto; background: #241A10; color: #D8C9A8; border: 1px solid #4A3620; border-radius: 999px; padding: 10px 16px; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
+  nav.tabs button.active { background: #D9A441; color: #161009; border-color: #D9A441; font-weight: 700; }
+  main { padding: 16px 14px 40px; max-width: 720px; margin: 0 auto; }
+  .realm { display: none; }
+  .realm.active { display: block; }
+  .card { background: #241A10; border: 1px solid #3A2C1A; border-radius: 20px; padding: 18px; margin-bottom: 16px; }
+  .card h3 { margin: 0 0 8px; font-family: Georgia, 'Palatino Linotype', 'Times New Roman', serif; font-weight: 600; font-size: 1.08rem; color: #F5EDDC; }
+  .card p.desc { margin: 0 0 10px; font-size: 0.85rem; color: #C4B49A; line-height: 1.5; }
+  label.f { display: block; font-size: 0.78rem; color: #C4B49A; margin: 12px 0 4px; }
+  input[type=text], textarea, select { width: 100%; background: #161009; color: #EDE4CF; border: 1px solid #4A3620; border-radius: 12px; padding: 11px; font-size: 0.9rem; }
+  textarea { min-height: 70px; resize: vertical; }
+  input[type=range] { width: 100%; accent-color: #D9A441; }
+  .btn { display: inline-block; background: #D9A441; color: #161009; border: none; border-radius: 999px; padding: 13px 24px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-top: 10px; }
+  .btn.green { background: #8FA98F; color: #161009; }
+  .btn.red { background: #C96A54; color: #FFF4E6; }
+  .btn.ghost { background: #2E2113; color: #EDE4CF; }
+  .chan { background: #161009; border: 1px solid #3A2C1A; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+  .chan .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .chan .nm { font-weight: 700; font-size: 0.9rem; font-family: Georgia, 'Palatino Linotype', serif; }
+  .chan input[type=checkbox] { transform: scale(1.4); accent-color: #D9A441; }
+  .chan .val { font-size: 0.75rem; color: #C4B49A; }
+  .hz { font-size: 0.78rem; color: #D9A441; font-variant-numeric: tabular-nums; }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .seg button { background: #241A10; color: #D8C9A8; border: 1px solid #4A3620; border-radius: 999px; padding: 8px 14px; font-size: 0.82rem; cursor: pointer; }
+  .seg button.on { background: #D9A441; color: #161009; border-color: #D9A441; font-weight: 700; }
+  .prog { height: 10px; background: #161009; border-radius: 6px; overflow: hidden; margin: 8px 0; border: 1px solid #3A2C1A; }
+  .prog > div { height: 100%; background: #D9A441; width: 0%; transition: width 0.2s; }
+  .block { border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; display: flex; gap: 10px; align-items: flex-start; }
+  .block.high { border-left: 5px solid #8FA98F; background: #1E2A1C; }
+  .block.low { border-left: 5px solid #D9A441; background: #2A2110; }
+  .block.rest { border-left: 5px solid #7A6FBF; background: #1E1B30; }
+  .block .t { font-size: 0.75rem; color: #C4B49A; white-space: nowrap; }
+  .block .a { font-size: 0.85rem; flex: 1; }
+  .block.done .a { text-decoration: line-through; opacity: 0.55; }
+  .block input[type=checkbox] { transform: scale(1.3); margin-top: 2px; accent-color: #D9A441; }
+  .alert { border-radius: 12px; padding: 10px 12px; font-size: 0.85rem; margin: 8px 0; line-height: 1.45; }
+  .alert.warn { background: #2A2110; border: 1px solid #D9A441; color: #F2D9A0; }
+  .alert.err { background: #331A12; border: 1px solid #C96A54; color: #F5C4B8; }
+  .alert.ok { background: #1E2A1C; border: 1px solid #8FA98F; color: #CFE3CE; }
+  .alert.info { background: #1C2438; border: 1px solid #7FA8C9; color: #C8DDF0; }
+  .thread { background: #161009; border: 1px solid #3A2C1A; border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; font-size: 0.88rem; }
+  .bigmetric { font-size: 2rem; font-weight: 800; color: #D9A441; text-align: center; margin: 6px 0; font-family: Georgia, serif; }
+  .timer-big { font-size: 2.6rem; font-weight: 600; text-align: center; color: #F5EDDC; font-variant-numeric: tabular-nums; font-family: Georgia, serif; }
+  .radio-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .radio-row label { background: #161009; border: 1px solid #3A2C1A; border-radius: 999px; padding: 8px 12px; font-size: 0.8rem; cursor: pointer; }
+  .radio-row input { display: none; }
+  .radio-row input:checked + span { font-weight: 700; color: #D9A441; }
+  .radio-row label:has(input:checked) { border-color: #D9A441; }
+  footer { text-align: center; color: #8A7A5E; font-size: 0.7rem; padding: 20px; }
+  .scene { position: fixed; inset: 0; background: #161009; z-index: 50; display: none; overflow-y: auto; padding: 18px 16px 40px; }
+  .scene.open { display: block; }
+  .scene h2 { font-family: Georgia, 'Palatino Linotype', serif; color: #F5EDDC; text-align: center; margin: 8px 0 4px; font-weight: 600; }
+  .scene .hint { text-align: center; color: #C4B49A; font-size: 0.85rem; font-style: italic; margin-bottom: 14px; line-height: 1.5; }
+  .bowl-stage { position: relative; width: 300px; height: 300px; margin: 10px auto; touch-action: none; }
+  .bowl-stage svg { width: 100%; height: 100%; display: block; }
+  .bowl-note { position: absolute; left: 0; right: 0; top: 44%; text-align: center; color: #F5EDDC; font-family: Georgia, serif; pointer-events: none; }
+  .bowl-note .n { font-size: 1.6rem; }
+  .bowl-note .f { font-size: 0.85rem; color: #D9A441; }
+  .holes { display: flex; justify-content: center; gap: 14px; margin: 18px 0; }
+  .hole { width: 52px; height: 52px; border-radius: 50%; border: 2px solid #4A3620; background: #241A10; touch-action: none; }
+  .hole.covered { background: #D9A441; border-color: #D9A441; }
+  .pads { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  .pad { background: #241A10; border: 1px solid #4A3620; border-radius: 16px; padding: 22px 10px; font-size: 1rem; color: #EDE4CF; cursor: pointer; }
+  .pad:active { background: #D9A441; color: #161009; }
+  .grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; margin: 10px 0; }
+  .grid .cell { aspect-ratio: 1; background: #241A10; border: 1px solid #3A2C1A; border-radius: 4px; cursor: pointer; }
+  .grid .cell.on { background: #D9A441; }
+  .grid .cell.now { outline: 2px solid #F5EDDC; }
+  .pat { display: flex; justify-content: space-between; align-items: center; background: #161009; border: 1px solid #3A2C1A; border-radius: 10px; padding: 8px 12px; margin-bottom: 6px; font-size: 0.85rem; }
+  .pat button { background: none; border: none; color: #D9A441; cursor: pointer; font-size: 0.8rem; padding: 4px 8px; }
+  .patwrap { position: relative; border-radius: 16px; overflow: hidden; background: #0D0A06; border: 1px solid #3A2C1A; }
+  .patwrap canvas { display: block; width: 100%; height: auto; }
+  .patbreath { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); text-align: center; pointer-events: none; }
+  .patbreath .ring { width: 74px; height: 74px; margin: 0 auto 8px; border-radius: 50%; border: 3px solid rgba(217,164,65,.9); background: rgba(22,16,9,.35); }
+  .patbreath .txt { font-size: 1rem; font-weight: 700; color: #F5EDDC; text-shadow: 0 1px 6px #000; }
+  .patclock { font-size: 1.4rem; font-weight: 600; text-align: center; color: #F5EDDC; font-variant-numeric: tabular-nums; margin-top: 8px; min-height: 1.4em; font-family: Georgia, serif; }
+  .chk { display: block; font-size: 0.85rem; color: #D8C9A8; margin: 10px 0 4px; }
+  .chk input[type=checkbox] { transform: scale(1.3); margin-right: 6px; accent-color: #D9A441; }
+  .learnreader { max-height: 180px; overflow-y: auto; background: #161009; border: 1px solid #3A2C1A; border-radius: 12px; padding: 12px; font-size: 1.05rem; line-height: 1.7; white-space: pre-wrap; margin-top: 10px; }
+</style>
+</head>
+<body>
+<!-- Sovereign Arcade home door: there is always a way back to the lobby -->
+<a class="sa-home-door" data-home-door="1" href="../index.html" aria-label="Back to the Sovereign Arcade lobby" style="position:fixed;top:10px;left:10px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:rgba(8,12,22,.78);color:#f5ead3;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;font-weight:700;letter-spacing:.02em;text-decoration:none;border:1px solid rgba(245,234,211,.5);box-shadow:0 2px 10px rgba(0,0,0,.35);opacity:.85" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.85'">⌂ Lobby</a>
+<header>
+  <h1 data-i18n="app_title">🧠 Dopamine &amp; Focus Protocol</h1>
+  <p data-i18n="app_sub">Multi-channel soundboard &amp; energy-aligned focus architecture · offline · private</p>
+</header>
+<div class="langrow"><span data-i18n="lang_label">🌐 Language</span><select id="langSel"></select></div>
+<nav class="tabs" id="tabs">
+  <button class="active" data-r="mixer" data-i18n="tab_mixer">🎛️ Mixer</button>
+  <button data-r="timer" data-i18n="tab_timer">⏱️ Sprint</button>
+  <button data-r="planner" data-i18n="tab_planner">📅 Planner</button>
+  <button data-r="tasks" data-i18n="tab_tasks">⚡ Tasks</button>
+  <button data-r="stator" data-i18n="tab_stator">⏸️ Stator</button>
+  <button data-r="buffer" data-i18n="tab_buffer">🧵 Buffer</button>
+  <button data-r="battery" data-i18n="tab_battery">🔋 Battery</button>
+  <button data-r="patterns" data-i18n="tab_patterns">🌀 Patterns</button>
+</nav>
+<main>
+
+<section class="realm active" id="r-mixer">
+  <div class="card">
+    <h3 data-i18n="mix_title">🎚️ Procedural Studio Console</h3>
+    <p class="desc" data-i18n="mix_desc">Offline Web Audio engine. Layer rain, ocean, brown noise and binaural beats in real time. Use headphones for the beats.</p>
+    <p class="desc" style="font-style:italic">Sound you can sit inside. Layer the room first, then let the instruments in.</p>
+    <button class="btn green" id="powerBtn" style="width:100%" data-i18n="power_on">▶️ Power On Console</button>
+    <label class="f">Tuning — every note shows its exact Hz</label>
+    <div class="seg" id="tuneSeg">
+      <button data-tune="432" class="on">432 Hz</button>
+      <button data-tune="440">440 Hz</button>
+    </div>
+    <div class="hz" id="tuneNote" style="margin-top:6px">432 Hz — the meditation tuning.</div>
+    <label class="f">Solfeggio — tap to tune the bowl to that pitch</label>
+    <div class="seg" id="solfSeg">
+      <button data-solf="396">396</button>
+      <button data-solf="417">417</button>
+      <button data-solf="528">528</button>
+      <button data-solf="639">639</button>
+      <button data-solf="741">741</button>
+      <button data-solf="852">852</button>
+      <button data-solf="0">Clear</button>
+    </div>
+  </div>
+  <div class="card"><div class="chan">
+    <div class="row"><span class="nm" style="color:#8FB8D8" data-i18n="ch_rain">🌧️ Rain Atmosphere</span><input type="checkbox" id="ch1e"></div>
+    <input type="range" id="ch1v" min="0" max="1" step="0.02" value="0.4"><div class="val" id="ch1val">40%</div>
+  </div><div class="chan">
+    <div class="row"><span class="nm" style="color:#7FB8C9" data-i18n="ch_ocean">🌊 Ocean Waves (LFO)</span><input type="checkbox" id="ch2e"></div>
+    <input type="range" id="ch2v" min="0" max="1" step="0.02" value="0.3"><div class="val" id="ch2val">30%</div>
+  </div><div class="chan">
+    <div class="row"><span class="nm" style="color:#D9A441" data-i18n="ch_brown">🟤 Deep Brown Noise</span><input type="checkbox" id="ch3e"></div>
+    <input type="range" id="ch3v" min="0" max="1" step="0.02" value="0.5"><div class="val" id="ch3val">50%</div>
+  </div><div class="chan">
+    <div class="row"><span class="nm" style="color:#9FB8A0" data-i18n="ch_beat">🎧 Binaural Beat</span><input type="checkbox" id="ch4e"></div>
+    <input type="range" id="ch4v" min="0" max="1" step="0.02" value="0.25"><div class="val" id="ch4val">25%</div>
+    <label class="f">Beat rate — carrier 200 Hz, headphones on</label>
+    <input type="range" id="ch4r" min="2" max="16" step="1" value="10"><div class="hz" id="ch4rval">10 Hz · Alpha</div>
+    <div class="val">Delta 2 · Theta 6 · Alpha 10 · Beta 14</div>
+  </div><div class="chan">
+    <div class="row"><span class="nm" style="color:#E8C87A" data-i18n="ch_bowl">🥣 Singing Bowl</span><input type="checkbox" id="ch5e"></div>
+    <input type="range" id="ch5v" min="0" max="1" step="0.02" value="0.4"><div class="val" id="ch5val">40%</div>
+    <label class="f">Note</label>
+    <select id="ch5n"><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option selected>A</option><option>B</option></select>
+    <label class="f">Bowl</label>
+    <select id="ch5t"><option value="tibetan">Tibetan — warm, complex</option><option value="crystal">Crystal — pure, long ring</option></select>
+    <label class="f">Strike</label>
+    <select id="ch5i"><option value="manual">Tap to strike</option><option value="20">Every 20 seconds</option><option value="30">Every 30 seconds</option><option value="60">Every minute</option><option value="120">Every 2 minutes</option></select>
+    <button class="btn" id="ch5strike" style="width:100%">🔔 Strike the Bowl</button>
+    <div class="hz" id="ch5hz" style="margin-top:6px">A · 432.00 Hz</div>
+  </div><div class="chan">
+    <div class="row"><span class="nm" style="color:#C9B8E8" data-i18n="ch_flute">🎵 Flute</span><input type="checkbox" id="ch6e"></div>
+    <input type="range" id="ch6v" min="0" max="1" step="0.02" value="0.35"><div class="val" id="ch6val">35%</div>
+    <label class="f">Flute</label>
+    <select id="ch6t"><option value="native">Native American — breathy phrases</option><option value="bamboo">Bamboo — long held notes</option><option value="drone">Drone — one sustained tone</option></select>
+    <label class="f">Root note</label>
+    <select id="ch6n"><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option selected>A</option><option>B</option></select>
+    <div class="hz" id="ch6hz" style="margin-top:6px">A · 432.00 Hz</div>
+  </div><div class="chan">
+    <div class="row"><span class="nm" style="color:#E8C87A" data-i18n="ch_chimes">🔔 Chimes</span><input type="checkbox" id="ch7e"></div>
+    <input type="range" id="ch7v" min="0" max="1" step="0.02" value="0.4"><div class="val" id="ch7val">40%</div>
+    <label class="f">Chime</label>
+    <select id="ch7i"><option value="manual">Tap to chime</option><option value="60">Every minute</option><option value="120">Every 2 minutes</option><option value="300">Every 5 minutes</option></select>
+    <button class="btn" id="ch7strike" style="width:100%">🔔 Chime</button>
+  </div><div class="chan">
+    <div class="row"><span class="nm" style="color:#D8A05A" data-i18n="ch_gong">🔔 Gong</span><input type="checkbox" id="ch8e"></div>
+    <input type="range" id="ch8v" min="0" max="1" step="0.02" value="0.4"><div class="val" id="ch8val">40%</div>
+    <label class="f">Gong — the session bell</label>
+    <select id="ch8i"><option value="manual">Tap to strike</option><option value="300">Every 5 minutes</option><option value="600">Every 10 minutes</option></select>
+    <button class="btn" id="ch8strike" style="width:100%">🔔 Strike the Gong</button>
+  </div><div class="chan">
+    <div class="row"><span class="nm" style="color:#9FB8A0" data-i18n="ch_didge">🎶 Didgeridoo Drone</span><input type="checkbox" id="ch9e"></div>
+    <input type="range" id="ch9v" min="0" max="1" step="0.02" value="0.3"><div class="val" id="ch9val">30%</div>
+    <label class="f">Drone pitch</label>
+    <input type="range" id="ch9p" min="70" max="90" step="1" value="80"><div class="hz" id="ch9pval">80 Hz</div>
+  </div><div class="chan">
+    <div class="row"><span class="nm" style="color:#E8C87A" data-i18n="ch_om">🕉️ Om Drone</span><input type="checkbox" id="ch10e"></div>
+    <input type="range" id="ch10v" min="0" max="1" step="0.02" value="0.3"><div class="val" id="ch10val">30%</div>
+    <div class="hz">136.1 Hz — the Om pitch</div>
+  </div><div class="chan" style="border-color:#D9A441">
+    <div class="row"><span class="nm" style="color:#D9A441" data-i18n="ch_master">🔊 Master Volume</span></div>
+    <input type="range" id="mvol" min="0" max="1" step="0.02" value="0.6"><div class="val" id="mval">60%</div>
+  </div></div>
+  <div class="card">
+    <h3 data-i18n="sess_title">⏳ Sitting Timer</h3>
+    <p class="desc">Pick a sitting length. The sound fades in gently, and fades out over the last 30 seconds. Nothing cuts off.</p>
+    <div class="seg" id="sessSeg">
+      <button data-min="5">5 min</button>
+      <button data-min="10">10 min</button>
+      <button data-min="15">15 min</button>
+      <button data-min="20" class="on">20 min</button>
+      <button data-min="30">30 min</button>
+      <button data-min="45">45 min</button>
+      <button data-min="60">60 min</button>
+    </div>
+    <label class="f"><input type="checkbox" id="sessFadeIn" checked style="width:auto;accent-color:#D9A441"> Gentle fade-in</label>
+    <div class="timer-big" id="sessClock">--:--</div>
+    <div class="prog"><div id="sessProg"></div></div>
+    <button class="btn" id="sessBtn" style="width:100%">▶️ Begin Sitting</button>
+    <div class="val" id="sessMsg"></div>
+  </div>
+  <div class="card">
+    <h3 data-i18n="scenes_title">🎛️ Play the Instruments</h3>
+    <p class="desc">Tap an instrument to open it full-screen and play it with your hands.</p>
+    <button class="btn" id="openBowl" style="width:100%">🥣 Singing Bowl — circle the rim</button>
+    <button class="btn" id="openFlute" style="width:100%">🎵 Flute — blow &amp; finger the holes</button>
+    <button class="btn" id="openBeats" style="width:100%">🥁 Beats &amp; Rhythm — tap your own</button>
+  </div>
+  <div class="card">
+    <p class="desc" style="margin:0">432 vs 440 is a tuning choice — the app plays the exact Hz it shows, and makes no healing claim. Solfeggio frequencies are the popularly cited set, not established science. Binaural beats need headphones; the beat rate is the difference between the two ears' tones, exactly as set.</p>
+  </div>
+</section>
+<section class="realm" id="r-patterns">
+  <div class="alert warn" data-i18n="pat_warn">⚠️ Photosensitivity warning: animated, moving patterns can trigger seizures or discomfort in people who are sensitive to flashing or moving images, including people with photosensitive epilepsy. If you feel dizzy, sick, or unwell at any point, stop and look away. Never use patterns while driving or doing anything that needs your full attention.</div>
+  <div class="card">
+    <h3 data-i18n="pat_title">🌀 Patterns</h3>
+    <p class="desc" data-i18n="pat_desc">Animated fractal-style patterns to rest your gaze on. Pick a pattern, let the speed breathe, and pair it with the Mixer's alpha or theta beats.</p>
+    <div class="patwrap">
+      <canvas id="patCanvas" width="640" height="640"></canvas>
+      <div class="patbreath" id="patBreath" style="display:none"><div class="ring" id="patRing"></div><div class="txt" id="patBreathTxt"></div></div>
+    </div>
+    <div class="patclock" id="patClock"></div>
+    <label class="f" data-i18n="pat_pattern">Pattern</label>
+    <div class="radio-row" id="patKinds">
+      <label><input type="radio" name="patKind" value="spiral" checked><span data-i18n="pat_spiral">Spiral Mandala</span></label>
+      <label><input type="radio" name="patKind" value="star"><span data-i18n="pat_star">Star Tunnel</span></label>
+      <label><input type="radio" name="patKind" value="rose"><span data-i18n="pat_rose">Rose Tunnel</span></label>
+      <label><input type="radio" name="patKind" value="wave"><span data-i18n="pat_wave">Wave Lattice</span></label>
+    </div>
+    <label class="f" data-i18n="pat_speed">Speed</label>
+    <input type="range" id="patSpeed" min="0.2" max="2" step="0.1" value="1">
+    <label class="chk"><input type="checkbox" id="patBreathe" checked><span data-i18n="pat_breathe_speed">Speed breathing (slow → fast → slow, on its own)</span></label>
+    <label class="chk"><input type="checkbox" id="patBreathOn" checked><span data-i18n="pat_breath_toggle">Breath pacer overlay</span></label>
+    <label class="f" data-i18n="pat_dur">Session length (minutes)</label>
+    <div class="radio-row" id="patDurs">
+      <label><input type="radio" name="patDur" value="60"><span>1</span></label>
+      <label><input type="radio" name="patDur" value="300" checked><span>5</span></label>
+      <label><input type="radio" name="patDur" value="600"><span>10</span></label>
+    </div>
+    <button class="btn" id="patBtn" style="width:100%" data-i18n="pat_start">▶️ Start Pattern</button>
+    <div id="patMsg" style="font-size:.9rem;margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <h3 data-i18n="pat_sound_title">🎧 Sound Pairing</h3>
+    <p class="desc" data-i18n="pat_sound_desc">Run the Mixer console's binaural beats underneath the pattern. Starting a pattern with a beat ticked powers the console on and ticks that channel for you — same engine, no second player.</p>
+    <label class="chk"><input type="checkbox" id="patAlpha"><span data-i18n="pat_alpha">Alpha beats (10 Hz) — relaxed awareness</span></label>
+    <label class="chk"><input type="checkbox" id="patTheta"><span data-i18n="pat_theta">Theta beats (6 Hz) — deep calm</span></label>
+    <p class="desc" data-i18n="pat_sound_note">Use headphones for the binaural beats. You can change levels any time on the Mixer tab.</p>
+  </div>
+  <div class="card">
+    <h3 data-i18n="learn_title">📖 Learn Mode</h3>
+    <p class="desc" data-i18n="learn_desc">Paste any text — a lesson, notes, a passage. While the pattern runs, the app reads it aloud if this device supports speech; if not, it shows the text in a slow auto-scrolling reader instead.</p>
+    <textarea id="learnText" data-i18n-ph="learn_ph" placeholder="Paste the text you want to take in..."></textarea>
+    <label class="chk"><input type="checkbox" id="learnOn"><span data-i18n="learn_on">Take in my text while the pattern plays</span></label>
+    <div id="learnNote"></div>
+    <div class="learnreader" id="learnReader" style="display:none"></div>
+  </div>
+</section>
+
+<section class="realm" id="r-timer">
+  <div class="card">
+    <h3 data-i18n="tmr_title">⏱️ Focus Sprint Timer</h3>
+    <p class="desc" data-i18n="tmr_desc">Anchor a deep-work block with a visible countdown.</p>
+    <label class="f" data-i18n="tmr_obj">Sprint objective</label>
+    <input type="text" id="sprintLabel" data-i18n-ph="tmr_obj_ph" placeholder="Deep Focus Session">
+    <label class="f" data-i18n="tmr_dur">Duration (minutes)</label>
+    <input type="range" id="sprintMin" min="1" max="120" value="25">
+    <div class="val" id="sprintMinVal" style="color:#94A3B8;font-size:.8rem">25 min</div>
+    <div class="timer-big" id="sprintClock">25:00</div>
+    <div class="prog"><div id="sprintProg"></div></div>
+    <button class="btn" id="sprintBtn" style="width:100%" data-i18n="start_sprint">▶️ Start Sprint</button>
+  </div>
+</section>
+
+<section class="realm" id="r-planner">
+  <div class="card">
+    <h3 data-i18n="pln_title">📅 Daily Flow Planner</h3>
+    <p class="desc" data-i18n="pln_desc">Blocks aligned to energy waves, not the clock.</p>
+    <div class="prog"><div id="planProg"></div></div>
+    <div style="font-size:.8rem;color:#94A3B8;margin-bottom:10px" id="planPct"></div>
+    <div id="planList"></div>
+  </div>
+  <div class="card">
+    <h3 data-i18n="add_title">➕ Add Flow Block</h3>
+    <label class="f" data-i18n="f_time">Time range</label><input type="text" id="nbTime" data-i18n-ph="f_time_ph" placeholder="e.g. 19:00 - 20:00">
+    <label class="f" data-i18n="f_act">Activity</label><input type="text" id="nbAct" data-i18n-ph="f_act_ph" placeholder="e.g. Evening reading">
+    <label class="f" data-i18n="f_type">Block type</label>
+    <select id="nbType"></select>
+    <button class="btn" id="nbAdd" data-i18n="add_btn">Add Block</button>
+  </div>
+</section>
+
+<section class="realm" id="r-tasks">
+  <div class="card">
+    <h3 data-i18n="tsk_title">📥 Task Diagnostics</h3>
+    <label class="f" data-i18n="tsk_q">What are you attempting or avoiding?</label>
+    <input type="text" id="taskName" data-i18n-ph="tsk_q_ph" placeholder="e.g. Filing tax forms">
+    <label class="f" data-i18n="dop_label">Intrinsic interest level</label>
+    <select id="taskDop"></select>
+    <label class="f" data-i18n="clar_label">Clarity of next step</label>
+    <select id="taskClar"></select>
+    <label class="f" data-i18n="urg_label">Urgency</label>
+    <div class="radio-row" id="taskUrg"></div>
+    <button class="btn" id="taskGo" data-i18n="diag_btn">Diagnose</button>
+  </div>
+  <div class="card" id="taskOut" style="display:none"><h3 data-i18n="strat_title">🛠️ Scaffolding Strategy</h3><div id="taskOutBody"></div></div>
+</section>
+
+<section class="realm" id="r-stator">
+  <div class="card">
+    <h3 data-i18n="stt_title">⏸️ Stator 501ms Circuit Breaker</h3>
+    <p class="desc" data-i18n="stt_desc">The pause between stimulus and response. Name the trigger, then hold the gate.</p>
+    <label class="f" data-i18n="trg_label">Incoming stimulus or trigger</label>
+    <textarea id="statorText" data-i18n-ph="trg_ph" placeholder="e.g. Passive-aggressive email, sudden urge to drop everything..."></textarea>
+    <button class="btn" id="statorBtn" style="width:100%" data-i18n="activate">🚀 Activate 5-Second Stator Lock</button>
+    <div class="prog" style="margin-top:12px"><div id="statorProg"></div></div>
+    <div id="statorMsg" style="font-size:.9rem;margin-top:8px"></div>
+  </div>
+</section>
+
+<section class="realm" id="r-buffer">
+  <div class="card">
+    <h3 data-i18n="buf_title">🧵 Multi-Thread Brain Buffer</h3>
+    <p class="desc" data-i18n="buf_desc">Offload background loops so working memory can focus.</p>
+    <input type="text" id="bufIn" data-i18n-ph="buf_ph" placeholder="Drop a background idea or open loop...">
+    <button class="btn" id="bufAdd" data-i18n="offload">➕ Offload to Buffer</button>
+  </div>
+  <div class="card"><h3><span data-i18n="threads_title">📋 Active Threads</span> <span id="bufCount"></span></h3><div id="bufList"></div>
+  <button class="btn ghost" id="bufClear" data-i18n="clear_buf">🧹 Clear Buffer</button></div>
+</section>
+
+<section class="realm" id="r-battery">
+  <div class="card">
+    <h3 data-i18n="bat_title">🔋 Somatic Battery Audit</h3>
+    <p class="desc" data-i18n="bat_desc">Hidden drains from background over-calculation.</p>
+    <label class="f" data-i18n="dr0">Self-censorship filter strain</label><input type="range" id="d0" min="0" max="100" value="30">
+    <label class="f" data-i18n="dr1">Social overthinking</label><input type="range" id="d1" min="0" max="100" value="45">
+    <label class="f" data-i18n="dr2">Hypervigilance scanning</label><input type="range" id="d2" min="0" max="100" value="25">
+    <label class="f" data-i18n="dr3">Open-loop stress</label><input type="range" id="d3" min="0" max="100" value="50">
+    <div class="bigmetric" id="battPct">65%</div>
+    <div style="text-align:center;font-size:.8rem;color:#94A3B8" data-i18n="avail">Available executive energy</div>
+    <div class="prog"><div id="battProg"></div></div>
+    <div id="battMsg"></div>
+  </div>
+</section>
+
+</main>
+<footer data-i18n="footer_txt">Dopamine &amp; Focus Protocol · runs 100% offline · nothing leaves this device</footer>
+<div class="scene" id="scene-bowl">
+  <button class="btn ghost" data-close="scene-bowl">← Back to the board</button>
+  <h2>🥣 Singing Bowl</h2>
+  <p class="hint">Circle your finger slowly around the rim and the bowl sings. Steady circles sing fuller. Tap the bowl to strike it.</p>
+  <div class="bowl-stage" id="bowStage">
+    <svg viewBox="0 0 300 300" aria-hidden="true">
+      <defs>
+        <radialGradient id="bowlGold" cx="50%" cy="35%" r="75%">
+          <stop offset="0%" stop-color="#E8C87A"/>
+          <stop offset="55%" stop-color="#C89B3C"/>
+          <stop offset="100%" stop-color="#6E4E14"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="150" cy="150" rx="138" ry="138" fill="none" stroke="#D9A441" stroke-width="3" opacity="0.35"/>
+      <ellipse cx="150" cy="150" rx="118" ry="118" fill="none" stroke="#D9A441" stroke-width="2" opacity="0.5"/>
+      <path d="M 32 150 A 118 118 0 0 0 268 150 A 118 60 0 0 1 32 150 Z" fill="url(#bowlGold)" opacity="0.92"/>
+      <ellipse cx="150" cy="150" rx="118" ry="34" fill="#2A1E0E" opacity="0.55"/>
+      <ellipse cx="150" cy="148" rx="104" ry="26" fill="#120B04"/>
+    </svg>
+    <div class="bowl-note"><div class="n" id="sbNoteBig">A</div><div class="f" id="sbHzBig">432.00 Hz</div></div>
+  </div>
+  <div style="max-width:420px;margin:0 auto">
+    <label class="f">Note</label>
+    <select id="sbNote"><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option selected>A</option><option>B</option></select>
+    <label class="f">Bowl</label>
+    <select id="sbType"><option value="tibetan">Tibetan — warm, complex</option><option value="crystal">Crystal — pure, long ring</option></select>
+    <button class="btn" id="sbStrike" style="width:100%">🔔 Strike the Bowl</button>
+  </div>
+</div>
+
+<div class="scene" id="scene-flute">
+  <button class="btn ghost" data-close="scene-flute">← Back to the board</button>
+  <h2>🎵 Flute</h2>
+  <p class="hint">Blow gently into the microphone to sound the flute — a harder blow makes a stronger tone. Cover the holes with your fingers to change notes. No mic? Hold the button below instead.</p>
+  <div style="max-width:420px;margin:0 auto">
+    <button class="btn" id="flMicBtn" style="width:100%">🎤 Enable Microphone</button>
+    <div class="val" id="flMicMsg"></div>
+    <label class="f">Blow sensitivity</label>
+    <input type="range" id="flSens" min="0" max="1" step="0.05" value="0.35">
+    <label class="f">Breath</label>
+    <div class="prog"><div id="flLevel"></div></div>
+    <div class="holes" id="fluteHoles">
+      <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+    </div>
+    <div class="timer-big" id="flNote" style="font-size:1.6rem">— Hz</div>
+    <button class="btn" id="flHold" style="width:100%">🫁 Hold to Sound (no mic)</button>
+  </div>
+</div>
+
+<div class="scene" id="scene-beats">
+  <button class="btn ghost" data-close="scene-beats">← Back to the board</button>
+  <h2>🥁 Beats &amp; Rhythm</h2>
+  <p class="hint">Tap the pads to play. Record a rhythm and loop it back, or build it step by step on the grid. Save what you like — patterns stay on this phone, and recordings download as a file.</p>
+  <div style="max-width:520px;margin:0 auto">
+    <div class="pads">
+      <button class="pad" data-inst="bowl">🥣 Bowl</button>
+      <button class="pad" data-inst="chime">🔔 Chime</button>
+      <button class="pad" data-inst="gong">🔔 Gong</button>
+      <button class="pad" data-inst="shaker">🪘 Shaker</button>
+    </div>
+    <button class="btn" id="recBtn">● Record Rhythm</button>
+    <button class="btn ghost" id="loopBtn">▶️ Play Loop</button>
+    <button class="btn ghost" id="recClear">Clear</button>
+    <div class="val" id="recMsg"></div>
+    <label class="f">Step grid — 16 steps, tap a square to place a hit</label>
+    <div id="stepGrid"></div>
+    <button class="btn ghost" id="gridPlay">▶️ Play Grid</button>
+    <label class="f">Save this pattern on the phone</label>
+    <input type="text" id="patName" placeholder="Pattern name, e.g. Morning bell">
+    <button class="btn" id="patSave">💾 Save Pattern</button>
+    <div id="patList" style="margin-top:10px"></div>
+    <label class="f">Record the room as audio</label>
+    <button class="btn" id="recAudBtn">● Record Audio</button>
+    <a id="audLink" style="display:none;color:#D9A441">⬇️ Download your recording</a>
+    <div class="val" id="audMsg"></div>
+  </div>
+</div>
+
+<script>
+/* ================= i18n string table ================= */
+const STRINGS = {
+en: {
+app_title:"🧠 Dopamine & Focus Protocol", app_sub:"Multi-channel soundboard & energy-aligned focus architecture · offline · private",
+lang_label:"🌐 Language",
+tab_mixer:"🎛️ Mixer", tab_timer:"⏱️ Sprint", tab_planner:"📅 Planner", tab_tasks:"⚡ Tasks", tab_stator:"⏸️ Stator", tab_buffer:"🧵 Buffer", tab_battery:"🔋 Battery", tab_patterns:"🌀 Patterns",
+mix_title:"🎚️ Procedural Studio Console", mix_desc:"Offline Web Audio engine. Layer rain, ocean, brown noise and binaural beats in real time. Use headphones for the beats.",
+power_on:"▶️ Power On Console", power_off:"⏸️ Power Off Console",
+ch_rain:"🌧️ Rain Atmosphere", ch_ocean:"🌊 Ocean Waves (LFO)", ch_brown:"🟤 Deep Brown Noise", ch_alpha:"🧠 Alpha Beats (10Hz)", ch_theta:"🧘 Theta Beats (6Hz)", ch_master:"🔊 Master Volume",
+tmr_title:"⏱️ Focus Sprint Timer", tmr_desc:"Anchor a deep-work block with a visible countdown.",
+tmr_obj:"Sprint objective", tmr_obj_ph:"Deep Focus Session", tmr_dur:"Duration (minutes)",
+start_sprint:"▶️ Start Sprint", stop_sprint:"⏹️ Stop Sprint", sprint_done:"Done 🎉", sprint_done_msg:"Sprint complete — step away, rest your eyes.",
+pln_title:"📅 Daily Flow Planner", pln_desc:"Blocks aligned to energy waves, not the clock.",
+flow_progress:"Flow progress", blocks_unit:"blocks",
+add_title:"➕ Add Flow Block", f_time:"Time range", f_time_ph:"e.g. 19:00 - 20:00", f_act:"Activity", f_act_ph:"e.g. Evening reading",
+f_type:"Block type", t_high:"High Focus", t_low:"Low Energy/Admin", t_rest:"Rest/Anchor", add_btn:"Add Block",
+need_both:"Give the block a time range and an activity.",
+plan_b0:"🌅 Morning Anchor (Hydration, Light, Stator Pause, Movement)",
+plan_b1:"⚡ High-Dopamine Sprint 1 (Prime Creative / Complex Problem)",
+plan_b2:"☕ Somatic Reset (Walk, Hydrate, Offload Brain Buffer)",
+plan_b3:"⚡ High-Dopamine Sprint 2 (Deep Work / High Lever)",
+plan_b4:"🥗 Nourishment & Decompression (No High-Stress Pings)",
+plan_b5:"🛠️ Admin & Low-Dopamine Maintenance (Batching tasks)",
+plan_b6:"⏸️ Midday Stator Reset & Sound Recharge",
+plan_b7:"🚀 Secondary Focus Wave or Creative Sandbox",
+plan_b8:"🧹 Daily Wrap & Buffer Archival (Clear open loops)",
+plan_b9:"🌙 Evening Shutdown (Unwind, Family, Zero Work Screen Time)",
+tsk_title:"📥 Task Diagnostics", tsk_q:"What are you attempting or avoiding?", tsk_q_ph:"e.g. Filing tax forms",
+dop_label:"Intrinsic interest level",
+dop_0:"Zero (Painful)", dop_1:"Low (Boring)", dop_2:"Neutral", dop_3:"Moderate", dop_4:"High (Hyperfocus)",
+clar_label:"Clarity of next step",
+clar_0:"Vague / Unknown", clar_1:"Fuzzy", clar_2:"Somewhat Clear", clar_3:"Crystal Clear",
+urg_label:"Urgency", urg_far:"Far away", urg_near:"Approaching", urg_now:"Imminent",
+diag_btn:"Diagnose", strat_title:"🛠️ Scaffolding Strategy", unnamed:"(unnamed task)", target_is:"Target:",
+msg_friction_t:"High dopamine friction.", msg_friction_d:"Brute force will cause paralysis.",
+msg_friction_1:"Micro-chunk: shrink entry to one 2-minute action.",
+msg_friction_2:"Ambient layer: power the Mixer — rain + alpha beats.",
+msg_friction_3:"Body double: run it alongside a sprint timer.",
+msg_engage_t:"Engagement path open.", msg_engage_d:"Ride the momentum — start the smallest visible piece now.",
+msg_ambig_t:"Ambiguity alarm.", msg_ambig_d:"Convert the objective into a physical verb: open the doc and write the first line.",
+msg_urgnow:"Imminent pressure detected. Your nervous system is already activated — channel it: one sprint, one target, no context-switching.",
+msg_urgfar:"Distant deadline. Manufacture imminence: schedule a 25-minute sprint for it today in the Planner.",
+stt_title:"⏸️ Stator 501ms Circuit Breaker", stt_desc:"The pause between stimulus and response. Name the trigger, then hold the gate.",
+trg_label:"Incoming stimulus or trigger", trg_ph:"e.g. Passive-aggressive email, sudden urge to drop everything...",
+activate:"🚀 Activate 5-Second Stator Lock",
+need_trigger:"Name the trigger first — write what just hit you.",
+holding:"Holding latency gate… do not act yet.",
+gate_done:"Stator gate complete. Prefrontal control restored. Now choose the response — the trigger doesn't get to choose it.",
+buf_title:"🧵 Multi-Thread Brain Buffer", buf_desc:"Offload background loops so working memory can focus.",
+buf_ph:"Drop a background idea or open loop...", offload:"➕ Offload to Buffer",
+threads_title:"📋 Active Threads", clear_buf:"🧹 Clear Buffer",
+bat_title:"🔋 Somatic Battery Audit", bat_desc:"Hidden drains from background over-calculation.",
+dr0:"Self-censorship filter strain", dr1:"Social overthinking", dr2:"Hypervigilance scanning", dr3:"Open-loop stress",
+avail:"Available executive energy",
+bat_low:"Depleted. Stop spending — offload loops to the Buffer and take a somatic reset.",
+bat_mid:"Running warm. Protect what's left: one sprint max, then rest.",
+bat_high:"Charged. Spend it on the highest-leverage block.",
+pat_title:"🌀 Patterns", pat_desc:"Animated fractal-style patterns to rest your gaze on. Pick a pattern, let the speed breathe, and pair it with the Mixer's alpha or theta beats.",
+pat_warn:"⚠️ Photosensitivity warning: animated, moving patterns can trigger seizures or discomfort in people who are sensitive to flashing or moving images, including people with photosensitive epilepsy. If you feel dizzy, sick, or unwell at any point, stop and look away. Never use patterns while driving or doing anything that needs your full attention.",
+pat_pattern:"Pattern", pat_spiral:"Spiral Mandala", pat_star:"Star Tunnel", pat_rose:"Rose Tunnel", pat_wave:"Wave Lattice",
+pat_speed:"Speed", pat_breathe_speed:"Speed breathing (slow → fast → slow, on its own)", pat_breath_toggle:"Breath pacer overlay",
+breath_in:"Breathe in…", breath_out:"…and slowly out",
+pat_dur:"Session length (minutes)", pat_start:"▶️ Start Pattern", pat_stop:"⏹️ Stop Pattern", pat_done:"Session complete — rest your eyes.",
+pat_sound_title:"🎧 Sound Pairing", pat_sound_desc:"Run the Mixer console's binaural beats underneath the pattern. Starting a pattern with a beat ticked powers the console on and ticks that channel for you — same engine, no second player.",
+pat_alpha:"Alpha beats (10 Hz) — relaxed awareness", pat_theta:"Theta beats (6 Hz) — deep calm",
+pat_sound_note:"Use headphones for the binaural beats. You can change levels any time on the Mixer tab.",
+learn_title:"📖 Learn Mode", learn_desc:"Paste any text — a lesson, notes, a passage. While the pattern runs, the app reads it aloud if this device supports speech; if not, it shows the text in a slow auto-scrolling reader instead.",
+learn_ph:"Paste the text you want to take in...", learn_on:"Take in my text while the pattern plays",
+learn_novoice:"Voice isn't available in this app shell, so here's your text as a slow auto-scrolling reader instead.",
+footer_txt:"Dopamine & Focus Protocol v0.3.0 · runs 100% offline · nothing leaves this device",
+ch_beat:"🎧 Binaural Beat", ch_bowl:"🥣 Singing Bowl", ch_flute:"🎵 Flute", ch_chimes:"🔔 Chimes", ch_gong:"🔔 Gong", ch_didge:"🎶 Didgeridoo Drone", ch_om:"🕉️ Om Drone", sess_title:"⏳ Sitting Timer", scenes_title:"🎛️ Play the Instruments"
+},
+es: {
+"app_title":"🧠 Dopamine & Focus Protocol",
+"app_sub":"Mesa de sonido multicanal y arquitectura de enfoque alineada con tu energía · sin conexión · privado",
+"lang_label":"🌐 Idioma",
+"tab_mixer":"🎛️ Mezclador",
+"tab_timer":"⏱️ Sprint",
+"tab_planner":"📅 Planificador",
+"tab_tasks":"⚡ Tareas",
+"tab_stator":"⏸️ Stator",
+"tab_buffer":"🧵 Búfer",
+"tab_battery":"🔋 Batería",
+"mix_title":"🎚️ Consola de estudio procedural",
+"mix_desc":"Motor de audio web sin conexión. Combina lluvia, océano, ruido marrón y pulsos binaurales en tiempo real. Usa auriculares para los pulsos.",
+"power_on":"▶️ Encender consola",
+"power_off":"⏸️ Apagar consola",
+"ch_rain":"🌧️ Ambiente de lluvia",
+"ch_ocean":"🌊 Olas del océano (LFO)",
+"ch_brown":"🟤 Ruido marrón profundo",
+"ch_alpha":"🧠 Pulsos alfa (10Hz)",
+"ch_theta":"🧘 Pulsos theta (6Hz)",
+"ch_master":"🔊 Volumen maestro",
+"tmr_title":"⏱️ Temporizador de sprint de enfoque",
+"tmr_desc":"Ancla un bloque de trabajo profundo con una cuenta atrás visible.",
+"tmr_obj":"Objetivo del sprint",
+"tmr_obj_ph":"Sesión de enfoque profundo",
+"tmr_dur":"Duración (minutos)",
+"start_sprint":"▶️ Iniciar sprint",
+"stop_sprint":"⏹️ Detener sprint",
+"sprint_done":"Listo 🎉",
+"sprint_done_msg":"Sprint completado: aléjate, descansa la vista.",
+"pln_title":"📅 Planificador de flujo diario",
+"pln_desc":"Bloques alineados con tus ondas de energía, no con el reloj.",
+"flow_progress":"Progreso del flujo",
+"blocks_unit":"bloques",
+"add_title":"➕ Añadir bloque de flujo",
+"f_time":"Rango horario",
+"f_time_ph":"p. ej. 19:00 - 20:00",
+"f_act":"Actividad",
+"f_act_ph":"p. ej. Lectura nocturna",
+"f_type":"Tipo de bloque",
+"t_high":"Enfoque alto",
+"t_low":"Energía baja/Admin",
+"t_rest":"Descanso/Ancla",
+"add_btn":"Añadir bloque",
+"need_both":"Dale al bloque un rango horario y una actividad.",
+"plan_b0":"🌅 Ancla matutina (Hidratación, luz, pausa Stator, movimiento)",
+"plan_b1":"⚡ Sprint 1 de alta dopamina (creatividad principal / problema complejo)",
+"plan_b2":"☕ Reinicio somático (caminar, hidratarse, vaciar el búfer mental)",
+"plan_b3":"⚡ Sprint 2 de alta dopamina (trabajo profundo / alto impacto)",
+"plan_b4":"🥗 Nutrición y descompresión (sin pings estresantes)",
+"plan_b5":"🛠️ Administración y mantenimiento de baja dopamina (agrupar tareas)",
+"plan_b6":"⏸️ Reinicio Stator del mediodía y recarga sonora",
+"plan_b7":"🚀 Segunda ola de enfoque o espacio creativo",
+"plan_b8":"🧹 Cierre diario y archivo del búfer (cerrar bucles abiertos)",
+"plan_b9":"🌙 Apagado nocturno (relajarse, familia, cero pantallas de trabajo)",
+"tsk_title":"📥 Diagnóstico de tareas",
+"tsk_q":"¿Qué estás intentando o evitando?",
+"tsk_q_ph":"p. ej. Presentar impuestos",
+"dop_label":"Nivel de interés intrínseco",
+"dop_0":"Cero (doloroso)",
+"dop_1":"Bajo (aburrido)",
+"dop_2":"Neutral",
+"dop_3":"Moderado",
+"dop_4":"Alto (hiperenfoque)",
+"clar_label":"Claridad del siguiente paso",
+"clar_0":"Vago / desconocido",
+"clar_1":"Difuso",
+"clar_2":"Algo claro",
+"clar_3":"Cristalino",
+"urg_label":"Urgencia",
+"urg_far":"Lejos",
+"urg_near":"Acercándose",
+"urg_now":"Inminente",
+"diag_btn":"Diagnosticar",
+"strat_title":"🛠️ Estrategia de andamiaje",
+"unnamed":"(tarea sin nombre)",
+"target_is":"Objetivo:",
+"msg_friction_t":"Alta fricción de dopamina.",
+"msg_friction_d":"La fuerza bruta causará parálisis.",
+"msg_friction_1":"Microfragmenta: reduce la entrada a una acción de 2 minutos.",
+"msg_friction_2":"Capa ambiental: enciende el mezclador — lluvia + pulsos alfa.",
+"msg_friction_3":"Compañía corporal: ejecútalo junto a un temporizador de sprint.",
+"msg_engage_t":"Vía de participación abierta.",
+"msg_engage_d":"Aprovecha el impulso: empieza ahora con la pieza visible más pequeña.",
+"msg_ambig_t":"Alarma de ambigüedad.",
+"msg_ambig_d":"Convierte el objetivo en un verbo físico: abre el documento y escribe la primera línea.",
+"msg_urgnow":"Presión inminente detectada. Tu sistema nervioso ya está activado: canalízalo — un sprint, un objetivo, sin cambiar de contexto.",
+"msg_urgfar":"Plazo lejano. Fabrica inminencia: programa hoy un sprint de 25 minutos en el planificador.",
+"stt_title":"⏸️ Interruptor Stator 501ms",
+"stt_desc":"La pausa entre el estímulo y la respuesta. Nombra el detonante y mantén la compuerta.",
+"trg_label":"Estímulo o detonante entrante",
+"trg_ph":"p. ej. Correo pasivo-agresivo, impulso repentino de dejarlo todo...",
+"activate":"🚀 Activar bloqueo Stator de 5 segundos",
+"need_trigger":"Nombra primero el detonante: escribe lo que te acaba de golpear.",
+"holding":"Manteniendo la compuerta de latencia… no actúes todavía.",
+"gate_done":"Compuerta Stator completada. Control prefrontal restaurado. Ahora elige la respuesta: el detonante no la elige.",
+"buf_title":"🧵 Búfer mental multihilo",
+"buf_desc":"Descarga los bucles de fondo para que la memoria de trabajo se concentre.",
+"buf_ph":"Suelta una idea de fondo o un bucle abierto...",
+"offload":"➕ Descargar al búfer",
+"threads_title":"📋 Hilos activos",
+"clear_buf":"🧹 Vaciar búfer",
+"bat_title":"🔋 Auditoría de batería somática",
+"bat_desc":"Drenajes ocultos por sobrecálculo de fondo.",
+"dr0":"Tensión del filtro de autocensura",
+"dr1":"Sobrepensar lo social",
+"dr2":"Escaneo de hipervigilancia",
+"dr3":"Estrés de bucles abiertos",
+"avail":"Energía ejecutiva disponible",
+"bat_low":"Agotado. Deja de gastar: descarga bucles al búfer y haz un reinicio somático.",
+"bat_mid":"Calentándose. Protege lo que queda: un sprint como máximo, luego descansa.",
+"bat_high":"Cargado. Gástalo en el bloque de mayor impacto.",
+"footer_txt":"Dopamine & Focus Protocol · funciona 100% sin conexión · nada sale de este dispositivo"
+},
+fr: {
+"app_title":"🧠 Dopamine & Focus Protocol",
+"app_sub":"Table de mixage multicanal et architecture de concentration alignée sur l'énergie · hors ligne · privé",
+"lang_label":"🌐 Langue",
+"tab_mixer":"🎛️ Mixeur",
+"tab_timer":"⏱️ Sprint",
+"tab_planner":"📅 Planificateur",
+"tab_tasks":"⚡ Tâches",
+"tab_stator":"⏸️ Stator",
+"tab_buffer":"🧵 Tampon",
+"tab_battery":"🔋 Batterie",
+"mix_title":"🎚️ Console studio procédurale",
+"mix_desc":"Moteur audio web hors ligne. Superposez pluie, océan, bruit brun et battements binauraux en temps réel. Utilisez un casque pour les battements.",
+"power_on":"▶️ Allumer la console",
+"power_off":"⏸️ Éteindre la console",
+"ch_rain":"🌧️ Ambiance pluie",
+"ch_ocean":"🌊 Vagues océan (LFO)",
+"ch_brown":"🟤 Bruit brun profond",
+"ch_alpha":"🧠 Battements alpha (10Hz)",
+"ch_theta":"🧘 Battements thêta (6Hz)",
+"ch_master":"🔊 Volume général",
+"tmr_title":"⏱️ Minuteur de sprint de concentration",
+"tmr_desc":"Ancrez un bloc de travail profond avec un compte à rebours visible.",
+"tmr_obj":"Objectif du sprint",
+"tmr_obj_ph":"Session de concentration profonde",
+"tmr_dur":"Durée (minutes)",
+"start_sprint":"▶️ Démarrer le sprint",
+"stop_sprint":"⏹️ Arrêter le sprint",
+"sprint_done":"Terminé 🎉",
+"sprint_done_msg":"Sprint terminé — éloignez-vous, reposez vos yeux.",
+"pln_title":"📅 Planificateur de flux quotidien",
+"pln_desc":"Des blocs alignés sur vos vagues d'énergie, pas sur l'horloge.",
+"flow_progress":"Progression du flux",
+"blocks_unit":"blocs",
+"add_title":"➕ Ajouter un bloc de flux",
+"f_time":"Plage horaire",
+"f_time_ph":"p. ex. 19:00 - 20:00",
+"f_act":"Activité",
+"f_act_ph":"p. ex. Lecture du soir",
+"f_type":"Type de bloc",
+"t_high":"Concentration haute",
+"t_low":"Basse énergie/Admin",
+"t_rest":"Repos/Ancrage",
+"add_btn":"Ajouter le bloc",
+"need_both":"Donnez au bloc une plage horaire et une activité.",
+"plan_b0":"🌅 Ancrage du matin (Hydratation, lumière, pause Stator, mouvement)",
+"plan_b1":"⚡ Sprint 1 haute dopamine (créativité principale / problème complexe)",
+"plan_b2":"☕ Réinitialisation somatique (marche, hydratation, vider le tampon mental)",
+"plan_b3":"⚡ Sprint 2 haute dopamine (travail profond / fort impact)",
+"plan_b4":"🥗 Nutrition et décompression (aucune notification stressante)",
+"plan_b5":"🛠️ Admin et maintenance basse dopamine (regrouper les tâches)",
+"plan_b6":"⏸️ Réinitialisation Stator de midi et recharge sonore",
+"plan_b7":"🚀 Deuxième vague de concentration ou bac à sable créatif",
+"plan_b8":"🧹 Clôture du jour et archivage du tampon (fermer les boucles ouvertes)",
+"plan_b9":"🌙 Extinction du soir (détente, famille, zéro écran de travail)",
+"tsk_title":"📥 Diagnostic des tâches",
+"tsk_q":"Qu'essayez-vous de faire ou d'éviter ?",
+"tsk_q_ph":"p. ex. Déclarer ses impôts",
+"dop_label":"Niveau d'intérêt intrinsèque",
+"dop_0":"Zéro (douloureux)",
+"dop_1":"Faible (ennuyeux)",
+"dop_2":"Neutre",
+"dop_3":"Modéré",
+"dop_4":"Élevé (hyperfocus)",
+"clar_label":"Clarté de la prochaine étape",
+"clar_0":"Vague / inconnu",
+"clar_1":"Flou",
+"clar_2":"Assez clair",
+"clar_3":"Cristallin",
+"urg_label":"Urgence",
+"urg_far":"Lointaine",
+"urg_near":"Approche",
+"urg_now":"Imminente",
+"diag_btn":"Diagnostiquer",
+"strat_title":"🛠️ Stratégie d'échafaudage",
+"unnamed":"(tâche sans nom)",
+"target_is":"Cible :",
+"msg_friction_t":"Friction dopaminergique élevée.",
+"msg_friction_d":"La force brute provoquera la paralysie.",
+"msg_friction_1":"Micro-découpe : réduisez l'entrée à une action de 2 minutes.",
+"msg_friction_2":"Couche d'ambiance : allumez le mixeur — pluie + battements alpha.",
+"msg_friction_3":"Doublure corporelle : exécutez-la avec un minuteur de sprint.",
+"msg_engage_t":"Voie d'engagement ouverte.",
+"msg_engage_d":"Surfez sur l'élan — commencez maintenant par le plus petit morceau visible.",
+"msg_ambig_t":"Alarme d'ambiguïté.",
+"msg_ambig_d":"Convertissez l'objectif en verbe physique : ouvrez le doc et écrivez la première ligne.",
+"msg_urgnow":"Pression imminente détectée. Votre système nerveux est déjà activé — canalisez-le : un sprint, une cible, aucun changement de contexte.",
+"msg_urgfar":"Échéance lointaine. Fabriquez l'imminence : planifiez aujourd'hui un sprint de 25 minutes dans le planificateur.",
+"stt_title":"⏸️ Disjoncteur Stator 501ms",
+"stt_desc":"La pause entre le stimulus et la réponse. Nommez le déclencheur, puis tenez la porte.",
+"trg_label":"Stimulus ou déclencheur entrant",
+"trg_ph":"p. ex. e-mail passif-agressif, envie soudaine de tout abandonner...",
+"activate":"🚀 Activer le verrou Stator de 5 secondes",
+"need_trigger":"Nommez d'abord le déclencheur — écrivez ce qui vient de vous frapper.",
+"holding":"Maintien de la porte de latence… n'agissez pas encore.",
+"gate_done":"Porte Stator franchie. Contrôle préfrontal restauré. Choisissez maintenant la réponse — le déclencheur ne la choisit pas.",
+"buf_title":"🧵 Tampon mental multifil",
+"buf_desc":"Déchargez les boucles d'arrière-plan pour libérer la mémoire de travail.",
+"buf_ph":"Déposez une idée d'arrière-plan ou une boucle ouverte...",
+"offload":"➕ Décharger vers le tampon",
+"threads_title":"📋 Fils actifs",
+"clear_buf":"🧹 Vider le tampon",
+"bat_title":"🔋 Audit de batterie somatique",
+"bat_desc":"Fuites cachées dues aux surcalculs d'arrière-plan.",
+"dr0":"Tension du filtre d'autocensure",
+"dr1":"Ruminer le social",
+"dr2":"Balayage d'hypervigilance",
+"dr3":"Stress des boucles ouvertes",
+"avail":"Énergie exécutive disponible",
+"bat_low":"Épuisé. Cessez de dépenser — déchargez les boucles vers le tampon et faites une réinitialisation somatique.",
+"bat_mid":"Ça chauffe. Protégez ce qui reste : un sprint maximum, puis reposez-vous.",
+"bat_high":"Chargé. Dépensez-le sur le bloc à plus fort impact.",
+"footer_txt":"Dopamine & Focus Protocol · 100 % hors ligne · rien ne quitte cet appareil"
+},
+de: {
+"app_title":"🧠 Dopamine & Focus Protocol",
+"app_sub":"Mehrkanal-Soundboard & energieorientierte Fokus-Architektur · offline · privat",
+"lang_label":"🌐 Sprache",
+"tab_mixer":"🎛️ Mixer",
+"tab_timer":"⏱️ Sprint",
+"tab_planner":"📅 Planer",
+"tab_tasks":"⚡ Aufgaben",
+"tab_stator":"⏸️ Stator",
+"tab_buffer":"🧵 Puffer",
+"tab_battery":"🔋 Akku",
+"mix_title":"🎚️ Prozedurale Studio-Konsole",
+"mix_desc":"Offline-Web-Audio-Engine. Mische Regen, Ozean, braunes Rauschen und binaurale Beats in Echtzeit. Kopfhörer für die Beats verwenden.",
+"power_on":"▶️ Konsole einschalten",
+"power_off":"⏸️ Konsole ausschalten",
+"ch_rain":"🌧️ Regen-Atmosphäre",
+"ch_ocean":"🌊 Meereswellen (LFO)",
+"ch_brown":"🟤 Tiefes braunes Rauschen",
+"ch_alpha":"🧠 Alpha-Beats (10Hz)",
+"ch_theta":"🧘 Theta-Beats (6Hz)",
+"ch_master":"🔊 Master-Lautstärke",
+"tmr_title":"⏱️ Fokus-Sprint-Timer",
+"tmr_desc":"Verankere einen Deep-Work-Block mit sichtbarem Countdown.",
+"tmr_obj":"Sprint-Ziel",
+"tmr_obj_ph":"Tiefenfokus-Session",
+"tmr_dur":"Dauer (Minuten)",
+"start_sprint":"▶️ Sprint starten",
+"stop_sprint":"⏹️ Sprint stoppen",
+"sprint_done":"Fertig 🎉",
+"sprint_done_msg":"Sprint geschafft — steh auf, lass die Augen ruhen.",
+"pln_title":"📅 Tages-Flow-Planer",
+"pln_desc":"Blöcke im Einklang mit deinen Energiewellen, nicht mit der Uhr.",
+"flow_progress":"Flow-Fortschritt",
+"blocks_unit":"Blöcke",
+"add_title":"➕ Flow-Block hinzufügen",
+"f_time":"Zeitraum",
+"f_time_ph":"z. B. 19:00 - 20:00",
+"f_act":"Aktivität",
+"f_act_ph":"z. B. Abendlektüre",
+"f_type":"Blocktyp",
+"t_high":"Hoher Fokus",
+"t_low":"Wenig Energie/Admin",
+"t_rest":"Ruhe/Anker",
+"add_btn":"Block hinzufügen",
+"need_both":"Gib dem Block einen Zeitraum und eine Aktivität.",
+"plan_b0":"🌅 Morgen-Anker (Hydration, Licht, Stator-Pause, Bewegung)",
+"plan_b1":"⚡ Hochdopamin-Sprint 1 (Kreativität / komplexes Problem)",
+"plan_b2":"☕ Somatischer Reset (Gehen, trinken, mentalen Puffer leeren)",
+"plan_b3":"⚡ Hochdopamin-Sprint 2 (Deep Work / hohe Hebelwirkung)",
+"plan_b4":"🥗 Nahrung & Dekompression (keine Stress-Pings)",
+"plan_b5":"🛠️ Admin & Niedrigdopamin-Wartung (Aufgaben bündeln)",
+"plan_b6":"⏸️ Mittags-Stator-Reset & Sound-Aufladung",
+"plan_b7":"🚀 Zweite Fokuswelle oder kreativer Sandkasten",
+"plan_b8":"🧹 Tagesabschluss & Puffer-Archiv (offene Schleifen schließen)",
+"plan_b9":"🌙 Abend-Shutdown (entspannen, Familie, null Arbeitsbildschirm)",
+"tsk_title":"📥 Aufgaben-Diagnose",
+"tsk_q":"Was versuchst du anzugehen oder zu vermeiden?",
+"tsk_q_ph":"z. B. Steuererklärung",
+"dop_label":"Intrinsisches Interessenniveau",
+"dop_0":"Null (schmerzhaft)",
+"dop_1":"Niedrig (langweilig)",
+"dop_2":"Neutral",
+"dop_3":"Mittel",
+"dop_4":"Hoch (Hyperfokus)",
+"clar_label":"Klarheit des nächsten Schritts",
+"clar_0":"Vage / unbekannt",
+"clar_1":"Verschwommen",
+"clar_2":"Ziemlich klar",
+"clar_3":"Kristallklar",
+"urg_label":"Dringlichkeit",
+"urg_far":"Fern",
+"urg_near":"Nähert sich",
+"urg_now":"Unmittelbar",
+"diag_btn":"Diagnostizieren",
+"strat_title":"🛠️ Gerüst-Strategie",
+"unnamed":"(unbenannte Aufgabe)",
+"target_is":"Ziel:",
+"msg_friction_t":"Hohe Dopamin-Reibung.",
+"msg_friction_d":"Rohe Gewalt führt zur Lähmung.",
+"msg_friction_1":"Mikro-Chunking: Einstieg auf eine 2-Minuten-Aktion schrumpfen.",
+"msg_friction_2":"Ambiente-Ebene: Mixer einschalten — Regen + Alpha-Beats.",
+"msg_friction_3":"Body Doubling: mit Sprint-Timer parallel ausführen.",
+"msg_engage_t":"Engagement-Pfad offen.",
+"msg_engage_d":"Nutze den Schwung — starte jetzt mit dem kleinsten sichtbaren Stück.",
+"msg_ambig_t":"Mehrdeutigkeits-Alarm.",
+"msg_ambig_d":"Ziel in ein physisches Verb verwandeln: Dok öffnen und erste Zeile schreiben.",
+"msg_urgnow":"Unmittelbarer Druck erkannt. Dein Nervensystem ist bereits aktiviert — kanalisiere es: ein Sprint, ein Ziel, kein Kontextwechsel.",
+"msg_urgfar":"Ferne Deadline. Imminenz erzeugen: heute einen 25-Minuten-Sprint im Planer einplanen.",
+"stt_title":"⏸️ Stator 501ms-Schutzschalter",
+"stt_desc":"Die Pause zwischen Reiz und Reaktion. Benenne den Trigger und halte das Tor.",
+"trg_label":"Eingehender Reiz oder Trigger",
+"trg_ph":"z. B. passiv-aggressive E-Mail, plötzlicher Drang, alles hinzuschmeißen...",
+"activate":"🚀 5-Sekunden-Stator-Sperre aktivieren",
+"need_trigger":"Benenne zuerst den Trigger — schreib auf, was dich gerade getroffen hat.",
+"holding":"Latenz-Tor wird gehalten… noch nicht handeln.",
+"gate_done":"Stator-Tor durchlaufen. Präfrontale Kontrolle wiederhergestellt. Wähle jetzt die Reaktion — der Trigger wählt sie nicht.",
+"buf_title":"🧵 Multithread-Gedankenpuffer",
+"buf_desc":"Hintergrundschleifen auslagern, damit das Arbeitsgedächtnis fokussieren kann.",
+"buf_ph":"Hintergrundidee oder offene Schleife ablegen...",
+"offload":"➕ In Puffer auslagern",
+"threads_title":"📋 Aktive Threads",
+"clear_buf":"🧹 Puffer leeren",
+"bat_title":"🔋 Somatischer Akku-Audit",
+"bat_desc":"Versteckte Lecks durch Hintergrund-Überberechnung.",
+"dr0":"Belastung durch Selbstzensur-Filter",
+"dr1":"Soziales Grübeln",
+"dr2":"Hypervigilanz-Scanning",
+"dr3":"Offene-Schleifen-Stress",
+"avail":"Verfügbare exekutive Energie",
+"bat_low":"Leer. Nicht mehr ausgeben — Schleifen in den Puffer auslagern und somatischen Reset machen.",
+"bat_mid":"Wird warm. Schütze den Rest: höchstens ein Sprint, dann ruhen.",
+"bat_high":"Geladen. Setze es für den Block mit der größten Hebelwirkung ein.",
+"footer_txt":"Dopamine & Focus Protocol · 100 % offline · nichts verlässt dieses Gerät"
+},
+it: {
+"app_title":"🧠 Dopamine & Focus Protocol",
+"app_sub":"Mixer audio multicanale e architettura di focus allineata all'energia · offline · privato",
+"lang_label":"🌐 Lingua",
+"tab_mixer":"🎛️ Mixer",
+"tab_timer":"⏱️ Sprint",
+"tab_planner":"📅 Pianificatore",
+"tab_tasks":"⚡ Attività",
+"tab_stator":"⏸️ Stator",
+"tab_buffer":"🧵 Buffer",
+"tab_battery":"🔋 Batteria",
+"mix_title":"🎚️ Console studio procedurale",
+"mix_desc":"Motore audio web offline. Sovrapponi pioggia, oceano, rumore marrone e battiti binaurali in tempo reale. Usa le cuffie per i battiti.",
+"power_on":"▶️ Accendi console",
+"power_off":"⏸️ Spegni console",
+"ch_rain":"🌧️ Atmosfera pioggia",
+"ch_ocean":"🌊 Onde dell'oceano (LFO)",
+"ch_brown":"🟤 Rumore marrone profondo",
+"ch_alpha":"🧠 Battiti alfa (10Hz)",
+"ch_theta":"🧘 Battiti theta (6Hz)",
+"ch_master":"🔊 Volume master",
+"tmr_title":"⏱️ Timer sprint di focus",
+"tmr_desc":"Ancora un blocco di lavoro profondo con un conto alla rovescia visibile.",
+"tmr_obj":"Obiettivo dello sprint",
+"tmr_obj_ph":"Sessione di focus profondo",
+"tmr_dur":"Durata (minuti)",
+"start_sprint":"▶️ Avvia sprint",
+"stop_sprint":"⏹️ Ferma sprint",
+"sprint_done":"Fatto 🎉",
+"sprint_done_msg":"Sprint completato: allontanati, riposa gli occhi.",
+"pln_title":"📅 Pianificatore di flusso giornaliero",
+"pln_desc":"Blocchi allineati alle tue onde di energia, non all'orologio.",
+"flow_progress":"Avanzamento del flusso",
+"blocks_unit":"blocchi",
+"add_title":"➕ Aggiungi blocco di flusso",
+"f_time":"Fascia oraria",
+"f_time_ph":"es. 19:00 - 20:00",
+"f_act":"Attività",
+"f_act_ph":"es. Lettura serale",
+"f_type":"Tipo di blocco",
+"t_high":"Focus alto",
+"t_low":"Bassa energia/Admin",
+"t_rest":"Riposo/Ancora",
+"add_btn":"Aggiungi blocco",
+"need_both":"Dai al blocco una fascia oraria e un'attività.",
+"plan_b0":"🌅 Ancora del mattino (Idratazione, luce, pausa Stator, movimento)",
+"plan_b1":"⚡ Sprint 1 ad alta dopamina (creatività principale / problema complesso)",
+"plan_b2":"☕ Reset somatico (camminata, idratazione, svuota il buffer mentale)",
+"plan_b3":"⚡ Sprint 2 ad alta dopamina (lavoro profondo / alto impatto)",
+"plan_b4":"🥗 Nutrimento e decompressione (niente ping stressanti)",
+"plan_b5":"🛠️ Amministrazione e manutenzione a bassa dopamina (raggruppa attività)",
+"plan_b6":"⏸️ Reset Stator di mezzogiorno e ricarica sonora",
+"plan_b7":"🚀 Seconda ondata di focus o sandbox creativa",
+"plan_b8":"🧹 Chiusura giornaliera e archivio buffer (chiudi i loop aperti)",
+"plan_b9":"🌙 Spegnimento serale (relax, famiglia, zero schermi di lavoro)",
+"tsk_title":"📥 Diagnostica attività",
+"tsk_q":"Cosa stai cercando di fare o di evitare?",
+"tsk_q_ph":"es. Dichiarazione dei redditi",
+"dop_label":"Livello di interesse intrinseco",
+"dop_0":"Zero (doloroso)",
+"dop_1":"Basso (noioso)",
+"dop_2":"Neutro",
+"dop_3":"Moderato",
+"dop_4":"Alto (iperfocus)",
+"clar_label":"Chiarezza del prossimo passo",
+"clar_0":"Vago / sconosciuto",
+"clar_1":"Confuso",
+"clar_2":"Abbastanza chiaro",
+"clar_3":"Cristallino",
+"urg_label":"Urgenza",
+"urg_far":"Lontana",
+"urg_near":"Si avvicina",
+"urg_now":"Imminente",
+"diag_btn":"Diagnostica",
+"strat_title":"🛠️ Strategia di impalcatura",
+"unnamed":"(attività senza nome)",
+"target_is":"Obiettivo:",
+"msg_friction_t":"Alta frizione dopaminergica.",
+"msg_friction_d":"La forza bruta causerà paralisi.",
+"msg_friction_1":"Micro-frammentazione: riduci l'ingresso a un'azione da 2 minuti.",
+"msg_friction_2":"Livello ambientale: accendi il mixer — pioggia + battiti alfa.",
+"msg_friction_3":"Body doubling: eseguilo insieme a un timer di sprint.",
+"msg_engage_t":"Percorso di coinvolgimento aperto.",
+"msg_engage_d":"Cavalca lo slancio: inizia ora dal pezzo visibile più piccolo.",
+"msg_ambig_t":"Allarme ambiguità.",
+"msg_ambig_d":"Converti l'obiettivo in un verbo fisico: apri il documento e scrivi la prima riga.",
+"msg_urgnow":"Rilevata pressione imminente. Il tuo sistema nervoso è già attivato: incanalalo — uno sprint, un obiettivo, nessun cambio di contesto.",
+"msg_urgfar":"Scadenza lontana. Crea imminenza: programma oggi uno sprint da 25 minuti nel pianificatore.",
+"stt_title":"⏸️ Interruttore Stator 501ms",
+"stt_desc":"La pausa tra stimolo e risposta. Nomina il trigger, poi tieni il cancello.",
+"trg_label":"Stimolo o trigger in arrivo",
+"trg_ph":"es. Email passivo-aggressiva, impulso improvviso di mollare tutto...",
+"activate":"🚀 Attiva blocco Stator da 5 secondi",
+"need_trigger":"Prima nomina il trigger: scrivi cosa ti ha appena colpito.",
+"holding":"Mantenimento del cancello di latenza… non agire ancora.",
+"gate_done":"Cancello Stator superato. Controllo prefrontale ripristinato. Ora scegli la risposta: non la sceglie il trigger.",
+"buf_title":"🧵 Buffer mentale multithread",
+"buf_desc":"Scarica i loop di fondo così la memoria di lavoro può concentrarsi.",
+"buf_ph":"Lascia un'idea di fondo o un loop aperto...",
+"offload":"➕ Scarica nel buffer",
+"threads_title":"📋 Thread attivi",
+"clear_buf":"🧹 Svuota buffer",
+"bat_title":"🔋 Audit batteria somatica",
+"bat_desc":"Perdite nascoste da sovraccalcolo di fondo.",
+"dr0":"Sforzo del filtro di autocensura",
+"dr1":"Rimuginare sul sociale",
+"dr2":"Scansione da ipervigilanza",
+"dr3":"Stress da loop aperti",
+"avail":"Energia esecutiva disponibile",
+"bat_low":"Scarica. Smetti di spendere: scarica i loop nel buffer e fai un reset somatico.",
+"bat_mid":"Si sta scaldando. Proteggi ciò che resta: al massimo uno sprint, poi riposa.",
+"bat_high":"Carica. Spendila sul blocco a più alto impatto.",
+"footer_txt":"Dopamine & Focus Protocol · 100% offline · niente esce da questo dispositivo"
+},
+pt: {
+"app_title":"🧠 Dopamine & Focus Protocol",
+"app_sub":"Mesa de som multicanal e arquitetura de foco alinhada à energia · offline · privado",
+"lang_label":"🌐 Idioma",
+"tab_mixer":"🎛️ Mixer",
+"tab_timer":"⏱️ Sprint",
+"tab_planner":"📅 Planejador",
+"tab_tasks":"⚡ Tarefas",
+"tab_stator":"⏸️ Stator",
+"tab_buffer":"🧵 Buffer",
+"tab_battery":"🔋 Bateria",
+"mix_title":"🎚️ Console de estúdio procedural",
+"mix_desc":"Motor de áudio web offline. Combine chuva, oceano, ruído marrom e batidas binaurais em tempo real. Use fones para as batidas.",
+"power_on":"▶️ Ligar console",
+"power_off":"⏸️ Desligar console",
+"ch_rain":"🌧️ Atmosfera de chuva",
+"ch_ocean":"🌊 Ondas do oceano (LFO)",
+"ch_brown":"🟤 Ruído marrom profundo",
+"ch_alpha":"🧠 Batidas alfa (10Hz)",
+"ch_theta":"🧘 Batidas teta (6Hz)",
+"ch_master":"🔊 Volume geral",
+"tmr_title":"⏱️ Temporizador de sprint de foco",
+"tmr_desc":"Ancore um bloco de trabalho profundo com uma contagem regressiva visível.",
+"tmr_obj":"Objetivo do sprint",
+"tmr_obj_ph":"Sessão de foco profundo",
+"tmr_dur":"Duração (minutos)",
+"start_sprint":"▶️ Iniciar sprint",
+"stop_sprint":"⏹️ Parar sprint",
+"sprint_done":"Pronto 🎉",
+"sprint_done_msg":"Sprint concluído — afaste-se, descanse os olhos.",
+"pln_title":"📅 Planejador de fluxo diário",
+"pln_desc":"Blocos alinhados às suas ondas de energia, não ao relógio.",
+"flow_progress":"Progresso do fluxo",
+"blocks_unit":"blocos",
+"add_title":"➕ Adicionar bloco de fluxo",
+"f_time":"Intervalo de tempo",
+"f_time_ph":"ex. 19:00 - 20:00",
+"f_act":"Atividade",
+"f_act_ph":"ex. Leitura noturna",
+"f_type":"Tipo de bloco",
+"t_high":"Foco alto",
+"t_low":"Baixa energia/Admin",
+"t_rest":"Descanso/Âncora",
+"add_btn":"Adicionar bloco",
+"need_both":"Dê ao bloco um intervalo de tempo e uma atividade.",
+"plan_b0":"🌅 Âncora da manhã (Hidratação, luz, pausa Stator, movimento)",
+"plan_b1":"⚡ Sprint 1 de alta dopamina (criatividade principal / problema complexo)",
+"plan_b2":"☕ Reset somático (caminhada, hidratação, esvaziar o buffer mental)",
+"plan_b3":"⚡ Sprint 2 de alta dopamina (trabalho profundo / alto impacto)",
+"plan_b4":"🥗 Nutrição e descompressão (sem pings estressantes)",
+"plan_b5":"🛠️ Administração e manutenção de baixa dopamina (agrupar tarefas)",
+"plan_b6":"⏸️ Reset Stator do meio-dia e recarga sonora",
+"plan_b7":"🚀 Segunda onda de foco ou caixa de areia criativa",
+"plan_b8":"🧹 Encerramento diário e arquivo do buffer (fechar loops abertos)",
+"plan_b9":"🌙 Desligamento noturno (relaxar, família, zero telas de trabalho)",
+"tsk_title":"📥 Diagnóstico de tarefas",
+"tsk_q":"O que você está tentando fazer ou evitar?",
+"tsk_q_ph":"ex. Declaração de imposto",
+"dop_label":"Nível de interesse intrínseco",
+"dop_0":"Zero (doloroso)",
+"dop_1":"Baixo (chato)",
+"dop_2":"Neutro",
+"dop_3":"Moderado",
+"dop_4":"Alto (hiperfoco)",
+"clar_label":"Clareza do próximo passo",
+"clar_0":"Vago / desconhecido",
+"clar_1":"Confuso",
+"clar_2":"Razoavelmente claro",
+"clar_3":"Cristalino",
+"urg_label":"Urgência",
+"urg_far":"Distante",
+"urg_near":"Se aproximando",
+"urg_now":"Iminente",
+"diag_btn":"Diagnosticar",
+"strat_title":"🛠️ Estratégia de andaime",
+"unnamed":"(tarefa sem nome)",
+"target_is":"Alvo:",
+"msg_friction_t":"Alta fricção de dopamina.",
+"msg_friction_d":"Força bruta causará paralisia.",
+"msg_friction_1":"Microfatiamento: reduza a entrada a uma ação de 2 minutos.",
+"msg_friction_2":"Camada ambiente: ligue o mixer — chuva + batidas alfa.",
+"msg_friction_3":"Dupla corporal: execute junto a um temporizador de sprint.",
+"msg_engage_t":"Caminho de engajamento aberto.",
+"msg_engage_d":"Aproveite o impulso — comece agora pelo menor pedaço visível.",
+"msg_ambig_t":"Alarme de ambiguidade.",
+"msg_ambig_d":"Converta o objetivo em um verbo físico: abra o documento e escreva a primeira linha.",
+"msg_urgnow":"Pressão iminente detectada. Seu sistema nervoso já está ativado — canalize: um sprint, um alvo, sem trocar de contexto.",
+"msg_urgfar":"Prazo distante. Fabrique iminência: agende hoje um sprint de 25 minutos no planejador.",
+"stt_title":"⏸️ Disjuntor Stator 501ms",
+"stt_desc":"A pausa entre estímulo e resposta. Nomeie o gatilho e segure o portão.",
+"trg_label":"Estímulo ou gatilho recebido",
+"trg_ph":"ex. E-mail passivo-agressivo, vontade súbita de largar tudo...",
+"activate":"🚀 Ativar trava Stator de 5 segundos",
+"need_trigger":"Nomeie primeiro o gatilho — escreva o que acabou de te atingir.",
+"holding":"Segurando o portão de latência… não aja ainda.",
+"gate_done":"Portão Stator concluído. Controle pré-frontal restaurado. Agora escolha a resposta — o gatilho não a escolhe.",
+"buf_title":"🧵 Buffer mental multithread",
+"buf_desc":"Descarregue os loops de fundo para a memória de trabalho focar.",
+"buf_ph":"Solte uma ideia de fundo ou um loop aberto...",
+"offload":"➕ Descarregar no buffer",
+"threads_title":"📋 Threads ativos",
+"clear_buf":"🧹 Limpar buffer",
+"bat_title":"🔋 Auditoria de bateria somática",
+"bat_desc":"Drenos ocultos por sobrecálculo de fundo.",
+"dr0":"Tensão do filtro de autocensura",
+"dr1":"Ruminar o social",
+"dr2":"Varredura de hipervigilância",
+"dr3":"Estresse de loops abertos",
+"avail":"Energia executiva disponível",
+"bat_low":"Esgotado. Pare de gastar — descarregue os loops no buffer e faça um reset somático.",
+"bat_mid":"Esquentando. Proteja o que resta: no máximo um sprint, depois descanse.",
+"bat_high":"Carregado. Gaste no bloco de maior impacto.",
+"footer_txt":"Dopamine & Focus Protocol · 100% offline · nada sai deste dispositivo"
+},
+nl: {
+"app_title":"🧠 Dopamine & Focus Protocol",
+"app_sub":"Multikanaals klankbord & energiegerichte focusarchitectuur · offline · privé",
+"lang_label":"🌐 Taal",
+"tab_mixer":"🎛️ Mixer",
+"tab_timer":"⏱️ Sprint",
+"tab_planner":"📅 Planner",
+"tab_tasks":"⚡ Taken",
+"tab_stator":"⏸️ Stator",
+"tab_buffer":"🧵 Buffer",
+"tab_battery":"🔋 Batterij",
+"mix_title":"🎚️ Procedurele studioconsole",
+"mix_desc":"Offline Web Audio-engine. Laag regen, oceaangeluid, brown noise en binaurale beats in realtime. Gebruik een koptelefoon voor de beats.",
+"power_on":"▶️ Console aanzetten",
+"power_off":"⏸️ Console uitzetten",
+"ch_rain":"🌧️ Regensfeer",
+"ch_ocean":"🌊 Oceaangolven (LFO)",
+"ch_brown":"🟤 Diepe brown noise",
+"ch_alpha":"🧠 Alfabeats (10Hz)",
+"ch_theta":"🧘 Thetabeats (6Hz)",
+"ch_master":"🔊 Mastervolume",
+"tmr_title":"⏱️ Focussprint-timer",
+"tmr_desc":"Veranker een deepwork-blok met een zichtbare countdown.",
+"tmr_obj":"Sprintdoel",
+"tmr_obj_ph":"Diepe focussessie",
+"tmr_dur":"Duur (minuten)",
+"start_sprint":"▶️ Sprint starten",
+"stop_sprint":"⏹️ Sprint stoppen",
+"sprint_done":"Klaar 🎉",
+"sprint_done_msg":"Sprint voltooid — sta even op, rust je ogen uit.",
+"pln_title":"📅 Dagelijkse flowplanner",
+"pln_desc":"Blokken afgestemd op energiegolven, niet op de klok.",
+"flow_progress":"Flowvoortgang",
+"blocks_unit":"blokken",
+"add_title":"➕ Flowblok toevoegen",
+"f_time":"Tijdsbestek",
+"f_time_ph":"bijv. 19:00 - 20:00",
+"f_act":"Activiteit",
+"f_act_ph":"bijv. 's Avonds lezen",
+"f_type":"Bloktype",
+"t_high":"Hoge focus",
+"t_low":"Lage energie/admin",
+"t_rest":"Rust/anker",
+"add_btn":"Blok toevoegen",
+"need_both":"Geef het blok een tijdsbestek en een activiteit.",
+"plan_b0":"🌅 Ochtendanker (hydratatie, licht, Stator-pauze, beweging)",
+"plan_b1":"⚡ Dopaminesprint 1 (belangrijk creatief werk / complex probleem)",
+"plan_b2":"☕ Somatische reset (wandelen, hydrateren, breinbuffer legen)",
+"plan_b3":"⚡ Dopaminesprint 2 (deep work / hoge hefboom)",
+"plan_b4":"🥗 Voeding & ontspanning (geen stressvolle pings)",
+"plan_b5":"🛠️ Admin & onderhoud bij lage dopamine (taken bundelen)",
+"plan_b6":"⏸️ Stator-reset halverwege de dag & geluidsoplading",
+"plan_b7":"🚀 Tweede focusgolf of creatieve speeltuin",
+"plan_b8":"🧹 Dagafsluiting & bufferarchief (open loops sluiten)",
+"plan_b9":"🌙 Avondshutdown (ontspannen, gezin, geen werkschermtijd)",
+"tsk_title":"📥 Taakdiagnose",
+"tsk_q":"Wat probeer je te doen of te vermijden?",
+"tsk_q_ph":"bijv. Belastingformulieren invullen",
+"dop_label":"Intrinsiek interesseniveau",
+"dop_0":"Nul (pijnlijk)",
+"dop_1":"Laag (saai)",
+"dop_2":"Neutraal",
+"dop_3":"Gemiddeld",
+"dop_4":"Hoog (hyperfocus)",
+"clar_label":"Duidelijkheid van de volgende stap",
+"clar_0":"Vaag / onbekend",
+"clar_1":"Wazig",
+"clar_2":"Redelijk duidelijk",
+"clar_3":"Kristalhelder",
+"urg_label":"Urgentie",
+"urg_far":"Ver weg",
+"urg_near":"Komt dichterbij",
+"urg_now":"Imminent",
+"diag_btn":"Diagnosticeren",
+"strat_title":"🛠️ Steigerstrategie",
+"unnamed":"(naamloze taak)",
+"target_is":"Doel:",
+"msg_friction_t":"Hoge dopaminefrictie.",
+"msg_friction_d":"Forceren leidt tot verlamming.",
+"msg_friction_1":"Micro-chunking: verklein de instap tot één actie van 2 minuten.",
+"msg_friction_2":"Omgevingslaag: zet de Mixer aan — regen + alfabeats.",
+"msg_friction_3":"Body doubling: voer het uit naast een sprinttimer.",
+"msg_engage_t":"Betrokkenheidspad open.",
+"msg_engage_d":"Rijd mee op het momentum — begin nu met het kleinste zichtbare stuk.",
+"msg_ambig_t":"Ambiguïteitsalarm.",
+"msg_ambig_d":"Zet het doel om in een fysiek werkwoord: open het document en schrijf de eerste regel.",
+"msg_urgnow":"Imminente druk gedetecteerd. Je zenuwstelsel is al geactiveerd — kanaliseer het: één sprint, één doel, geen contextwisselingen.",
+"msg_urgfar":"Verre deadline. Creëer urgentie: plan vandaag een sprint van 25 minuten in de Planner.",
+"stt_title":"⏸️ Stator 501ms Circuit Breaker",
+"stt_desc":"De pauze tussen stimulus en reactie. Benoem de trigger en houd de poort vast.",
+"trg_label":"Binnenkomende stimulus of trigger",
+"trg_ph":"bijv. Passief-agressieve e-mail, plotselinge drang om alles te laten vallen...",
+"activate":"🚀 5-seconden Stator Lock activeren",
+"need_trigger":"Benoem eerst de trigger — schrijf op wat je net raakte.",
+"holding":"Latentiegate vasthouden… handel nog niet.",
+"gate_done":"Stator-gate voltooid. Prefrontale controle hersteld. Kies nu de reactie — de trigger mag die niet kiezen.",
+"buf_title":"🧵 Multithread-breinbuffer",
+"buf_desc":"Zet achtergrondloops uit zodat je werkgeheugen kan focussen.",
+"buf_ph":"Dump een achtergrondidee of open loop...",
+"offload":"➕ Naar buffer verplaatsen",
+"threads_title":"📋 Actieve threads",
+"clear_buf":"🧹 Buffer wissen",
+"bat_title":"🔋 Somatische batterijaudit",
+"bat_desc":"Verborgen drains door overcalculatie op de achtergrond.",
+"dr0":"Zelfcensuurfilter-belasting",
+"dr1":"Sociaal overdenken",
+"dr2":"Hypervigilantiescan",
+"dr3":"Open-loopstress",
+"avail":"Beschikbare executieve energie",
+"bat_low":"Leeg. Stop met uitgeven — verplaats loops naar de Buffer en neem een somatische reset.",
+"bat_mid":"Wordt warm. Bescherm wat er over is: max één sprint, dan rust.",
+"bat_high":"Opgeladen. Besteed het aan het blok met de hoogste hefboom.",
+"footer_txt":"Dopamine & Focus Protocol · werkt 100% offline · niets verlaat dit apparaat"
+},
+ru: {
+"app_title":"🧠 Dopamine & Focus Protocol",
+"app_sub":"Многоканальный звуковой пульт и архитектура фокуса по энергии · офлайн · приватно",
+"lang_label":"🌐 Язык",
+"tab_mixer":"🎛️ Микшер",
+"tab_timer":"⏱️ Спринт",
+"tab_planner":"📅 Планер",
+"tab_tasks":"⚡ Задачи",
+"tab_stator":"⏸️ Stator",
+"tab_buffer":"🧵 Буфер",
+"tab_battery":"🔋 Батарея",
+"mix_title":"🎚️ Процедурная студийная консоль",
+"mix_desc":"Офлайн-движок Web Audio. Миксуйте дождь, океан, коричневый шум и бинауральные ритмы в реальном времени. Для ритмов используйте наушники.",
+"power_on":"▶️ Включить консоль",
+"power_off":"⏸️ Выключить консоль",
+"ch_rain":"🌧️ Атмосфера дождя",
+"ch_ocean":"🌊 Океанские волны (LFO)",
+"ch_brown":"🟤 Глубокий коричневый шум",
+"ch_alpha":"🧠 Альфа-ритмы (10Hz)",
+"ch_theta":"🧘 Тета-ритмы (6Hz)",
+"ch_master":"🔊 Общая громкость",
+"tmr_title":"⏱️ Таймер фокус-спринта",
+"tmr_desc":"Закрепите блок глубокой работы видимым обратным отсчётом.",
+"tmr_obj":"Цель спринта",
+"tmr_obj_ph":"Сессия глубокой концентрации",
+"tmr_dur":"Длительность (минут)",
+"start_sprint":"▶️ Начать спринт",
+"stop_sprint":"⏹️ Остановить спринт",
+"sprint_done":"Готово 🎉",
+"sprint_done_msg":"Спринт завершён — встаньте, дайте глазам отдохнуть.",
+"pln_title":"📅 Дневной планер потока",
+"pln_desc":"Блоки по волнам энергии, а не по часам.",
+"flow_progress":"Прогресс потока",
+"blocks_unit":"блоков",
+"add_title":"➕ Добавить блок потока",
+"f_time":"Временной диапазон",
+"f_time_ph":"напр. 19:00 - 20:00",
+"f_act":"Активность",
+"f_act_ph":"напр. Вечернее чтение",
+"f_type":"Тип блока",
+"t_high":"Высокий фокус",
+"t_low":"Низкая энергия/админ",
+"t_rest":"Отдых/якорь",
+"add_btn":"Добавить блок",
+"need_both":"Укажите для блока временной диапазон и активность.",
+"plan_b0":"🌅 Утренний якорь (вода, свет, пауза Stator, движение)",
+"plan_b1":"⚡ Дофаминовый спринт 1 (творчество / сложная задача)",
+"plan_b2":"☕ Соматический сброс (прогулка, вода, разгрузка буфера мозга)",
+"plan_b3":"⚡ Дофаминовый спринт 2 (глубокая работа / высокий рычаг)",
+"plan_b4":"🥗 Питание и расслабление (без стрессовых уведомлений)",
+"plan_b5":"🛠️ Админка и рутина при низком дофамине (пакетная обработка)",
+"plan_b6":"⏸️ Дневной сброс Stator и звуковая подзарядка",
+"plan_b7":"🚀 Вторая волна фокуса или творческая песочница",
+"plan_b8":"🧹 Итоги дня и архив буфера (закрыть открытые циклы)",
+"plan_b9":"🌙 Вечернее отключение (отдых, семья, ноль рабочих экранов)",
+"tsk_title":"📥 Диагностика задач",
+"tsk_q":"Что вы пытаетесь сделать или чего избегаете?",
+"tsk_q_ph":"напр. Заполнение налоговых форм",
+"dop_label":"Уровень внутреннего интереса",
+"dop_0":"Ноль (больно)",
+"dop_1":"Низкий (скучно)",
+"dop_2":"Нейтрально",
+"dop_3":"Средний",
+"dop_4":"Высокий (гиперфокус)",
+"clar_label":"Ясность следующего шага",
+"clar_0":"Туманно / неизвестно",
+"clar_1":"Расплывчато",
+"clar_2":"Довольно ясно",
+"clar_3":"Кристально ясно",
+"urg_label":"Срочность",
+"urg_far":"Далеко",
+"urg_near":"Приближается",
+"urg_now":"Неизбежно",
+"diag_btn":"Диагностировать",
+"strat_title":"🛠️ Стратегия строительных лесов",
+"unnamed":"(безымянная задача)",
+"target_is":"Цель:",
+"msg_friction_t":"Высокое дофаминовое трение.",
+"msg_friction_d":"Попытка продавить приведёт к параличу.",
+"msg_friction_1":"Микро-чанкинг: сведите вход к одному действию на 2 минуты.",
+"msg_friction_2":"Фоновый слой: включите микшер — дождь + альфа-ритмы.",
+"msg_friction_3":"Боди-даблинг: выполняйте параллельно с таймером спринта.",
+"msg_engage_t":"Путь вовлечения открыт.",
+"msg_engage_d":"Используйте импульс — начните прямо сейчас с самого маленького видимого кусочка.",
+"msg_ambig_t":"Тревога неопределённости.",
+"msg_ambig_d":"Превратите цель в физический глагол: откройте документ и напишите первую строку.",
+"msg_urgnow":"Обнаружено неминуемое давление. Ваша нервная система уже активирована — направьте её: один спринт, одна цель, без переключений контекста.",
+"msg_urgfar":"Далёкий дедлайн. Создайте срочность: запланируйте сегодня 25-минутный спринт в Планере.",
+"stt_title":"⏸️ Stator 501ms Circuit Breaker",
+"stt_desc":"Пауза между стимулом и реакцией. Назовите триггер и удерживайте затвор.",
+"trg_label":"Входящий стимул или триггер",
+"trg_ph":"напр. Пассивно-агрессивное письмо, внезапное желание всё бросить...",
+"activate":"🚀 Активировать 5-секундный замок Stator",
+"need_trigger":"Сначала назовите триггер — напишите, что вас только что задело.",
+"holding":"Удерживаю затвор задержки… пока не действуйте.",
+"gate_done":"Затвор Stator завершён. Префронтальный контроль восстановлен. Теперь выбирайте реакцию сами — триггеру это решать не дано.",
+"buf_title":"🧵 Многопоточный буфер мозга",
+"buf_desc":"Выгрузите фоновые циклы, чтобы рабочая память могла сфокусироваться.",
+"buf_ph":"Сбросьте фоновую идею или открытый цикл...",
+"offload":"➕ Выгрузить в буфер",
+"threads_title":"📋 Активные потоки",
+"clear_buf":"🧹 Очистить буфер",
+"bat_title":"🔋 Соматический аудит батареи",
+"bat_desc":"Скрытые утечки от фоновых перерасчётов.",
+"dr0":"Нагрузка фильтра самоцензуры",
+"dr1":"Социальное переосмысление",
+"dr2":"Сканирование гипербдительности",
+"dr3":"Стресс открытых циклов",
+"avail":"Доступная исполнительная энергия",
+"bat_low":"Разряжена. Прекратите траты — выгрузите циклы в буфер и сделайте соматический сброс.",
+"bat_mid":"Нагревается. Берегите остаток: максимум один спринт, затем отдых.",
+"bat_high":"Заряжена. Потратьте на блок с максимальным рычагом.",
+"footer_txt":"Dopamine & Focus Protocol · работает 100% офлайн · ничего не покидает это устройство"
+},
+pl: {
+"app_title":"🧠 Dopamine & Focus Protocol",
+"app_sub":"Wielokanałowa konsola dźwiękowa i architektura skupienia zgodna z energią · offline · prywatnie",
+"lang_label":"🌐 Język",
+"tab_mixer":"🎛️ Mikser",
+"tab_timer":"⏱️ Sprint",
+"tab_planner":"📅 Planer",
+"tab_tasks":"⚡ Zadania",
+"tab_stator":"⏸️ Stator",
+"tab_buffer":"🧵 Bufor",
+"tab_battery":"🔋 Bateria",
+"mix_title":"🎚️ Proceduralna konsola studyjna",
+"mix_desc":"Silnik Web Audio offline. Miksuj deszcz, ocean, brązowy szum i rytmy binauralne w czasie rzeczywistym. Do rytmów użyj słuchawek.",
+"power_on":"▶️ Włącz konsolę",
+"power_off":"⏸️ Wyłącz konsolę",
+"ch_rain":"🌧️ Atmosfera deszczu",
+"ch_ocean":"🌊 Fale oceanu (LFO)",
+"ch_brown":"🟤 Głęboki brązowy szum",
+"ch_alpha":"🧠 Rytmy alfa (10Hz)",
+"ch_theta":"🧘 Rytmy theta (6Hz)",
+"ch_master":"🔊 Głośność główna",
+"tmr_title":"⏱️ Timer sprintu skupienia",
+"tmr_desc":"Zakotwicz blok głębokiej pracy widocznym odliczaniem.",
+"tmr_obj":"Cel sprintu",
+"tmr_obj_ph":"Sesja głębokiego skupienia",
+"tmr_dur":"Czas trwania (minuty)",
+"start_sprint":"▶️ Rozpocznij sprint",
+"stop_sprint":"⏹️ Zatrzymaj sprint",
+"sprint_done":"Gotowe 🎉",
+"sprint_done_msg":"Sprint ukończony — wstań, daj odpocząć oczom.",
+"pln_title":"📅 Dzienny planer przepływu",
+"pln_desc":"Bloki dopasowane do fal energii, nie do zegara.",
+"flow_progress":"Postęp przepływu",
+"blocks_unit":"bloków",
+"add_title":"➕ Dodaj blok przepływu",
+"f_time":"Zakres czasu",
+"f_time_ph":"np. 19:00 - 20:00",
+"f_act":"Aktywność",
+"f_act_ph":"np. Wieczorne czytanie",
+"f_type":"Typ bloku",
+"t_high":"Wysokie skupienie",
+"t_low":"Niska energia/admin",
+"t_rest":"Odpoczynek/kotwica",
+"add_btn":"Dodaj blok",
+"need_both":"Podaj zakres czasu i aktywność dla bloku.",
+"plan_b0":"🌅 Poranna kotwica (nawodnienie, światło, pauza Stator, ruch)",
+"plan_b1":"⚡ Sprint dopaminowy 1 (kreatywność / trudny problem)",
+"plan_b2":"☕ Reset somatyczny (spacer, nawodnienie, rozładowanie bufora mózgu)",
+"plan_b3":"⚡ Sprint dopaminowy 2 (głęboka praca / wysoka dźwignia)",
+"plan_b4":"🥗 Odżywianie i dekompresja (bez stresujących powiadomień)",
+"plan_b5":"🛠️ Administracja i rutyna przy niskiej dopaminie (grupowanie zadań)",
+"plan_b6":"⏸️ Południowy reset Stator i doładowanie dźwiękiem",
+"plan_b7":"🚀 Druga fala skupienia lub kreatywna piaskownica",
+"plan_b8":"🧹 Podsumowanie dnia i archiwum bufora (zamknij otwarte pętle)",
+"plan_b9":"🌙 Wieczorne wyłączenie (relaks, rodzina, zero ekranów roboczych)",
+"tsk_title":"📥 Diagnostyka zadań",
+"tsk_q":"Co próbujesz zrobić albo czego unikasz?",
+"tsk_q_ph":"np. Wypełnianie formularzy podatkowych",
+"dop_label":"Poziom wewnętrznego zainteresowania",
+"dop_0":"Zero (bolesne)",
+"dop_1":"Niskie (nudne)",
+"dop_2":"Neutralne",
+"dop_3":"Umiarkowane",
+"dop_4":"Wysokie (hiperfokus)",
+"clar_label":"Jasność następnego kroku",
+"clar_0":"Niejasne / nieznane",
+"clar_1":"Rozmyte",
+"clar_2":"Dość jasne",
+"clar_3":"Krystalicznie jasne",
+"urg_label":"Pilność",
+"urg_far":"Daleko",
+"urg_near":"Zbliża się",
+"urg_now":"Nieuchronne",
+"diag_btn":"Diagnozuj",
+"strat_title":"🛠️ Strategia rusztowania",
+"unnamed":"(zadanie bez nazwy)",
+"target_is":"Cel:",
+"msg_friction_t":"Wysokie tarcie dopaminowe.",
+"msg_friction_d":"Siłowe forsowanie skończy się paraliżem.",
+"msg_friction_1":"Mikro-kawałkowanie: zredukuj wejście do jednej 2-minutowej akcji.",
+"msg_friction_2":"Warstwa ambient: włącz mikser — deszcz + rytmy alfa.",
+"msg_friction_3":"Body doubling: wykonuj równolegle z timerem sprintu.",
+"msg_engage_t":"Ścieżka zaangażowania otwarta.",
+"msg_engage_d":"Jedź na fali — zacznij teraz od najmniejszego widocznego kawałka.",
+"msg_ambig_t":"Alarm niejasności.",
+"msg_ambig_d":"Zamień cel w czasownik fizyczny: otwórz dokument i napisz pierwsze zdanie.",
+"msg_urgnow":"Wykryto nieuchronną presję. Twój układ nerwowy jest już aktywowany — ukierunkuj go: jeden sprint, jeden cel, zero przełączania kontekstu.",
+"msg_urgfar":"Odległy termin. Wytwórz pilność: zaplanuj dziś 25-minutowy sprint w Planerze.",
+"stt_title":"⏸️ Stator 501ms Circuit Breaker",
+"stt_desc":"Pauza między bodźcem a reakcją. Nazwij wyzwalacz i przytrzymaj bramkę.",
+"trg_label":"Nadchodzący bodziec lub wyzwalacz",
+"trg_ph":"np. Pasywno-agresywny e-mail, nagła chęć rzucenia wszystkiego...",
+"activate":"🚀 Aktywuj 5-sekundową blokadę Stator",
+"need_trigger":"Najpierw nazwij wyzwalacz — napisz, co właśnie cię uderzyło.",
+"holding":"Przytrzymuję bramkę opóźnienia… jeszcze nie działaj.",
+"gate_done":"Bramka Stator zakończona. Kontrola przedczołowa przywrócona. Teraz ty wybierasz reakcję — wyzwalacz nie ma tu nic do gadania.",
+"buf_title":"🧵 Wielowątkowy bufor mózgu",
+"buf_desc":"Odciąż pętle w tle, żeby pamięć robocza mogła się skupić.",
+"buf_ph":"Zrzuć pomysł z tła albo otwartą pętlę...",
+"offload":"➕ Odciąż do bufora",
+"threads_title":"📋 Aktywne wątki",
+"clear_buf":"🧹 Wyczyść bufor",
+"bat_title":"🔋 Somatyczny audyt baterii",
+"bat_desc":"Ukryte wycieki z przeliczania w tle.",
+"dr0":"Obciążenie filtra autocenzury",
+"dr1":"Nadmierne analizowanie społeczne",
+"dr2":"Skanowanie hiperczujności",
+"dr3":"Stres otwartych pętli",
+"avail":"Dostępna energia wykonawcza",
+"bat_low":"Rozładowana. Przestań wydawać — odciąż pętle do bufora i zrób reset somatyczny.",
+"bat_mid":"Robi się ciepło. Chroń resztki: maks jeden sprint, potem odpoczynek.",
+"bat_high":"Naładowana. Wydaj na blok o największej dźwigni.",
+"footer_txt":"Dopamine & Focus Protocol · działa w 100% offline · nic nie opuszcza tego urządzenia"
+},
+tr: {
+"app_title":"🧠 Dopamine & Focus Protocol",
+"app_sub":"Çok kanallı ses mikseri ve enerjiye uyumlu odak mimarisi · çevrimdışı · gizli",
+"lang_label":"🌐 Dil",
+"tab_mixer":"🎛️ Mikser",
+"tab_timer":"⏱️ Sprint",
+"tab_planner":"📅 Planlayıcı",
+"tab_tasks":"⚡ Görevler",
+"tab_stator":"⏸️ Stator",
+"tab_buffer":"🧵 Tampon",
+"tab_battery":"🔋 Pil",
+"mix_title":"🎚️ Prosedürel Stüdyo Konsolu",
+"mix_desc":"Çevrimdışı Web Audio motoru. Yağmur, okyanus, kahverengi gürültü ve binaural ritimleri gerçek zamanlı karıştırın. Ritimler için kulaklık kullanın.",
+"power_on":"▶️ Konsolu Aç",
+"power_off":"⏸️ Konsolu Kapat",
+"ch_rain":"🌧️ Yağmur Atmosferi",
+"ch_ocean":"🌊 Okyanus Dalgaları (LFO)",
+"ch_brown":"🟤 Derin Kahverengi Gürültü",
+"ch_alpha":"🧠 Alfa Ritimleri (10Hz)",
+"ch_theta":"🧘 Teta Ritimleri (6Hz)",
+"ch_master":"🔊 Ana Ses",
+"tmr_title":"⏱️ Odak Sprint Zamanlayıcısı",
+"tmr_desc":"Görünür bir geri sayımla derin çalışma bloğunu sabitleyin.",
+"tmr_obj":"Sprint hedefi",
+"tmr_obj_ph":"Derin Odak Oturumu",
+"tmr_dur":"Süre (dakika)",
+"start_sprint":"▶️ Sprinti Başlat",
+"stop_sprint":"⏹️ Sprinti Durdur",
+"sprint_done":"Bitti 🎉",
+"sprint_done_msg":"Sprint tamamlandı — ayağa kalkın, gözlerinizi dinlendirin.",
+"pln_title":"📅 Günlük Akış Planlayıcısı",
+"pln_desc":"Saate değil, enerji dalgalarına göre dizilmiş bloklar.",
+"flow_progress":"Akış ilerlemesi",
+"blocks_unit":"blok",
+"add_title":"➕ Akış Bloğu Ekle",
+"f_time":"Zaman aralığı",
+"f_time_ph":"örn. 19:00 - 20:00",
+"f_act":"Aktivite",
+"f_act_ph":"örn. Akşam okuması",
+"f_type":"Blok türü",
+"t_high":"Yüksek Odak",
+"t_low":"Düşük Enerji/Yönetim",
+"t_rest":"Dinlenme/Çapa",
+"add_btn":"Blok Ekle",
+"need_both":"Bloğa bir zaman aralığı ve bir aktivite verin.",
+"plan_b0":"🌅 Sabah Çapası (su, ışık, Stator molası, hareket)",
+"plan_b1":"⚡ Dopamin Sprinti 1 (yaratıcı iş / zor problem)",
+"plan_b2":"☕ Bedensel Sıfırlama (yürüyüş, su, beyin tamponunu boşaltma)",
+"plan_b3":"⚡ Dopamin Sprinti 2 (derin çalışma / yüksek kaldıraç)",
+"plan_b4":"🥗 Beslenme ve gevşeme (stresli bildirim yok)",
+"plan_b5":"🛠️ Düşük dopaminde yönetim ve bakım (görevleri gruplama)",
+"plan_b6":"⏸️ Öğle Stator Sıfırlaması ve ses şarjı",
+"plan_b7":"🚀 İkinci odak dalgası veya yaratıcı oyun alanı",
+"plan_b8":"🧹 Günlük kapanış ve tampon arşivi (açık döngüleri kapatın)",
+"plan_b9":"🌙 Akşam kapanışı (dinlenme, aile, sıfır iş ekranı)",
+"tsk_title":"📥 Görev Tanılama",
+"tsk_q":"Neyi yapmaya çalışıyor ya da neden kaçınıyorsunuz?",
+"tsk_q_ph":"örn. Vergi formu doldurmak",
+"dop_label":"İçsel ilgi düzeyi",
+"dop_0":"Sıfır (acılı)",
+"dop_1":"Düşük (sıkıcı)",
+"dop_2":"Nötr",
+"dop_3":"Orta",
+"dop_4":"Yüksek (hiperfokus)",
+"clar_label":"Sonraki adımın netliği",
+"clar_0":"Belirsiz / bilinmiyor",
+"clar_1":"Puslu",
+"clar_2":"Oldukça net",
+"clar_3":"Kristal netliğinde",
+"urg_label":"Aciliyet",
+"urg_far":"Uzak",
+"urg_near":"Yaklaşıyor",
+"urg_now":"Kapıda",
+"diag_btn":"Tanıla",
+"strat_title":"🛠️ İskele Stratejisi",
+"unnamed":"(isimsiz görev)",
+"target_is":"Hedef:",
+"msg_friction_t":"Yüksek dopamin sürtünmesi.",
+"msg_friction_d":"Zorlamak felce yol açar.",
+"msg_friction_1":"Mikro-parçalama: girişi tek bir 2 dakikalık eyleme indirgeyin.",
+"msg_friction_2":"Ortam katmanı: Mikseri açın — yağmur + alfa ritimleri.",
+"msg_friction_3":"Eşlikli çalışma: bir sprint zamanlayıcısıyla birlikte yürütün.",
+"msg_engage_t":"Katılım yolu açık.",
+"msg_engage_d":"Momentumu yakalayın — en küçük görünür parçayla hemen başlayın.",
+"msg_ambig_t":"Belirsizlik alarmı.",
+"msg_ambig_d":"Hedefi fiziksel bir fiile dönüştürün: belgeyi açın ve ilk satırı yazın.",
+"msg_urgnow":"Kapıdaki baskı algılandı. Sinir sisteminiz zaten aktif — onu yönlendirin: tek sprint, tek hedef, bağlam değiştirme yok.",
+"msg_urgfar":"Uzak bir son tarih. Aciliyet yaratın: bugün Planlayıcıda 25 dakikalık bir sprint planlayın.",
+"stt_title":"⏸️ Stator 501ms Circuit Breaker",
+"stt_desc":"Uyaran ile tepki arasındaki duraklama. Tetikleyiciyi adlandırın, sonra kapıyı tutun.",
+"trg_label":"Gelen uyaran veya tetikleyici",
+"trg_ph":"örn. Pasif-agresif e-posta, her şeyi bırakma dürtüsü...",
+"activate":"🚀 5 Saniyelik Stator Kilidini Etkinleştir",
+"need_trigger":"Önce tetikleyiciyi adlandırın — sizi neyin vurduğunu yazın.",
+"holding":"Gecikme kapısı tutuluyor… henüz harekete geçmeyin.",
+"gate_done":"Stator kapısı tamamlandı. Prefrontal kontrol geri kazanıldı. Şimdi tepkiyi siz seçin — tetikleyici seçemez.",
+"buf_title":"🧵 Çok İş Parçacıklı Beyin Tamponu",
+"buf_desc":"Arka plan döngülerini boşaltın ki çalışma belleği odaklanabilsin.",
+"buf_ph":"Arka plandaki bir fikri ya da açık döngüyü bırakın...",
+"offload":"➕ Tampona Boşalt",
+"threads_title":"📋 Aktif İş Parçacıkları",
+"clear_buf":"🧹 Tamponu Temizle",
+"bat_title":"🔋 Bedensel Pil Denetimi",
+"bat_desc":"Arka plan hesaplamalarından gizli sızıntılar.",
+"dr0":"Öz sansür filtresi yükü",
+"dr1":"Sosyal aşırı düşünme",
+"dr2":"Hipervijilans taraması",
+"dr3":"Açık döngü stresi",
+"avail":"Kullanılabilir yönetici enerji",
+"bat_low":"Tükendi. Harcamayı durdurun — döngüleri Tampona boşaltın ve bedensel sıfırlama yapın.",
+"bat_mid":"Isınıyor. Kalanı koruyun: en fazla bir sprint, sonra dinlenme.",
+"bat_high":"Dolu. En yüksek kaldıraçlı bloğa harcayın.",
+"footer_txt":"Dopamine & Focus Protocol · %100 çevrimdışı çalışır · bu cihazdan hiçbir şey çıkmaz"
+},
+ar: {
+"app_title":"🧠 Dopamine & Focus Protocol",
+"app_sub":"ميكسر صوتي متعدد القنوات وبنية تركيز متناغمة مع الطاقة · دون اتصال · خاص",
+"lang_label":"🌐 اللغة",
+"tab_mixer":"🎛️ الميكسر",
+"tab_timer":"⏱️ سباق",
+"tab_planner":"📅 المخطط",
+"tab_tasks":"⚡ المهام",
+"tab_stator":"⏸️ ستاتور",
+"tab_buffer":"🧵 المخزن",
+"tab_battery":"🔋 البطارية",
+"mix_title":"🎚️ وحدة الاستوديو الإجرائية",
+"mix_desc":"محرك صوت ويب يعمل دون اتصال. امزج المطر والمحيط والضوضاء البنية والنبضات الثنائية لحظيًا. استخدم سماعات الرأس للنبضات.",
+"power_on":"▶️ تشغيل وحدة التحكم",
+"power_off":"⏸️ إيقاف وحدة التحكم",
+"ch_rain":"🌧️ أجواء المطر",
+"ch_ocean":"🌊 أمواج المحيط (LFO)",
+"ch_brown":"🟤 ضوضاء بنية عميقة",
+"ch_alpha":"🧠 نبضات ألفا (10Hz)",
+"ch_theta":"🧘 نبضات ثيتا (6Hz)",
+"ch_master":"🔊 مستوى الصوت الرئيسي",
+"tmr_title":"⏱️ مؤقت سباق التركيز",
+"tmr_desc":"ثبّت جلسة عمل عميق بعدّاد مرئي.",
+"tmr_obj":"هدف السباق",
+"tmr_obj_ph":"جلسة تركيز عميق",
+"tmr_dur":"المدة (بالدقائق)",
+"start_sprint":"▶️ بدء السباق",
+"stop_sprint":"⏹️ إيقاف السباق",
+"sprint_done":"تم 🎉",
+"sprint_done_msg":"اكتمل السباق — ابتعد قليلًا وأرح عينيك.",
+"pln_title":"📅 مخطط التدفق اليومي",
+"pln_desc":"كتل متناغمة مع موجات الطاقة، لا مع الساعة.",
+"flow_progress":"تقدم التدفق",
+"blocks_unit":"كتل",
+"add_title":"➕ إضافة كتلة تدفق",
+"f_time":"النطاق الزمني",
+"f_time_ph":"مثال: 19:00 - 20:00",
+"f_act":"النشاط",
+"f_act_ph":"مثال: قراءة مسائية",
+"f_type":"نوع الكتلة",
+"t_high":"تركيز عالٍ",
+"t_low":"طاقة منخفضة/إداري",
+"t_rest":"راحة/تثبيت",
+"add_btn":"إضافة الكتلة",
+"need_both":"حدد النطاق الزمني والنشاط للكتلة.",
+"plan_b0":"🌅 تثبيت الصباح (ترطيب، ضوء، وقفة ستاتور، حركة)",
+"plan_b1":"⚡ سباق الدوبامين 1 (إبداع رئيسي / مشكلة معقدة)",
+"plan_b2":"☕ إعادة ضبط جسدية (مشي، ترطيب، تفريغ المخزن الذهني)",
+"plan_b3":"⚡ سباق الدوبامين 2 (عمل عميق / عالي الأثر)",
+"plan_b4":"🥗 تغذية وتفريغ (بدون إشعارات مرهقة)",
+"plan_b5":"🛠️ مهام إدارية ومنخفضة الدوبامين (تجميع المهام)",
+"plan_b6":"⏸️ إعادة ضبط ستاتور منتصف اليوم وشحن صوتي",
+"plan_b7":"🚀 موجة تركيز ثانوية أو مساحة إبداعية",
+"plan_b8":"🧹 إغلاق اليوم وأرشفة المخزن (تصفية الحلقات المفتوحة)",
+"plan_b9":"🌙 إيقاف المساء (استرخاء، عائلة، صفر شاشات عمل)",
+"tsk_title":"📥 تشخيص المهام",
+"tsk_q":"ما الذي تحاول إنجازه أو تتجنبه؟",
+"tsk_q_ph":"مثال: تعبئة نماذج الضرائب",
+"dop_label":"مستوى الاهتمام الذاتي",
+"dop_0":"صفر (مؤلم)",
+"dop_1":"منخفض (ممل)",
+"dop_2":"محايد",
+"dop_3":"متوسط",
+"dop_4":"عالٍ (فرط تركيز)",
+"clar_label":"وضوح الخطوة التالية",
+"clar_0":"غامض / غير معروف",
+"clar_1":"ضبابي",
+"clar_2":"واضح نوعًا ما",
+"clar_3":"واضح تمامًا",
+"urg_label":"الاستعجال",
+"urg_far":"بعيد",
+"urg_near":"يقترب",
+"urg_now":"وشيك",
+"diag_btn":"تشخيص",
+"strat_title":"🛠️ استراتيجية الدعم",
+"unnamed":"(مهمة بلا اسم)",
+"target_is":"الهدف:",
+"msg_friction_t":"احتكاك دوبامين عالٍ.",
+"msg_friction_d":"القوة الغاشمة ستسبب الشلل.",
+"msg_friction_1":"تجزئة دقيقة: قلّص البداية إلى فعل واحد مدته دقيقتان.",
+"msg_friction_2":"طبقة محيطية: شغّل الميكسر — مطر + نبضات ألفا.",
+"msg_friction_3":"مرافقة جسدية: نفّذها مع مؤقت سباق.",
+"msg_engage_t":"مسار التفاعل مفتوح.",
+"msg_engage_d":"اركب الزخم — ابدأ بأصغر جزء مرئي الآن.",
+"msg_ambig_t":"إنذار الغموض.",
+"msg_ambig_d":"حوّل الهدف إلى فعل جسدي: افتح المستند واكتب السطر الأول.",
+"msg_urgnow":"تم رصد ضغط وشيك. جهازك العصبي منشّط بالفعل — وجّهه: سباق واحد، هدف واحد، بدون تبديل سياق.",
+"msg_urgfar":"موعد نهائي بعيد. اصنع الاستعجال: جدوِل سباقًا مدته 25 دقيقة له اليوم في المخطط.",
+"stt_title":"⏸️ قاطع دائرة ستاتور 501ms",
+"stt_desc":"الوقفة بين المحفز والاستجابة. سمِّ المحفز، ثم حافظ على البوابة.",
+"trg_label":"المحفز أو المثير الوارد",
+"trg_ph":"مثال: بريد إلكتروني سلبي-عدواني، رغبة مفاجئة في ترك كل شيء...",
+"activate":"🚀 تفعيل قفل ستاتور لمدة 5 ثوانٍ",
+"need_trigger":"سمِّ المحفز أولًا — اكتب ما أصابك للتو.",
+"holding":"البوابة الزمنية ممسوكة… لا تتصرف بعد.",
+"gate_done":"اكتملت بوابة ستاتور. استُعيد التحكم الجبهي. الآن اختر الاستجابة — المحفز لا يملك حق الاختيار.",
+"buf_title":"🧵 مخزن الدماغ متعدد الخيوط",
+"buf_desc":"فرّغ الحلقات الخلفية لتتفرغ الذاكرة العاملة للتركيز.",
+"buf_ph":"أسقط فكرة خلفية أو حلقة مفتوحة...",
+"offload":"➕ تفريغ إلى المخزن",
+"threads_title":"📋 الخيوط النشطة",
+"clear_buf":"🧹 مسح المخزن",
+"bat_title":"🔋 تدقيق البطارية الجسدية",
+"bat_desc":"استنزافات خفية من الحسابات الخلفية المفرطة.",
+"dr0":"إجهاد مرشح الرقابة الذاتية",
+"dr1":"الإفراط في التفكير الاجتماعي",
+"dr2":"مسح اليقظة المفرطة",
+"dr3":"توتر الحلقات المفتوحة",
+"avail":"الطاقة التنفيذية المتاحة",
+"bat_low":"نفدت. توقف عن الإنفاق — فرّغ الحلقات إلى المخزن وخذ إعادة ضبط جسدية.",
+"bat_mid":"تعمل بحرارة. احمِ ما تبقى: سباق واحد كحد أقصى، ثم راحة.",
+"bat_high":"مشحونة. أنفقها على الكتلة الأعلى أثرًا.",
+"footer_txt":"Dopamine & Focus Protocol · يعمل دون اتصال تمامًا · لا شيء يغادر جهازك"
+},
+hi: {
+"app_title":"🧠 Dopamine & Focus Protocol",
+"app_sub":"मल्टी-चैनल साउंडबोर्ड और ऊर्जा-अनुकूल फ़ोकस आर्किटेक्चर · ऑफ़लाइन · निजी",
+"lang_label":"🌐 भाषा",
+"tab_mixer":"🎛️ मिक्सर",
+"tab_timer":"⏱️ स्प्रिंट",
+"tab_planner":"📅 प्लानर",
+"tab_tasks":"⚡ कार्य",
+"tab_stator":"⏸️ स्टेटर",
+"tab_buffer":"🧵 बफ़र",
+"tab_battery":"🔋 बैटरी",
+"mix_title":"🎚️ प्रोसीजरल स्टूडियो कंसोल",
+"mix_desc":"ऑफ़लाइन वेब ऑडियो इंजन। बारिश, समुद्र, ब्राउन नॉइज़ और बाइनॉरल बीट्स को रीयल-टाइम में लेयर करें। बीट्स के लिए हेडफ़ोन इस्तेमाल करें।",
+"power_on":"▶️ कंसोल चालू करें",
+"power_off":"⏸️ कंसोल बंद करें",
+"ch_rain":"🌧️ बारिश का माहौल",
+"ch_ocean":"🌊 समुद्री लहरें (LFO)",
+"ch_brown":"🟤 गहरा ब्राउन नॉइज़",
+"ch_alpha":"🧠 अल्फ़ा बीट्स (10Hz)",
+"ch_theta":"🧘 थीटा बीट्स (6Hz)",
+"ch_master":"🔊 मास्टर वॉल्यूम",
+"tmr_title":"⏱️ फ़ोकस स्प्रिंट टाइमर",
+"tmr_desc":"दिखाई देने वाली उलटी गिनती से डीप-वर्क ब्लॉक को स्थिर करें।",
+"tmr_obj":"स्प्रिंट का उद्देश्य",
+"tmr_obj_ph":"डीप फ़ोकस सत्र",
+"tmr_dur":"अवधि (मिनटों में)",
+"start_sprint":"▶️ स्प्रिंट शुरू करें",
+"stop_sprint":"⏹️ स्प्रिंट रोकें",
+"sprint_done":"हो गया 🎉",
+"sprint_done_msg":"स्प्रिंट पूरा — थोड़ा दूर हटें, आँखों को आराम दें।",
+"pln_title":"📅 दैनिक फ़्लो प्लानर",
+"pln_desc":"ऊर्जा तरंगों से जुड़े ब्लॉक, घड़ी से नहीं।",
+"flow_progress":"फ़्लो प्रगति",
+"blocks_unit":"ब्लॉक",
+"add_title":"➕ फ़्लो ब्लॉक जोड़ें",
+"f_time":"समय सीमा",
+"f_time_ph":"जैसे 19:00 - 20:00",
+"f_act":"गतिविधि",
+"f_act_ph":"जैसे शाम का पठन",
+"f_type":"ब्लॉक का प्रकार",
+"t_high":"उच्च फ़ोकस",
+"t_low":"कम ऊर्जा/एडमिन",
+"t_rest":"आराम/एंकर",
+"add_btn":"ब्लॉक जोड़ें",
+"need_both":"ब्लॉक को समय सीमा और गतिविधि दोनों दें।",
+"plan_b0":"🌅 सुबह का एंकर (पानी, रोशनी, स्टेटर विराम, हलचल)",
+"plan_b1":"⚡ हाई-डोपामाइन स्प्रिंट 1 (मुख्य रचनात्मक / जटिल समस्या)",
+"plan_b2":"☕ शारीरिक रीसेट (टहलना, पानी, ब्रेन बफ़र खाली करना)",
+"plan_b3":"⚡ हाई-डोपामाइन स्प्रिंट 2 (डीप वर्क / उच्च प्रभाव)",
+"plan_b4":"🥗 पोषण और शांति (तनाव वाले पिंग नहीं)",
+"plan_b5":"🛠️ एडमिन और लो-डोपामाइन रखरखाव (कार्य समूहीकरण)",
+"plan_b6":"⏸️ दोपहर का स्टेटर रीसेट और ध्वनि रिचार्ज",
+"plan_b7":"🚀 द्वितीयक फ़ोकस तरंग या रचनात्मक खेल-मैदान",
+"plan_b8":"🧹 दिन का समापन और बफ़र संग्रह (खुले लूप साफ़ करें)",
+"plan_b9":"🌙 शाम का शटडाउन (आराम, परिवार, शून्य वर्क स्क्रीन)",
+"tsk_title":"📥 कार्य निदान",
+"tsk_q":"आप क्या करने की कोशिश कर रहे हैं या टाल रहे हैं?",
+"tsk_q_ph":"जैसे टैक्स फ़ॉर्म भरना",
+"dop_label":"आंतरिक रुचि स्तर",
+"dop_0":"शून्य (पीड़ादायक)",
+"dop_1":"कम (उबाऊ)",
+"dop_2":"तटस्थ",
+"dop_3":"मध्यम",
+"dop_4":"उच्च (हाइपरफ़ोकस)",
+"clar_label":"अगले कदम की स्पष्टता",
+"clar_0":"अस्पष्ट / अज्ञात",
+"clar_1":"धुंधला",
+"clar_2":"कुछ हद तक स्पष्ट",
+"clar_3":"बिल्कुल स्पष्ट",
+"urg_label":"तात्कालिकता",
+"urg_far":"दूर",
+"urg_near":"नज़दीक आ रहा",
+"urg_now":"सिर पर",
+"diag_btn":"निदान करें",
+"strat_title":"🛠️ सहारा रणनीति",
+"unnamed":"(बेनाम कार्य)",
+"target_is":"लक्ष्य:",
+"msg_friction_t":"उच्च डोपामाइन घर्षण।",
+"msg_friction_d":"ज़बरदस्ती से पक्षाघात होगा।",
+"msg_friction_1":"माइक्रो-चंक: शुरुआत को एक 2-मिनट की क्रिया तक घटाएँ।",
+"msg_friction_2":"परिवेश परत: मिक्सर चलाएँ — बारिश + अल्फ़ा बीट्स।",
+"msg_friction_3":"बॉडी डबल: इसे स्प्रिंट टाइमर के साथ चलाएँ।",
+"msg_engage_t":"जुड़ाव का रास्ता खुला है।",
+"msg_engage_d":"गति पकड़ें — अभी सबसे छोटा दिखने वाला हिस्सा शुरू करें।",
+"msg_ambig_t":"अस्पष्टता अलार्म।",
+"msg_ambig_d":"उद्देश्य को शारीरिक क्रिया में बदलें: दस्तावेज़ खोलें और पहली पंक्ति लिखें।",
+"msg_urgnow":"आसन्न दबाव पाया गया। आपका तंत्रिका तंत्र पहले से सक्रिय है — इसे दिशा दें: एक स्प्रिंट, एक लक्ष्य, कोई संदर्भ-बदलाव नहीं।",
+"msg_urgfar":"समय-सीमा दूर है। तात्कालिकता बनाएँ: आज प्लानर में इसके लिए 25-मिनट का स्प्रिंट तय करें।",
+"stt_title":"⏸️ स्टेटर 501ms सर्किट ब्रेकर",
+"stt_desc":"उत्तेजना और प्रतिक्रिया के बीच का विराम। ट्रिगर का नाम लें, फिर गेट थामे रखें।",
+"trg_label":"आने वाली उत्तेजना या ट्रिगर",
+"trg_ph":"जैसे निष्क्रिय-आक्रामक ईमेल, सब कुछ छोड़ने की अचानक इच्छा...",
+"activate":"🚀 5-सेकंड स्टेटर लॉक सक्रिय करें",
+"need_trigger":"पहले ट्रिगर का नाम लें — लिखें कि अभी आपको क्या लगा।",
+"holding":"लेटेंसी गेट थमा हुआ है… अभी कार्य न करें।",
+"gate_done":"स्टेटर गेट पूर्ण। प्रीफ़्रंटल नियंत्रण बहाल। अब प्रतिक्रिया आप चुनें — ट्रिगर को चुनने न दें।",
+"buf_title":"🧵 मल्टी-थ्रेड ब्रेन बफ़र",
+"buf_desc":"पृष्ठभूमि लूप उतार दें ताकि कार्यशील स्मृति फ़ोकस कर सके।",
+"buf_ph":"कोई पृष्ठभूमि विचार या खुला लूप डालें...",
+"offload":"➕ बफ़र में उतारें",
+"threads_title":"📋 सक्रिय थ्रेड",
+"clear_buf":"🧹 बफ़र साफ़ करें",
+"bat_title":"🔋 शारीरिक बैटरी ऑडिट",
+"bat_desc":"पृष्ठभूमि अति-गणना से छिपी ऊर्जा हानि।",
+"dr0":"आत्म-सेंसरशिप फ़िल्टर तनाव",
+"dr1":"सामाजिक अति-सोच",
+"dr2":"अति-सतर्कता स्कैनिंग",
+"dr3":"खुले-लूप तनाव",
+"avail":"उपलब्ध कार्यकारी ऊर्जा",
+"bat_low":"खत्म। खर्च रोकें — लूप बफ़र में उतारें और शारीरिक रीसेट लें।",
+"bat_mid":"गर्म चल रहा है। बची हुई की रक्षा करें: अधिकतम एक स्प्रिंट, फिर आराम।",
+"bat_high":"चार्ज्ड। इसे सबसे अधिक प्रभाव वाले ब्लॉक पर खर्च करें।",
+"footer_txt":"Dopamine & Focus Protocol · 100% ऑफ़लाइन चलता है · इस डिवाइस से कुछ नहीं जाता"
+},
+id: {
+"app_title":"🧠 Dopamine & Focus Protocol",
+"app_sub":"Soundboard multi-saluran & arsitektur fokus selaras energi · offline · privat",
+"lang_label":"🌐 Bahasa",
+"tab_mixer":"🎛️ Mixer",
+"tab_timer":"⏱️ Sprint",
+"tab_planner":"📅 Perencana",
+"tab_tasks":"⚡ Tugas",
+"tab_stator":"⏸️ Stator",
+"tab_buffer":"🧵 Buffer",
+"tab_battery":"🔋 Baterai",
+"mix_title":"🎚️ Konsol Studio Prosedural",
+"mix_desc":"Mesin Web Audio offline. Lapisi hujan, ombak, brown noise, dan binaural beats secara real-time. Gunakan headphone untuk beats.",
+"power_on":"▶️ Nyalakan Konsol",
+"power_off":"⏸️ Matikan Konsol",
+"ch_rain":"🌧️ Suasana Hujan",
+"ch_ocean":"🌊 Ombak Laut (LFO)",
+"ch_brown":"🟤 Brown Noise Dalam",
+"ch_alpha":"🧠 Ketukan Alpha (10Hz)",
+"ch_theta":"🧘 Ketukan Theta (6Hz)",
+"ch_master":"🔊 Volume Master",
+"tmr_title":"⏱️ Timer Sprint Fokus",
+"tmr_desc":"Jangkar blok kerja mendalam dengan hitungan mundur yang terlihat.",
+"tmr_obj":"Tujuan sprint",
+"tmr_obj_ph":"Sesi Fokus Mendalam",
+"tmr_dur":"Durasi (menit)",
+"start_sprint":"▶️ Mulai Sprint",
+"stop_sprint":"⏹️ Hentikan Sprint",
+"sprint_done":"Selesai 🎉",
+"sprint_done_msg":"Sprint selesai — menjauhlah sejenak, istirahatkan matamu.",
+"pln_title":"📅 Perencana Alur Harian",
+"pln_desc":"Blok-blok selaras gelombang energi, bukan jam.",
+"flow_progress":"Progres alur",
+"blocks_unit":"blok",
+"add_title":"➕ Tambah Blok Alur",
+"f_time":"Rentang waktu",
+"f_time_ph":"cth. 19:00 - 20:00",
+"f_act":"Aktivitas",
+"f_act_ph":"cth. Membaca sore",
+"f_type":"Jenis blok",
+"t_high":"Fokus Tinggi",
+"t_low":"Energi Rendah/Admin",
+"t_rest":"Istirahat/Jangkar",
+"add_btn":"Tambah Blok",
+"need_both":"Beri blok rentang waktu dan aktivitas.",
+"plan_b0":"🌅 Jangkar Pagi (Hidrasi, Cahaya, Jeda Stator, Gerak)",
+"plan_b1":"⚡ Sprint Dopamin Tinggi 1 (Kreatif Utama / Masalah Kompleks)",
+"plan_b2":"☕ Reset Somatik (Jalan, Hidrasi, Kosongkan Buffer Otak)",
+"plan_b3":"⚡ Sprint Dopamin Tinggi 2 (Kerja Mendalam / Dampak Tinggi)",
+"plan_b4":"🥗 Nutrisi & Dekompresi (Tanpa Ping Pemicu Stres)",
+"plan_b5":"🛠️ Admin & Perawatan Dopamin Rendah (Kelompokkan tugas)",
+"plan_b6":"⏸️ Reset Stator Siang & Isi Ulang Suara",
+"plan_b7":"🚀 Gelombang Fokus Sekunder atau Kotak Pasir Kreatif",
+"plan_b8":"🧹 Penutup Harian & Arsip Buffer (Bersihkan loop terbuka)",
+"plan_b9":"🌙 Shutdown Malam (Santai, Keluarga, Nol Layar Kerja)",
+"tsk_title":"📥 Diagnostik Tugas",
+"tsk_q":"Apa yang sedang kamu coba atau hindari?",
+"tsk_q_ph":"cth. Mengisi formulir pajak",
+"dop_label":"Tingkat minat intrinsik",
+"dop_0":"Nol (Menyakitkan)",
+"dop_1":"Rendah (Membosankan)",
+"dop_2":"Netral",
+"dop_3":"Sedang",
+"dop_4":"Tinggi (Hiperfokus)",
+"clar_label":"Kejelasan langkah berikutnya",
+"clar_0":"Samar / Tak diketahui",
+"clar_1":"Kabur",
+"clar_2":"Agak Jelas",
+"clar_3":"Sangat Jelas",
+"urg_label":"Urgensi",
+"urg_far":"Jauh",
+"urg_near":"Mendekat",
+"urg_now":"Mendesak",
+"diag_btn":"Diagnosis",
+"strat_title":"🛠️ Strategi Perancah",
+"unnamed":"(tugas tanpa nama)",
+"target_is":"Target:",
+"msg_friction_t":"Friksi dopamin tinggi.",
+"msg_friction_d":"Paksaan hanya akan menyebabkan kelumpuhan.",
+"msg_friction_1":"Micro-chunk: kecilkan awalan jadi satu aksi 2 menit.",
+"msg_friction_2":"Lapisan ambien: nyalakan Mixer — hujan + ketukan alpha.",
+"msg_friction_3":"Body double: jalankan bersama timer sprint.",
+"msg_engage_t":"Jalur keterlibatan terbuka.",
+"msg_engage_d":"Tunggangi momentum — mulai bagian terkecil yang terlihat sekarang.",
+"msg_ambig_t":"Alarm ambiguitas.",
+"msg_ambig_d":"Ubah tujuan jadi kata kerja fisik: buka dokumen dan tulis baris pertama.",
+"msg_urgnow":"Tekanan mendesak terdeteksi. Sistem sarafmu sudah aktif — salurkan: satu sprint, satu target, tanpa pindah konteks.",
+"msg_urgfar":"Tenggat masih jauh. Ciptakan urgensi: jadwalkan sprint 25 menit untuk ini hari ini di Perencana.",
+"stt_title":"⏸️ Pemutus Sirkuit Stator 501ms",
+"stt_desc":"Jeda antara stimulus dan respons. Sebut pemicunya, lalu tahan gerbangnya.",
+"trg_label":"Stimulus atau pemicu yang masuk",
+"trg_ph":"cth. Email pasif-agresif, dorongan tiba-tiba untuk meninggalkan segalanya...",
+"activate":"🚀 Aktifkan Kunci Stator 5 Detik",
+"need_trigger":"Sebut dulu pemicunya — tulis apa yang baru saja mengenaimu.",
+"holding":"Menahan gerbang latensi… jangan bertindak dulu.",
+"gate_done":"Gerbang Stator selesai. Kontrol prefrontal pulih. Sekarang pilih responsnya — pemicu tak boleh memilihkannya.",
+"buf_title":"🧵 Buffer Otak Multi-Thread",
+"buf_desc":"Bongkar loop latar agar memori kerja bisa fokus.",
+"buf_ph":"Jatuhkan ide latar atau loop terbuka...",
+"offload":"➕ Bongkar ke Buffer",
+"threads_title":"📋 Thread Aktif",
+"clear_buf":"🧹 Bersihkan Buffer",
+"bat_title":"🔋 Audit Baterai Somatik",
+"bat_desc":"Tirisnya energi tersembunyi dari perhitungan latar berlebihan.",
+"dr0":"Ketegangan filter sensor diri",
+"dr1":"Overthinking sosial",
+"dr2":"Pemindaian hiperwaspada",
+"dr3":"Stres loop terbuka",
+"avail":"Energi eksekutif tersedia",
+"bat_low":"Habis. Berhenti menghabiskan — bongkar loop ke Buffer dan ambil reset somatik.",
+"bat_mid":"Mulai panas. Lindungi sisanya: maksimal satu sprint, lalu istirahat.",
+"bat_high":"Terisi. Habiskan untuk blok berdampak tertinggi.",
+"footer_txt":"Dopamine & Focus Protocol · berjalan 100% offline · tak ada yang meninggalkan perangkat ini"
+},
+vi: {
+"app_title":"🧠 Dopamine & Focus Protocol",
+"app_sub":"Bảng trộn âm thanh đa kênh & kiến trúc tập trung theo năng lượng · ngoại tuyến · riêng tư",
+"lang_label":"🌐 Ngôn ngữ",
+"tab_mixer":"🎛️ Trộn âm",
+"tab_timer":"⏱️ Bứt tốc",
+"tab_planner":"📅 Kế hoạch",
+"tab_tasks":"⚡ Nhiệm vụ",
+"tab_stator":"⏸️ Stator",
+"tab_buffer":"🧵 Bộ đệm",
+"tab_battery":"🔋 Pin",
+"mix_title":"🎚️ Bảng Điều Khiển Âm Thanh",
+"mix_desc":"Công cụ âm thanh Web ngoại tuyến. Trộn mưa, sóng biển, tiếng ồn nâu và nhịp binaural theo thời gian thực. Dùng tai nghe để nghe nhịp binaural.",
+"power_on":"▶️ Bật Bảng Điều Khiển",
+"power_off":"⏸️ Tắt Bảng Điều Khiển",
+"ch_rain":"🌧️ Không Khí Mưa",
+"ch_ocean":"🌊 Sóng Biển (LFO)",
+"ch_brown":"🟤 Tiếng Ồn Nâu Sâu",
+"ch_alpha":"🧠 Nhịp Alpha (10Hz)",
+"ch_theta":"🧘 Nhịp Theta (6Hz)",
+"ch_master":"🔊 Âm Lượng Tổng",
+"tmr_title":"⏱️ Hẹn Giờ Bứt Tốc Tập Trung",
+"tmr_desc":"Ghim một phiên làm việc sâu bằng đồng hồ đếm ngược trực quan.",
+"tmr_obj":"Mục tiêu bứt tốc",
+"tmr_obj_ph":"Phiên tập trung sâu",
+"tmr_dur":"Thời lượng (phút)",
+"start_sprint":"▶️ Bắt Đầu Bứt Tốc",
+"stop_sprint":"⏹️ Dừng Bứt Tốc",
+"sprint_done":"Xong 🎉",
+"sprint_done_msg":"Hoàn thành bứt tốc — đứng dậy, cho mắt nghỉ ngơi.",
+"pln_title":"📅 Kế Hoạch Dòng Chảy Hằng Ngày",
+"pln_desc":"Các khối thời gian theo sóng năng lượng, không theo đồng hồ.",
+"flow_progress":"Tiến độ dòng chảy",
+"blocks_unit":"khối",
+"add_title":"➕ Thêm Khối Dòng Chảy",
+"f_time":"Khoảng thời gian",
+"f_time_ph":"vd. 19:00 - 20:00",
+"f_act":"Hoạt động",
+"f_act_ph":"vd. Đọc sách buổi tối",
+"f_type":"Loại khối",
+"t_high":"Tập trung cao",
+"t_low":"Năng lượng thấp/Quản trị",
+"t_rest":"Nghỉ ngơi/Neo",
+"add_btn":"Thêm Khối",
+"need_both":"Hãy nhập khoảng thời gian và hoạt động cho khối.",
+"plan_b0":"🌅 Neo Buổi Sáng (Uống nước, Ánh sáng, Tạm dừng Stator, Vận động)",
+"plan_b1":"⚡ Bứt Tốc Dopamine Cao 1 (Sáng tạo đỉnh cao / Vấn đề phức tạp)",
+"plan_b2":"☕ Đặt Lại Cơ Thể (Đi bộ, Uống nước, Dỡ Bộ đệm não)",
+"plan_b3":"⚡ Bứt Tốc Dopamine Cao 2 (Làm việc sâu / Đòn bẩy cao)",
+"plan_b4":"🥗 Ăn Uống & Thư Giãn (Không nhận tin nhắn gây căng thẳng)",
+"plan_b5":"🛠️ Quản trị & Bảo trì Dopamine Thấp (Gộp việc)",
+"plan_b6":"⏸️ Đặt Lại Stator Giữa Ngày & Nạp Lại Âm Thanh",
+"plan_b7":"🚀 Đợt Tập Trung Thứ Hai hoặc Sân Chơi Sáng Tạo",
+"plan_b8":"🧹 Tổng Kết Ngày & Lưu Trữ Bộ Đệm (Xóa các vòng lặp mở)",
+"plan_b9":"🌙 Tắt Máy Buổi Tối (Thư giãn, Gia đình, Không màn hình làm việc)",
+"tsk_title":"📥 Chẩn Đoán Nhiệm Vụ",
+"tsk_q":"Bạn đang làm hay đang né việc gì?",
+"tsk_q_ph":"vd. Khai thuế",
+"dop_label":"Mức độ hứng thú nội tại",
+"dop_0":"Không có (Đau đớn)",
+"dop_1":"Thấp (Chán)",
+"dop_2":"Trung tính",
+"dop_3":"Vừa phải",
+"dop_4":"Cao (Siêu tập trung)",
+"clar_label":"Độ rõ của bước tiếp theo",
+"clar_0":"Mơ hồ / Không rõ",
+"clar_1":"Lờ mờ",
+"clar_2":"Khá rõ",
+"clar_3":"Rõ như pha lê",
+"urg_label":"Mức độ khẩn cấp",
+"urg_far":"Còn xa",
+"urg_near":"Đang đến gần",
+"urg_now":"Sắp tới",
+"diag_btn":"Chẩn Đoán",
+"strat_title":"🛠️ Chiến Lược Giàn Giáo",
+"unnamed":"(nhiệm vụ chưa đặt tên)",
+"target_is":"Mục tiêu:",
+"msg_friction_t":"Ma sát dopamine cao.",
+"msg_friction_d":"Ép buộc sẽ gây tê liệt.",
+"msg_friction_1":"Chia siêu nhỏ: thu gọn bước vào thành một hành động 2 phút.",
+"msg_friction_2":"Lớp nền âm thanh: bật Trộn âm — mưa + nhịp alpha.",
+"msg_friction_3":"Đồng hành cơ thể: chạy cùng hẹn giờ bứt tốc.",
+"msg_engage_t":"Đường tương tác đang mở.",
+"msg_engage_d":"Cưỡi đà — bắt đầu ngay từ mảnh nhỏ nhất thấy được.",
+"msg_ambig_t":"Báo động mơ hồ.",
+"msg_ambig_d":"Chuyển mục tiêu thành động từ vật lý: mở tài liệu và viết dòng đầu tiên.",
+"msg_urgnow":"Phát hiện áp lực sắp tới. Hệ thần kinh của bạn đã được kích hoạt — hãy dẫn nó: một bứt tốc, một mục tiêu, không chuyển ngữ cảnh.",
+"msg_urgfar":"Hạn chót còn xa. Hãy tạo sự khẩn cấp: lên lịch một bứt tốc 25 phút cho việc này hôm nay trong Kế hoạch.",
+"stt_title":"⏸️ Stator 501ms Ngắt Mạch",
+"stt_desc":"Khoảng dừng giữa kích thích và phản ứng. Gọi tên tác nhân, rồi giữ cổng.",
+"trg_label":"Kích thích hoặc tác nhân đến",
+"trg_ph":"vd. Email mỉa mai, thôi thúc muốn bỏ dở mọi thứ...",
+"activate":"🚀 Kích Hoạt Khóa Stator 5 Giây",
+"need_trigger":"Hãy gọi tên tác nhân trước — viết ra điều vừa ập đến.",
+"holding":"Đang giữ cổng trễ… chưa hành động.",
+"gate_done":"Hoàn thành cổng Stator. Quyền kiểm soát vỏ não trước trán đã phục hồi. Giờ hãy chọn phản ứng — tác nhân không được phép chọn thay bạn.",
+"buf_title":"🧵 Bộ Đệm Não Đa Luồng",
+"buf_desc":"Dỡ các vòng lặp nền để trí nhớ làm việc tập trung.",
+"buf_ph":"Thả một ý tưởng nền hoặc vòng lặp mở...",
+"offload":"➕ Dỡ vào Bộ Đệm",
+"threads_title":"📋 Luồng Đang Hoạt Động",
+"clear_buf":"🧹 Xóa Bộ Đệm",
+"bat_title":"🔋 Kiểm Tra Pin Cơ Thể",
+"bat_desc":"Các rò rỉ năng lượng ẩn từ việc tính toán nền quá mức.",
+"dr0":"Căng thẳng từ bộ lọc tự kiểm duyệt",
+"dr1":"Suy nghĩ quá mức về xã hội",
+"dr2":"Quét cảnh giác cao độ",
+"dr3":"Căng thẳng vòng lặp mở",
+"avail":"Năng lượng điều hành khả dụng",
+"bat_low":"Cạn kiệt. Ngừng chi tiêu — dỡ các vòng lặp vào Bộ Đệm và đặt lại cơ thể.",
+"bat_mid":"Đang nóng. Bảo vệ phần còn lại: tối đa một bứt tốc, rồi nghỉ.",
+"bat_high":"Đã sạc đầy. Dùng nó cho khối có đòn bẩy cao nhất.",
+"footer_txt":"Dopamine & Focus Protocol · chạy 100% ngoại tuyến · không gì rời khỏi thiết bị này"
+},
+th: {
+"app_title":"🧠 Dopamine & Focus Protocol",
+"app_sub":"มิกเซอร์เสียงหลายช่อง & สถาปัตยกรรมการโฟกัสตามพลังงาน · ออฟไลน์ · ส่วนตัว",
+"lang_label":"🌐 ภาษา",
+"tab_mixer":"🎛️ มิกเซอร์",
+"tab_timer":"⏱️ สปรินต์",
+"tab_planner":"📅 แผนงาน",
+"tab_tasks":"⚡ งาน",
+"tab_stator":"⏸️ Stator",
+"tab_buffer":"🧵 บัฟเฟอร์",
+"tab_battery":"🔋 แบตเตอรี่",
+"mix_title":"🎚️ คอนโซลสตูดิโอ",
+"mix_desc":"เอนจินเสียง Web Audio แบบออฟไลน์ ผสมเสียงฝน คลื่นทะเล เสียงบราวน์นอยส์ และคลื่น binaural แบบเรียลไทม์ ใช้หูฟังสำหรับคลื่น binaural",
+"power_on":"▶️ เปิดคอนโซล",
+"power_off":"⏸️ ปิดคอนโซล",
+"ch_rain":"🌧️ บรรยากาศเสียงฝน",
+"ch_ocean":"🌊 เสียงคลื่น (LFO)",
+"ch_brown":"🟤 บราวน์นอยส์ลึก",
+"ch_alpha":"🧠 คลื่นอัลฟา (10Hz)",
+"ch_theta":"🧘 คลื่นเธตา (6Hz)",
+"ch_master":"🔊 ระดับเสียงหลัก",
+"tmr_title":"⏱️ ตัวจับเวลาสปรินต์โฟกัส",
+"tmr_desc":"ยึดช่วงงานเชิงลึกด้วยการนับถอยหลังที่มองเห็นได้",
+"tmr_obj":"เป้าหมายสปรินต์",
+"tmr_obj_ph":"ช่วงโฟกัสเชิงลึก",
+"tmr_dur":"ระยะเวลา (นาที)",
+"start_sprint":"▶️ เริ่มสปรินต์",
+"stop_sprint":"⏹️ หยุดสปรินต์",
+"sprint_done":"เสร็จ 🎉",
+"sprint_done_msg":"สปรินต์เสร็จแล้ว — ลุกขึ้น พักสายตา",
+"pln_title":"📅 แผนโฟลว์ประจำวัน",
+"pln_desc":"บล็อกเวลาตามคลื่นพลังงาน ไม่ใช่นาฬิกา",
+"flow_progress":"ความคืบหน้าโฟลว์",
+"blocks_unit":"บล็อก",
+"add_title":"➕ เพิ่มบล็อกโฟลว์",
+"f_time":"ช่วงเวลา",
+"f_time_ph":"เช่น 19:00 - 20:00",
+"f_act":"กิจกรรม",
+"f_act_ph":"เช่น อ่านหนังสือตอนเย็น",
+"f_type":"ประเภทบล็อก",
+"t_high":"โฟกัสสูง",
+"t_low":"พลังงานต่ำ/งานธุรการ",
+"t_rest":"พัก/จุดยึด",
+"add_btn":"เพิ่มบล็อก",
+"need_both":"กรุณาใส่ช่วงเวลาและกิจกรรมของบล็อก",
+"plan_b0":"🌅 จุดยึดเช้า (ดื่มน้ำ แสงแดด หยุด Stator ขยับตัว)",
+"plan_b1":"⚡ สปรินต์โดพามีนสูง 1 (งานสร้างสรรค์/ปัญหายาก)",
+"plan_b2":"☕ รีเซ็ตร่างกาย (เดิน ดื่มน้ำ เคลียร์บัฟเฟอร์สมอง)",
+"plan_b3":"⚡ สปรินต์โดพามีนสูง 2 (งานเชิงลึก/งานสำคัญ)",
+"plan_b4":"🥗 กินข้าว & ผ่อนคลาย (งดข้อความเครียด)",
+"plan_b5":"🛠️ งานธุรการ & งานโดพามีนต่ำ (รวมงานทำทีเดียว)",
+"plan_b6":"⏸️ รีเซ็ต Stator กลางวัน & เติมพลังเสียง",
+"plan_b7":"🚀 คลื่นโฟกัสรอบสอง หรือสนามทดลองสร้างสรรค์",
+"plan_b8":"🧹 สรุปวัน & เก็บถาวรบัฟเฟอร์ (เคลียร์ลูปค้าง)",
+"plan_b9":"🌙 ปิดเครื่องตอนเย็น (พักผ่อน ครอบครัว งดจองาน)",
+"tsk_title":"📥 วินิจฉัยงาน",
+"tsk_q":"คุณกำลังทำหรือกำลังเลี่ยงงานอะไร?",
+"tsk_q_ph":"เช่น ยื่นภาษี",
+"dop_label":"ระดับความสนใจจากข้างใน",
+"dop_0":"ศูนย์ (ทรมาน)",
+"dop_1":"ต่ำ (น่าเบื่อ)",
+"dop_2":"กลาง ๆ",
+"dop_3":"ปานกลาง",
+"dop_4":"สูง (ไฮเปอร์โฟกัส)",
+"clar_label":"ความชัดเจนของก้าวต่อไป",
+"clar_0":"คลุมเครือ / ไม่รู้",
+"clar_1":"มัว ๆ",
+"clar_2":"ค่อนข้างชัด",
+"clar_3":"ชัดแจ๋ว",
+"urg_label":"ความเร่งด่วน",
+"urg_far":"ยังอีกไกล",
+"urg_near":"กำลังใกล้เข้ามา",
+"urg_now":"จวนตัวแล้ว",
+"diag_btn":"วินิจฉัย",
+"strat_title":"🛠️ กลยุทธ์นั่งร้าน",
+"unnamed":"(งานไม่มีชื่อ)",
+"target_is":"เป้าหมาย:",
+"msg_friction_t":"แรงเสียดทานโดพามีนสูง",
+"msg_friction_d":"ฝืนทำจะทำให้เป็นอัมพาต",
+"msg_friction_1":"ย่อยจิ๋ว: หดทางเข้าให้เหลือแอ็กชันเดียว 2 นาที",
+"msg_friction_2":"ชั้นเสียงพื้นหลัง: เปิดมิกเซอร์ — เสียงฝน + คลื่นอัลฟา",
+"msg_friction_3":"บอดี้ดับเบิล: ทำคู่กับตัวจับเวลาสปรินต์",
+"msg_engage_t":"เส้นทางมีส่วนร่วมเปิดอยู่",
+"msg_engage_d":"ขี่โมเมนตัม — เริ่มจากชิ้นเล็กที่สุดที่เห็นได้เลย",
+"msg_ambig_t":"สัญญาณเตือนความคลุมเครือ",
+"msg_ambig_d":"แปลงเป้าหมายเป็นกริยาที่จับต้องได้: เปิดเอกสารแล้วเขียนบรรทัดแรก",
+"msg_urgnow":"ตรวจพบแรงกดดันจวนตัว ระบบประสาทของคุณถูกกระตุ้นแล้ว — จงนำมัน: หนึ่งสปรินต์ หนึ่งเป้าหมาย ไม่สลับบริบท",
+"msg_urgfar":"เดดไลน์ยังไกล สร้างความจวนตัว: จัดสปรินต์ 25 นาทีสำหรับงานนี้วันนี้ในแผนงาน",
+"stt_title":"⏸️ Stator 501ms ตัวตัดวงจร",
+"stt_desc":"ช่วงหยุดระหว่างสิ่งเร้ากับการตอบสนอง ตั้งชื่อตัวกระตุ้น แล้วถือประตูไว้",
+"trg_label":"สิ่งเร้าหรือตัวกระตุ้นที่เข้ามา",
+"trg_ph":"เช่น อีเมลประชด อยากทิ้งทุกอย่างกะทันหัน...",
+"activate":"🚀 เปิดล็อก Stator 5 วินาที",
+"need_trigger":"ตั้งชื่อตัวกระตุ้นก่อน — เขียนสิ่งที่เพิ่งถาโถมมา",
+"holding":"กำลังถือประตูหน่วงเวลา… อย่าเพิ่งทำอะไร",
+"gate_done":"ประตู Stator เสร็จสมบูรณ์ การควบคุมสมองส่วนหน้ากลับมาแล้ว ตอนนี้จงเลือกการตอบสนองเอง — อย่าให้ตัวกระตุ้นเลือกแทน",
+"buf_title":"🧵 บัฟเฟอร์สมองหลายเธรด",
+"buf_desc":"ถ่ายโอนลูปพื้นหลังออก เพื่อให้หน่วยความจำใช้งานโฟกัสได้",
+"buf_ph":"โยนไอเดียพื้นหลังหรือลูปค้าง...",
+"offload":"➕ ถ่ายโอนลงบัฟเฟอร์",
+"threads_title":"📋 เธรดที่กำลังทำงาน",
+"clear_buf":"🧹 ล้างบัฟเฟอร์",
+"bat_title":"🔋 ตรวจแบตร่างกาย",
+"bat_desc":"พลังงานรั่วที่ซ่อนอยู่จากการคำนวณพื้นหลังมากเกินไป",
+"dr0":"ความเครียดจากตัวกรองเซ็นเซอร์ตัวเอง",
+"dr1":"คิดเรื่องสังคมมากเกินไป",
+"dr2":"สแกนระวังภัยตลอดเวลา",
+"dr3":"ความเครียดจากลูปค้าง",
+"avail":"พลังงานผู้บริหารที่เหลือใช้",
+"bat_low":"หมดเกลี้ยง หยุดใช้ — ถ่ายโอนลูปลงบัฟเฟอร์แล้วรีเซ็ตร่างกาย",
+"bat_mid":"เริ่มร้อน รักษาที่เหลือไว้: สปรินต์เดียวพอ แล้วพัก",
+"bat_high":"ชาร์จเต็ม ใช้มันกับบล็อกที่คุ้มค่าที่สุด",
+"footer_txt":"Dopamine & Focus Protocol · ทำงานออฟไลน์ 100% · ไม่มีอะไรออกจากอุปกรณ์นี้"
+},
+zh: {
+"app_title":"🧠 Dopamine & Focus Protocol",
+"app_sub":"多通道混音台与能量节律专注架构 · 离线 · 私密",
+"lang_label":"🌐 语言",
+"tab_mixer":"🎛️ 混音",
+"tab_timer":"⏱️ 冲刺",
+"tab_planner":"📅 计划",
+"tab_tasks":"⚡ 任务",
+"tab_stator":"⏸️ Stator",
+"tab_buffer":"🧵 缓冲",
+"tab_battery":"🔋 电量",
+"mix_title":"🎚️ 程序化录音棚控制台",
+"mix_desc":"离线 Web Audio 引擎。实时叠加雨声、海浪、棕色噪声与双耳节拍。听双耳节拍请戴耳机。",
+"power_on":"▶️ 启动控制台",
+"power_off":"⏸️ 关闭控制台",
+"ch_rain":"🌧️ 雨声氛围",
+"ch_ocean":"🌊 海浪 (LFO)",
+"ch_brown":"🟤 深层棕色噪声",
+"ch_alpha":"🧠 Alpha 节拍 (10Hz)",
+"ch_theta":"🧘 Theta 节拍 (6Hz)",
+"ch_master":"🔊 总音量",
+"tmr_title":"⏱️ 专注冲刺计时器",
+"tmr_desc":"用可视倒计时锁定一段深度工作。",
+"tmr_obj":"冲刺目标",
+"tmr_obj_ph":"深度专注时段",
+"tmr_dur":"时长（分钟）",
+"start_sprint":"▶️ 开始冲刺",
+"stop_sprint":"⏹️ 停止冲刺",
+"sprint_done":"完成 🎉",
+"sprint_done_msg":"冲刺完成 — 起身活动，让眼睛休息。",
+"pln_title":"📅 每日能量流计划",
+"pln_desc":"按能量波安排时间块，而不是按时钟。",
+"flow_progress":"流程进度",
+"blocks_unit":"个时间块",
+"add_title":"➕ 添加时间块",
+"f_time":"时间段",
+"f_time_ph":"例如 19:00 - 20:00",
+"f_act":"活动",
+"f_act_ph":"例如 晚间阅读",
+"f_type":"时间块类型",
+"t_high":"高度专注",
+"t_low":"低能量/行政事务",
+"t_rest":"休息/锚点",
+"add_btn":"添加时间块",
+"need_both":"请填写时间块的时间段和活动。",
+"plan_b0":"🌅 晨间锚点（喝水、光照、Stator 暂停、活动身体）",
+"plan_b1":"⚡ 高多巴胺冲刺 1（创意巅峰 / 复杂难题）",
+"plan_b2":"☕ 身体重置（散步、喝水、清空大脑缓冲）",
+"plan_b3":"⚡ 高多巴胺冲刺 2（深度工作 / 高杠杆）",
+"plan_b4":"🥗 进餐与放松（不看高压消息）",
+"plan_b5":"🛠️ 行政与低多巴胺维护（批量处理）",
+"plan_b6":"⏸️ 午间 Stator 重置与声音充电",
+"plan_b7":"🚀 第二波专注或创意沙盒",
+"plan_b8":"🧹 每日收尾与缓冲归档（清除未闭环）",
+"plan_b9":"🌙 晚间关机（放松、家人、零工作屏幕）",
+"tsk_title":"📥 任务诊断",
+"tsk_q":"你在做、或在逃避什么任务？",
+"tsk_q_ph":"例如 报税",
+"dop_label":"内在兴趣水平",
+"dop_0":"零（痛苦）",
+"dop_1":"低（无聊）",
+"dop_2":"中性",
+"dop_3":"中等",
+"dop_4":"高（超专注）",
+"clar_label":"下一步的清晰度",
+"clar_0":"模糊 / 未知",
+"clar_1":"含糊",
+"clar_2":"比较清晰",
+"clar_3":"非常清晰",
+"urg_label":"紧急程度",
+"urg_far":"还很远",
+"urg_near":"正在接近",
+"urg_now":"迫在眉睫",
+"diag_btn":"诊断",
+"strat_title":"🛠️ 脚手架策略",
+"unnamed":"（未命名任务）",
+"target_is":"目标：",
+"msg_friction_t":"多巴胺摩擦很高。",
+"msg_friction_d":"硬扛会导致瘫痪。",
+"msg_friction_1":"微切分：把入口缩小为一个 2 分钟动作。",
+"msg_friction_2":"环境音层：打开混音台 — 雨声 + Alpha 节拍。",
+"msg_friction_3":"身体陪伴：配合冲刺计时器一起做。",
+"msg_engage_t":"参与通道已打开。",
+"msg_engage_d":"乘势而上 — 从最小可见的部分现在开始。",
+"msg_ambig_t":"模糊警报。",
+"msg_ambig_d":"把目标转成物理动词：打开文档，写下第一行。",
+"msg_urgnow":"检测到迫近的压力。你的神经系统已被激活 — 引导它：一次冲刺、一个目标、不切换上下文。",
+"msg_urgfar":"截止日期还远。制造紧迫感：今天在计划中为它安排一个 25 分钟冲刺。",
+"stt_title":"⏸️ Stator 501ms 断路器",
+"stt_desc":"刺激与反应之间的暂停。说出触发源，然后守住闸门。",
+"trg_label":"传入的刺激或触发源",
+"trg_ph":"例如 阴阳怪气的邮件、突然想扔下一切……",
+"activate":"🚀 激活 5 秒 Stator 锁定",
+"need_trigger":"先说出触发源 — 写下刚才击中你的东西。",
+"holding":"正在保持延迟闸门……先别行动。",
+"gate_done":"Stator 闸门完成。前额叶控制已恢复。现在由你选择回应 — 别让触发源替你选。",
+"buf_title":"🧵 多线程大脑缓冲",
+"buf_desc":"卸载后台循环，让工作记忆专注。",
+"buf_ph":"丢一个后台想法或未闭环……",
+"offload":"➕ 卸载到缓冲",
+"threads_title":"📋 活跃线程",
+"clear_buf":"🧹 清空缓冲",
+"bat_title":"🔋 身体电量审计",
+"bat_desc":"后台过度计算造成的隐性能量泄漏。",
+"dr0":"自我审查过滤器压力",
+"dr1":"社交过度思考",
+"dr2":"高度警觉扫描",
+"dr3":"未闭环压力",
+"avail":"可用执行能量",
+"bat_low":"已耗尽。停止支出 — 把循环卸载到缓冲，做一次身体重置。",
+"bat_mid":"开始发烫。保护剩余电量：最多一次冲刺，然后休息。",
+"bat_high":"已充满。把它花在杠杆最高的时间块上。",
+"footer_txt":"Dopamine & Focus Protocol · 100% 离线运行 · 没有任何数据离开本设备"
+},
+ja: {
+"app_title":"🧠 Dopamine & Focus Protocol",
+"app_sub":"マルチチャンネル・サウンドボード＆エネルギー連動型集中アーキテクチャ · オフライン · プライベート",
+"lang_label":"🌐 言語",
+"tab_mixer":"🎛️ ミキサー",
+"tab_timer":"⏱️ スプリント",
+"tab_planner":"📅 プランナー",
+"tab_tasks":"⚡ タスク",
+"tab_stator":"⏸️ Stator",
+"tab_buffer":"🧵 バッファ",
+"tab_battery":"🔋 バッテリー",
+"mix_title":"🎚️ プロシージャル・スタジオコンソール",
+"mix_desc":"オフライン Web Audio エンジン。雨音・波音・ブラウンノイズ・バイノーラルビートをリアルタイムで重ねられます。ビートはヘッドホンで。",
+"power_on":"▶️ コンソール起動",
+"power_off":"⏸️ コンソール停止",
+"ch_rain":"🌧️ 雨の雰囲気",
+"ch_ocean":"🌊 波音 (LFO)",
+"ch_brown":"🟤 ディープ・ブラウンノイズ",
+"ch_alpha":"🧠 アルファ波 (10Hz)",
+"ch_theta":"🧘 シータ波 (6Hz)",
+"ch_master":"🔊 マスターボリューム",
+"tmr_title":"⏱️ 集中スプリントタイマー",
+"tmr_desc":"目に見えるカウントダウンで深い作業ブロックを固定。",
+"tmr_obj":"スプリント目標",
+"tmr_obj_ph":"深い集中セッション",
+"tmr_dur":"時間（分）",
+"start_sprint":"▶️ スプリント開始",
+"stop_sprint":"⏹️ スプリント停止",
+"sprint_done":"完了 🎉",
+"sprint_done_msg":"スプリント完了 — 立ち上がって目を休ませよう。",
+"pln_title":"📅 デイリーフロープランナー",
+"pln_desc":"時計ではなくエネルギーの波に合わせた時間ブロック。",
+"flow_progress":"フローの進捗",
+"blocks_unit":"ブロック",
+"add_title":"➕ フローブロック追加",
+"f_time":"時間帯",
+"f_time_ph":"例: 19:00 - 20:00",
+"f_act":"アクティビティ",
+"f_act_ph":"例: 夜の読書",
+"f_type":"ブロック種別",
+"t_high":"高集中",
+"t_low":"低エネルギー/事務",
+"t_rest":"休息/アンカー",
+"add_btn":"ブロック追加",
+"need_both":"ブロックの時間帯とアクティビティを入力してください。",
+"plan_b0":"🌅 モーニングアンカー（水分・光・Stator ポーズ・運動）",
+"plan_b1":"⚡ 高ドーパミンスプリント1（創造ピーク/難問）",
+"plan_b2":"☕ 身体リセット（散歩・水分・脳バッファ解放）",
+"plan_b3":"⚡ 高ドーパミンスプリント2（深い作業/高レバレッジ）",
+"plan_b4":"🥗 食事と休息（ストレス通知は見ない）",
+"plan_b5":"🛠️ 事務＆低ドーパミンメンテナンス（まとめ処理）",
+"plan_b6":"⏸️ 昼の Stator リセット＆サウンドチャージ",
+"plan_b7":"🚀 第2集中ウェーブ or 創造サンドボックス",
+"plan_b8":"🧹 1日の締め＆バッファ整理（未完了ループを消す）",
+"plan_b9":"🌙 夜のシャットダウン（くつろぎ・家族・仕事画面ゼロ）",
+"tsk_title":"📥 タスク診断",
+"tsk_q":"取り組んでいる／避けているタスクは？",
+"tsk_q_ph":"例: 確定申告",
+"dop_label":"内発的興味レベル",
+"dop_0":"ゼロ（苦痛）",
+"dop_1":"低い（退屈）",
+"dop_2":"普通",
+"dop_3":"まあまあ",
+"dop_4":"高い（ハイパーフォーカス）",
+"clar_label":"次のステップの明確さ",
+"clar_0":"曖昧／不明",
+"clar_1":"ぼんやり",
+"clar_2":"だいたい明確",
+"clar_3":"完全明確",
+"urg_label":"緊急度",
+"urg_far":"まだ遠い",
+"urg_near":"近づいている",
+"urg_now":"差し迫っている",
+"diag_btn":"診断する",
+"strat_title":"🛠️ 足場戦略",
+"unnamed":"（無名タスク）",
+"target_is":"ターゲット:",
+"msg_friction_t":"ドーパミン摩擦が高い。",
+"msg_friction_d":"力ずくは麻痺を招く。",
+"msg_friction_1":"マイクロ分割：入口を2分アクション1つに縮小。",
+"msg_friction_2":"環境音レイヤー：ミキサーを起動 — 雨音＋アルファ波。",
+"msg_friction_3":"ボディダブル：スプリントタイマーと並走。",
+"msg_engage_t":"エンゲージメント経路オープン。",
+"msg_engage_d":"勢いに乗れ — 最小の見える断片から今すぐ始めよう。",
+"msg_ambig_t":"曖昧アラーム。",
+"msg_ambig_d":"目標を物理動詞に変換：ドキュメントを開いて一行目を書く。",
+"msg_urgnow":"差し迫った圧力を検出。神経系はすでに活性化している — 導け：1スプリント、1ターゲット、文脈切替なし。",
+"msg_urgfar":"締切はまだ遠い。切迫感を作れ：今日プランナーで25分スプリントを組もう。",
+"stt_title":"⏸️ Stator 501ms サーキットブレーカー",
+"stt_desc":"刺激と反応の間のポーズ。トリガーに名をつけ、ゲートを保持。",
+"trg_label":"入ってきた刺激・トリガー",
+"trg_ph":"例: 嫌味なメール、全部投げ出したい衝動…",
+"activate":"🚀 5秒 Stator ロック起動",
+"need_trigger":"先にトリガーに名をつけよう — 今襲ってきたものを書いて。",
+"holding":"遅延ゲート保持中… まだ動くな。",
+"gate_done":"Stator ゲート完了。前頭前野の制御が回復。今度は自分で反応を選べ — トリガーに選ばせるな。",
+"buf_title":"🧵 マルチスレッド・ブレインバッファ",
+"buf_desc":"背景ループを外に出してワーキングメモリを集中させる。",
+"buf_ph":"背景アイデアや未完了ループを投げて…",
+"offload":"➕ バッファに預ける",
+"threads_title":"📋 実行中スレッド",
+"clear_buf":"🧹 バッファをクリア",
+"bat_title":"🔋 身体バッテリー監査",
+"bat_desc":"背景の過剰計算による隠れエネルギーリーク。",
+"dr0":"自己検閲フィルターの負荷",
+"dr1":"社会面の考えすぎ",
+"dr2":"過覚醒スキャン",
+"dr3":"未完了ループのストレス",
+"avail":"利用可能な実行エネルギー",
+"bat_low":"枯渇。支出停止 — ループをバッファに預けて身体リセット。",
+"bat_mid":"温まってきた。残りを守れ：スプリントは1回まで、あとは休息。",
+"bat_high":"満充電。最もレバレッジの高いブロックに使え。",
+"footer_txt":"Dopamine & Focus Protocol · 100% オフライン動作 · この端末から何も出ていかない"
+},
+ko: {
+"app_title":"🧠 Dopamine & Focus Protocol",
+"app_sub":"멀티채널 사운드보드 & 에너지 리듬 집중 아키텍처 · 오프라인 · 프라이빗",
+"lang_label":"🌐 언어",
+"tab_mixer":"🎛️ 믹서",
+"tab_timer":"⏱️ 스프린트",
+"tab_planner":"📅 플래너",
+"tab_tasks":"⚡ 작업",
+"tab_stator":"⏸️ Stator",
+"tab_buffer":"🧵 버퍼",
+"tab_battery":"🔋 배터리",
+"mix_title":"🎚️ 프로시저럴 스튜디오 콘솔",
+"mix_desc":"오프라인 Web Audio 엔진. 빗소리, 파도, 브라운 노이즈, 바이노럴 비트를 실시간으로 레이어링. 비트는 헤드폰으로.",
+"power_on":"▶️ 콘솔 켜기",
+"power_off":"⏸️ 콘솔 끄기",
+"ch_rain":"🌧️ 빗소리 분위기",
+"ch_ocean":"🌊 파도 소리 (LFO)",
+"ch_brown":"🟤 딥 브라운 노이즈",
+"ch_alpha":"🧠 알파 비트 (10Hz)",
+"ch_theta":"🧘 세타 비트 (6Hz)",
+"ch_master":"🔊 마스터 볼륨",
+"tmr_title":"⏱️ 집중 스프린트 타이머",
+"tmr_desc":"눈에 보이는 카운트다운으로 딥워크 블록을 고정.",
+"tmr_obj":"스프린트 목표",
+"tmr_obj_ph":"깊은 집중 세션",
+"tmr_dur":"시간 (분)",
+"start_sprint":"▶️ 스프린트 시작",
+"stop_sprint":"⏹️ 스프린트 중지",
+"sprint_done":"완료 🎉",
+"sprint_done_msg":"스프린트 완료 — 일어나서 눈을 쉬게 하세요.",
+"pln_title":"📅 데일리 플로우 플래너",
+"pln_desc":"시계가 아닌 에너지 파동에 맞춘 시간 블록.",
+"flow_progress":"플로우 진행률",
+"blocks_unit":"블록",
+"add_title":"➕ 플로우 블록 추가",
+"f_time":"시간대",
+"f_time_ph":"예: 19:00 - 20:00",
+"f_act":"활동",
+"f_act_ph":"예: 저녁 독서",
+"f_type":"블록 유형",
+"t_high":"고집중",
+"t_low":"저에너지/행정",
+"t_rest":"휴식/앵커",
+"add_btn":"블록 추가",
+"need_both":"블록의 시간대와 활동을 입력하세요.",
+"plan_b0":"🌅 모닝 앵커 (수분, 빛, Stator 휴지, 움직임)",
+"plan_b1":"⚡ 고도파민 스프린트 1 (창의 피크 / 어려운 문제)",
+"plan_b2":"☕ 신체 리셋 (산책, 수분, 뇌 버퍼 비우기)",
+"plan_b3":"⚡ 고도파민 스프린트 2 (딥워크 / 고레버리지)",
+"plan_b4":"🥗 영양 보충 & 휴식 (고스트레스 알림 금지)",
+"plan_b5":"🛠️ 행정 & 저도파민 유지보수 (묶어서 처리)",
+"plan_b6":"⏸️ 정오 Stator 리셋 & 사운드 충전",
+"plan_b7":"🚀 2차 집중 웨이브 또는 창의 샌드박스",
+"plan_b8":"🧹 하루 마무리 & 버퍼 정리 (열린 루프 제거)",
+"plan_b9":"🌙 저녁 셧다운 (휴식, 가족, 업무 화면 제로)",
+"tsk_title":"📥 작업 진단",
+"tsk_q":"하고 있거나 피하고 있는 작업은?",
+"tsk_q_ph":"예: 세금 신고",
+"dop_label":"내재적 흥미 수준",
+"dop_0":"제로 (고통)",
+"dop_1":"낮음 (지루)",
+"dop_2":"보통",
+"dop_3":"적당",
+"dop_4":"높음 (하이퍼포커스)",
+"clar_label":"다음 단계의 명확도",
+"clar_0":"모호 / 불명",
+"clar_1":"흐릿",
+"clar_2":"대체로 명확",
+"clar_3":"완전 명확",
+"urg_label":"긴급도",
+"urg_far":"아직 멂",
+"urg_near":"다가오는 중",
+"urg_now":"임박",
+"diag_btn":"진단하기",
+"strat_title":"🛠️ 스캐폴딩 전략",
+"unnamed":"(이름 없는 작업)",
+"target_is":"목표:",
+"msg_friction_t":"도파민 마찰이 높음.",
+"msg_friction_d":"힘으로 밀면 마비된다.",
+"msg_friction_1":"마이크로 분할: 진입로를 2분짜리 액션 하나로 축소.",
+"msg_friction_2":"앰비언트 레이어: 믹서 켜기 — 빗소리 + 알파 비트.",
+"msg_friction_3":"바디 더블: 스프린트 타이머와 함께 실행.",
+"msg_engage_t":"참여 경로 열림.",
+"msg_engage_d":"모멘텀을 타라 — 가장 작게 보이는 조각부터 지금 시작.",
+"msg_ambig_t":"모호 경보.",
+"msg_ambig_d":"목표를 물리적 동사로 변환: 문서를 열고 첫 줄을 써라.",
+"msg_urgnow":"임박한 압력 감지. 신경계가 이미 활성화됨 — 이끌어라: 한 스프린트, 한 목표, 컨텍스트 전환 금지.",
+"msg_urgfar":"마감일이 멀다. 임박감을 만들어라: 오늘 플래너에 25분 스프린트를 잡아라.",
+"stt_title":"⏸️ Stator 501ms 서킷 브레이커",
+"stt_desc":"자극과 반응 사이의 휴지. 트리거에 이름을 붙이고 게이트를 지켜라.",
+"trg_label":"들어오는 자극 또는 트리거",
+"trg_ph":"예: 비꼬는 이메일, 모든 걸 때려치우고 싶은 충동…",
+"activate":"🚀 5초 Stator 잠금 활성화",
+"need_trigger":"먼저 트리거에 이름을 붙이세요 — 방금 덮친 것을 쓰세요.",
+"holding":"지연 게이트 유지 중… 아직 행동하지 마세요.",
+"gate_done":"Stator 게이트 완료. 전전두엽 제어가 복원됨. 이제 반응은 네가 선택해라 — 트리거가 대신 선택하게 두지 마라.",
+"buf_title":"🧵 멀티스레드 브레인 버퍼",
+"buf_desc":"백그라운드 루프를 내려놓아 작업 기억이 집중하게.",
+"buf_ph":"백그라운드 아이디어나 열린 루프를 내려놓으세요…",
+"offload":"➕ 버퍼에 내려놓기",
+"threads_title":"📋 활성 스레드",
+"clear_buf":"🧹 버퍼 비우기",
+"bat_title":"🔋 신체 배터리 점검",
+"bat_desc":"백그라운드 과잉 연산으로 인한 숨은 에너지 누수.",
+"dr0":"자기검열 필터 부담",
+"dr1":"사회적 과잉 사고",
+"dr2":"과각성 스캔",
+"dr3":"열린 루프 스트레스",
+"avail":"사용 가능한 실행 에너지",
+"bat_low":"고갈. 지출 중지 — 루프를 버퍼에 내려놓고 신체 리셋.",
+"bat_mid":"달아오르는 중. 남은 걸 지켜라: 스프린트 한 번만, 그 다음 휴식.",
+"bat_high":"완충. 가장 레버리지 높은 블록에 써라.",
+"footer_txt":"Dopamine & Focus Protocol · 100% 오프라인 작동 · 이 기기에서 아무것도 나가지 않음"
+}
+};
+const LANGS = [
+ ["en","English"], ["es","Español"], ["fr","Français"], ["de","Deutsch"], ["it","Italiano"],
+ ["pt","Português"], ["nl","Nederlands"], ["ru","Русский"], ["pl","Polski"], ["tr","Türkçe"],
+ ["ar","العربية"], ["hi","हिन्दी"], ["id","Bahasa Indonesia"], ["vi","Tiếng Việt"], ["th","ไทย"],
+ ["zh","中文"], ["ja","日本語"], ["ko","한국어"]
+];
+const RTL = ["ar"];
+let LANG = localStorage.getItem('dfp_lang') || 'en';
+if(!STRINGS[LANG]) LANG = 'en';
+function t(k){ const d = STRINGS[LANG]||{}; if(d[k]!==undefined) return d[k]; return (STRINGS.en[k]!==undefined?STRINGS.en[k]:k); }
+
+/* ================= language application ================= */
+function applyI18n(){
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = RTL.includes(LANG) ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ el.placeholder = t(el.getAttribute('data-i18n-ph')); });
+  const sel = document.getElementById('langSel');
+  sel.innerHTML='';
+  LANGS.forEach(([code,name])=>{ const o=document.createElement('option'); o.value=code; o.textContent=name; if(code===LANG)o.selected=true; sel.appendChild(o); });
+  // dynamic selects
+  const nb=document.getElementById('nbType'); nb.innerHTML='';
+  [['high','t_high'],['low','t_low'],['rest','t_rest']].forEach(([v,k])=>{const o=document.createElement('option');o.value=v;o.textContent=t(k);nb.appendChild(o);});
+  const td=document.getElementById('taskDop'); td.innerHTML='';
+  for(let i=0;i<5;i++){const o=document.createElement('option');o.textContent=t('dop_'+i);td.appendChild(o);}
+  const tc=document.getElementById('taskClar'); tc.innerHTML='';
+  for(let i=0;i<4;i++){const o=document.createElement('option');o.textContent=t('clar_'+i);tc.appendChild(o);}
+  const tu=document.getElementById('taskUrg'); tu.innerHTML='';
+  [['far','urg_far'],['near','urg_near'],['now','urg_now']].forEach(([v,k],i)=>{
+    const l=document.createElement('label');l.innerHTML=`<input type="radio" name="urg" value="${v}"${i===0?' checked':''}><span>${t(k)}</span>`;tu.appendChild(l);});
+  // power button label (keep state)
+  document.getElementById('powerBtn').textContent = t(powered?'power_off':'power_on');
+  document.getElementById('sprintBtn').textContent = t(sprintInt?'stop_sprint':'start_sprint');
+  document.getElementById('patBtn').textContent = t(patRunning?'pat_stop':'pat_start');
+  document.getElementById('sprintMinVal').textContent = document.getElementById('sprintMin').value + ' min';
+  renderPlan(); batt();
+  localStorage.setItem('dfp_lang', LANG);
+}
+document.getElementById('langSel').addEventListener('change', e=>{ LANG=e.target.value; applyI18n(); });
+
+/* ================= tabs ================= */
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  document.querySelectorAll('.realm').forEach(r => r.classList.remove('active'));
+  document.getElementById('r-' + b.dataset.r).classList.add('active');
+  window.scrollTo(0, 0);
+}));
+
+/* ================= mixer (Web Audio, offline) ================= */
+let AC=null, powered=false, gM=null, gR=null, gO=null, gB=null, gA=null, gT=null;
+function brownBuf(ctx){const n=ctx.sampleRate*3,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;d[i]=(l+0.02*w)/1.02;l=d[i];d[i]*=3.5;}return b;}
+function pinkBuf(ctx){const n=ctx.sampleRate*3,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=0.99886*b0+w*0.0555179;b1=0.99332*b1+w*0.0750759;b2=0.96900*b2+w*0.1538520;b3=0.86650*b3+w*0.3104856;b4=0.55000*b4+w*0.5329522;b5=-0.7616*b5-w*0.0168980;d[i]=b0+b1+b2+b3+b4+b5+b6+w*0.5362;d[i]*=0.11;b6=w*0.115926;}return b;}
+function loopSrc(ctx,buf){const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;return s;}
+function binaural(ctx,fL,fR){const oL=ctx.createOscillator(),oR=ctx.createOscillator();oL.frequency.value=fL;oR.frequency.value=fR;const m=ctx.createChannelMerger(2);oL.connect(m,0,0);oR.connect(m,0,1);oL.start();oR.start();return m;}
+/* ================= v2 soundboard ================= */
+const FREQ432={C:256.87,D:288.33,E:323.63,F:342.88,G:384.87,A:432.00,B:484.90};
+const FREQ440={C:261.63,D:293.66,E:329.63,F:349.23,G:392.00,A:440.00,B:493.88};
+let TUNE='432';
+let solfFreq=0;
+function noteHz(n){return (TUNE==='432'?FREQ432:FREQ440)[n];}
+function bowlFreq(){return solfFreq||noteHz(document.getElementById('ch5n').value);}
+function fmtHz(f){return f.toFixed(2)+' Hz';}
+function beatBand(r){return r<=3?'Delta':r<=7?'Theta':r<=12?'Alpha':'Beta';}
+
+let gBeat=null,gBowl=null,gFlute=null,gChime=null,gGong=null,gDidge=null,gOm=null,recDest=null;
+let beatOscL=null,beatOscR=null,didgeOsc=null,didgeLfo=null;
+let flOsc=null,flNoise=null,flVoiceGain=null,flBreathGain=null;
+let fluteTimers=[];
+const autoTimers={};
+
+function envGain(peak,attack,decay){
+  const g=AC.createGain();
+  g.gain.setValueAtTime(0.0001,AC.currentTime);
+  g.gain.linearRampToValueAtTime(peak,AC.currentTime+attack);
+  g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+attack+decay);
+  return g;
+}
+function strikePartials(freq,parts,peak,decay,attack,bus){
+  if(!AC||!powered||!bus)return;
+  const t0=AC.currentTime;
+  parts.forEach(function(p){
+    const o=AC.createOscillator();o.type='sine';o.frequency.value=freq*p[0];
+    const g=envGain(peak*p[1],attack,decay*(p[2]||1));
+    o.connect(g);g.connect(bus);o.start(t0);
+    o.stop(t0+attack+decay*(p[2]||1)+0.5);
+  });
+}
+function strikeBowl(){
+  if(!AC||!powered)return;
+  const f=bowlFreq(),ty=document.getElementById('ch5t').value;
+  if(ty==='crystal') strikePartials(f,[[1,1,1],[2,0.5,0.85],[3,0.28,0.7]],0.9,85,0.01,gBowl);
+  else strikePartials(f,[[1,1,1],[2.76,0.6,0.7],[5.40,0.35,0.45],[8.93,0.18,0.3]],0.9,70,0.01,gBowl);
+}
+function strikeChime(){
+  if(!AC||!powered)return;
+  const f=noteHz(document.getElementById('ch5n').value)*2;
+  strikePartials(f,[[1,1,1],[3.98,0.4,0.6],[9.20,0.15,0.35]],0.7,10,0.005,gChime);
+}
+function strikeGong(){
+  if(!AC||!powered)return;
+  strikePartials(65,[[1,1,1],[1.51,0.7,0.8],[2.09,0.5,0.65],[2.94,0.35,0.5],[3.99,0.22,0.4],[5.10,0.12,0.3]],0.9,90,4,gGong);
+}
+function strikeShaker(){
+  if(!AC||!powered)return;
+  const s=loopSrc(AC,pinkBuf(AC));
+  const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=3000;
+  const g=envGain(0.5,0.01,0.3);
+  s.connect(hp);hp.connect(g);g.connect(gChime);s.start();s.stop(AC.currentTime+0.5);
+}
+function flutePhraseFreq(step){
+  const base=noteHz(document.getElementById('ch6n').value);
+  const scale=[0,3,5,7,10,12];
+  return base*Math.pow(2,scale[step%scale.length]/12);
+}
+function fluteSetFreq(f){ if(flOsc&&AC) flOsc.frequency.setTargetAtTime(f,AC.currentTime,0.05); }
+function fluteSetLevel(v){ if(flVoiceGain&&AC) flVoiceGain.gain.setTargetAtTime(v,AC.currentTime,0.08); }
+function clearFluteTimers(){ fluteTimers.forEach(clearTimeout); fluteTimers=[]; }
+function fluteSchedule(){
+  clearFluteTimers();
+  if(!powered||!document.getElementById('ch6e').checked) return;
+  const ty=document.getElementById('ch6t').value;
+  if(ty==='drone'){ fluteSetFreq(noteHz(document.getElementById('ch6n').value)); fluteSetLevel(0.5); return; }
+  fluteSetLevel(0);
+  const phrase=function(){
+    if(!powered||!document.getElementById('ch6e').checked) return;
+    const n=3+Math.floor(Math.random()*4);
+    let at=0;
+    for(let i=0;i<n;i++){
+      const step=Math.floor(Math.random()*6);
+      const dur=(ty==='bamboo'?2.2:1.5)+Math.random()*1.2;
+      const gap=0.6+Math.random()*0.8;
+      fluteTimers.push(setTimeout(function(){
+        if(!powered)return;
+        fluteSetFreq(flutePhraseFreq(step));
+        fluteSetLevel(0.55);
+        fluteTimers.push(setTimeout(function(){fluteSetLevel(0);},dur*1000));
+      },at*1000));
+      at+=dur+gap;
+    }
+    fluteTimers.push(setTimeout(phrase,(at+4+Math.random()*6)*1000));
+  };
+  fluteTimers.push(setTimeout(phrase,1200));
+}
+function startAutoStrikes(){
+  stopAutoStrikes();
+  const jobs=[['bowl','ch5i','ch5e',strikeBowl],['chime','ch7i','ch7e',strikeChime],['gong','ch8i','ch8e',strikeGong]];
+  jobs.forEach(function(j){
+    const v=document.getElementById(j[1]).value;
+    if(v==='manual')return;
+    autoTimers[j[0]]=setInterval(function(){
+      if(powered&&document.getElementById(j[2]).checked) j[3]();
+    },parseFloat(v)*1000);
+  });
+}
+function stopAutoStrikes(){ Object.keys(autoTimers).forEach(function(k){clearInterval(autoTimers[k]);delete autoTimers[k];}); }
+
+document.getElementById('powerBtn').addEventListener('click', function(){
+  if(!powered){
+    AC = new (window.AudioContext||window.webkitAudioContext)();
+    gM=AC.createGain(); gM.gain.value=parseFloat(document.getElementById('mvol').value); gM.connect(AC.destination);
+    recDest=AC.createMediaStreamDestination(); gM.connect(recDest);
+    gR=AC.createGain(); const rs=loopSrc(AC,pinkBuf(AC)); const rf=AC.createBiquadFilter(); rf.type='lowpass'; rf.frequency.value=1200;
+    rs.connect(rf); rf.connect(gR); gR.connect(gM); rs.start();
+    gO=AC.createGain(); const os=loopSrc(AC,brownBuf(AC)); const of=AC.createBiquadFilter(); of.type='lowpass'; of.frequency.value=400;
+    const lfo=AC.createOscillator(); lfo.frequency.value=0.12; const lg=AC.createGain(); lg.gain.value=300;
+    lfo.connect(lg); lg.connect(of.frequency); lfo.start();
+    os.connect(of); of.connect(gO); gO.connect(gM); os.start();
+    gB=AC.createGain(); const bs=loopSrc(AC,brownBuf(AC)); bs.connect(gB); gB.connect(gM); bs.start();
+    gBeat=AC.createGain();
+    beatOscL=AC.createOscillator(); beatOscL.frequency.value=200;
+    beatOscR=AC.createOscillator(); beatOscR.frequency.value=200+parseFloat(document.getElementById('ch4r').value);
+    const bm=AC.createChannelMerger(2);
+    beatOscL.connect(bm,0,0); beatOscR.connect(bm,0,1);
+    bm.connect(gBeat); gBeat.connect(gM); beatOscL.start(); beatOscR.start();
+    gBowl=AC.createGain(); gBowl.connect(gM);
+    gChime=AC.createGain(); gChime.connect(gM);
+    gGong=AC.createGain(); gGong.connect(gM);
+    gDidge=AC.createGain();
+    didgeOsc=AC.createOscillator(); didgeOsc.type='sawtooth'; didgeOsc.frequency.value=parseFloat(document.getElementById('ch9p').value);
+    const df=AC.createBiquadFilter(); df.type='lowpass'; df.frequency.value=320; df.Q.value=2;
+    didgeLfo=AC.createOscillator(); didgeLfo.frequency.value=0.1;
+    const dlg=AC.createGain(); dlg.gain.value=120;
+    didgeLfo.connect(dlg); dlg.connect(df.frequency); didgeLfo.start();
+    didgeOsc.connect(df); df.connect(gDidge); gDidge.connect(gM); didgeOsc.start();
+    gOm=AC.createGain();
+    [136.1,272.2,408.3].forEach(function(f,i){
+      const o=AC.createOscillator(); o.frequency.value=f;
+      const og=AC.createGain(); og.gain.value=[0.6,0.25,0.12][i];
+      o.connect(og); og.connect(gOm); o.start();
+    });
+    const omLfo=AC.createOscillator(); omLfo.frequency.value=0.07;
+    const omLg=AC.createGain(); omLg.gain.value=0.12;
+    omLfo.connect(omLg); omLg.connect(gOm.gain); omLfo.start();
+    gOm.connect(gM);
+    gFlute=AC.createGain(); gFlute.connect(gM);
+    flOsc=AC.createOscillator(); flOsc.type='sine'; flOsc.frequency.value=noteHz(document.getElementById('ch6n').value);
+    flNoise=loopSrc(AC,pinkBuf(AC));
+    const bf=AC.createBiquadFilter(); bf.type='bandpass'; bf.frequency.value=1100; bf.Q.value=0.8;
+    flBreathGain=AC.createGain(); flBreathGain.gain.value=0.18;
+    flVoiceGain=AC.createGain(); flVoiceGain.gain.value=0;
+    const vib=AC.createOscillator(); vib.frequency.value=5;
+    const vg=AC.createGain(); vg.gain.value=6;
+    vib.connect(vg); vg.connect(flOsc.detune); vib.start();
+    flOsc.connect(flVoiceGain);
+    flNoise.connect(bf); bf.connect(flBreathGain); flBreathGain.connect(flVoiceGain);
+    flVoiceGain.connect(gFlute);
+    flOsc.start(); flNoise.start();
+    powered=true; this.textContent=t('power_off'); this.className='btn red'; this.style.width='100%';
+    mix(); startAutoStrikes(); fluteSchedule();
+  } else {
+    stopAutoStrikes(); clearFluteTimers(); fluteSetLevel(0); stopMic(); stopLoop(); stopGrid();
+    if(sessInt){clearInterval(sessInt);sessInt=null;document.getElementById('sessBtn').textContent='▶️ Begin Sitting';}
+    AC.close(); powered=false; this.textContent=t('power_on'); this.className='btn green'; this.style.width='100%';
+  }
+});
+function mix(){
+  if(!powered) return;
+  const mv=parseFloat(document.getElementById('mvol').value); gM.gain.value=mv;
+  document.getElementById('mval').textContent=Math.round(mv*100)+'%';
+  const ch=[['ch1',gR],['ch2',gO],['ch3',gB],['ch4',gBeat],['ch5',gBowl],['ch6',gFlute],['ch7',gChime],['ch8',gGong],['ch9',gDidge],['ch10',gOm]];
+  ch.forEach(function(pair){const id=pair[0],g=pair[1];
+    const en=document.getElementById(id+'e').checked;const v=parseFloat(document.getElementById(id+'v').value);
+    g.gain.setTargetAtTime(en?v:0,AC.currentTime,0.05);
+    document.getElementById(id+'val').textContent=Math.round(v*100)+'%';});
+}
+['ch1e','ch2e','ch3e','ch4e','ch5e','ch6e','ch7e','ch8e','ch9e','ch10e',
+ 'ch1v','ch2v','ch3v','ch4v','ch5v','ch6v','ch7v','ch8v','ch9v','ch10v','mvol'].forEach(function(id){
+  document.getElementById(id).addEventListener('input',mix);
+  document.getElementById(id).addEventListener('change',mix);
+});
+document.getElementById('ch4r').addEventListener('input',function(){
+  const r=parseFloat(this.value);
+  document.getElementById('ch4rval').textContent=r+' Hz · '+beatBand(r);
+  if(beatOscR&&AC) beatOscR.frequency.setTargetAtTime(200+r,AC.currentTime,0.05);
+});
+document.getElementById('ch9p').addEventListener('input',function(){
+  document.getElementById('ch9pval').textContent=this.value+' Hz';
+  if(didgeOsc&&AC) didgeOsc.frequency.setTargetAtTime(parseFloat(this.value),AC.currentTime,0.05);
+});
+document.getElementById('ch5strike').addEventListener('click',function(){
+  if(!powered)document.getElementById('powerBtn').click();
+  document.getElementById('ch5e').checked=true; mix(); strikeBowl();
+});
+document.getElementById('ch7strike').addEventListener('click',function(){
+  if(!powered)document.getElementById('powerBtn').click();
+  document.getElementById('ch7e').checked=true; mix(); strikeChime();
+});
+document.getElementById('ch8strike').addEventListener('click',function(){
+  if(!powered)document.getElementById('powerBtn').click();
+  document.getElementById('ch8e').checked=true; mix(); strikeGong();
+});
+['ch5i','ch7i','ch8i'].forEach(function(id){ document.getElementById(id).addEventListener('change',startAutoStrikes); });
+['ch6e','ch6t'].forEach(function(id){ document.getElementById(id).addEventListener('change',fluteSchedule); });
+function updateHz(){
+  const b=bowlFreq();
+  document.getElementById('ch5hz').textContent=(solfFreq?('Solfeggio · '+solfFreq.toFixed(0)+' Hz'):document.getElementById('ch5n').value+' · '+fmtHz(b));
+  document.getElementById('ch6hz').textContent=document.getElementById('ch6n').value+' · '+fmtHz(noteHz(document.getElementById('ch6n').value));
+  document.getElementById('sbNoteBig').textContent=document.getElementById('sbNote').value;
+  document.getElementById('sbHzBig').textContent=fmtHz(bowlFreq());
+}
+document.querySelectorAll('#tuneSeg button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('#tuneSeg button').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on'); TUNE=b.dataset.tune;
+    document.getElementById('tuneNote').textContent=TUNE==='432'?'432 Hz — the meditation tuning.':'440 Hz — concert tuning.';
+    updateHz();
+  });
+});
+document.querySelectorAll('#solfSeg button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('#solfSeg button').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on'); solfFreq=parseFloat(b.dataset.solf)||0;
+    updateHz();
+  });
+});
+['ch5n','ch5t'].forEach(function(id){ document.getElementById(id).addEventListener('change',updateHz); });
+document.getElementById('ch6n').addEventListener('change',updateHz);
+
+/* ================= sitting timer (tied to the mixer) ================= */
+let sessInt=null,sessTotal=0,sessLeft=0,sessFadeDone=false;
+document.querySelectorAll('#sessSeg button').forEach(function(b){
+  b.addEventListener('click',function(){
+    if(sessInt)return;
+    document.querySelectorAll('#sessSeg button').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on');
+  });
+});
+document.getElementById('sessBtn').addEventListener('click',function(){
+  if(sessInt){ endSitting(false); return; }
+  if(!powered) document.getElementById('powerBtn').click();
+  if(!AC) return;
+  sessTotal=parseInt(document.querySelector('#sessSeg button.on').dataset.min)*60;
+  sessLeft=sessTotal; sessFadeDone=false;
+  if(document.getElementById('sessFadeIn').checked){
+    gM.gain.setValueAtTime(0.0001,AC.currentTime);
+    gM.gain.linearRampToValueAtTime(parseFloat(document.getElementById('mvol').value),AC.currentTime+10);
+  }
+  this.textContent='⏹️ End Sitting';
+  document.getElementById('sessMsg').textContent='Sitting… the sound fades out over the last 30 seconds.';
+  sessInt=setInterval(sessTick,1000); sessTick();
+});
+function sessTick(){
+  const m=Math.floor(sessLeft/60),s=sessLeft%60;
+  document.getElementById('sessClock').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  document.getElementById('sessProg').style.width=((sessTotal-sessLeft)/sessTotal*100)+'%';
+  if(sessLeft===30&&!sessFadeDone){ sessFadeDone=true; if(AC) gM.gain.setTargetAtTime(0.0001,AC.currentTime,10); }
+  if(sessLeft<=0){ endSitting(true); return; }
+  sessLeft--;
+}
+function endSitting(done){
+  if(sessInt){clearInterval(sessInt);sessInt=null;}
+  document.getElementById('sessBtn').textContent='▶️ Begin Sitting';
+  document.getElementById('sessClock').textContent='--:--';
+  document.getElementById('sessProg').style.width='0%';
+  document.getElementById('sessMsg').textContent=done?'Sitting complete — rest a moment before you move on.':'Sitting ended.';
+  if(done&&powered){ document.getElementById('powerBtn').click(); }
+  else if(AC&&powered){ gM.gain.setTargetAtTime(parseFloat(document.getElementById('mvol').value),AC.currentTime,0.5); }
+}
+
+
+/* ================= sprint timer ================= */
+let sprintInt=null;
+document.getElementById('sprintMin').addEventListener('input',e=>{
+  document.getElementById('sprintMinVal').textContent=e.target.value+' min';
+  if(!sprintInt) document.getElementById('sprintClock').textContent=String(e.target.value).padStart(2,'0')+':00';
+});
+document.getElementById('sprintBtn').addEventListener('click',function(){
+  if(sprintInt){clearInterval(sprintInt);sprintInt=null;this.textContent=t('start_sprint');return;}
+  let total=parseInt(document.getElementById('sprintMin').value)*60, left=total;
+  const label=document.getElementById('sprintLabel').value||t('tmr_obj_ph');
+  this.textContent=t('stop_sprint');
+  const tick=()=>{
+    const m=Math.floor(left/60),s=left%60;
+    document.getElementById('sprintClock').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+    document.getElementById('sprintProg').style.width=((total-left)/total*100)+'%';
+    if(left<=0){clearInterval(sprintInt);sprintInt=null;document.getElementById('sprintBtn').textContent=t('start_sprint');
+      document.getElementById('sprintClock').textContent=t('sprint_done');alert(label+': '+t('sprint_done_msg'));return;}
+    left--;
+  };
+  tick(); sprintInt=setInterval(tick,1000);
+});
+
+/* ================= planner ================= */
+function defaultPlan(){return [
+ {t:"08:00 - 09:00",k:"rest"},{t:"09:00 - 10:30",k:"high"},{t:"10:30 - 11:00",k:"rest"},
+ {t:"11:00 - 12:30",k:"high"},{t:"12:30 - 13:30",k:"rest"},{t:"13:30 - 15:00",k:"low"},
+ {t:"15:00 - 15:30",k:"rest"},{t:"15:30 - 17:00",k:"high"},{t:"17:00 - 18:00",k:"low"},
+ {t:"18:00 - 22:00",k:"rest"}];}
+let plan;
+try{
+  const raw=JSON.parse(localStorage.getItem('dfp_plan_v2'));
+  if(raw && raw.length===10){ plan=raw; } else { plan=defaultPlan().map(b=>({...b,done:false})); }
+}catch(e){ plan=defaultPlan().map(b=>({...b,done:false})); }
+function savePlan(){localStorage.setItem('dfp_plan_v2',JSON.stringify(plan));}
+function renderPlan(){
+  const list=document.getElementById('planList');list.innerHTML='';
+  plan.forEach((b,i)=>{
+    const d=document.createElement('div');d.className='block '+b.k+(b.done?' done':'');
+    const act = b.custom ? b.a : t('plan_b'+i);
+    d.innerHTML=`<input type="checkbox" ${b.done?'checked':''}><div><div class="t">${b.t}</div><div class="a">${act}</div></div>`;
+    d.querySelector('input').addEventListener('change',e=>{plan[i].done=e.target.checked;savePlan();renderPlan();});
+    list.appendChild(d);
+  });
+  const done=plan.filter(b=>b.done).length,pct=plan.length?Math.round(done/plan.length*100):0;
+  document.getElementById('planProg').style.width=pct+'%';
+  document.getElementById('planPct').textContent=`${t('flow_progress')}: ${done}/${plan.length} ${t('blocks_unit')} (${pct}%)`;
+}
+document.getElementById('nbAdd').addEventListener('click',()=>{
+  const tm=document.getElementById('nbTime').value.trim(),a=document.getElementById('nbAct').value.trim();
+  if(!tm||!a){alert(t('need_both'));return;}
+  plan.push({t:tm,a:a,custom:true,k:document.getElementById('nbType').value,done:false});savePlan();renderPlan();
+  document.getElementById('nbTime').value='';document.getElementById('nbAct').value='';
+});
+
+/* ================= task engine ================= */
+document.getElementById('taskGo').addEventListener('click',()=>{
+  const name=document.getElementById('taskName').value.trim()||t('unnamed');
+  const dop=document.getElementById('taskDop').selectedIndex, clar=document.getElementById('taskClar').selectedIndex;
+  const urg=document.querySelector('input[name=urg]:checked').value;
+  let html=`<div class="alert info"><b>${t('target_is')}</b> ${name}</div>`;
+  if(dop<=1){
+    html+=`<div class="alert warn">⚠️ <b>${t('msg_friction_t')}</b> ${t('msg_friction_d')}<br>1. ${t('msg_friction_1')}<br>2. ${t('msg_friction_2')}<br>3. ${t('msg_friction_3')}</div>`;
+  } else html+=`<div class="alert ok">✅ <b>${t('msg_engage_t')}</b> ${t('msg_engage_d')}</div>`;
+  if(clar<=1) html+=`<div class="alert err">❗ <b>${t('msg_ambig_t')}</b> ${t('msg_ambig_d')}</div>`;
+  if(urg==='now') html+=`<div class="alert warn">🔥 ${t('msg_urgnow')}</div>`;
+  else if(urg==='far') html+=`<div class="alert info">🕰️ ${t('msg_urgfar')}</div>`;
+  const out=document.getElementById('taskOut');out.style.display='block';
+  document.getElementById('taskOutBody').innerHTML=html;
+});
+
+/* ================= stator ================= */
+document.getElementById('statorBtn').addEventListener('click',function(){
+  const trig=document.getElementById('statorText').value.trim();
+  if(!trig){alert(t('need_trigger'));return;}
+  this.disabled=true;
+  const msg=document.getElementById('statorMsg');msg.innerHTML='<b>'+t('holding')+'</b>';
+  let p=0;const bar=document.getElementById('statorProg');
+  const iv=setInterval(()=>{p+=2;bar.style.width=p+'%';
+    if(p>=100){clearInterval(iv);
+      msg.innerHTML='<div class="alert ok">✅ <b>'+t('gate_done')+'</b></div>';
+      document.getElementById('statorBtn').disabled=false;}},100);
+});
+
+/* ================= buffer ================= */
+let buf;
+try{buf=JSON.parse(localStorage.getItem('dfp_buf'))||[];}catch(e){buf=[];}
+function renderBuf(){
+  const list=document.getElementById('bufList');list.innerHTML='';
+  buf.forEach(t=>{const d=document.createElement('div');d.className='thread';d.textContent=t;list.appendChild(d);});
+  document.getElementById('bufCount').textContent=buf.length?`(${buf.length})`:'';
+  localStorage.setItem('dfp_buf',JSON.stringify(buf));
+}
+document.getElementById('bufAdd').addEventListener('click',()=>{
+  const v=document.getElementById('bufIn').value.trim();if(!v)return;
+  buf.push(v);document.getElementById('bufIn').value='';renderBuf();
+});
+document.getElementById('bufIn').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('bufAdd').click();});
+document.getElementById('bufClear').addEventListener('click',()=>{buf=[];renderBuf();});
+renderBuf();
+
+/* ================= battery ================= */
+function batt(){
+  const v=['d0','d1','d2','d3'].map(id=>parseInt(document.getElementById(id).value));
+  const rem=Math.max(0,Math.round(100-v.reduce((a,b)=>a+b,0)/4));
+  document.getElementById('battPct').textContent=rem+'%';
+  document.getElementById('battProg').style.width=rem+'%';
+  const m=document.getElementById('battMsg');
+  m.innerHTML=rem<35?'<div class="alert err">🪫 '+t('bat_low')+'</div>'
+    :rem<65?'<div class="alert warn">⚠️ '+t('bat_mid')+'</div>'
+    :'<div class="alert ok">✅ '+t('bat_high')+'</div>';
+}
+['d0','d1','d2','d3'].forEach(id=>document.getElementById(id).addEventListener('input',batt));
+
+/* ================= v2 scenes ================= */
+function openScene(id){ document.getElementById(id).classList.add('open'); }
+function closeScene(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('[data-close]').forEach(function(b){ b.addEventListener('click',function(){ closeScene(b.dataset.close); }); });
+document.getElementById('openBowl').addEventListener('click',function(){ openScene('scene-bowl'); });
+document.getElementById('openFlute').addEventListener('click',function(){ openScene('scene-flute'); });
+document.getElementById('openBeats').addEventListener('click',function(){ openScene('scene-beats'); });
+
+/* ---- bowl scene: rim rub + tap to strike ---- */
+document.getElementById('sbNote').addEventListener('change',function(){ document.getElementById('ch5n').value=this.value; updateHz(); });
+document.getElementById('sbType').addEventListener('change',function(){ document.getElementById('ch5t').value=this.value; });
+document.getElementById('ch5n').addEventListener('change',function(){ document.getElementById('sbNote').value=this.value; });
+document.getElementById('ch5t').addEventListener('change',function(){ document.getElementById('sbType').value=this.value; });
+document.getElementById('sbStrike').addEventListener('click',function(){
+  if(!powered)document.getElementById('powerBtn').click();
+  document.getElementById('ch5e').checked=true; mix(); strikeBowl();
+});
+let rubOsc=null,rubGain=null,rubLastAngle=null,rubLastT=0,rubSpeed=0,rubActive=false;
+const bowStage=document.getElementById('bowStage');
+function bowlAngle(e){ const r=bowStage.getBoundingClientRect(); return Math.atan2((e.clientY-r.top)-r.height/2,(e.clientX-r.left)-r.width/2); }
+bowStage.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  try{ bowStage.setPointerCapture(e.pointerId); }catch(_){}
+  if(!powered)document.getElementById('powerBtn').click();
+  document.getElementById('ch5e').checked=true; mix();
+  rubActive=true; rubLastAngle=bowlAngle(e); rubLastT=performance.now(); rubSpeed=0;
+  bowStage.dataset.downAt=performance.now(); bowStage.dataset.moved=0;
+  if(!rubOsc&&AC){
+    const f=bowlFreq();
+    const o1=AC.createOscillator();o1.type='sine';o1.frequency.value=f;
+    const o2=AC.createOscillator();o2.type='sine';o2.frequency.value=f*2.76;
+    rubGain=AC.createGain();rubGain.gain.value=0.0001;
+    o1.connect(rubGain);o2.connect(rubGain);rubGain.connect(gBowl);o1.start();o2.start();
+    rubOsc={o1:o1,o2:o2};
+  }
+});
+bowStage.addEventListener('pointermove',function(e){
+  if(!rubActive||!rubGain)return;
+  const a=bowlAngle(e); let d=a-rubLastAngle;
+  if(d>Math.PI)d-=2*Math.PI; if(d<-Math.PI)d+=2*Math.PI;
+  const now=performance.now(); const dt=Math.max(1,now-rubLastT)/1000;
+  rubSpeed=rubSpeed*0.7+(Math.abs(d)/dt)*0.3;
+  rubLastAngle=a; rubLastT=now;
+  bowStage.dataset.moved=parseFloat(bowStage.dataset.moved||0)+Math.abs(d);
+  rubGain.gain.setTargetAtTime(Math.min(0.6,rubSpeed/6*0.6),AC.currentTime,0.1);
+});
+function endRub(){
+  if(!rubActive)return; rubActive=false;
+  const dt=performance.now()-parseFloat(bowStage.dataset.downAt||0);
+  const moved=parseFloat(bowStage.dataset.moved||0);
+  if(dt<250&&moved<0.3){ strikeBowl(); }
+  if(rubGain) rubGain.gain.setTargetAtTime(0.0001,AC.currentTime,1.5);
+  const o=rubOsc; rubOsc=null; rubGain=null;
+  if(o){ setTimeout(function(){ try{o.o1.stop();o.o2.stop();}catch(_){} },4000); }
+}
+bowStage.addEventListener('pointerup',endRub);
+bowStage.addEventListener('pointercancel',endRub);
+
+/* ---- flute scene: mic blow + finger holes + hold fallback ---- */
+let micStream=null,micAnalyser=null,micRAF=null;
+const flHoles=Array.prototype.slice.call(document.querySelectorAll('#fluteHoles .hole'));
+function holesCovered(){ return flHoles.filter(function(h){return h.classList.contains('covered');}).length; }
+function fluteSceneFreq(){
+  const base=noteHz(document.getElementById('ch6n').value);
+  const steps=[0,2,3,5,7,10,12];
+  return base*Math.pow(2,steps[Math.min(6,holesCovered())]/12);
+}
+flHoles.forEach(function(h){
+  const on=function(e){ e.preventDefault(); h.classList.add('covered'); document.getElementById('flNote').textContent=fmtHz(fluteSceneFreq()); };
+  const off=function(e){ e.preventDefault(); h.classList.remove('covered'); document.getElementById('flNote').textContent=fmtHz(fluteSceneFreq()); };
+  h.addEventListener('pointerdown',on); h.addEventListener('pointerup',off);
+  h.addEventListener('pointercancel',off); h.addEventListener('pointerleave',off);
+});
+document.getElementById('flMicBtn').addEventListener('click',function(){
+  if(micStream){ stopMic(); return; }
+  if(!powered)document.getElementById('powerBtn').click();
+  if(!AC||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    document.getElementById('flMicMsg').textContent='Microphone is not available here — use Hold to Sound below.';
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    micStream=stream;
+    const src=AC.createMediaStreamSource(stream);
+    micAnalyser=AC.createAnalyser(); micAnalyser.fftSize=512;
+    src.connect(micAnalyser);
+    document.getElementById('flMicBtn').textContent='🎤 Mic on — blow to play (tap to stop)';
+    document.getElementById('flMicMsg').textContent='';
+    micLoop();
+  }).catch(function(){
+    document.getElementById('flMicMsg').textContent='Microphone was not allowed — use Hold to Sound below.';
+  });
+});
+function micLoop(){
+  if(!micAnalyser)return;
+  const buf=new Uint8Array(micAnalyser.fftSize);
+  const tick=function(){
+    if(!micAnalyser)return;
+    micAnalyser.getByteTimeDomainData(buf);
+    let sum=0; for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;sum+=v*v;}
+    const rms=Math.sqrt(sum/buf.length);
+    const sens=parseFloat(document.getElementById('flSens').value);
+    const level=Math.max(0,(rms-sens*0.12)/0.22);
+    document.getElementById('flLevel').style.width=Math.min(100,level*100)+'%';
+    if(AC&&powered){
+      fluteSetLevel(Math.min(0.7,level*0.7));
+      fluteSetFreq(fluteSceneFreq());
+    }
+    document.getElementById('flNote').textContent=fmtHz(fluteSceneFreq());
+    micRAF=requestAnimationFrame(tick);
+  };
+  tick();
+}
+function stopMic(){
+  if(micRAF)cancelAnimationFrame(micRAF); micRAF=null;
+  if(micStream){ micStream.getTracks().forEach(function(tr){tr.stop();}); micStream=null; }
+  micAnalyser=null;
+  if(AC&&powered) fluteSetLevel(0);
+  const b=document.getElementById('flMicBtn'); if(b)b.textContent='🎤 Enable Microphone';
+  const l=document.getElementById('flLevel'); if(l)l.style.width='0%';
+}
+const flHold=document.getElementById('flHold');
+flHold.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  if(!powered)document.getElementById('powerBtn').click();
+  document.getElementById('ch6e').checked=true; mix();
+  fluteSetFreq(fluteSceneFreq()); fluteSetLevel(0.6);
+  document.getElementById('flNote').textContent=fmtHz(fluteSceneFreq());
+});
+['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+  flHold.addEventListener(ev,function(){ if(!micAnalyser) fluteSetLevel(0); });
+});
+
+/* ---- beats scene: pads, recorder, loop, step grid, save, audio rec ---- */
+function beatSound(inst){
+  if(inst==='bowl')strikeBowl();
+  else if(inst==='chime')strikeChime();
+  else if(inst==='gong')strikeGong();
+  else strikeShaker();
+}
+let recOn=false,recStart=0,recHits=[],loopTimer=null,loopLen=0,loopGen=0;
+document.querySelectorAll('#scene-beats .pad').forEach(function(p){
+  p.addEventListener('pointerdown',function(e){
+    e.preventDefault();
+    if(!powered)document.getElementById('powerBtn').click();
+    const inst=p.dataset.inst;
+    if(inst==='bowl')document.getElementById('ch5e').checked=true;
+    if(inst==='chime')document.getElementById('ch7e').checked=true;
+    if(inst==='gong')document.getElementById('ch8e').checked=true;
+    mix();
+    if(recOn&&AC) recHits.push({t:AC.currentTime-recStart,inst:inst});
+    beatSound(inst);
+  });
+});
+document.getElementById('recBtn').addEventListener('click',function(){
+  if(!powered)document.getElementById('powerBtn').click();
+  if(!recOn){ recOn=true; recHits=[]; recStart=AC.currentTime; this.textContent='■ Stop Recording'; document.getElementById('recMsg').textContent='Recording… tap the pads.'; }
+  else { recOn=false; this.textContent='● Record Rhythm'; document.getElementById('recMsg').textContent=recHits.length?('Recorded '+recHits.length+' hits — press Play Loop.'):'Nothing recorded.'; }
+});
+function playLoopOnce(gen){
+  if(!recHits.length)return;
+  recHits.forEach(function(h){
+    setTimeout(function(){ if(powered&&loopTimer&&gen===loopGen)beatSound(h.inst); },h.t*1000);
+  });
+}
+document.getElementById('loopBtn').addEventListener('click',function(){
+  if(loopTimer){ stopLoop(); return; }
+  if(!recHits.length){ document.getElementById('recMsg').textContent='Record something first.'; return; }
+  if(!powered)document.getElementById('powerBtn').click();
+  loopLen=Math.max(2,recHits[recHits.length-1].t+1);
+  loopGen++;
+  const gen=loopGen;
+  this.textContent='⏹️ Stop Loop';
+  playLoopOnce(gen);
+  loopTimer=setInterval(function(){ playLoopOnce(gen); },loopLen*1000);
+});
+function stopLoop(){
+  if(loopTimer){clearInterval(loopTimer);loopTimer=null;}
+  loopGen++;
+  const b=document.getElementById('loopBtn'); if(b)b.textContent='▶️ Play Loop';
+}
+document.getElementById('recClear').addEventListener('click',function(){
+  stopLoop(); recHits=[]; recOn=false;
+  document.getElementById('recBtn').textContent='● Record Rhythm';
+  document.getElementById('recMsg').textContent='Cleared.';
+});
+const GRID_INST=['bowl','chime','gong','shaker'];
+const gridState={bowl:[],chime:[],gong:[],shaker:[]};
+GRID_INST.forEach(function(k){ for(let i=0;i<16;i++)gridState[k].push(false); });
+let gridTimer=null,gridStep=0;
+(function buildGrid(){
+  const wrap=document.getElementById('stepGrid');
+  GRID_INST.forEach(function(inst){
+    const lab=document.createElement('div');
+    lab.textContent={bowl:'🥣 Bowl',chime:'🔔 Chime',gong:'🔔 Gong',shaker:'🪘 Shaker'}[inst];
+    lab.style.cssText='font-size:.75rem;color:#C4B49A;margin:8px 0 2px';
+    wrap.appendChild(lab);
+    const row=document.createElement('div');
+    row.style.cssText='display:grid;grid-template-columns:repeat(16,1fr);gap:4px';
+    for(let i=0;i<16;i++){
+      const c=document.createElement('div');c.className='cell';c.dataset.inst=inst;c.dataset.step=i;
+      c.addEventListener('click',function(){
+        gridState[inst][i]=!gridState[inst][i];
+        c.classList.toggle('on',gridState[inst][i]);
+      });
+      row.appendChild(c);
+    }
+    wrap.appendChild(row);
+  });
+})();
+document.getElementById('gridPlay').addEventListener('click',function(){
+  if(gridTimer){ stopGrid(); return; }
+  if(!powered)document.getElementById('powerBtn').click();
+  gridStep=0; this.textContent='⏹️ Stop Grid';
+  gridTimer=setInterval(function(){
+    document.querySelectorAll('#stepGrid .cell').forEach(function(c){c.classList.remove('now');});
+    GRID_INST.forEach(function(inst){
+      if(gridState[inst][gridStep]) beatSound(inst);
+      const cell=document.querySelector('#stepGrid .cell[data-inst="'+inst+'"][data-step="'+gridStep+'"]');
+      if(cell)cell.classList.add('now');
+    });
+    gridStep=(gridStep+1)%16;
+  },150);
+});
+function stopGrid(){
+  if(gridTimer){clearInterval(gridTimer);gridTimer=null;}
+  const b=document.getElementById('gridPlay'); if(b)b.textContent='▶️ Play Grid';
+  document.querySelectorAll('#stepGrid .cell').forEach(function(c){c.classList.remove('now');});
+}
+function loadPatterns(){ try{return JSON.parse(localStorage.getItem('dfp_patterns'))||{};}catch(e){return{};} }
+function savePatterns(p){ localStorage.setItem('dfp_patterns',JSON.stringify(p)); }
+function renderPatterns(){
+  const list=document.getElementById('patList'); list.innerHTML='';
+  const pats=loadPatterns();
+  Object.keys(pats).forEach(function(name){
+    const d=document.createElement('div'); d.className='pat';
+    const s=document.createElement('span'); s.textContent='💾 '+name+' ('+(pats[name].hits?pats[name].hits.length:0)+' hits)';
+    const lb=document.createElement('button'); lb.textContent='Load';
+    lb.addEventListener('click',function(){
+      const p=pats[name];
+      recHits=(p.hits||[]).slice();
+      if(p.grid){ GRID_INST.forEach(function(k){ for(let i=0;i<16;i++)gridState[k][i]=!!(p.grid[k]&&p.grid[k][i]); }); }
+      document.querySelectorAll('#stepGrid .cell').forEach(function(c){
+        c.classList.toggle('on',!!gridState[c.dataset.inst][parseInt(c.dataset.step)]);
+      });
+      document.getElementById('recMsg').textContent='Loaded "'+name+'" — press Play Loop.';
+    });
+    const db=document.createElement('button'); db.textContent='Delete';
+    db.addEventListener('click',function(){ const pp=loadPatterns(); delete pp[name]; savePatterns(pp); renderPatterns(); });
+    d.appendChild(s); d.appendChild(lb); d.appendChild(db); list.appendChild(d);
+  });
+}
+document.getElementById('patSave').addEventListener('click',function(){
+  const name=document.getElementById('patName').value.trim();
+  if(!name){ document.getElementById('recMsg').textContent='Give the pattern a name first.'; return; }
+  const pats=loadPatterns();
+  pats[name]={hits:recHits.slice(),grid:JSON.parse(JSON.stringify(gridState))};
+  savePatterns(pats); renderPatterns();
+  document.getElementById('recMsg').textContent='Saved "'+name+'" on this phone.';
+});
+renderPatterns();
+let mediaRec=null,recChunks=[];
+document.getElementById('recAudBtn').addEventListener('click',function(){
+  if(mediaRec&&mediaRec.state==='recording'){ mediaRec.stop(); return; }
+  if(!powered)document.getElementById('powerBtn').click();
+  if(!recDest||typeof MediaRecorder==='undefined'){
+    document.getElementById('audMsg').textContent='Audio recording is not available in this WebView.';
+    return;
+  }
+  recChunks=[];
+  try{ mediaRec=new MediaRecorder(recDest.stream); }catch(e){
+    document.getElementById('audMsg').textContent='Audio recording is not available in this WebView.';
+    return;
+  }
+  mediaRec.ondataavailable=function(e){ if(e.data&&e.data.size)recChunks.push(e.data); };
+  mediaRec.onstop=function(){
+    const blob=new Blob(recChunks,{type:mediaRec.mimeType||'audio/webm'});
+    const url=URL.createObjectURL(blob);
+    const a=document.getElementById('audLink');
+    a.href=url; a.download='focus-sitting-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.webm';
+    a.style.display='inline-block';
+    document.getElementById('audMsg').textContent='Recording ready — tap the link to download it.';
+    document.getElementById('recAudBtn').textContent='● Record Audio';
+  };
+  mediaRec.start();
+  this.textContent='■ Stop Audio Recording';
+  document.getElementById('audMsg').textContent='Recording the room…';
+});
+updateHz();
+
+
+/* ================= patterns (procedural canvas, offline) ================= */
+let patRunning=false, patRAF=null, patTau=0, patLast=0, patEnd=0, patScrollInt=null;
+const patCv=document.getElementById('patCanvas'), patCtx=patCv.getContext('2d');
+function patKind(){ const r=document.querySelector('input[name=patKind]:checked'); return r?r.value:'spiral'; }
+function patDurSec(){ const r=document.querySelector('input[name=patDur]:checked'); return r?parseInt(r.value):300; }
+function patRate(now){
+  const base=parseFloat(document.getElementById('patSpeed').value);
+  if(!document.getElementById('patBreathe').checked) return base;
+  const cyc=(now%24000)/24000*Math.PI*2;   /* 24s cycle: eases slow -> fast -> slow */
+  return Math.max(0.05, base*(1+0.55*Math.sin(cyc)));
+}
+function patShade(v,a){
+  const g=Math.max(0,Math.min(255,Math.round(30+v*200)));
+  return `rgba(${Math.round(g*0.82)},${g},${Math.min(255,Math.round(g*1.05))},${a})`;
+}
+function drawSpiral(ctx,W,tau){
+  const cx=W/2, cy=W/2, maxR=W*0.52;
+  for(let ring=14; ring>=1; ring--){
+    const r=maxR*ring/14, n=6+ring*2, rot=tau*(ring%2?0.25:-0.18)+ring*0.35;
+    for(let i=0;i<n;i++){
+      const a=rot+i/n*Math.PI*2;
+      ctx.beginPath();
+      ctx.arc(cx+Math.cos(a)*r, cy+Math.sin(a)*r, 3+r*0.045*(1+0.25*Math.sin(tau*1.3+i)), 0, 7);
+      ctx.fillStyle=patShade(0.25+0.6*ring/14, 0.9); ctx.fill();
+    }
+  }
+  for(let arm=0; arm<12; arm++){
+    for(let s=0;s<46;s++){
+      const th=arm*Math.PI/6 + s*0.16 + tau*0.35, r=s*(maxR/46);
+      ctx.beginPath(); ctx.arc(cx+Math.cos(th)*r, cy+Math.sin(th)*r, 1.5+s*0.09, 0, 7);
+      ctx.fillStyle=patShade(0.85, 0.85); ctx.fill();
+    }
+  }
+  ctx.beginPath(); ctx.arc(cx, cy, 10+3*Math.sin(tau*2), 0, 7); ctx.fillStyle=patShade(1,1); ctx.fill();
+}
+function starPath(ctx,cx,cy,R,points,rot){
+  ctx.beginPath();
+  for(let i=0;i<points*2;i++){
+    const r=i%2? R*0.55 : R, a=rot+i*Math.PI/points;
+    const x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r;
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  }
+  ctx.closePath();
+}
+function drawStar(ctx,W,tau){
+  const cx=W/2, cy=W/2, maxR=W*0.55, N=15;
+  for(let i=N-1;i>=0;i--){
+    const ph=(i/N + tau*0.045)%1, R=Math.pow(ph,1.6)*maxR+4;
+    starPath(ctx,cx,cy,R,7, tau*0.15 + i*0.12);
+    ctx.fillStyle=patShade(0.15+0.8*ph, 0.28+0.72*ph); ctx.fill();
+  }
+  starPath(ctx,cx,cy,16+4*Math.sin(tau*1.5),7,-tau*0.3);
+  ctx.fillStyle=patShade(0.95,1); ctx.fill();
+}
+function drawRose(ctx,W,tau){
+  const cx=W/2, cy=W/2, maxR=W*0.55, N=13;
+  for(let i=N-1;i>=0;i--){
+    const ph=(i/N + tau*0.04)%1, R=Math.pow(ph,1.5)*maxR+4, off=tau*0.2 + i*0.25;
+    ctx.beginPath();
+    for(let p=0;p<=Math.PI*2+0.06;p+=0.05){
+      const rr=R*Math.cos(5*p);
+      const x=cx+rr*Math.cos(p+off), y=cy+rr*Math.sin(p+off);
+      p?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle=patShade(0.2+0.75*ph, 0.3+0.7*ph); ctx.lineWidth=2.5; ctx.stroke();
+    ctx.fillStyle=patShade(0.1+0.5*ph, 0.18*ph); ctx.fill();
+  }
+  ctx.beginPath(); ctx.arc(cx, cy, 9+3*Math.sin(tau*1.8), 0, 7); ctx.fillStyle=patShade(0.95,1); ctx.fill();
+}
+function drawWave(ctx,W,tau){
+  const rows=13, cols=13, cell=W/cols;
+  for(let y=0;y<rows;y++){
+    for(let x=0;x<cols;x++){
+      const v=0.5+0.5*Math.sin(x*0.7 + tau*1.1 + Math.sin(y*0.6 + tau*0.8)*1.6);
+      ctx.beginPath();
+      ctx.arc(x*cell+cell/2, y*cell+cell/2, cell*(0.28+0.30*v), 0, 7);
+      ctx.fillStyle=patShade(0.12+0.75*v, 0.95); ctx.fill();
+    }
+  }
+  const cx=W/2, cy=W/2;
+  ctx.beginPath(); ctx.arc(cx, cy, 10+3*Math.sin(tau*2), 0, 7); ctx.fillStyle=patShade(1,1); ctx.fill();
+}
+function patFrame(){
+  if(!patRunning) return;
+  const now=performance.now();
+  const dt=Math.min(0.05, patLast?(now-patLast)/1000:0); patLast=now;
+  patTau += dt*patRate(now);
+  const W=patCv.width;
+  patCtx.fillStyle='#0D0A06'; patCtx.fillRect(0,0,W,W);
+  const k=patKind();
+  if(k==='spiral') drawSpiral(patCtx,W,patTau);
+  else if(k==='star') drawStar(patCtx,W,patTau);
+  else if(k==='rose') drawRose(patCtx,W,patTau);
+  else drawWave(patCtx,W,patTau);
+  const bEl=document.getElementById('patBreath');
+  if(document.getElementById('patBreathOn').checked){
+    bEl.style.display='block';
+    const ph=(now%10000)/1000, ring=document.getElementById('patRing'), txt=document.getElementById('patBreathTxt');
+    if(ph<4){ txt.textContent=t('breath_in'); ring.style.transform=`scale(${0.7+0.5*(ph/4)})`; }
+    else { txt.textContent=t('breath_out'); ring.style.transform=`scale(${1.2-0.5*((ph-4)/6)})`; }
+  } else bEl.style.display='none';
+  const left=Math.max(0,Math.round((patEnd-now)/1000));
+  document.getElementById('patClock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+  if(now>=patEnd){ patStop(true); return; }
+  patRAF=requestAnimationFrame(patFrame);
+}
+function learnFallback(lt){
+  document.getElementById('learnNote').innerHTML='<div class="alert info">'+t('learn_novoice')+'</div>';
+  const reader=document.getElementById('learnReader');
+  reader.textContent=lt; reader.style.display='block'; reader.scrollTop=0;
+  if(patScrollInt) clearInterval(patScrollInt);
+  patScrollInt=setInterval(()=>{ reader.scrollTop+=1; if(reader.scrollTop+reader.clientHeight>=reader.scrollHeight) reader.scrollTop=0; },120);
+}
+function patStop(done){
+  patRunning=false;
+  if(patRAF) cancelAnimationFrame(patRAF); patRAF=null;
+  if(window.speechSynthesis) try{ speechSynthesis.cancel(); }catch(e){}
+  if(patScrollInt){ clearInterval(patScrollInt); patScrollInt=null; }
+  document.getElementById('patBreath').style.display='none';
+  document.getElementById('patBtn').textContent=t('pat_start');
+  document.getElementById('patClock').textContent='';
+  if(done) document.getElementById('patMsg').innerHTML='<div class="alert ok">✅ '+t('pat_done')+'</div>';
+}
+function patStart(){
+  const wantA=document.getElementById('patAlpha').checked, wantT=document.getElementById('patTheta').checked;
+  if(wantA||wantT){
+    if(!powered) document.getElementById('powerBtn').click();
+    if(powered){
+      /* v2 mixer: one merged binaural channel (ch4) with a rate slider — alpha 10 Hz, theta 6 Hz; alpha wins if both are ticked */
+      const patRateHz=wantA?10:6;
+      document.getElementById('ch4e').checked=true;
+      document.getElementById('ch4r').value=patRateHz;
+      document.getElementById('ch4rval').textContent=patRateHz+' Hz · '+beatBand(patRateHz);
+      if(beatOscR&&AC) beatOscR.frequency.setTargetAtTime(200+patRateHz,AC.currentTime,0.05);
+      mix();
+    }
+  }
+  patTau=0; patLast=0; patEnd=performance.now()+patDurSec()*1000;
+  patRunning=true;
+  document.getElementById('patBtn').textContent=t('pat_stop');
+  document.getElementById('patMsg').innerHTML='';
+  const lt=document.getElementById('learnText').value.trim();
+  document.getElementById('learnNote').innerHTML='';
+  document.getElementById('learnReader').style.display='none';
+  if(document.getElementById('learnOn').checked && lt){
+    if('speechSynthesis' in window && window.SpeechSynthesisUtterance){
+      try{
+        speechSynthesis.cancel();
+        const u=new SpeechSynthesisUtterance(lt); u.rate=0.95; u.lang=LANG;
+        speechSynthesis.speak(u);
+      }catch(e){ learnFallback(lt); }
+    } else learnFallback(lt);
+  }
+  patRAF=requestAnimationFrame(patFrame);
+}
+document.getElementById('patBtn').addEventListener('click',()=>{ patRunning?patStop(false):patStart(); });
+patCtx.fillStyle='#0D0A06'; patCtx.fillRect(0,0,patCv.width,patCv.width);
+drawSpiral(patCtx, patCv.width, 0.6);
+
+/* ================= init ================= */
+applyI18n();
+batt();
+</script>
+</body>
+</html>

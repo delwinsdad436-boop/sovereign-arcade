@@ -890,15 +890,6 @@
     color: var(--error);
   }
 
-  /* Ad Trailer inline meter */
-  .ad-progress-wrap {
-    display: none;
-    margin-top: var(--space-xs);
-    gap: var(--space-xs);
-  }
-  .ad-progress-wrap.active {
-   display: grid;
-  }
 
   /* Footer */
   .sources-footer {
@@ -955,6 +946,8 @@
 </style>
 </head>
 <body>
+<!-- Sovereign Arcade home door: there is always a way back to the lobby -->
+<a class="sa-home-door" data-home-door="1" href="../index.html" aria-label="Back to the Sovereign Arcade lobby" style="position:fixed;top:10px;left:10px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:rgba(8,12,22,.78);color:#f5ead3;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;font-weight:700;letter-spacing:.02em;text-decoration:none;border:1px solid rgba(245,234,211,.5);box-shadow:0 2px 10px rgba(0,0,0,.35);opacity:.85" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.85'">⌂ Lobby</a>
 <div class="page-grid">
 
   <!-- HERO HEADER -->
@@ -965,9 +958,10 @@
        <h1 class="title">The <em>Sovereign</em> Arcade</h1>
        <div class="deck-brass">Multi-Room Floor Directory &amp; Self-Serve D&amp;D Campaign Configurator</div>
        <p class="hero-lede">
-        One house, five peer brains, and one shared free-play ledger. Hop between themed slot eras, card rooms,
-        the Wholesome Hangout &amp; Homestead, and genre-agnostic D&amp;D tables—or configure your own Telegram
-        campaign where every setting lives on the players.
+        One house, one shared free-play ledger, and doors that open. The casino cabinets and the Sovereign
+        Hearth are real pages — tap a card and you are there. The D&amp;D tables are campaign worlds that play
+        live through @ThefiltylumexBot in Telegram group threads — and the Configurator below builds your
+        own table's Session Zero, where every setting lives on the players.
        </p>
      </div>
      <nav class="quick-nav" aria-label="Section shortcuts">
@@ -979,7 +973,7 @@
 
     <div class="freeplay-banner">
      <span><strong>100% Free-to-Play · Zero Paywalls:</strong> Virtual house chips only—entertainment only, no real-money gambling, no cashouts, no prizes of monetary value.</span>
-     <span>Ad-supported via optional AdsGram trailers &amp; channel ad share</span>
+     <span>House chips are earned in play and at the tables — never bought</span>
     </div>
    </header>
 
@@ -992,17 +986,9 @@
         <span class="badge badge-brass">One Wallet</span>
        </div>
        <div class="kpi-value is-brass" id="kpi-chips">1,000</div>
-       <div class="kpi-note">Synced across Slots, Cards, Hangout &amp; D&amp;D</div>
+       <div class="kpi-note">One wallet across the whole floor</div>
        <div class="kpi-actions">
-        <button type="button" class="btn btn-primary btn-sm" id="btn-watch-ad" onclick="watchAdForChips()">
-         <i data-lucide="play-circle" style="width:15px;height:15px" aria-hidden="true"></i>
-         Watch Ad (+250)
-        </button>
         <button type="button" class="btn btn-sm" id="btn-daily-bonus" onclick="claimDailyBonus()">Daily +250</button>
-     </div>
-     <div class="ad-progress-wrap" id="ad-progress-wrap">
-      <div class="kpi-note" id="ad-progress-label">Playing AdsGram rewarded trailer…</div>
-      <div class="tier-track"><div class="tier-fill" id="ad-progress-fill" style="width: 0%"></div></div>
      </div>
     </div>
 
@@ -1020,11 +1006,11 @@
 
     <div class="kpi-card">
      <div class="kpi-label">
-      <span>Active Room</span>
+      <span>Featured Table</span>
       <span class="badge badge-sky" id="kpi-room-access">Open Public</span>
      </div>
      <div class="kpi-value is-sky" id="kpi-active-room" style="font-size: 1.35rem;">Skyshard Salvagers</div>
-     <div class="kpi-note" id="kpi-active-brain">Served by D&amp;D Brain · Threaded Mode ON</div>
+     <div class="kpi-note" id="kpi-active-brain">Played live through @ThefiltylumexBot in group threads</div>
     </div>
 
     <div class="kpi-card">
@@ -1050,8 +1036,7 @@
      <div>
        <h2 class="section-title" id="heading-directory">Multi-Room <em>Arcade</em> Directory</h2>
        <p class="section-sub">
-        Browse every wing under one roof—themed slot eras, blackjack and poker tables, the Wholesome Hangout &amp; Homestead,
-        and separate D&amp;D rooms. Hop into any room to run its live loop or generate a Guard Mode private invite link.
+        Every card below is a door or a table. The <strong>playable cabinets</strong> — Sovereign Slots, Royal 777, and House Blackjack — open their real pages on this site when you tap them, and so do the Sovereign Hearth and the house hubs. The <strong>D&amp;D tables</strong> are campaign worlds: they play live through <a href="https://t.me/ThefiltylumexBot">@ThefiltylumexBot</a> in Telegram group threads. Pick a world here, then take it to the bot — no links to copy, no codes to paste.
        </p>
      </div>
      <div class="status-line" id="directory-status" aria-live="polite"></div>
@@ -1063,24 +1048,15 @@
        <div class="chip-row" role="group" aria-label="Filter rooms by wing">
         <button type="button" class="filter-pill active" data-wing="all" onclick="setWingFilter('all')">All Wings</button>
         <button type="button" class="filter-pill" data-wing="slots" onclick="setWingFilter('slots')">Slots Eras</button>
-        <button type="button" class="filter-pill" data-wing="cards" onclick="setWingFilter('cards')">Card Rooms</button>
+        <button type="button" class="filter-pill" data-wing="cards" onclick="setWingFilter('cards')">Casino</button>
        <button type="button" class="filter-pill" data-wing="hangout" onclick="setWingFilter('hangout')">Hangout</button>
        <button type="button" class="filter-pill" data-wing="dnd" onclick="setWingFilter('dnd')">D&amp;DWorlds</button>
       </div>
      </div>
 
      <div class="field">
-      <label for="filter-access">Room Access Mode</label>
-      <select id="filter-access" class="select" onchange="setAccessFilter(this.value)">
-       <option value="all">All Rooms (Public &amp; Private)</option>
-       <option value="public">Open Public Rooms</option>
-       <option value="guard">Guard Mode (Friend-Locked)</option>
-      </select>
-     </div>
-
-     <div class="field">
       <label for="filter-search">Search Era, World, or Feature</label>
-      <input id="filter-search" class="input" type="text" placeholder="e.g. 1950s, Hi-Lo, Skyshard, Noir" oninput="setRoomSearch(this.value)">
+      <input id="filter-search" class="input" type="text" placeholder="e.g. Slots, Blackjack, Skyshard, Noir" oninput="setRoomSearch(this.value)">
      </div>
     </div>
 
@@ -1090,48 +1066,27 @@
       <div class="card-grid" id="room-grid"></div>
      </div>
 
-     <!-- Live Room Console -->
-     <aside class="console-panel" id="room-console" aria-label="Active room live console">
+     <!-- Door Panel: what the selected door is, and the way through it -->
+     <aside class="console-panel" id="door-panel" aria-label="Selected door details">
       <div class="console-header">
        <div class="room-meta">
-         <span class="badge badge-sky" id="console-wing-badge">D&amp;D Wing</span>
-         <span class="badge badge-brass" id="console-brain-badge">D&amp;D Brain</span>
+         <span class="badge badge-sky" id="door-kind-badge">D&amp;D Table · Plays on Telegram</span>
+         <span class="badge badge-brass" id="door-brain-badge">D&amp;D Brain</span>
        </div>
-       <h3 class="console-title" id="console-room-title">Skyshard Salvagers (Default)</h3>
-       <p class="room-desc" id="console-room-desc"></p>
-     </div>
-
-     <div>
-       <div class="field-label" style="margin-bottom: var(--space-xs);">Room Doorway &amp; Gatekeeping</div>
-       <div class="access-switch">
-        <button type="button" class="btn btn-sm" id="btn-door-public" onclick="setActiveRoomAccess('public')">Open Public</button>
-        <button type="button" class="btn btn-sm" id="btn-door-guard" onclick="setActiveRoomAccess('guard')">Guard Mode Lock</button>
-       </div>
-       <p class="kpi-note" id="console-guard-note" style="margin-top: var(--space-xs);"></p>
-     </div>
-
-     <div>
-       <div class="field-label" style="margin-bottom: var(--space-xs);">Telegram Direct Link (startapp parameter)</div>
-       <div class="room-link-box" id="console-direct-link">t.me/ThefiltylumexBot/arcade?startapp=dnd-skyshard-pub</div>
-       <div class="room-actions" style="margin-top: var(--space-sm);">
-        <button type="button" class="btn btn-sky btn-sm" onclick="copyActiveDirectLink()">
-         <i data-lucide="copy" style="width:14px;height:14px" aria-hidden="true"></i>
-         Copy Direct Link
-        </button>
-        <span class="kpi-note" id="console-inline-hint">Inline: @ThefiltylumexBot</span>
-       </div>
-     </div>
-
-     <!-- Interactive Room Playtest Well -->
-     <div class="observation-well" id="console-playtest">
-       <!-- Populated dynamically per room type -->
-     </div>
-
-     <div>
-       <div class="field-label" style="margin-bottom: var(--space-xs);">What This Room's Brain Holds</div>
-       <ul class="brain-memory-list" id="console-memory-list"></ul>
+       <h3 class="console-title" id="door-title">Skyshard Salvagers (Default)</h3>
+       <p class="room-desc" id="door-desc"></p>
       </div>
-    </aside>
+
+      <div>
+       <div class="field-label" style="margin-bottom: var(--space-xs);">The Way Through This Door</div>
+       <div id="door-action"></div>
+      </div>
+
+      <div>
+       <div class="field-label" style="margin-bottom: var(--space-xs);" id="door-memory-label">What the Table Keeps</div>
+       <ul class="brain-memory-list" id="door-memory-list"></ul>
+      </div>
+     </aside>
    </div>
   </section>
 
@@ -1143,7 +1098,7 @@
       <p class="section-sub">
        All variables live on the players. Set your group's genre, tone, legal CC-BY-4.0 ruleset, pacing, party size,
        and safety boundaries—or load the one-tap Skyshard Salvagers default—to generate your Telegram Supergroup Topics
-       and Session Zero pinned posts.
+       and Session Zero pinned posts. Tables themselves play live through <a href="https://t.me/ThefiltylumexBot">@ThefiltylumexBot</a> in Telegram group threads — this page builds the table; the bot runs it.
       </p>
     </div>
     <button type="button" class="btn btn-primary btn-sm" onclick="loadSkyshardDefault()">
@@ -1259,7 +1214,7 @@
      <!-- Right: Generated Telegram Supergroup & Session Zero Outputs -->
      <div class="panel">
       <div class="output-tabs" role="tablist" aria-label="Generated Telegram campaign outputs">
-       <button type="button" class="filter-pill active" role="tab" aria-selected="true" id="out-tab-topics" onclick="setOutputTab('topics')">Supergroup Topics &amp; Link</button>
+       <button type="button" class="filter-pill active" role="tab" aria-selected="true" id="out-tab-topics" onclick="setOutputTab('topics')">Supergroup Topics &amp; Setup</button>
        <button type="button" class="filter-pill" role="tab" aria-selected="false" id="out-tab-pins" onclick="setOutputTab('pins')">Session Zero Pinned Posts</button>
        <button type="button" class="filter-pill" role="tab" aria-selected="false" id="out-tab-receipts" onclick="setOutputTab('receipts')">D&amp;D Brain &amp; Poll Pack</button>
       </div>
@@ -1307,7 +1262,7 @@
      <p class="section-sub">
       Under the no-opposition rule, all five brains are equal peers. Each game brain keeps its own deep memory
       (spin records, shoe state, hand histories, or D&amp;D world &amp; dice logs) and reports every outcome to the
-       Manager Brain's immutable ledger. Click any ledger entry to inspect its receipts.
+       Manager Brain's immutable ledger. The entries below are this page's sample receipts — click any entry to inspect it; the live ledger itself is kept by the Manager at the bot.
      </p>
     </div>
    </div>
@@ -1318,7 +1273,6 @@
      <button type="button" class="filter-pill active" id="brain-btn-manager" onclick="selectBrain('manager')">Manager Brain</button>
      <button type="button" class="filter-pill" id="brain-btn-slots" onclick="selectBrain('slots')">Slots Brain</button>
      <button type="button" class="filter-pill" id="brain-btn-blackjack" onclick="selectBrain('blackjack')">Blackjack Brain</button>
-     <button type="button" class="filter-pill" id="brain-btn-poker" onclick="selectBrain('poker')">Poker Brain</button>
      <button type="button" class="filter-pill" id="brain-btn-dnd" onclick="selectBrain('dnd')">D&amp;DBrain</button>
     </div>
 
@@ -1333,10 +1287,9 @@
         <label for="ledger-filter-game">Filter Ledger by Brain / Wing</label>
         <select id="ledger-filter-game" class="select" onchange="renderLedger()">
           <option value="all">All Entries</option>
-          <option value="Manager">Manager (Bonuses, Ads, Table Setup)</option>
+          <option value="Manager">Manager (Bonuses, Tables)</option>
           <option value="Slots">Slots</option>
           <option value="Blackjack">Blackjack</option>
-          <option value="Poker">Poker</option>
            <option value="Hangout">Hangout &amp; Homestead</option>
            <option value="D&amp;D">D&amp;D</option>
           </select>
@@ -1386,8 +1339,7 @@
      <p>
       <strong>Sources &amp; Legal Attribution:</strong> D&amp;D mechanics reference System Reference Document 5.1 &amp;
       5.2.1 (Wizards of the Coast LLC) under Creative Commons Attribution 4.0 (CC-BY-4.0), accessed via Open5e &amp;
-      5e-2024-SRD standards. Telegram Mini Apps, Direct Links, Guard Mode, Threaded Mode, and AdsGram free-play ad
-      architecture follow Sovereign Arcade Manager &amp; Arcade Brains System design notes.
+      5e-2024-SRD standards. Telegram Mini Apps, Guard Mode, and Threaded Mode follow Sovereign Arcade Manager &amp; Arcade Brains System design notes.
      </p>
      <p>
       <strong>Free-Play Notice:</strong> All chips, bonuses, and rewards in this prototype are virtual entertainment credits
@@ -1408,83 +1360,54 @@
     ========================================================================= */
   const BASE_ROOMS = [
     {
-     id: `slots-1950s-classic`,
+     id: `sovereign-slots`,
      wing: `slots`,
-     wingLabel: `Slots Era`,
-     era: `1950s Mechanical`,
-     title: `1950s Chrome & Brass Classic`,
+     wingLabel: `Casino`,
+     era: `Video Slots`,
+     title: `Sovereign Slots`,
      brain: `Slots`,
      brainBadge: `Slots Brain`,
      access: `public`,
-     description: `Vintage 3-reel mechanical-style cabinet with cherries, bells, bars, and lucky 7s. Crisp single-line paytable kept in the Slots Brain floor memory.`,
+     href: `../games/sovereign-slots.html`,
+     description: `The house video-slots cabinet — a real page on this site. Tap Play and you are at the machine: reels, jackpot meters, and every spin on the record.`,
      memory: [
-       `3-reel classic strip weights & paytable`,
-       `Per-player spin history & machine payout stats`,
-       `Reports every wager and payout to Manager Ledger`
+       `Reel strips & paytables for the cabinet`,
+       `Mini / Minor / Major / Grand jackpot meters`,
+       `Per-player spin history, reported to the Manager Ledger`
      ]
     },
     {
-     id: `slots-1980s-retro`,
+     id: `royal-777`,
      wing: `slots`,
-     wingLabel: `Slots Era`,
-     era: `1980s Retro Neon`,
-     title: `1984 Synth Cabinet`,
+     wingLabel: `Casino`,
+     era: `Classic Style`,
+     title: `Royal 777`,
      brain: `Slots`,
      brainBadge: `Slots Brain`,
      access: `public`,
-     description: `5×3 retro arcade cabinet with cassette symbols, Sticky Wilds, and a Bonus Wheel mini-game triggered by 3 Scatters.`,
-    memory: [
-      `5×3 reel strips, Sticky Wild state & Bonus Wheel odds`,
-      `Hot/cold streak telemetry per cabinet`,
-      `Resumable bonus-wheel round state`
-    ]
-   },
-   {
-    id: `slots-modern-video`,
-    wing: `slots`,
-    wingLabel: `Slots Era`,
-    era: `Modern 5-Reel`,
-    title: `Grand Sovereign 5×4 Video Slots`,
-    brain: `Slots`,
-    brainBadge: `Slots Brain`,
-    access: `public`,
-    description: `Full social-casino standard: 5×4 reel grid, Mini / Minor / Major / Grand jackpot meters, muted 9–A vs. themed characters, Free Spins & Stick & Win.`,
-    memory: [
-      `Mini / Minor / Major / Grand jackpot meter contribution rates`,
-      `Free Spins mood-shift & Stick & Win resumable state`,
-      `Big Win / Mega Win payout verification records`
-    ]
-   },
-   {
-    id: `blackjack-main`,
-    wing: `cards`,
-    wingLabel: `Card Room`,
-    era: `21 Pit`,
-    title: `Blackjack Pit — Main Felt`,
-    brain: `Blackjack`,
-    brainBadge: `Blackjack Brain`,
-    access: `public`,
-    description: `Clean felt with arced seats and thumb-sized Hit / Stand / Double controls. Real 6-deck shoe, dealer stands on 17, blackjack pays 3:2, plus Hi-Lo & Bust Out side bets.`,
-    memory: [
-        `Shoe state: cards dealt, cut point & shuffle record`,
-        `Seat state, current hand & full hand history`,
-        `Hi-Lo & Bust Out side-bet book + daily tournament standings`
-      ]
+     href: `../games/royal-777-slot-machine.html`,
+     description: `The classic-style slots cabinet — a real page on this site. Tap Play and you are at the machine.`,
+     memory: [
+       `Reel strips & paytable for the cabinet`,
+       `Per-player spin history`,
+       `Reports every wager and payout to the Manager Ledger`
+     ]
     },
     {
-      id: `poker-holdem`,
-      wing: `cards`,
-      wingLabel: `Card Room`,
-      era: `Texas Hold'em`,
-      title: `Sovereign Card Room — Hold'em`,
-      brain: `Poker`,
-      brainBadge: `Poker Brain`,
-      access: `guard`,
-      description: `Arced felt with Fold / Call / Raise controls, real hand evaluation, pots, showdowns, daily free-chip bonuses, and street-by-street anti-collusion receipts.`,
-      memory: [
-        `Table state: seats, stacks, blinds, button & current pot`,
-        `Street-by-street hand histories to showdown`,
-        `Collusion / abuse flags with full evidence attached`
+     id: `blackjack-main`,
+     wing: `cards`,
+     wingLabel: `Casino`,
+     era: `21 Pit`,
+     title: `House Blackjack`,
+     brain: `Blackjack`,
+     brainBadge: `Blackjack Brain`,
+     access: `public`,
+     href: `../games/house-blackjack.html`,
+     description: `The house blackjack table — a real page on this site. Real shoe, dealer stands on 17, blackjack pays 3:2. Tap Play and you are at the felt.`,
+     memory: [
+        `Shoe state: cards dealt, cut point & shuffle record`,
+        `Seat state, current hand & full hand history`,
+        `Cut-card & shuffle record for every shoe`
       ]
     },
     {
@@ -1492,17 +1415,18 @@
       wing: `hangout`,
       wingLabel: `Hangout & Homestead`,
       era: `Social Space`,
-      title: `Wholesome Hangout & Homestead`,
+      title: `The Sovereign Hearth`,
       brain: `Hangout`,
       brainBadge: `Manager Brain`,
-      access: `guard`,
-      description: `Cozy scam-free hangout for friends who aren't gamblers—customize avatars, raise pets, build up your homestead, and earn ad-supported perks in clean chat.`,
+      access: `public`,
+      href: `../hubs/sovereign-hearth.html`,
+      description: `The house's cozy social wing — the D&D hangout and homestead, avatars and pets, no gambling required. A real page on this site; tap Enter and you are there.`,
       memory: [
         `Avatar cosmetics, pet care streaks & homestead tiles`,
-        `Guard Mode conduct gatekeeper keeping trolls & bots out`,
-      `AdsGram optional trailer rewards & referral shoutouts`
-    ]
-   },
+        `The hangout side of the D&D wing`,
+        `Guard Mode conduct gatekeeping at the door`
+      ]
+    },
    {
     id: `dnd-skyshard`,
     wing: `dnd`,
@@ -1605,7 +1529,7 @@
    },
    slots: {
     title: `The Slots Brain`,
-    subtitle: `Video slots · 1950s classic, 1980s neon & 5×4 social-casino standard`,
+    subtitle: `Video slots · the Sovereign Slots & Royal 777 cabinets`,
     standing: `Peer of the Manager and every other game. Runs its multi-era floor alone; shares every spin outcome with all.`,
     carries: [
       `Reel strips & paytables for every machine era on the floor`,
@@ -1622,13 +1546,13 @@
    },
    blackjack: {
     title: `The Blackjack Brain`,
-    subtitle: `Card table · dealer stands on 17 · 3:2 blackjack · Hi-Lo & Bust Out side bets`,
+    subtitle: `Card table · dealer stands on 17 · 3:2 blackjack · straight felt, no side bets`,
     standing: `Peer of the Manager and every other game. The shoe is its own; the record is everyone's.`,
     carries: [
       `Shoe state — cards dealt, cut point & shuffle verification`,
       `Seat state — seated players, chip stacks & active hands`,
       `Full hand history — every Hit, Stand, Double & Split`,
-      `Hi-Lo & Bust Out side-bet book + daily tournament standings`
+      `Table records & daily tournament standings`
     ],
     reports: [
       `Every hand wager and 3:2 / 1:1 payout, seat by seat`,
@@ -1636,23 +1560,6 @@
       `Side-bet settlements as hands resolve`,
       `Disputed hands with complete shoe & decision history attached`
     ]
-   },
-   poker: {
-     title: `The Poker Brain`,
-     subtitle: `Card room · Texas Hold'em tables · tournaments & anti-collusion surveillance`,
-     standing: `Peer of the Manager and every other game. Guards its felt closely and hides nothing from the record.`,
-     carries: [
-       `Table state — seats, stacks, dealer button, blinds & active pot`,
-       `Street-by-street hand histories from pre-flop to showdown`,
-       `Tournament book — entries, eliminations & free-play prize pools`,
-       `Player table notes & pot accounting`
-     ],
-     reports: [
-       `Buy-ins, cash-outs & pot results hand by hand`,
-       `Live tournament standings & final table results`,
-       `Collusion or abuse flags with full hand histories as evidence`,
-       `Ruling requests sent to Manager with action timeline attached`
-     ]
    },
    dnd: {
      title: `The D&D Brain`,
@@ -1686,11 +1593,11 @@
     {
       id: `#0002`,
       brain: `Slots`,
-      room: `Grand Sovereign 5×4`,
+      room: `Sovereign Slots`,
       what: `Spin — three themed captain symbols, line win`,
       chips: 240,
       balance: 1240,
-      receipt: `Cabinet: slots-modern-video | Wager: 25 | Stop: [CAPT, CAPT, CAPT, WILD, 9] | Multiplier: 9.6x | Signed: Slots Brain`
+      receipt: `Cabinet: sovereign-slots | Wager: 25 | Stop: [CAPT, CAPT, CAPT, WILD, 9] | Multiplier: 9.6x | Signed: Slots Brain`
     },
     {
       id: `#0003`,
@@ -1701,32 +1608,14 @@
       balance: 1390,
       receipt: `Shoe: #14 Cut 72% | Hand: [A♠, K♦] vs Dealer [9♣, 8♥] | Payout: 3:2 on 100 chip bet | Signed: Blackjack Brain`
     },
-    {
-      id: `#0004`,
-      brain: `Poker`,
-      room: `Hold'em Table 2`,
-      what: `Buy-in, friendly table 2`,
-      chips: -500,
-      balance: 890,
-      receipt: `Table: poker-holdem-t2 | Action: SEAT_BUYIN | Anti-Collusion Monitor: ACTIVE | Signed: Poker Brain`
-     },
      {
-      id: `#0005`,
+      id: `#0004`,
       brain: `D&D`,
       room: `Skyshard Salvagers`,
       what: `Pilot scene 2 — ghostly caretaker solved peacefully`,
       chips: 110,
-      balance: 1000,
+      balance: 1500,
       receipt: `Thread: dnd-skyshard | Check: Persuasion d20(16)+3=19 vs DC 15 | World State: Caretaker Allied | Signed: D&D Brain`
-     },
-     {
-      id: `#0006`,
-      brain: `Manager`,
-      room: `AdsGram Trailer`,
-      what: `Watched optional rewarded video trailer`,
-      chips: 250,
-      balance: 1250,
-      receipt: `Network: AdsGram Rewarded Video | Cost to Player: 0 | Credit: +250 Virtual House Chips | Signed: Manager Brain`
      }
    ];
 
@@ -1808,10 +1697,8 @@
     customRooms: [],
     homesteadLevel: 1,
     petHappiness: 3,
-    bjHand: null,
-    pokerHand: null,
     selectedBrain: `manager`,
-    selectedReceiptId: `#0006`,
+    selectedReceiptId: `#0004`,
     outputTab: `topics`,
     ledger: JSON.parse(JSON.stringify(INITIAL_LEDGER)),
     config: {
@@ -1830,7 +1717,6 @@
     }
   };
 
-  let adTimerId = null;
 
   function getAllRooms() {
    return BASE_ROOMS.concat(appState.customRooms || []);
@@ -1841,11 +1727,6 @@
      return appState.roomAccessOverrides[room.id];
    }
    return room.access;
-  }
-
-  function buildDirectLink(room) {
-   const modeSuffix = getRoomAccess(room) === `guard` ? `guard` : `pub`;
-   return `t.me/ThefiltylumexBot/arcade?startapp=${room.id}-${modeSuffix}`;
   }
 
   function slugify(str) {
@@ -1888,7 +1769,7 @@
   }
 
   /* =========================================================================
-     TELEMETRY, STANDING TIER & REWARDED AD TRAILER
+     TELEMETRY & STANDING TIER
      ========================================================================= */
   function computeStanding() {
     const count = appState.ledger.length;
@@ -1929,10 +1810,10 @@
      const acc = getRoomAccess(active);
      if (rName) rName.textContent = active.title;
      if (rAcc) {
-       rAcc.textContent = acc === `guard` ? `Guard Mode` : `Open Public`;
+       rAcc.textContent = active.href ? `On This Site` : (acc === `guard` ? `Guard Mode` : `Open Table`);
        rAcc.className = acc === `guard` ? `badge badge-coral` : `badge badge-positive`;
      }
-     if (rBrain) rBrain.textContent = `Served by ${active.brainBadge} · Threaded Mode ON`;
+     if (rBrain) rBrain.textContent = active.href ? `Real page on this site · ${active.brainBadge}` : `Played through @ThefiltylumexBot · ${active.brainBadge}`;
    }
 
    const lCount = document.getElementById(`kpi-ledger-count`);
@@ -1945,41 +1826,6 @@
    }
   }
 
-  function watchAdForChips() {
-   const btn = document.getElementById(`btn-watch-ad`);
-   const wrap = document.getElementById(`ad-progress-wrap`);
-   const fill = document.getElementById(`ad-progress-fill`);
-   const lbl = document.getElementById(`ad-progress-label`);
-   if (!btn || !wrap || !fill || !lbl) return;
-   if (adTimerId) return;
-
-   btn.disabled = true;
-   wrap.classList.add(`active`);
-   let progress = 0;
-   fill.style.width = `0%`;
-   lbl.textContent = `Playing AdsGram rewarded trailer (0%)…`;
-
-   adTimerId = setInterval(function() {
-    progress += 25;
-    fill.style.width = `${progress}%`;
-    lbl.textContent = `Playing AdsGram rewarded trailer (${progress}%)…`;
-    if (progress >= 100) {
-      clearInterval(adTimerId);
-      adTimerId = null;
-      wrap.classList.remove(`active`);
-      btn.disabled = false;
-      addLedgerEntry(
-         `Manager`,
-         `AdsGram Trailer`,
-         250,
-         `Rewarded video trailer completed (+250 free chips)`,
-         `Ad Network: AdsGram Rewarded Video | Player Charge: $0 | Credit: +250 Virtual House Chips | Signed: Manager Brain`
-       );
-       setStatus(`directory-status`, `+250 free chips credited from AdsGram trailer!`);
-     }
-   }, 320);
-  }
-
   function claimDailyBonus() {
    if (appState.dailyClaimed) return;
    appState.dailyClaimed = true;
@@ -1990,7 +1836,7 @@
      `Daily free-play chip bonus claimed`,
      `Event: DAILY_FREE_REFILL | Eligibility: Free-to-Play Promise | Credit: +250 Chips | Signed: Manager Brain`
    );
-   setStatus(`directory-status`, `Daily +250 free chips added to your shared wallet.`);
+   setStatus(`directory-status`, `Daily +250 free chips added.`);
   }
 
   function setStatus(id, message, isError) {
@@ -2005,7 +1851,7 @@
   }
 
   /* =========================================================================
-     MULTI-ROOM ARCADE DIRECTORY & LIVE CONSOLE
+     MULTI-ROOM ARCADE DIRECTORY & DOOR PANEL
      ========================================================================= */
   function setWingFilter(wing) {
     appState.wingFilter = wing;
@@ -2017,45 +1863,9 @@
     persistState();
   }
 
-  function setAccessFilter(val) {
-   appState.accessFilter = val;
-   renderRooms();
-   persistState();
-  }
-
   function setRoomSearch(val) {
    appState.searchQuery = val.trim().toLowerCase();
    renderRooms();
-  }
-
-  function hopToRoom(roomId) {
-   appState.activeRoomId = roomId;
-   appState.bjHand = null;
-   appState.pokerHand = null;
-   renderRooms();
-   renderConsole();
-   updateTelemetry();
-   persistState();
-   const rooms = getAllRooms();
-   const rm = rooms.find(function(r) { return r.id === roomId; });
-   if (rm) setStatus(`directory-status`, `Hopped into ${rm.title} (${rm.brainBadge}).`);
-  }
-
-  function setActiveRoomAccess(mode) {
-   const rooms = getAllRooms();
-   const active = rooms.find(function(r) { return r.id === appState.activeRoomId; });
-   if (!active) return;
-   appState.roomAccessOverrides[active.id] = mode;
-   renderRooms();
-   renderConsole();
-   updateTelemetry();
-   persistState();
-   setStatus(
-     `directory-status`,
-     mode === `guard`
-       ? `${active.title} set to Guard Mode (friend-locked gatekeeper active).`
-       : `${active.title} set to Open Public doorway.`
-   );
   }
 
   function copyTextToClipboard(text, statusElId, label) {
@@ -2063,21 +1873,22 @@
      navigator.clipboard.writeText(text).then(function() {
        setStatus(statusElId, `${label} copied!`);
      }).catch(function() {
-       setStatus(statusElId, `${label} ready to copy from the panel.`);
+       setStatus(statusElId, `${label} is in the panel above.`);
      });
    } else {
-     setStatus(statusElId, `${label} ready to copy from the panel.`);
+     setStatus(statusElId, `${label} is in the panel above.`);
    }
   }
 
-  function copyRoomLink(roomId) {
-   const rm = getAllRooms().find(function(r) { return r.id === roomId; });
-   if (!rm) return;
-   copyTextToClipboard(buildDirectLink(rm), `directory-status`, `Direct Link`);
-  }
-
-  function copyActiveDirectLink() {
-    copyRoomLink(appState.activeRoomId);
+  function selectRoom(roomId) {
+   appState.activeRoomId = roomId;
+   renderRooms();
+   renderConsole();
+   updateTelemetry();
+   persistState();
+   const rooms = getAllRooms();
+   const rm = rooms.find(function(r) { return r.id === roomId; });
+   if (rm) setStatus(`directory-status`, rm.href ? `${rm.title} — tap Play on its card to open the real page.` : `${rm.title} — a D&D table. Tables play through @ThefiltylumexBot in Telegram group threads.`);
   }
 
   function renderRooms() {
@@ -2085,8 +1896,6 @@
     if (!grid) return;
     const rooms = getAllRooms().filter(function(room) {
       if (appState.wingFilter !== `all` && room.wing !== appState.wingFilter) return false;
-      const acc = getRoomAccess(room);
-      if (appState.accessFilter !== `all` && acc !== appState.accessFilter) return false;
       if (appState.searchQuery) {
         const hay = `${room.title} ${room.era} ${room.wingLabel} ${room.brainBadge} ${room.description}`.toLowerCase();
         if (hay.indexOf(appState.searchQuery) === -1) return false;
@@ -2095,34 +1904,32 @@
     });
 
     if (rooms.length === 0) {
-      grid.innerHTML = `<div class="panel-low"><p class="room-desc">No arcade rooms match that filter. Clear the search or switch back to <strong>All Wings</strong>.</p></div>`;
+      grid.innerHTML = `<div class="panel-low"><p class="room-desc">No rooms match that filter. Clear the search or switch back to <strong>All Wings</strong>.</p></div>`;
       return;
     }
 
     grid.innerHTML = rooms.map(function(room) {
       const isActive = room.id === appState.activeRoomId;
-      const acc = getRoomAccess(room);
-      const accBadge = acc === `guard`
-        ? `<span class="badge badge-coral">Guard Mode</span>`
-        : `<span class="badge badge-positive">Open Public</span>`;
-      const link = buildDirectLink(room);
+      const kindBadge = room.href
+        ? `<span class="badge badge-positive">Playable Here</span>`
+        : `<span class="badge badge-sky">Plays on Telegram</span>`;
+      const action = room.href
+        ? `<a class="btn btn-sm ${isActive ? `btn-primary` : ``}" href="${room.href}" style="text-decoration:none;">${room.wing === `hangout` ? `Enter` : `Play`}</a>`
+        : `<a class="btn btn-sm ${isActive ? `btn-primary` : ``}" href="https://t.me/ThefiltylumexBot" style="text-decoration:none;">Take It to the Bot</a>`;
       return `
         <article class="room-card ${isActive ? `is-active` : ``}">
           <div>
           <div class="room-meta">
            <span class="badge badge-sky">${room.wingLabel} · ${room.era}</span>
-           ${accBadge}
+           ${kindBadge}
           </div>
           <h3 class="room-title">${room.title}</h3>
           <p class="room-desc">${room.description}</p>
         </div>
         <div>
-          <div class="room-link-box" style="margin-bottom: var(--space-sm);">${link}</div>
           <div class="room-actions">
-           <button type="button" class="btn btn-sm ${isActive ? `btn-primary` : ``}" onclick="hopToRoom('${room.id}')">
-            ${isActive ? `Inside Room` : `Hop Into Room`}
-           </button>
-           <button type="button" class="btn btn-sm" onclick="copyRoomLink('${room.id}')">CopyLink</button>
+           ${action}
+           <button type="button" class="btn btn-sm" onclick="selectRoom('${room.id}')">About This Door</button>
           </div>
         </div>
        </article>
@@ -2135,470 +1942,28 @@
    const room = rooms.find(function(r) { return r.id === appState.activeRoomId; }) || rooms[ 0];
    if (!room) return;
 
-   const acc = getRoomAccess(room);
-   const wingBadge = document.getElementById(`console-wing-badge`);
-   const brainBadge = document.getElementById(`console-brain-badge`);
-   const titleEl = document.getElementById(`console-room-title`);
-   const descEl = document.getElementById(`console-room-desc`);
-   const linkEl = document.getElementById(`console-direct-link`);
-   const guardNote = document.getElementById(`console-guard-note`);
-   const btnPub = document.getElementById(`btn-door-public`);
-    const btnGuard = document.getElementById(`btn-door-guard`);
-    const memList = document.getElementById(`console-memory-list`);
+   const kindBadge = document.getElementById(`door-kind-badge`);
+   const brainBadge = document.getElementById(`door-brain-badge`);
+   const titleEl = document.getElementById(`door-title`);
+   const descEl = document.getElementById(`door-desc`);
+   const memLabel = document.getElementById(`door-memory-label`);
+   const memList = document.getElementById(`door-memory-list`);
+   const actionEl = document.getElementById(`door-action`);
 
-    if (wingBadge) wingBadge.textContent = `${room.wingLabel} · ${room.era}`;
-    if (brainBadge) brainBadge.textContent = room.brainBadge;
-    if (titleEl) titleEl.textContent = room.title;
-    if (descEl) descEl.textContent = room.description;
-    if (linkEl) linkEl.textContent = buildDirectLink(room);
-    if (btnPub) btnPub.classList.toggle(`btn-pill-active`, acc === `public`);
-    if (btnGuard) btnGuard.classList.toggle(`btn-pill-active`, acc === `guard`);
-    if (guardNote) {
-      guardNote.textContent = acc === `guard`
-        ? `Guard Mode ON: @ThefiltylumexBot gates entry through conduct approval—blocking scammers, bots, and uninvited strangers.`
-        : `Open Public: Anyone with Telegram can tap the Direct Link to join, still protected by the house conduct rule.`;
-    }
-    if (memList) {
-      memList.innerHTML = room.memory.map(function(m) { return `<li>${m}</li>`; }).join(``);
-    }
-
-    renderPlaytestWidget(room);
-  }
-
-  /* =========================================================================
-     INTERACTIVE ROOM PLAYTEST MINI-LOOPS (Writes real receipts to Shared Ledger)
-     ========================================================================= */
-  function renderPlaytestWidget(room) {
-    const box = document.getElementById(`console-playtest`);
-    if (!box) return;
-
-    if (room.wing === `slots`) {
-      const isClassic = room.id === `slots-1950s-classic`;
-      const isModern = room.id === `slots-modern-video`;
-      const metersHtml = isModern ? `
-        <div class="jackpot-strip">
-         <div class="jackpot-pill">MINI<span>250</span></div>
-         <div class="jackpot-pill">MINOR<span>1,250</span></div>
-         <div class="jackpot-pill">MAJOR<span>25,000</span></div>
-         <div class="jackpot-pill">GRAND<span>100,000</span></div>
-        </div>
-      ` : ``;
-      const cells = isClassic ? [`7`, `BELL`, `7`] : [`CAPT`, `WILD`, `A`, `10`, `SCAT`];
-      box.innerHTML = `
-        <div class="coord-label" style="margin-bottom: var(--space-xs);">LIVE FREE-PLAY CABINET · ${room.era}</div>
-        ${metersHtml}
-        <div class="reel-strip ${isClassic ? `cols-3` : ``}" id="slot-reels">
-         ${cells.map(function(c) { return `<div class="reel-cell">${c}</div>`; }).join(``)}
-        </div>
-        <div class="room-actions">
-         <button type="button" class="btn btn-primary btn-sm" onclick="spinActiveSlot(25)">Spin (25 Chips)</button>
-         <button type="button" class="btn btn-sm" onclick="spinActiveSlot(50)">Spin (50 Chips)</button>
-        </div>
-        <div class="kpi-note" id="playtest-result" style="margin-top: var(--space-xs);">Ready on the floor. Every spin logs a receipt to the Slots Brain &amp; Shared Ledger.</div>
-      `;
-      return;
-    }
-
-    if (room.id === `blackjack-main`) {
-      renderBlackjackWidget(box);
-      return;
-    }
-
-    if (room.id === `poker-holdem`) {
-      renderPokerWidget(box);
-      return;
-    }
-
-    if (room.wing === `hangout`) {
-      box.innerHTML = `
-       <div class="coord-label" style="margin-bottom: var(--space-xs);">WHOLESOME HANGOUT &amp; HOMESTEAD</div>
-       <div class="kpi-note" style="margin-bottom: var(--space-sm);">
-         Homestead Level: <strong>Lv ${appState.homesteadLevel}</strong> · Companion Mood: <strong>${appState.petHappiness}/5 Stars</strong>
-       </div>
-       <div class="room-actions">
-         <button type="button" class="btn btn-primary btn-sm" onclick="doHangoutAction('pet')">Feed Cozy Pet (+40 Chips)</button>
-         <button type="button" class="btn btn-sm" onclick="doHangoutAction('tile')">Upgrade Homestead (+60 Chips)</button>
-       </div>
-       <div class="kpi-note" id="playtest-result" style="margin-top: var(--space-xs);">Zero gambling required—hang out, tend your space, and earn community chips.</div>
-      `;
-      return;
-    }
-
-    /* D&D Room */
-    box.innerHTML = `
-      <div class="coord-label" style="margin-bottom: var(--space-xs);">D&amp;D BRAIN · #dice &amp; #ic RUNNER</div>
-      <div class="kpi-note" style="margin-bottom: var(--space-sm);">
-       Test a theatre-of-mind check or claim a milestone reward—every roll is archived in the D&amp;D Brain's fairness log.
-      </div>
-      <div class="room-actions">
-       <button type="button" class="btn btn-primary btn-sm" onclick="rollDndCheck(15, 3)">Roll d20 + 3 (DC 15)</button>
-       <button type="button" class="btn btn-sm" onclick="completeDndMilestone()">Clear Scene Milestone (+120 Chips)</button>
-      </div>
-      <div class="kpi-note" id="playtest-result" style="margin-top: var(--space-xs);">Waiting for player intent…</div>
-    `;
-  }
-
-  function spinActiveSlot(wager) {
-   if (appState.chips < wager) {
-     setPlaytestMsg(`Not enough virtual chips (${appState.chips}). Watch an AdsGram trailer or claim Daily Bonus above!`, true);
-     return;
+   if (kindBadge) kindBadge.textContent = room.href ? `Playable Here · On This Site` : `D&D Table · Plays on Telegram`;
+   if (brainBadge) brainBadge.textContent = room.brainBadge;
+   if (titleEl) titleEl.textContent = room.title;
+   if (descEl) descEl.textContent = room.description;
+   if (memLabel) memLabel.textContent = room.href ? `What This Cabinet's Brain Keeps` : `What the Table Keeps`;
+   if (memList) {
+     memList.innerHTML = room.memory.map(function(m) { return `<li>${m}</li>`; }).join(``);
    }
-   const room = getAllRooms().find(function(r) { return r.id === appState.activeRoomId; });
-   if (!room) return;
-   const isClassic = room.id === `slots-1950s-classic`;
-   const pool = isClassic
-     ? [`7`, `BAR`, `BELL`, `CHERRY`, `STAR`]
-     : [`CAPT`, `WILD`, `SCAT`, `SHARD`, `K`, `Q`, `10`, `9`];
-   const count = isClassic ? 3 : 5;
-   const landed = [];
-   for (let i = 0; i < count; i++) {
-     landed.push(pool[Math.floor(Math.random() * pool.length)]);
+   if (actionEl) {
+     actionEl.innerHTML = room.href
+       ? `<a class="btn btn-primary" href="${room.href}" style="text-decoration:none;">${room.wing === `hangout` ? `Enter` : `Play`} ${room.title}</a>`
+       : `<a class="btn btn-primary" href="https://t.me/ThefiltylumexBot" style="text-decoration:none;">Open @ThefiltylumexBot</a>
+          <p class="kpi-note" style="margin-top: var(--space-xs);">Tables play live in Telegram group threads. Configure your own table in the <a href="#configurator-section">Campaign Configurator</a> below, then run <strong>/dnd setup</strong> in your thread.</p>`;
    }
-
-   /* Evaluate win */
-   const counts = {};
-   let wilds = 0;
-   landed.forEach(function(sym) {
-     if (sym === `WILD`) { wilds++; }
-     counts[sym] = (counts[sym] || 0) + 1;
-   });
-   let maxMatch = 0;
-   let matchSym = landed[ 0];
-   Object.keys(counts).forEach(function(k) {
-     if (k !== `WILD`) {
-       const total = counts[k] + wilds;
-       if (total > maxMatch) { maxMatch = total; matchSym = k; }
-     }
-   });
-
-    let payout = 0;
-    let outcomeLabel = `No line hit`;
-    if (isClassic && maxMatch >= 3) {
-      payout = wager * 5;
-      outcomeLabel = `Triple ${matchSym} classic line win!`;
-    } else if (!isClassic && maxMatch >= 4) {
-      payout = wager * 6;
-      outcomeLabel = `Mega Win — ${maxMatch}× ${matchSym}!`;
-    } else if (!isClassic && maxMatch === 3) {
-      payout = wager * 2;
-      outcomeLabel = `3× ${matchSym} payline win`;
-    } else if (!isClassic && (counts[`SCAT`] || 0) >= 2) {
-      payout = Math.round(wager * 1.5);
-      outcomeLabel = `Scatter Free-Spin Spark!`;
-    }
-
-    const net = payout - wager;
-    const reelsEl = document.getElementById(`slot-reels`);
-    if (reelsEl) {
-      reelsEl.innerHTML = landed.map(function(sym) {
-        const hit = (payout > 0 && (sym === matchSym || sym === `WILD` || sym === `SCAT`));
-        return `<div class="reel-cell ${hit ? `is-hit` : ``}">${sym}</div>`;
-      }).join(``);
-    }
-
-    addLedgerEntry(
-      `Slots`,
-      room.title,
-      net,
-      `${outcomeLabel} (bet ${wager}, won ${payout})`,
-      `Cabinet: ${room.id} | Stop: [${landed.join(`, `)}] | Wager: ${wager} | Payout: ${payout} | Net: ${net >= 0 ? `+` : ``}${net} | Signed: Slots Brain`
-    );
-    setPlaytestMsg(`${outcomeLabel} — Wager ${wager}, Payout ${payout} (${net >= 0 ? `+` : ``}${net} chips).`);
-  }
-
- function drawCard() {
-   const ranks = [`2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `J`, `Q`, `K`, `A`];
-   const suits = [`♠`, `♥`, `♦`, `♣`];
-   const r = ranks[Math.floor(Math.random() * ranks.length)];
-   const s = suits[Math.floor(Math.random() * suits.length)];
-   return { r: r, s: s, red: (s === `♥` || s === `♦`) };
- }
-
- function scoreHand(cards) {
-   let total = 0;
-   let aces = 0;
-   cards.forEach(function(c) {
-     if (c.r === `A`) { aces++; total += 11; }
-     else if (c.r === `K` || c.r === `Q` || c.r === `J`) { total += 10; }
-     else { total += parseInt(c.r, 10); }
-   });
-   while (total > 21 && aces > 0) { total -= 10; aces--; }
-   return total;
- }
-
- function renderCardsHtml(cards, hideSecond) {
-   return cards.map(function(c, idx) {
-     if (hideSecond && idx === 1) return `<span class="playing-card">??</span>`;
-     return `<span class="playing-card ${c.red ? `is-red` : ``}">${c.r}${c.s}</span>`;
-   }).join(``);
- }
-
- function renderBlackjackWidget(box) {
-   const h = appState.bjHand;
-   if (!h) {
-     box.innerHTML = `
-       <div class="coord-label" style="margin-bottom: var(--space-xs);">BLACKJACK PIT · 6-DECK SHOE (DEALER STANDS 17)</div>
-       <div class="kpi-note" style="margin-bottom: var(--space-sm);">Blackjack pays 3:2. Hi-Lo &amp; Bust Out side bets settled on the shared ledger.</div>
-        <div class="room-actions">
-         <button type="button" class="btn btn-primary btn-sm" onclick="dealBlackjack(50)">Deal Hand (50 Chips)</button>
-        </div>
-        <div class="kpi-note" id="playtest-result" style="margin-top: var(--space-xs);">Take a seat at the felt.</div>
-      `;
-      return;
-    }
-    const pScore = scoreHand(h.player);
-    const dScore = h.done ? scoreHand(h.dealer) : `?`;
-    box.innerHTML = `
-      <div class="coord-label">BLACKJACK HAND · BET ${h.bet} CHIPS</div>
-      <div class="kpi-note" style="margin-top: var(--space-xs);">Dealer (${dScore}):</div>
-      <div class="card-row">${renderCardsHtml(h.dealer, !h.done)}</div>
-      <div class="kpi-note">Your Seat (${pScore}):</div>
-      <div class="card-row">${renderCardsHtml(h.player, false)}</div>
-      <div class="room-actions" style="margin-top: var(--space-sm);">
-        ${!h.done ? `
-         <button type="button" class="btn btn-primary btn-sm" onclick="bjHit()">Hit</button>
-         <button type="button" class="btn btn-sm" onclick="bjStand()">Stand</button>
-         <button type="button" class="btn btn-sm" onclick="bjDouble()">Double</button>
-        `:`
-         <button type="button" class="btn btn-primary btn-sm" onclick="dealBlackjack(50)">Deal Next Hand (50)</button>
-        `}
-      </div>
-      <div class="kpi-note" id="playtest-result" style="margin-top: var(--space-xs);">${h.note || `Choose Hit, Stand, or Double.`}</div>
-    `;
-   }
-
-   function dealBlackjack(bet) {
-    if (appState.chips < bet) {
-      setPlaytestMsg(`Need ${bet} chips to deal. Watch an ad trailer or claim Daily Bonus!`, true);
-      return;
-    }
-    const p = [drawCard(), drawCard()];
-    const d = [drawCard(), drawCard()];
-    appState.bjHand = { player: p, dealer: d, bet: bet, done: false, note: `` };
-    if (scoreHand(p) === 21) {
-      const win = Math.round(bet * 1.5);
-      appState.bjHand.done = true;
-      appState.bjHand.note = `Natural Blackjack! Paid 3:2 (+${win} chips).`;
-      addLedgerEntry(
-        `Blackjack`,
-        `Blackjack Pit`,
-        win,
-        `Natural Blackjack 3:2 payout`,
-        `Hand: [${p[ 0].r}${p[ 0].s}, ${p[ 1].r}${p[ 1].s}] vs [${d[ 0].r}${d[ 0].s}, ${d[ 1].r}${d[ 1].s}] | Payout: 3:2 (+${win}) | Signed: Blackjack Brain`
-      );
-    }
-    renderConsole();
-  }
-
-  function bjHit() {
-    const h = appState.bjHand;
-    if (!h || h.done) return;
-    h.player.push(drawCard());
-    const sc = scoreHand(h.player);
-    if (sc > 21) {
-      h.done = true;
-      h.note = `Busted at ${sc} (−${h.bet} chips).`;
-      addLedgerEntry(
-        `Blackjack`,
-        `Blackjack Pit`,
-        -h.bet,
-        `Hand busted at ${sc}`,
-        `Player Cards: ${h.player.map(function(c){return c.r+c.s;}).join(`,`)} | Bust > 21 | Net: -${h.bet} | Signed: Blackjack Brain`
-      );
-   }
-   renderConsole();
-  }
-
-  function bjDouble() {
-   const h = appState.bjHand;
-   if (!h || h.done) return;
-   if (appState.chips < h.bet * 2) {
-     setPlaytestMsg(`Not enough chips to double.`, true);
-     return;
-   }
-   h.bet = h.bet * 2;
-   h.player.push(drawCard());
-   if (scoreHand(h.player) > 21) {
-     h.done = true;
-     h.note = `Doubled & busted at ${scoreHand(h.player)} (−${h.bet} chips).`;
-     addLedgerEntry(
-       `Blackjack`,
-       `Blackjack Pit`,
-       -h.bet,
-       `Doubled hand busted`,
-       `Doubled Bet: ${h.bet} | Cards: ${h.player.map(function(c){return c.r+c.s;}).join(`,`)} | Signed: Blackjack Brain`
-     );
-     renderConsole();
-     return;
-   }
-   bjStand();
-  }
-
-  function bjStand() {
-   const h = appState.bjHand;
-   if (!h || h.done) return;
-   while (scoreHand(h.dealer) < 17) {
-     h.dealer.push(drawCard());
-   }
-    h.done = true;
-    const p = scoreHand(h.player);
-    const d = scoreHand(h.dealer);
-    let delta = 0;
-    let verdict = `Push at ${p}`;
-    if (d > 21 || p > d) {
-      delta = h.bet;
-      verdict = `Won ${p} vs Dealer ${d > 21 ? `Bust (${d})` : d} (+${delta} chips)`;
-    } else if (p < d) {
-      delta = -h.bet;
-      verdict = `Dealer won ${d} vs ${p} (${delta} chips)`;
-    }
-    h.note = verdict;
-    addLedgerEntry(
-      `Blackjack`,
-      `Blackjack Pit`,
-      delta,
-      verdict,
-      `Player(${p}): ${h.player.map(function(c){return c.r+c.s;}).join(`,`)} | Dealer(${d}): ${h.dealer.map(function(c){return c.r+c.s;}).join(`,`)} | Signed: Blackjack Brain`
-    );
-    renderConsole();
-  }
-
-  function renderPokerWidget(box) {
-    const ph = appState.pokerHand;
-    if (!ph) {
-      box.innerHTML = `
-        <div class="coord-label" style="margin-bottom: var(--space-xs);">HOLD'EM CARD ROOM · STREET-BY-STREET RECEIPTS</div>
-        <div class="kpi-note" style="margin-bottom: var(--space-sm);">Real pots, showdowns, and anti-collusion hand histories logged by Poker Brain.</div>
-        <div class="room-actions">
-         <button type="button" class="btn btn-primary btn-sm" onclick="startPokerHand()">Join Hand (25 Blind)</button>
-        </div>
-       <div class="kpi-note" id="playtest-result" style="margin-top: var(--space-xs);">Ready at Table 2.</div>
-     `;
-     return;
-   }
-   box.innerHTML = `
-     <div class="coord-label">HOLD'EM SHOWDOWN · POT ${ph.pot} CHIPS</div>
-     <div class="kpi-note" style="margin-top: var(--space-xs);">Board:</div>
-     <div class="card-row">${renderCardsHtml(ph.board, false)}</div>
-     <div class="kpi-note">Your Hole Cards:</div>
-     <div class="card-row">${renderCardsHtml(ph.hole, false)}</div>
-     <div class="room-actions" style="margin-top: var(--space-sm);">
-       ${!ph.done ? `
-        <button type="button" class="btn btn-primary btn-sm" onclick="resolvePoker('call')">Call25</button>
-        <button type="button" class="btn btn-sm" onclick="resolvePoker('raise')">Raise 50</button>
-        <button type="button" class="btn btn-sm" onclick="resolvePoker('fold')">Fold</button>
-       `:`
-        <button type="button" class="btn btn-primary btn-sm" onclick="startPokerHand()">Next Hand (25 Blind)</button>
-       `}
-     </div>
-     <div class="kpi-note" id="playtest-result" style="margin-top: var(--space-xs);">${ph.note}</div>
-   `;
-  }
-
-  function startPokerHand() {
-   if (appState.chips < 50) {
-     setPlaytestMsg(`Need at least 50 chips to sit at Hold'em.`, true);
-     return;
-   }
-   appState.pokerHand = {
-     hole: [drawCard(), drawCard()],
-     board: [drawCard(), drawCard(), drawCard(), drawCard(), drawCard()],
-     pot: 50,
-     done: false,
-      note: `Flop-to-River ready. Call 25, Raise 50, or Fold.`
-    };
-    renderConsole();
-  }
-
-  function resolvePoker(action) {
-    const ph = appState.pokerHand;
-    if (!ph || ph.done) return;
-    ph.done = true;
-    if (action === `fold`) {
-      ph.note = `Folded cleanly (−25 blind). Hand history archived.`;
-      addLedgerEntry(`Poker`, `Hold'em Room`, -25, `Folded hand on street`, `Action: FOLD | Pot: 50 | Collusion Check: CLEAR | Signed: Poker Brain`);
-      renderConsole();
-      return;
-    }
-    const risk = action === `raise` ? 50 : 25;
-    const all = ph.hole.concat(ph.board);
-    const ranks = {};
-    all.forEach(function(c) { ranks[c.r] = (ranks[c.r] || 0) + 1; });
-    const maxPair = Math.max.apply(null, Object.values(ranks));
-    const win = maxPair >= 3 || (maxPair === 2 && Math.random() > 0.42);
-    const delta = win ? risk * 2 : -risk;
-    ph.note = win
-      ? `Won showdown pot (+${delta} chips)! Street-by-street receipt saved.`
-      : `Opponent took showdown (−${risk} chips). Full hand history saved.`;
-    addLedgerEntry(
-      `Poker`,
-      `Hold'em Room`,
-      delta,
-      win ? `Won Hold'em showdown (${action})` : `Lost Hold'em showdown (${action})`,
-      `Hole: ${ph.hole.map(function(c){return c.r+c.s;}).join(`,`)} | Board: ${ph.board.map(function(c){return c.r+c.s;}).join(`,`)} | Net: ${delta} | Signed: Poker Brain`
-    );
-    renderConsole();
-  }
-
-  function doHangoutAction(kind) {
-   if (kind === `pet`) {
-     appState.petHappiness = Math.min(5, appState.petHappiness + 1);
-     addLedgerEntry(
-       `Hangout`,
-       `Wholesome Hangout`,
-       40,
-       `Fed cozy companion pet (Mood ${appState.petHappiness}/5)`,
-       `Room: hangout-homestead | Action: CARE_PET | Free-Play Community Perk: +40 Chips | Signed: Manager Brain`
-     );
-     renderConsole();
-     setPlaytestMsg(`Companion fed! +40 chips added without any wager.`);
-   } else {
-     appState.homesteadLevel += 1;
-     addLedgerEntry(
-       `Hangout`,
-       `Wholesome Hangout`,
-       60,
-       `Upgraded Homestead to Lv ${appState.homesteadLevel}`,
-       `Room: hangout-homestead | Action: BUILD_TILE | Level: ${appState.homesteadLevel} | Perk: +60 Chips | Signed: Manager Brain`
-     );
-     renderConsole();
-     setPlaytestMsg(`Homestead upgraded to Lv ${appState.homesteadLevel}! +60 chips logged.`);
-   }
-  }
-
-  function rollDndCheck(dc, mod) {
-   const room = getAllRooms().find(function(r) { return r.id === appState.activeRoomId; });
-   const d20 = Math.floor(Math.random() * 20) + 1;
-   const total = d20 + mod;
-   const pass = total >= dc;
-   const reward = pass ? 45 : 0;
-   addLedgerEntry(
-      `D&D`,
-      room ? room.title : `D&D Wing`,
-      reward,
-      `d20(${d20})+${mod}=${total} vs DC ${dc} — ${pass ? `Success` : `Complication`}`,
-      `Thread: ${room ? room.id : `dnd`} | Fairness Dice Record: d20=${d20}, mod=+${mod}, total=${total}, DC=${dc} | Result: ${pass ? `PASS (+45 chips)` : `FAIL (story complication)`} | Signed: D&D Brain`
-    );
-    setPlaytestMsg(`Rolled d20(${d20}) + ${mod} = ${total} vs DC ${dc}: ${pass ? `Success! +45 chips.` : `Complication—kept in session log!`}`);
-  }
-
-  function completeDndMilestone() {
-    const room = getAllRooms().find(function(r) { return r.id === appState.activeRoomId; });
-    addLedgerEntry(
-      `D&D`,
-      room ? room.title : `D&D Wing`,
-      120,
-      `Cleared scene milestone & archived session log`,
-      `Thread: ${room ? room.id : `dnd`} | Milestone: SCENE_COMPLETE | World State Updated & Resumable | Prize: +120 Free Chips | Signed: D&D Brain`
-    );
-    setPlaytestMsg(`Scene milestone logged! +120 free chips posted to Manager Ledger.`);
-  }
-
-  function setPlaytestMsg(txt, isErr) {
-    const el = document.getElementById(`playtest-result`);
-    if (!el) return;
-    el.textContent = txt;
-    el.style.color = isErr ? `var(--error)` : `var(--positive)`;
   }
 
   /* =========================================================================
@@ -2678,7 +2043,7 @@
   function generateOutputTexts(cfg) {
    const slug = slugify(cfg.name);
    const isGuard = cfg.guard.indexOf(`Guard Mode ON`) !== -1;
-   const directLink = `t.me/ThefiltylumexBot/arcade?startapp=dnd-${slug}-${isGuard ? `guard` : `pub`}`;
+   const botDoor = `https://t.me/ThefiltylumexBot`;
    const hook = GENRE_HOOKS[cfg.genre] || `Scene 1 Hook: Your party meets at an original frontier outpost with a shared contract.`;
    const safetyLine = buildSafetySummary(cfg);
    const displayEl = document.getElementById(`cfg-party-display`);
@@ -2689,7 +2054,7 @@
      `==================================`,
      `Table Name: ${cfg.name}`,
      `Bot Handle: @ThefiltylumexBot (Allow Groups: ON | Threaded Mode: ON | Inline Mode: ON)`,
-     `Direct Doorway: ${directLink}`,
+     `Table Doorway: ${botDoor} — open the bot, start your group's thread, and run /dnd setup`,
      `Access Rule: ${cfg.guard}`,
      ``,
      `Paste Command in Group Thread:`,
@@ -2751,7 +2116,7 @@
       `• Quest completions, milestones & free-play chip payouts (written once, never rewritten).`
     ].join(`\n`);
 
-    return { topicsText: topicsText, pinsText: pinsText, receiptsText: receiptsText, directLink: directLink };
+    return { topicsText: topicsText, pinsText: pinsText, receiptsText: receiptsText };
   }
 
   function updateConfigurator() {
@@ -2837,7 +2202,7 @@
    renderRooms();
    renderConsole();
    updateTelemetry();
-   setStatus(`config-status`, `Table added to the Directory and hopped inside!`);
+   setStatus(`config-status`, `Table added to the Directory above — take its Session Zero to @ThefiltylumexBot to play.`);
  }
 
  /* =========================================================================
@@ -2965,10 +2330,8 @@
     customRooms: [],
     homesteadLevel: 1,
     petHappiness: 3,
-    bjHand: null,
-    pokerHand: null,
     selectedBrain: `manager`,
-    selectedReceiptId: `#0006`,
+    selectedReceiptId: `#0004`,
     outputTab: `topics`,
     ledger: JSON.parse(JSON.stringify(INITIAL_LEDGER)),
     config: {

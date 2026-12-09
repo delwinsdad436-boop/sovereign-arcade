@@ -757,6 +757,8 @@ font-size: var(--body-size);
 </style>
 </head>
 <body>
+<!-- Sovereign Arcade home door: there is always a way back to the lobby -->
+<a class="sa-home-door" data-home-door="1" href="../index.html" aria-label="Back to the Sovereign Arcade lobby" style="position:fixed;top:10px;left:10px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:rgba(8,12,22,.78);color:#f5ead3;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;font-weight:700;letter-spacing:.02em;text-decoration:none;border:1px solid rgba(245,234,211,.5);box-shadow:0 2px 10px rgba(0,0,0,.35);opacity:.85" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.85'">⌂ Lobby</a>
 <div class="page-shell">
 <header class="arcade-masthead">
    <div class="masthead-title-block">
@@ -892,7 +894,7 @@ font-size: var(--body-size);
    </div>
   </section>
 
-  <!-- 2-4 Player Co-Op Room & Telegram Startapp -->
+  <!-- 2-4 Player Co-Op Room & Room Codes -->
   <section class="neon-panel" aria-label="Co-Op Room Sync">
    <div class="panel-header">
     <h2 class="panel-title">2–4P Live Co-Op Sync</h2>
@@ -909,10 +911,10 @@ font-size: var(--body-size);
    </div>
 
    <div class="invite-box">
-    <span class="panel-label">Telegram Startapp Invite Link</span>
-    <span class="invite-code-line" id="tgInviteDisplay">t.me/ThefiltylumexBot?startapp=rng_VEX88</span>
+    <span class="panel-label">Room Code — Share It With Your Squad</span>
+    <span class="invite-code-line" id="tgInviteDisplay">Room VEX88</span>
     <div class="mode-group">
-     <button type="button" class="btn-neon is-cyan" id="btnCopyInvite" onclick="copyTelegramInvite()">Copy Invite</button>
+     <button type="button" class="btn-neon is-cyan" id="btnCopyInvite" onclick="copyTelegramInvite()">Copy Code</button>
      <button type="button" class="btn-neon is-yellow" id="btnSendBusInvite" onclick="broadcastBusInvite()">Ping Lobby</button>
     </div>
    </div>
@@ -981,8 +983,8 @@ font-size: var(--body-size);
 </div>
 
 <!-- Sovereign Arcade Two-Line Drop-In Wiring (with built-in standalone fallbacks below) -->
-<script src="sovereign-arcade-bus.js"></script>
-<script src="sovereign-gamepad.js"></script>
+<script src="../backend/sovereign-arcade-bus.js"></script>
+<script src="../backend/sovereign-gamepad.js"></script>
 
 <api-shim></api-shim>
 <script>
@@ -1351,7 +1353,7 @@ appState.roomCode = (code || `VEX88`).toUpperCase().replace(/[^A-Z0-9_-]/g, ``).
 const inputEl = document.getElementById(`roomCodeInput`);
 if (inputEl) inputEl.value = appState.roomCode;
 const tgEl = document.getElementById(`tgInviteDisplay`);
-if (tgEl) tgEl.textContent = `t.me/ThefiltylumexBot?startapp=rng_${appState.roomCode}`;
+if (tgEl) tgEl.textContent = `Room ${appState.roomCode}`;
 
 roomPeers.clear();
 roomPeers.set(myPeerId, { lastSeen: Date.now() });
@@ -3186,21 +3188,21 @@ persistState();
 }
 
 function copyTelegramInvite() {
-const link = `t.me/ThefiltylumexBot?startapp=rng_${appState.roomCode}`;
+const link = appState.roomCode;
 const statusEl = document.getElementById(`coopStatusMsg`);
 try {
   if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
     navigator.clipboard.writeText(link);
   }
 } catch (err) {}
-if (statusEl) statusEl.textContent = `Copied invite link: ${link}`;
+if (statusEl) statusEl.textContent = `Copied room code: ${link} — friends open this game and enter it to join.`;
 }
 
 function broadcastBusInvite() {
 dispatchBusEnvelope({
    type: `INVITE`,
    room: appState.roomCode,
-   startapp: `rng_${appState.roomCode}`,
+   roomCode: appState.roomCode,
    detail: `Squad invite for ${GAME_ID}`
 });
 appendLedger(`INVITE`, `Lobby pinged for room ${appState.roomCode}`);
@@ -3253,18 +3255,11 @@ try {
 function parseDeepLinkRoom() {
 try {
    const params = new URLSearchParams(window.location.search || ``);
-   const startParam = params.get(`startapp`) || params.get(`room`) || ``;
+   const startParam = params.get(`room`) || ``;
    if (startParam) {
      const cleaned = startParam.replace(/^rng_/i, ``).toUpperCase().slice(0, 10);
      if (cleaned) {
        appState.roomCode = cleaned;
-       appState.playMode = `coop`;
-     }
-   }
-   if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.start_param) {
-     const tgParam = String(window.Telegram.WebApp.initDataUnsafe.start_param).replace(/^rng_/i, ``).toUpperCase().slice(0, 10);
-     if (tgParam) {
-       appState.roomCode = tgParam;
        appState.playMode = `coop`;
      }
    }
@@ -3340,7 +3335,7 @@ try {
   const roomInput = document.getElementById(`roomCodeInput`);
   if (roomInput) roomInput.value = appState.roomCode;
   const tgDisp = document.getElementById(`tgInviteDisplay`);
-  if (tgDisp) tgDisp.textContent = `t.me/ThefiltylumexBot?startapp=rng_${appState.roomCode}`;
+  if (tgDisp) tgDisp.textContent = `Room ${appState.roomCode}`;
 
   updateBusUI();
   renderLedger();
