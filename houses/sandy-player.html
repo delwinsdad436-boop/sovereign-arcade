@@ -51,6 +51,24 @@
   .ch:hover { border-color: var(--brass); }
   .ch .g { display: block; font-size: 12px; color: var(--muted); }
   .ch.playing { border-color: var(--brass); background: #16203a; }
+  .getapp {
+    display: block; text-align: center; background: var(--brass); color: #191204;
+    font-weight: 700; font-size: 20px; line-height: 1.25; padding: 17px 20px;
+    border-radius: var(--radius); text-decoration: none; margin: 0 0 8px;
+  }
+  .getapp:hover { filter: brightness(1.08); }
+  .getapp-note { font-size: 13px; color: var(--muted); margin: 0 0 20px; text-align: center; }
+  .fsrow { margin: 10px 2px 0; text-align: right; }
+  .fsbtn {
+    padding: 10px 18px; border-radius: 999px; border: 1px solid var(--brass);
+    background: var(--panel); color: var(--brass); font-size: 15px; font-weight: 700;
+    font-family: inherit; cursor: pointer;
+  }
+  .fsbtn:hover { background: #16203a; }
+  .playerbox:fullscreen { background: #000; border: none; border-radius: 0; padding: 10px; }
+  .playerbox:fullscreen video { height: calc(100% - 116px); aspect-ratio: auto; }
+  .playerbox:-webkit-full-screen { background: #000; border: none; border-radius: 0; padding: 10px; }
+  .playerbox:-webkit-full-screen video { height: calc(100% - 116px); aspect-ratio: auto; }
   footer { color: var(--muted); font-size: 13px; margin-top: 26px; }
   a { color: var(--sky); }
 </style>
@@ -66,9 +84,14 @@
   channel still plays in the Android app. Nothing is hidden and nothing is faked:
   if it plays, it plays; if it can't, the page tells you why.</p>
 
+  <a class="getapp" href="https://t.me/TheSovereignSandyBot">Get the Sandy App</a>
+  <p class="getapp-note">That opens the Sandy bot — ask there and James hands you the app himself.
+  There's no public download link; this button is the front door.</p>
+
   <div class="playerbox">
     <video id="tv" controls playsinline></video>
     <p id="nowplaying">Pick a channel below and it plays here.</p>
+    <p class="fsrow"><button class="fsbtn" id="fsbtn" type="button">Fullscreen</button></p>
   </div>
 
   <div class="controls">
@@ -99,6 +122,7 @@ var countEl = document.getElementById('count');
 var qEl = document.getElementById('q');
 var gEl = document.getElementById('gsel');
 var hls = null, currentBtn = null, loadTimer = null;
+video.controls = true;
 
 var groups = [];
 CATALOG.forEach(function(c) { if (groups.indexOf(c[1]) === -1) groups.push(c[1]); });
@@ -128,6 +152,7 @@ function wontAnswer(name) {
 
 function play(c, btn) {
   stopHls();
+  video.controls = true;
   try { video.removeAttribute('src'); video.load(); } catch (e) {}
   if (currentBtn) currentBtn.classList.remove('playing');
   currentBtn = btn; if (btn) btn.classList.add('playing');
@@ -181,6 +206,31 @@ function render() {
 }
 qEl.addEventListener('input', render);
 gEl.addEventListener('change', render);
+
+var fsBtn = document.getElementById('fsbtn');
+function goFullscreen() {
+  try {
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.expand) {
+      window.Telegram.WebApp.expand();
+    }
+  } catch (e) {}
+  var box = document.querySelector('.playerbox');
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    if (document.exitFullscreen) document.exitFullscreen();
+    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    return;
+  }
+  if (box && box.requestFullscreen) {
+    var p = box.requestFullscreen();
+    if (p && p.catch) p.catch(function() {});
+  } else if (box && box.webkitRequestFullscreen) {
+    box.webkitRequestFullscreen();
+  } else if (video.webkitEnterFullscreen) {
+    video.webkitEnterFullscreen();
+  }
+}
+if (fsBtn) fsBtn.addEventListener('click', goFullscreen);
+
 render();
 </script>
 </body>

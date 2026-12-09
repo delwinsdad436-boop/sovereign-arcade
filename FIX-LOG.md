@@ -302,3 +302,33 @@ a study. Built and shipped the same day:
   Sandy brain (BRAIN.md) states the new way-in factually: the player
   is a way to watch, never a way to get the app — no download link
   exists; James hands the app out himself; /get is unchanged.
+
+## Sandy player — controls, fullscreen, and a front door for the app (2026-12-09)
+
+James tested the player inside Telegram and liked the setup. Two
+defects, both his words: "my controls aren't there and I can't expand
+it to full screen," and the only way toward the app was "one little
+bitty hyperlink" at the bottom of the page. Both fixed in
+`houses/sandy-player.html` (both trees, byte-identical):
+
+- **Playback controls + a Fullscreen button.** The `controls`
+  attribute was already on the video element in the markup, but
+  Telegram's webview was not surfacing them for James — so the page's
+  script now also asserts `video.controls = true` on load and on
+  every play. A visible **Fullscreen** button sits under the player:
+  one tap expands the Telegram WebApp when it is present, requests
+  fullscreen on the player box (standard `requestFullscreen`, webkit
+  fallback), and falls back to the video's own
+  `webkitEnterFullscreen()` on iOS-style webviews. All three playback
+  paths — hls.js, native HLS, and mp4 — run through the one shared
+  video element, so the controls and the button cover all of them.
+- **Get the Sandy App — at the top.** A big brass button, impossible
+  to miss, now sits under the header, above the player and the
+  catalog: **Get the Sandy App** → `https://t.me/TheSovereignSandyBot`.
+  The door is obvious now; what is behind it is unchanged — the ask
+  runs through the Sandy bot and James hands the app out himself.
+  There is still no public download link, by his standing rule. The
+  small house-page link at the bottom stays as it was.
+
+The Sandy bot's menu button does not change — it already opens this
+page.
