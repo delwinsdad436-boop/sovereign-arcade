@@ -593,3 +593,30 @@ Telegram, stated plainly, not dressed up.
   the bottom-side hide behavior, and the in-page state (verified:
   reverting this round's five edited blocks reproduces the round-5
   published blob exactly; all inline scripts pass `node --check`).
+
+
+## The fleet itself is now in the repo — `fleet/` code backup (2026-12-09)
+
+James's ask: set all of this up on GitHub so it holds like Telegram
+does. The six bots' code now lives in this repo under `fleet/` —
+the Manager (@ThefiltylumexBot) and the Slots, Blackjack, Poker,
+D&D, and Sandy brains: each bot's `bot.py`, `BRAIN.md`, tests,
+README, and systemd unit, plus the Manager's watchdog
+(`watchdog.sh`, `WATCHDOG.md`, its unit) and `fleet/README.md`
+mapping the tree. The wired Node server was already published at
+`backend/` (byte-identical to the live source); its one unpublished
+source file, `test-rooms.js`, joins it under `fleet/server/`.
+
+**Excluded, by rule, and never committed:** every bot's `token.txt`
+hand-off file (tokens live in the Secure Vault; each bot reads its
+token from there at runtime — a pre-push scan of every candidate
+file found no token-shaped or key-shaped string in any file pushed);
+the live `sovereign-ledger.json` and its backup (real player
+Telegram IDs — only its shape is published, as
+`fleet/manager/ledger.example.json`, with placeholder values);
+all logs, flags, watchdog snapshots and redundancy stores; and the
+bot avatar images (cosmetics are a deferred pass).
+
+Verified at backup time: every Python file passes `ast.parse`,
+every JavaScript file passes `node --check`, `watchdog.sh` passes
+`bash -n`, and the example ledger parses as JSON.

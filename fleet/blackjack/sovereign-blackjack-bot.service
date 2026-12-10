@@ -1,0 +1,37 @@
+[Unit]
+Description=Sovereign Blackjack bot — the Blackjack Brain of the Sovereign Arcade (@TheSovereignBlackjackBot)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# No "hatch" user exists on this VM (the agent shell runs as root and
+# /home/hatch is root-owned) — so the service runs as root, the same
+# identity the bot runs under from the shell. The bot makes only
+# outbound HTTPS calls (Telegram, Groq) and writes its own logs. It
+# also reads and writes the shared arcade ledger in the manager bot's
+# directory — one ledger for the whole arcade, by design.
+User=root
+WorkingDirectory=/home/hatch/workspace/sovereign-blackjack-bot
+ExecStart=/usr/bin/python3 /home/hatch/workspace/sovereign-blackjack-bot/bot.py
+Restart=always
+RestartSec=5
+# Token: the bot token lives in the Secure Vault
+# (custom.telegram-sovereign-blackjack) and reaches the bot through the
+# connector helper. NEVER put the token in this file, in token.txt, or
+# in any environment variable here.
+#
+# Egress proxy: this VM routes external HTTPS through a proxy set in the
+# shell environment. A service started without those variables cannot
+# reach Telegram or Groq. Provided via the same EnvironmentFile the
+# manager bot uses, kept outside this directory (do not paste
+# credentials into this file).
+EnvironmentFile=/home/hatch/.config/telegram-bot/env
+# HOME must be /home/hatch (not root's /root): bot.py locates the
+# connector helper and the shared ledger via os.path.expanduser("~"),
+# and the shell that proved the fleet runs with HOME=/home/hatch.
+# Without this the import fails.
+Environment=HOME=/home/hatch
+
+[Install]
+WantedBy=multi-user.target

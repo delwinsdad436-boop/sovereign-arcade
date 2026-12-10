@@ -1,0 +1,43 @@
+[Unit]
+Description=Telegram DM assistant bot for James (@Thefiltylumex)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# No "hatch" user exists on this VM (the agent shell runs as root and
+# /home/hatch is root-owned) — so the service runs as root, the same
+# identity the bot already runs under from the shell. The bot makes only
+# outbound HTTPS calls (Telegram, Groq) and writes its own logs.
+User=root
+WorkingDirectory=/home/hatch/workspace/telegram-bot
+ExecStart=/usr/bin/python3 /home/hatch/workspace/telegram-bot/bot.py
+Restart=always
+RestartSec=5
+# Token: the bot token lives in the Secure Vault (custom.telegram) and
+# reaches the bot through the connector helper. NEVER put the token in
+# this file, in token.txt, or in any environment variable here.
+#
+# Egress proxy: this VM routes external HTTPS through a proxy set in the
+# shell environment. A service started without those variables cannot reach
+# Telegram or Groq. Provided via an EnvironmentFile kept outside this
+# directory (do not paste credentials into this file).
+EnvironmentFile=/home/hatch/.config/telegram-bot/env
+# HOME must be /home/hatch (not root's /root): bot.py locates the
+# connector helper via os.path.expanduser("~"), and the shell that proved
+# the bot runs with HOME=/home/hatch. Without this the import fails.
+Environment=HOME=/home/hatch
+#
+# Credential note: the bot's Telegram and Groq calls both use the Secure
+# Vault surrogate flow (same as the verified helpers). Whether that flow
+# works from a long-running service — as opposed to an interactive agent
+# session — is UNTESTED. If the service logs "credential surrogate failed"
+# or "credential unavailable", run the bot in the foreground from a shell
+# instead (python3 bot.py) and report it.
+# Enabled as a system service 2026-12-07 after the token was verified and
+# the bot proved itself in the foreground. The runtime restart that killed
+# the foreground process is why it runs as a service now — so it survives
+# deployments and keeps answering DMs.
+
+[Install]
+WantedBy=multi-user.target
