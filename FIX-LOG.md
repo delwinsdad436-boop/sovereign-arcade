@@ -620,3 +620,45 @@ bot avatar images (cosmetics are a deferred pass).
 Verified at backup time: every Python file passes `ast.parse`,
 every JavaScript file passes `node --check`, `watchdog.sh` passes
 `bash -n`, and the example ledger parses as JSON.
+
+
+## Aetherbound: Wild Circuit — Build 003 joins the floor (2026-12-09)
+
+A new cabinet: `games/aetherbound.html` — James's original creature
+game (explore the Mosslight Verge, meet wild spirits in the tall
+grass, battle / bind / tonic / retreat, team of three, saves in the
+browser). Build 003 is an **art rebuild only** of Build 002, made to
+James's look standard (rich, polished, GBC-grade-or-better; no flat
+Atari-style visuals):
+
+- **Creatures:** all six spirits (Emberling, Brookit, Mossprout,
+  Voltfin, Duskowl, Craglet) redrawn as rich detailed pixel art,
+  background-keyed and composited over the battle scene; they also
+  appear in the starter picker and the team panel.
+- **Battle scene:** a lush Mosslight Verge backdrop (pond, canopy,
+  god rays) with ground shadows under both creatures and
+  gradient info boxes.
+- **Map:** the same 15×10 grid, now rendered from pre-rendered
+  textured tiles — shaded grass with per-cell variation, layered
+  tall grass, strata cliff with a mossy rim, pebbled path, flower
+  tiles — in the backdrop's palette.
+- **Hero & items:** the 8 walk sprites re-shaded with gradients
+  (same silhouettes); bind capsule and tonic redrawn with
+  gradients and a glass highlight; panels and buttons restyled
+  with gradients in the game's navy/teal identity.
+
+**Untouched, by design:** every game rule — the six creatures and
+their stats, the map, encounter / battle / bind / tonic / retreat
+math, and the `aetherbound_build002` save key, so Build 002 saves
+carry straight over. One presentation repair: Build 002's starter
+picker pointed its images at asset keys that don't exist; Build 003
+points them at the real creature art.
+
+**Verified:** the file is one self-contained HTML page (1,137,697
+bytes) with zero external URLs; its inline script passes
+`node --check`; a scripted run of the actual game code (DOM-stub
+harness, no headless browser available on this machine) passed
+17/17 checks — starter overlay renders with creature art, map
+draws from the pre-rendered tiles, movement, a forced tall-grass
+encounter, a battle fought to victory, the outcome persisted, and
+a Build 002-format save restoring with its team intact.
