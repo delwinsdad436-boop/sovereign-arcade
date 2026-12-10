@@ -662,3 +662,44 @@ harness, no headless browser available on this machine) passed
 draws from the pre-rendered tiles, movement, a forced tall-grass
 encounter, a battle fought to victory, the outcome persisted, and
 a Build 002-format save restoring with its team intact.
+
+## 2026-12-10 — Aetherbound Build 004: the jumpy walk, fixed
+
+James played Build 003 and his verdict was "Jesus pearl this jumpy
+piece of s***". He was right: there was no render loop, `move()`
+teleported the hero a whole tile instantly and drew once, the walk
+frame came off the wall clock, the sprite sat half a tile off
+alignment, and the controls were click-only.
+
+Build 004 rebuilds movement feel only:
+
+- **Real walking:** a `requestAnimationFrame` loop interpolates the
+  hero between tiles at a constant **200 ms per tile** — no
+  teleporting, no snapping, no pause at tile boundaries.
+- **Distance-tied animation:** walk frames flip mid-step based on
+  pixels traveled; a stable idle frame when stopped. Sprite aligned
+  to its tile, feet planted, positions snapped to whole canvas
+  pixels against shimmer.
+- **Hold-to-walk:** on-screen buttons (pointer down/up/cancel/leave)
+  and held arrows/WASD, with a one-step input queue so turns at tile
+  boundaries feel responsive. Arrow-key scrolling, touch scrolling,
+  and double-tap zoom on the controls are prevented.
+- **Rules kept:** bumping a cliff turns you to face it and stays put;
+  the 20% tall-grass encounter rolls exactly once, on arrival; no
+  movement during battle or under an overlay; saving happens on
+  arrival, never per frame; the log panel is fixed-height so walking
+  cannot shift the page.
+
+**Untouched:** art, map, creatures and stats, battle / bind / tonic /
+retreat math, and the `aetherbound_build002` save key and format —
+`st.x`/`st.y` remain the tile coordinates of record, so Build
+002/003 saves carry straight over.
+
+**Verified:** inline script passes `node --check`; a fake-clock
+harness driving the real game code (no headless browser on this
+machine) passed 19/19 — tap sampled every 25 ms moved
+228→232→236→240→244→248→252→256 (4 px per sample, exact arrival at
+200 ms), 800 ms held crossed 4 tiles with every 16 ms frame moving
+and none jumping, queued turn, wall bump without jitter, exactly one
+encounter roll on grass arrival, battle fought to victory, overlay
+pause, and an old-format save restoring aligned.
