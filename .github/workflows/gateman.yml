@@ -1,0 +1,88 @@
+name: Gateman
+
+# The Gateman — one job: watch the doors.
+# Built 2026-12-10 by James's order after three VM replacements in one day
+# wiped the fleet. He lives on GitHub's machines, on a five-minute bell:
+# wakes, checks the public doors of the Sovereign Arcade and the fleet's
+# Telegram doors, raises ONE alarm issue if a door goes dark, closes it
+# when the door answers again, and sleeps. He decides nothing, builds
+# nothing, and cannot be knocked down with the house.
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: gateman
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the doors
+        id: check
+        run: |
+          fail=""
+          check() {
+            name="$1"; url="$2"; marker="$3"
+            body=$(curl -s -m 20 -L -w '\n%{http_code}' "$url") || { fail="$fail $name(unreachable)"; return; }
+            code=$(printf '%s' "$body" | tail -1)
+            if [ "$code" != "200" ]; then fail="$fail $name(http=$code)"; return; fi
+            if [ -n "$marker" ] && ! printf '%s' "$body" | grep -q "$marker"; then
+              fail="$fail $name(marker-missing)"
+            fi
+          }
+          check "arcade-floor" "https://delwinsdad436-boop.github.io/sovereign-arcade/" ""
+          check "bot-manager"   "https://t.me/ThefiltylumexBot" ""
+          check "bot-slots"     "https://t.me/SovereignSlotsBot" ""
+          check "bot-blackjack" "https://t.me/TheSovereignBlackjackBot" ""
+          check "bot-poker"     "https://t.me/TheSovereignPokerBot" ""
+          check "bot-dnd"       "https://t.me/TheSovereignDnDBot" ""
+          check "bot-sandy"     "https://t.me/TheSovereignSandyBot" ""
+          check "bot-focus"     "https://t.me/Thesovereignfocusbot" ""
+          if [ -n "$fail" ]; then
+            echo "dark=$fail" >> "$GITHUB_OUTPUT"
+            echo "DARK:$fail"
+          else
+            echo "dark=" >> "$GITHUB_OUTPUT"
+            echo "ALL DOORS ANSWERING"
+          fi
+      - name: Raise or clear the alarm
+        uses: actions/github-script@v7
+        env:
+          DARK: ${{ steps.check.outputs.dark }}
+        with:
+          script: |
+            const dark = (process.env.DARK || '').trim();
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo,
+              state: 'open', labels: 'gateman-alarm',
+            });
+            if (dark) {
+              if (issues.length === 0) {
+                await github.rest.issues.create({
+                  owner: context.repo.owner, repo: context.repo.repo,
+                  title: 'GATEMAN ALARM — a door is dark',
+                  body: `The Gateman found a dark door at ${new Date().toISOString()}:\n\n**${dark}**\n\nOne alarm only — he will close this when the doors answer again. Pearl: check the body, restore from the masters if the machine was replaced.`,
+                  labels: ['gateman-alarm'],
+                });
+              }
+            } else if (issues.length > 0) {
+              for (const issue of issues) {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner, repo: context.repo.repo,
+                  issue_number: issue.number,
+                  body: `All doors answering again at ${new Date().toISOString()}. The Gateman closes the alarm.`,
+                });
+                await github.rest.issues.update({
+                  owner: context.repo.owner, repo: context.repo.repo,
+                  issue_number: issue.number, state: 'closed',
+                });
+              }
+            }
